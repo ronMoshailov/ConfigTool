@@ -74,3 +74,11 @@ class MatrixModel:
         """
         self.all_cells.clear()
 
+    def is_empty(self):
+        """
+        This method check if the model has value
+        :return: True if empty, False otherwise
+        """
+        if not self.all_cells:
+            return True
+        return False

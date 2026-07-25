@@ -86,3 +86,12 @@ class ParametersTaModel:
         This method clear all the data in the model
         """
         self.parameters.clear()
+
+    def is_empty(self):
+        """
+        This method check if the model has value
+        :return: True if empty, False otherwise
+        """
+        if not self.parameters:
+            return True
+        return False

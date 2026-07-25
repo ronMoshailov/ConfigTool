@@ -155,3 +155,11 @@ class ImageModel:
                     image.move_names_list.remove(move_name)
                     continue
 
+    def is_empty(self):
+        """
+        This method check if the model has value
+        :return: True if empty, False otherwise
+        """
+        if not self.all_images:
+            return True
+        return False

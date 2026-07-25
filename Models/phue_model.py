@@ -155,3 +155,12 @@ class PhueModel:
                 if transition.move_name == "-":
                     return False
         return True
+
+    def is_empty(self):
+        """
+        This method check if the model has value
+        :return: True if empty, False otherwise
+        """
+        if not self.all_phue and not self.phue_paths:
+            return True
+        return False

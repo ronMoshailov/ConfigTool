@@ -131,6 +131,14 @@ class MoveModel:
                 return True
         return False
 
+    def is_empty(self):
+        """
+        This method check if the model has value
+        :return: True if empty, False otherwise
+        """
+        if not self.all_moves:
+            return True
+        return False
 
 
 

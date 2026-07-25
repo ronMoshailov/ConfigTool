@@ -1,9 +1,19 @@
+from Utilities.enums import Authority
+from Utilities.variables import Var
+
+JUNCTION_NUM_TA_DEFAULT             = "Tel-Aviv Junc. 000 (Default)"
+JUNCTION_NUM_MAATZ_FALCON_DEFAULT   = "Netivei-Israel Junc.0000 (Default)"
+JUNCTION_NUM_JERUSALEM_DEFAULT      = "Jerusalem Junc. 000 (Default)"
+JUNCTION_NAME_DEFAULT               = "HaShalomn / HaTayasim (Default)"
+VERSION_DEFAULT                     = "G5tf.7 (Default)"
+FIRST_EXT_DEFAULT                   = "0 (Default)"
+
 class SettingsModel:
     def __init__(self):
-        self.junction_num   = None      # anlagenName -> Tel-Aviv Junc. 172
-        self.junction_name  = None      # tk1Name     -> HaShalomn / HaTayasim /
-        self.version        = None      # version     -> V1.4.1e G4qr.2-p1 V7.1
-        self.first_ext      = None      # 2
+        self.junction_num   = JUNCTION_NUM_TA_DEFAULT      # anlagenName
+        self.junction_name  = JUNCTION_NAME_DEFAULT     # tk1Name
+        self.version        = VERSION_DEFAULT           # version
+        self.first_ext      = FIRST_EXT_DEFAULT         # 2
         self.history        = []
 
     # ============================== CRUD ============================== #
@@ -61,11 +71,26 @@ class SettingsModel:
         """
         This method reset the data of the model
         """
-        self.junction_num = None
-        self.junction_name = None
-        self.version = None
-        self.first_ext = None
+        if Var.AUTHORITY == Authority.TEL_AVIV:
+            self.junction_num = JUNCTION_NUM_TA_DEFAULT
+        elif Var.AUTHORITY == Authority.JERUSALEM:
+            self.junction_num  = JUNCTION_NUM_JERUSALEM_DEFAULT
+        elif Var.AUTHORITY == Authority.NETIVEI_ISRAEL_FALCON:
+            self.junction_num   = JUNCTION_NUM_MAATZ_FALCON_DEFAULT
+
+        self.junction_name  = JUNCTION_NAME_DEFAULT
+        self.version        = VERSION_DEFAULT
+        self.first_ext      = FIRST_EXT_DEFAULT
         self.history.clear()
+
+    def is_empty(self):
+        """
+        This method check if the model has value
+        :return: True if empty, False otherwise
+        """
+        if (self.junction_num == JUNCTION_NUM_TA_DEFAULT or self.junction_num == JUNCTION_NUM_MAATZ_FALCON_DEFAULT or self.junction_num == JUNCTION_NUM_JERUSALEM_DEFAULT) and self.junction_name == JUNCTION_NAME_DEFAULT and self.version == VERSION_DEFAULT and self.first_ext == "" and self.history == []:
+            return True
+        return False
 
     def to_dict(self):
         return {

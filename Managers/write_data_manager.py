@@ -13,59 +13,62 @@ class WriteDataManager:
     # ---------------------------------- Settings ---------------------------------- #
     # ============================================================================== #
     @staticmethod
-    def create_settings_init_code(path, model_dict):
+    def get_settings_code_init_ta(path, model_dict):
         code = []
+        with open(path, 'r', encoding='utf-8') as file:
+            for line in file:
+                if "write settings here" in line:
+                    code.append(f"\tpublic static String anlagenName = \"{model_dict['junction_num']}\";\n")
+                    code.append(f"\tpublic static String tk1Name     = \"{model_dict['junction_name']}\";\n")
+                    code.append(f"\tpublic static String version     = \" {model_dict['version']}\";\n")
+                    code.append("\tpublic static String[] versions = {\n")
+                    for date, author in model_dict['history']:
+                        code.append(f"\t\t\"{date} - {author}\",\n")
+                    code[-1] = code[-1][:-2]
+                    code.append("\n};\n")
+                    continue
+                code.append(line)
+        return code
 
-        if Var.AUTHORITY == Authority.TEL_AVIV:
-            with open(path, 'r', encoding='utf-8') as file:
-                for line in file:
-                    if "write settings here" in line:
-                        code.append(f"\tpublic static String anlagenName = \"{model_dict['junction_num']}\";\n")
-                        code.append(f"\tpublic static String tk1Name     = \"{model_dict['junction_name']}\";\n")
-                        code.append(f"\tpublic static String version     = \" {model_dict['version']}\";\n")
-                        code.append("\tpublic static String[] versions = {\n")
-                        for date, author in model_dict['history']:
-                            code.append(f"\t\t\"{date} - {author}\",\n")
-                        code[-1] = code[-1][:-2]
-                        code.append("\n};\n")
-                        continue
-                    code.append(line)
-            return code
+    @staticmethod
+    def get_settings_code_init_jerusalem(path, model_dict):
+        code = []
+        with open(path, 'r', encoding='utf-8') as file:
+            for line in file:
+                if "write settings here" in line:
 
-        elif Var.AUTHORITY == Authority.JERUSALEM:
-            with open(path, 'r', encoding='utf-8') as file:
-                for line in file:
-                    if "write settings here" in line:
+                    date, author = model_dict['history'][-1]
 
-                        date, author = model_dict['history'][-1]
+                    code.append(f"\tpublic static String anlagenName = \"{model_dict['junction_num']}\";\n")
+                    code.append(f"\tpublic static String tk1Name     = \"{model_dict['junction_name']}\";\n")
+                    code.append(f"\tpublic static String version     = \" {model_dict['version']}\";\n")
+                    code.append(f"\tpublic static String date        = \"{date}\";\n")
+                    code.append(f"\tpublic static String editor      = \"{author}\";\n")
+                    code.append("\n};\n")
+                    continue
+                code.append(line)
+        return code
 
-                        code.append(f"\tpublic static String anlagenName = \"{model_dict['junction_num']}\";\n")
-                        code.append(f"\tpublic static String tk1Name     = \"{model_dict['junction_name']}\";\n")
-                        code.append(f"\tpublic static String version     = \" {model_dict['version']}\";\n")
-                        code.append(f"\tpublic static String date        = \"{date}\";\n")
-                        code.append(f"\tpublic static String editor      = \"{author}\";\n")
-                        code.append("\n};\n")
-                        continue
-                    code.append(line)
-            return code
+    @staticmethod
+    def get_settings_code_init_maatz_falcon(path, model_dict):
+        code = []
+        with open(path, 'r', encoding='utf-8') as file:
+            for line in file:
+                if "write settings here" in line:
 
-        elif Var.AUTHORITY == Authority.NETIVEI_ISRAEL_FALCON:
-            with open(path, 'r', encoding='utf-8') as file:
-                for line in file:
-                    if "write settings here" in line:
+                    date, author = model_dict['history'][-1]
 
-                        date, author = model_dict['history'][-1]
+                    code.append(f"\tpublic static String anlagenName = \"{model_dict['junction_num']}\";\n")
+                    code.append(f"\tpublic static String tk1Name     = \"{model_dict['junction_name']}\";\n")
+                    code.append(f"\tpublic static String version     = \" {model_dict['version']}\";\n")
+                    code.append(f"\tpublic static String revision    = \" 28/01/2025\";\n")
+                    code.append(f"\tpublic static String date        = \"{date}\";\n")
+                    code.append(f"\tpublic static String editor      = \"{author}\";\n")
+                    code.append("\n};\n")
+                    continue
+                code.append(line)
+        return code
 
-                        code.append(f"\tpublic static String anlagenName = \"{model_dict['junction_num']}\";\n")
-                        code.append(f"\tpublic static String tk1Name     = \"{model_dict['junction_name']}\";\n")
-                        code.append(f"\tpublic static String version     = \" {model_dict['version']}\";\n")
-                        code.append(f"\tpublic static String revision    = \" 28/01/2025\";\n")
-                        code.append(f"\tpublic static String date        = \"{date}\";\n")
-                        code.append(f"\tpublic static String editor      = \"{author}\";\n")
-                        code.append("\n};\n")
-                        continue
-                    code.append(line)
-            return code
 
     # ============================================================================== #
     # ------------------------------------ Moves ----------------------------------- #

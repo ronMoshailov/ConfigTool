@@ -14,6 +14,7 @@ class NavigatorView(BaseView):
         self.write_to_code_method       = None
         self.start_new_project_method   = None
         self.close_project_method       = None
+        self.print_all_method           = None
 
         # =============== QPushButton =============== #
         self.buttons_list = self._initialize_buttons()
@@ -74,7 +75,7 @@ class NavigatorView(BaseView):
         schedule_panel_btn = QPushButton("🕛    לו\"ז    🕛")           #  8
         image_panel_btn = QPushButton("🖼️ תמונות 🖼️")             #  9
         inter_stage_panel_btn = QPushButton("➡️ מעברים ➡️")       # 11
-        # display_all_btn = QPushButton("🖨️ הדפס הכל 🖨️")           # 12
+        display_all_btn = QPushButton("🖨️ הדפס הכל 🖨️")           # 12
         parameters_panel_btn = QPushButton("📐פרמטרים📐")  # 13
 
     #
@@ -92,7 +93,7 @@ class NavigatorView(BaseView):
             # image_panel_btn,         #  9
             # inter_stage_panel_btn,   # 10
             # parameters_panel_btn,    # 11
-            # display_all_btn,       # 12
+            display_all_btn,       # 12
         ]
 
     #     # =============== connect listener =============== #
@@ -108,7 +109,7 @@ class NavigatorView(BaseView):
         # buttons[ 9].clicked.connect(lambda: self.show_view_method("image"))
         # buttons[10].clicked.connect(lambda: self.show_view_method("phue"))
         # buttons[11].clicked.connect(lambda: self.show_view_method("parameters_ta"))
-        # buttons[11].clicked.connect(lambda: self.print_all_method())
+        buttons[2].clicked.connect(lambda: self.print_all_method())
     #
     #     # =============== special methods =============== #
         Utilities.special.set_property("class", "navigator_button", buttons)

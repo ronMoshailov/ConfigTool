@@ -147,3 +147,12 @@ class DetectorModel:
         for detector in self.all_detectors:
             if detector.move_name == "":
                 raise Exception("גלאי ללא מופע")
+
+    def is_empty(self):
+        """
+        This method check if the model has value
+        :return: True if empty, False otherwise
+        """
+        if not self.all_detectors:
+            return True
+        return False

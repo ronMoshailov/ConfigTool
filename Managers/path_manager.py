@@ -40,6 +40,11 @@ class PathManager:
         """
         This method create new project and set the destinations paths
         """
+        # user choose folder
+        target_dir = QFileDialog.getExistingDirectory(view, "בחר תיקייה לשמירת הפרויקט")
+        if not target_dir:
+            return False
+
         # set source project path
         if Var.AUTHORITY == Authority.TEL_AVIV:
             source_folder = Path(os.path.join(Var.PROJECT_DIR, "Templates", "Tel Aviv"))
@@ -49,12 +54,6 @@ class PathManager:
 
         elif Var.AUTHORITY == Authority.NETIVEI_ISRAEL_FALCON:
             source_folder = Path(os.path.join(Var.PROJECT_DIR, "Templates", "Maatz - Falcon"))
-
-
-        # user choose folder
-        target_dir = QFileDialog.getExistingDirectory(view, "בחר תיקייה לשמירת הפרויקט")
-        if not target_dir:
-            return False
 
         # set target project path
         target_dir = Path(target_dir)
@@ -103,7 +102,7 @@ class PathManager:
         self.path_phase_folder_dst.mkdir(parents=True, exist_ok=True)
 
         # rename
-        old_path = dst / "Code" / "src" / "m000"
+        old_path = dst / "Code" / "src" / "t00"
         new_path = dst / "Code" / "src" / f"{Var.PROJECT_NUMBER}"
         old_path.rename(new_path)
 

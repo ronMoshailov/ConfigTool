@@ -22,6 +22,15 @@ class _TableScheduleModel:
         """
         return self.cell_list
 
+    def is_empty(self):
+        """
+        This method check if the model has value
+        :return: True if empty, False otherwise
+        """
+        if not self.cell_list:
+            return True
+        return False
+
     def is_table_equal(self, tbl):
         for cell1, cell2 in zip(self.cell_list, tbl.cell_list):
             if cell1.prog_num != cell2.prog_num:
@@ -96,3 +105,9 @@ class ScheduleModel:
                 return False
         return True
 
+    def is_empty(self):
+        """
+        This method check if the model has value
+        :return: True if empty, False otherwise
+        """
+        return all(table.is_empty() for table in self.all_schedule_tables)

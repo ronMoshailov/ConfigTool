@@ -49,16 +49,16 @@ class SetupBuilder:
         This method build all the models and return them as a dictionary.
         """
         return {"settings": SettingsModel(),
-                # "move": MoveModel(),
-                # "matrix": MatrixModel(),
-                # "sk": SkModel(),
-                # "io24": Io24Model(),
-                # "io64": Io64Model(),
-                # "detector": DetectorModel(),
-                # "schedule": ScheduleModel(),
-                # "image": ImageModel(),
-                # "phue": PhueModel(),
-                # "parameters_ta": ParametersTaModel(),
+                "move": MoveModel(),
+                "matrix": MatrixModel(),
+                "sk": SkModel(),
+                "io24": Io24Model(),
+                "io64": Io64Model(),
+                "detector": DetectorModel(),
+                "schedule": ScheduleModel(),
+                "image": ImageModel(),
+                "phue": PhueModel(),
+                "parameters_ta": ParametersTaModel(),
                 }
 
     @staticmethod

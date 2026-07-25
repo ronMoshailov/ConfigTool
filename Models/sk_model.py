@@ -93,3 +93,11 @@ class SkModel:
         """
         self.sk_list.clear()
 
+    def is_empty(self):
+        """
+        This method check if the model has value
+        :return: True if empty, False otherwise
+        """
+        if not self.sk_list:
+            return True
+        return False

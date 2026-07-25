@@ -1,6 +1,11 @@
+from sunau import Au_write
+
 from Managers.load_data_manager import LoadDataManager
 from Managers.write_data_manager import WriteDataManager
 from datetime import datetime
+
+from Utilities.enums import Authority
+from Utilities.variables import Var
 
 
 class SettingsController:
@@ -93,5 +98,17 @@ class SettingsController:
         """
         This method write the data from the model to the project
         """
-        code = WriteDataManager.create_settings_init_code(path, self.model.to_dict())
-        WriteDataManager.write_code(path, code)
+        if Var.AUTHORITY == Authority.TEL_AVIV:
+            code = WriteDataManager.get_settings_code_init_ta(path, self.model.to_dict())
+            WriteDataManager.write_code(path, code)
+
+        elif Var.AUTHORITY == Authority.JERUSALEM:
+            code = WriteDataManager.get_settings_code_init_jerusalem(path, self.model.to_dict())
+            WriteDataManager.write_code(path, code)
+
+        elif Var.AUTHORITY == Authority.NETIVEI_ISRAEL_FALCON:
+            code = WriteDataManager.get_settings_code_init_maatz_falcon(path, self.model.to_dict())
+            WriteDataManager.write_code(path, code)
+
+
+

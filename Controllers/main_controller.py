@@ -1,4 +1,4 @@
-from PyQt6.QtWidgets import QMessageBox, QMainWindow
+from PyQt6.QtWidgets import QMessageBox, QMainWindow, QDialog, QTextEdit, QVBoxLayout
 
 from Managers.builder import SetupBuilder
 from Managers.display_manager import DisplayManager
@@ -21,6 +21,8 @@ class MainController:
 
         self._set_all_methods()                                                              # set all methods
 
+        self.is_initialized     = False
+
         # =============== Root Widget =============== #
         self.root = QMainWindow()
         self.root.setWindowTitle("Config Tool")
@@ -36,6 +38,9 @@ class MainController:
                 Var.AUTHORITY = self.views["navigator"].authority_combo.currentData()
                 self.views["navigator"].authority_combo.setDisabled(True)
                 self.display_manager.show("settings")
+            return
+
+        if not self.is_initialized:
             return
 
         # Check if the project initialized
@@ -117,6 +122,7 @@ class MainController:
 
         self._reset_models()
         self.show_view("settings")
+        self.is_initialized = True
         QMessageBox.information(self.views["main"],"פרויקט חדש","הופעל פרויקט חדש")
 
     def close_project(self):
@@ -138,7 +144,7 @@ class MainController:
         self.path_manager.path_project          = None
         # self.views["schedule"].is_copy_sunday       = True
         self.views["navigator"].authority_combo.setDisabled(False)
-
+        self.is_initialized = False
         QMessageBox.information(self.views["main"],"פרויקט חדש","הפרויקט נסגר")
         pass
 
@@ -230,6 +236,7 @@ class MainController:
         # self.controllers["parameters_ta"].init_model(self.path_manager.path_parameters_ta_src, len(self.models["image"].all_images))
 
         # self.path_manager.load_project_number_and_name()
+        self.is_initialized = True
         return True
 
     def _set_all_methods(self):
@@ -245,3 +252,141 @@ class MainController:
         self.views["navigator"].show_view_method            = self.show_view
         self.views["navigator"].start_new_project_method    = self.start_new_project
         self.views["navigator"].close_project_method        = self.close_project
+        self.views["navigator"].print_all_method            = self.print_all
+
+    # ============================== Debug ============================== #
+    def print_all(self):
+        """
+        This method prints all the data for the window.
+        :return: None
+        """
+        if not self.is_initialized:
+            return
+
+        out = ["\n============================== App =============================="]
+        out.append(f"Var.AUTHORITY: {Var.AUTHORITY.value}")
+
+        out.append("\n============================== Moves ==============================")
+        if self.models["move"].is_empty():
+            out.append(f"Moves model is empty!!!!!")
+        else:
+            for move in self.models["move"].all_moves:
+                out.append(
+                    f"name: {move.name:<5}, move_type: {move.type:<25}, is_main: {move.is_main:<8}, min_green: {move.min_green:<3}")
+
+        out.append("\n============================== Settings ==============================")
+        if self.models["settings"].is_empty():
+            out.append(f"Settings model is empty!!!!!")
+        else:
+            junction_num = self.models["settings"].junction_num
+            junction_name = self.models["settings"].junction_name
+            version = self.models["settings"].version
+            first_ext = self.models["settings"].first_ext
+
+            out.append(f"junction_num: {junction_num:<5}\n")
+            out.append(f"junction_name: {junction_name:<25}\n")
+            out.append(f"version: {version:<8}\n")
+            out.append(f"first_ext: {first_ext:<3}\n")
+
+            for h in self.models["settings"].history:
+                date, author = h
+                out.append(f"date: {date:<5}, author: {author:<25}")
+
+        out.append("\n============================== Matrix ==============================")
+        if self.models["matrix"].is_empty():
+            out.append(f"Matrix model is empty!!!!!")
+        else:
+            for cell in self.models["matrix"].all_cells:
+                out.append(f"out: {cell.move_out:<5}, in: {cell.move_in:<5}, wait: {cell.wait_time:<5}")
+
+        out.append("\n============================== SK ==============================")
+        if self.models["sk"].is_empty():
+            out.append(f"SK model is empty!!!!!")
+        else:
+            for sk_card in self.models["sk"].sk_list:
+                out.append(f"----------------------------- sk:{sk_card.card_number} -----------------------------")
+                for channel in sk_card.all_channels:
+                    out.append(
+                        f"name: {channel.name:<5}, color: {channel.color:<10}, channel: {channel.channel:<5}, is_comment: {channel.is_comment}")
+                out.append("")
+
+        out.append("\n============================== Detector ==============================")
+        if self.models["detector"].is_empty():
+            out.append(f"Detector model is empty!!!!!")
+        else:
+            for detector in self.models["detector"].all_detectors:
+                out.append(
+                    f"var_name: {detector.var_name:<5}, class_name: {detector.class_name:<10}, datector_name: {detector.datector_name:<5}, move_name: {detector.move_name:<10}, ext_unit: {detector.ext_unit:<10}")
+
+        out.append("\n============================== Schedule ==============================")
+        if self.models["schedule"].is_empty():
+            out.append(f"Schedule model is empty!!!!!")
+        else:
+            for schedule_table in self.models["schedule"].all_schedule_tables:
+                out.append(f"----- table: {schedule_table.table_num} -----")
+                for cell in schedule_table.cell_list:
+                    out.append(f"hour: {cell.hour:<5}, minute: {cell.minute:<5}, program_num: {cell.prog_num:<5}")
+
+        out.append("\n============================== Image ==============================")
+        if self.models["image"].is_empty():
+            out.append(f"Image model is empty!!!!!")
+        else:
+            for image in self.models["image"].all_images:
+                if image.image_name == 'A':
+                    out.append(
+                        f"name: {image.image_name:<5}, number: {image.image_num:<5}, skeleton: {image.skeleton:<5}, is_police: {image.is_police:<5}")
+                else:
+                    out.append(
+                        f"name: {image.image_name:<5}, number: {image.image_num:<5}, skeleton: {image.skeleton:<5}, sp: {image.sp:<5}, is_police: {image.is_police:<5}")
+                move_str = ", ".join(image.move_names_list)
+                out.append(f"moves: {move_str}\n")
+
+        out.append("\n============================== Phue ==============================")
+        if self.models["phue"].is_empty():
+            out.append(f"Phue model is empty!!!!!")
+        else:
+            for phue in self.models["phue"].all_phue:
+                out.append(f"{phue.image_out:<4} → {phue.image_in:<4}, length: {phue.length:<3}")
+                for tran in phue.transitions:
+                    out.append(f"move: {tran.move_name:<4}, state: {tran.state:<5}, duration: {tran.duration:<5}")
+                out.append("")
+
+        out.append("\n============================== Parameters ==============================")
+        if self.models["parameters_ta"].is_empty():
+            out.append(f"Parameters TA model is empty!!!!!")
+        else:
+            for parameter in self.models["parameters_ta"].parameters:
+                out.append(f"Program number: {parameter.program_number:<4}")
+                min_str = ""
+                for min_param in parameter.min_list:
+                    min_str += f"{min_param:<4}"
+                out.append(f"Min: {min_str}")
+                max_str = ""
+                for max_param in parameter.max_list:
+                    max_str += f"{max_param:<4}"
+                out.append(f"Max: {max_str}")
+                type_str = ""
+                for type_param in parameter.type_list:
+                    type_str += f"{type_param:<4}"
+                out.append(f"Type: {type_str}")
+
+                out.append(f"str: {parameter.str:<4}")
+                out.append(f"cycle: {parameter.cycle:<4}")
+                out.append("")
+
+        text_to_show = "\n".join(out)
+
+        # create window for the data
+        dialog = QDialog(self.root)
+        dialog.setWindowTitle("Print All Output")
+        dialog.resize(800, 600)
+
+        text_edit = QTextEdit()
+        text_edit.setReadOnly(True)
+        text_edit.setText(text_to_show)
+
+        layout = QVBoxLayout()
+        layout.addWidget(text_edit)
+
+        dialog.setLayout(layout)
+        dialog.exec()
