@@ -29,8 +29,10 @@ public class InitTk1 extends InitTk {
 		// - blinkers:				0    	 
 		// - for traffic sg:			if the sg has green blink, subtract 3 seconds from the minimum green time
 
-		//Sg-definition:      partial- | Sg-     |  Sg-                |  min.  | min.| Main 
-		//                    node     | name    |  type               |  green | red | Sg
+		//Sg-definition:      partial- | Sg-   | Sg-                          |  min.  | min.| Main
+		//                    node     | name  | type                         |  green | red | Sg
+	    // write moves here
+
 		tk.k1     =  new Move(     tk  , "_1"    ,  MoveType.Traffic   ,      6 ,   0 , true );	
 		tk.k10    =  new Move(     tk  , "_10"	 ,  MoveType.Traffic   ,      6 ,   0 , true );
 		tk.k3     =  new Move(     tk  , "_3"    ,  MoveType.Traffic   ,      6 ,   0 , true );
@@ -62,6 +64,12 @@ public class InitTk1 extends InitTk {
 		//    if in "start": add 3 seconds to it's "opposing conflict time"  
 		tk.zwz = new ZwzMatrix();
 		//               ending | starting | end->start| start->end
+
+        // write matrix here
+
+
+
+
         tk.zwz.setzeZwz( tk.k1    , tk.k5     ,  5  ,    6    );
         tk.zwz.setzeZwz( tk.k1    , tk.k6     ,  7  ,    7    );
         tk.zwz.setzeZwz( tk.k1    , tk.pb     ,  8  ,    3    );

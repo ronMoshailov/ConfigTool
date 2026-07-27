@@ -72,7 +72,7 @@ class MainController:
         """
         try:
             self.controllers["move"].rename_move(old_name, new_name)  # must be first
-            # self.controllers["matrix"].rename_move(old_name, new_name)
+            self.controllers["matrix"].rename_move(old_name, new_name)
             # self.controllers["sk"].rename_move(old_name, new_name)
             # self.controllers["detector"].rename_move(old_name, new_name)
             # self.controllers["image"].rename_move(old_name, new_name)
@@ -89,7 +89,7 @@ class MainController:
         # self.detector_model.remove_move(move_name)
         # self.controllers["image"].remove_move(move_name)
         # self.controllers["phue"].remove_move(move_name)
-        # self.controllers["matrix"].remove_move(move_name)
+        self.controllers["matrix"].remove_move(move_name)
         # self.controllers["sk"].remove_move(move_name)
         # self.controllers["detector"].remove_move(move_name)
 
@@ -165,7 +165,7 @@ class MainController:
 
         self.controllers["settings"].write_settings_to_project(self.path_manager.path_init_dst)
         self.controllers["move"].write_moves_to_project(self.path_manager.path_tk1_dst, self.path_manager.path_init_tk1_dst)
-        # self.controllers["matrix"].write_matrix_to_file(self.path_manager.path_init_tk1_dst)
+        self.controllers["matrix"].write_matrix_to_file(self.path_manager.path_init_tk1_dst)
         # self.controllers["sk"].write_to_file(self.path_manager.path_init_dst)
         # self.controllers["schedule"].write_to_file(self.path_manager.path_init_tk1_dst)
         # self.controllers["image"].write_to_file(self.path_manager.path_tk1_dst, self.path_manager.path_init_tk1_dst, self.path_manager.path_phase_folder_dst)

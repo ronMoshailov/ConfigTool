@@ -27,6 +27,10 @@ public class InitTk1 extends InitTk {
 
 		//Sg-definition:     | partial- | Sg-     |  Sg-                         | min.  | min.| Main  | 200   |
 		//                   | node     | name    |  type                        | green | red | Sg    | Check |
+        // write moves here
+
+
+
 		tk.k1     =  new Move(      tk  , "_1"    ,  MoveType.Traffic_Flashing   ,    15 ,   0 , true  , false );
 		tk.k2     =  new Move(      tk  , "_2"    ,  MoveType.Traffic_Flashing   ,    15 ,   0 , true  , false );
 		tk.k3     =  new Move(      tk  , "_3"    ,  MoveType.Traffic_Flashing   ,     6 ,   0 , false , false );
@@ -44,6 +48,10 @@ public class InitTk1 extends InitTk {
 	public void initialisiereZwz()
 	{
 		//                node |    sg1 |      sg2 | sg1->sg2 | sg2->sg1
+        // write matrix here
+
+
+
         setMatrixConflict( tk  , tk.k1  ,   tk.k3  ,        5 ,       5 );
         setMatrixConflict( tk  , tk.k1  ,   tk.k4  ,        5 ,       5 );
 

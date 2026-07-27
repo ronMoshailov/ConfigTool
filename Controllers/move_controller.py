@@ -163,13 +163,13 @@ class MoveController:
             code = WriteDataManager.get_moves_code_init_tk1_ta(path_init_tk1, self.model.all_moves)
             WriteDataManager.write_code(path_init_tk1, code)
 
-        # elif Var.AUTHORITY == Authority.JERUSALEM:
-        #     code = WriteDataManager.get_settings_code_init_jerusalem(path_tk1, self.model.to_dict())
-        #     WriteDataManager.write_code(path_tk1, code)
-        #
-        # elif Var.AUTHORITY == Authority.NETIVEI_ISRAEL_FALCON:
-        #     code = WriteDataManager.get_settings_code_init_maatz_falcon(path_tk1, self.model.to_dict())
-        #     WriteDataManager.write_code(path_tk1, code)
+        elif Var.AUTHORITY == Authority.JERUSALEM:
+            code = WriteDataManager.get_moves_code_init_tk1_jerusalem(path_init_tk1, self.model.all_moves)
+            WriteDataManager.write_code(path_init_tk1, code)
+
+        elif Var.AUTHORITY == Authority.NETIVEI_ISRAEL_FALCON:
+            code = WriteDataManager.get_moves_code_init_tk1_maatz_falcon(path_init_tk1, self.model.all_moves)
+            WriteDataManager.write_code(path_init_tk1, code)
 
 
 

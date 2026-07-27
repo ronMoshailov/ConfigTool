@@ -1,5 +1,7 @@
 from Managers.load_data_manager import LoadDataManager
 from Managers.write_data_manager import WriteDataManager
+from Utilities.enums import Authority
+from Utilities.variables import Var
 
 
 class MatrixController:
@@ -100,6 +102,16 @@ class MatrixController:
         """
         This method write the data from the model to the project
         """
-        code = WriteDataManager.create_matrix_init_tk1_code(path_init_tk1, self.model.all_cells)
-        WriteDataManager.write_code(path_init_tk1, code)
+        if Var.AUTHORITY == Authority.TEL_AVIV:
+            code = WriteDataManager.get_matrix_code_init_tk1_ta(path_init_tk1, self.model.all_cells)
+            WriteDataManager.write_code(path_init_tk1, code)
+
+        elif Var.AUTHORITY == Authority.JERUSALEM:
+            code = WriteDataManager.get_matrix_code_init_tk1_jerusalem(path_init_tk1, self.model.all_cells)
+            WriteDataManager.write_code(path_init_tk1, code)
+        #
+        elif Var.AUTHORITY == Authority.NETIVEI_ISRAEL_FALCON:
+            code = WriteDataManager.get_matrix_code_init_tk1_maatz_falcon(path_init_tk1, self.model.all_cells)
+            WriteDataManager.write_code(path_init_tk1, code)
+
 

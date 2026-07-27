@@ -1,5 +1,4 @@
 import Utilities
-from Utilities.enums import Authority
 
 from Utilities.variables import Var
 from docx import Document
@@ -141,27 +140,39 @@ class WriteDataManager:
                     # create the line of the traffic lights moves
                     for item in moves_dictionary["k"]:
                         cars_line += f"{item}, "
-                    cars_line = cars_line[:-2] + ";  // traffic\n"
+                    cars_line = cars_line[:-2] + ";\n"
 
                     # create the line of the pedestrian moves
                     for item in moves_dictionary["p"]:
                         pedestrians_line += f"{item}, "
-                    pedestrians_line = pedestrians_line[:-2] + "; // pedestrians\n"
+                    pedestrians_line = pedestrians_line[:-2] + ";\n"
 
                     # create the line of the Blinkers moves
                     for item in moves_dictionary["B"]:
                         blinkers_line += f"{item}, "
-                    blinkers_line = blinkers_line[:-2] + ";	// blinkers\n"
+                    blinkers_line = blinkers_line[:-2] + ";\n"
 
                     # append the lines of the moves to the code
-                    if not moves_dictionary["k"] == []:
+                    if not moves_dictionary["k"]:
+                        code.append("\t// Moves (signal groups)\n")
+                        code.append("\t// Traffic moves: vehicles, LRTs, BRTs, bicycles\n")
+                        code.append("//\tpublic Move k1, k2, k3, k4;\n")
+                    else:
                         code.append("\t// Moves (signal groups)\n")
                         code.append("\t// Traffic moves: vehicles, LRTs, BRTs, bicycles\n")
                         code.append(cars_line)
-                    if not moves_dictionary["p"] == []:
+
+                    if not moves_dictionary["p"]:
+                        code.append("\t// Pedestrians\n")
+                        code.append("//\tpublic Move pa, pb, pc, pd, pe, pf, pg, ph, pi;\n")
+                    else:
                         code.append("\t// Pedestrians\n")
                         code.append(pedestrians_line)
-                    if not moves_dictionary["B"] == []:
+
+                    if not moves_dictionary["B"]:
+                        code.append("\t// Blinkers (regular and conditional) (FFTs should not be defined in here)\n")
+                        code.append("//\tpublic Move Be, Bg, Bi;\n")
+                    else:
                         code.append("\t// Blinkers (regular and conditional) (FFTs should not be defined in here)\n")
                         code.append(blinkers_line)
                     continue
@@ -173,7 +184,7 @@ class WriteDataManager:
         return code
 
     @staticmethod
-    def get_moves_code_init_tk1_ta(path, all_moves):
+    def get_moves_code_init_tk1_ta(path, all_moves, is_maatz_falcon=False):
         all_moves_names = [m.name for m in all_moves]
         code = []
 
@@ -211,6 +222,10 @@ class WriteDataManager:
                             line += "true "
                         else:
                             line += "false"
+
+                        if is_maatz_falcon:
+                            line += " , false "
+
                         line += ");\n"
 
                         if move.name.startswith("k"):
@@ -229,11 +244,19 @@ class WriteDataManager:
                 code.append(line)
         return code
 
+    @staticmethod
+    def get_moves_code_init_tk1_jerusalem(path, all_moves):
+        return WriteDataManager.get_moves_code_init_tk1_ta(path, all_moves)
+
+    @staticmethod
+    def get_moves_code_init_tk1_maatz_falcon(path, all_moves):
+        return WriteDataManager.get_moves_code_init_tk1_ta(path, all_moves, is_maatz_falcon=True)
+
     # ============================================================================== #
     # ----------------------------------- Matrix ----------------------------------- #
     # ============================================================================== #
     @staticmethod
-    def create_matrix_init_tk1_code(path, all_cells):
+    def get_matrix_code_init_tk1_ta(path, all_cells, is_maatz_falcon=False):
         code = []
 
         with open(path, 'r', encoding='utf-8') as file:
@@ -249,7 +272,10 @@ class WriteDataManager:
                             continue
                         if prev_start != cell.move_out:
                             code.append("\n")
-                        line += "\t\ttk.zwz.setzeZwz( "
+                        if is_maatz_falcon:
+                            line += "\t\tsetMatrixConflict( tk  , "
+                        else:
+                            line += "\t\ttk.zwz.setzeZwz( "
                         line += f"tk.{cell.move_out}"
                         line += " " * (26 - len(line))  # add spaces
                         line += f", tk.{cell.move_in}"
@@ -287,6 +313,14 @@ class WriteDataManager:
                     continue
                 code.append(line)
         return code
+
+    @staticmethod
+    def get_matrix_code_init_tk1_jerusalem(path, all_cells):
+        return WriteDataManager.get_matrix_code_init_tk1_ta(path, all_cells)
+
+    @staticmethod
+    def get_matrix_code_init_tk1_maatz_falcon(path, all_cells):
+        return WriteDataManager.get_matrix_code_init_tk1_ta(path, all_cells, is_maatz_falcon=True)
 
     # ============================================================================== #
     # ------------------------------------- SK ------------------------------------- #
