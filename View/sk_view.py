@@ -82,7 +82,7 @@ class SkView(BaseView):
 
         # Title
         table = QTableWidget()
-        title = self.create_label(f"SK_{card_number}", object_name="title", center=True)
+        title = self.create_label(f"SK_{card_number}", object_name="title", to_center=True)
 
         # Table
         tbl = QTableWidget(24, 4, wrap)

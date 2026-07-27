@@ -86,13 +86,13 @@ class NavigatorView(BaseView):
             move_panel_btn,          #  2
             matrix_panel_btn,        #  3
             sk24_panel_btn,          #  4
-            # io24_panel_btn,          #  5
-            # io64_panel_btn,          #  6
-            # detector_panel_btn,      #  7
-            # schedule_panel_btn,      #  8
-            # image_panel_btn,         #  9
-            # inter_stage_panel_btn,   # 10
-            # parameters_panel_btn,    # 11
+            io24_panel_btn,          #  5
+            io64_panel_btn,          #  6
+            detector_panel_btn,      #  7
+            schedule_panel_btn,      #  8
+            image_panel_btn,         #  9
+            inter_stage_panel_btn,   # 10
+            parameters_panel_btn,    # 11
             display_all_btn,       # 12
         ]
 
@@ -101,15 +101,15 @@ class NavigatorView(BaseView):
         buttons[ 1].clicked.connect(lambda: self.show_view_method("settings"))
         buttons[ 2].clicked.connect(lambda: self.show_view_method("move"))
         buttons[ 3].clicked.connect(lambda: self.show_view_method("matrix"))
-        buttons[ 4].clicked.connect(lambda: self.show_view_method("sk"))
+        # buttons[ 4].clicked.connect(lambda: self.show_view_method("sk"))
         # buttons[ 5].clicked.connect(lambda: self.show_view_method("io24"))
         # buttons[ 6].clicked.connect(lambda: self.show_view_method("io64"))
-        # buttons[ 7].clicked.connect(lambda: self.show_view_method("detector"))
+        buttons[ 7].clicked.connect(lambda: self.show_view_method("detector"))
         # buttons[ 8].clicked.connect(lambda: self.show_view_method("schedule"))
         # buttons[ 9].clicked.connect(lambda: self.show_view_method("image"))
         # buttons[10].clicked.connect(lambda: self.show_view_method("phue"))
         # buttons[11].clicked.connect(lambda: self.show_view_method("parameters_ta"))
-        buttons[5].clicked.connect(lambda: self.print_all_method())
+        buttons[12].clicked.connect(lambda: self.print_all_method())
     #
     #     # =============== special methods =============== #
         Utilities.special.set_property("class", "navigator_button", buttons)

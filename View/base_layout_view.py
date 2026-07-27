@@ -54,7 +54,8 @@ class BaseLayoutView(QWidget):
         if not disable_wheel_event:
             combo.wheelEvent = lambda event: None # override the wheel mouse event (disable the wheel mouse)
 
-        combo.currentTextChanged.connect(callback)
+        if callback:
+            combo.currentTextChanged.connect(callback)
 
         return combo
 
