@@ -119,6 +119,60 @@ class WriteDataManager:
         return code
 
     @staticmethod
+    def get_moves_code_tk1_jerusalem(path, all_moves_names):
+        return WriteDataManager.get_moves_code_tk1_ta(path, all_moves_names)
+
+    @staticmethod
+    def get_moves_code_tk1_maatz_falcon(path, all_moves_names):
+        code = []
+
+        with open(path, 'r', encoding='utf-8') as file:
+            for line in file:
+                if "write moves here" in line:
+                    cars_line = "\tpublic Move "
+                    pedestrians_line = "\tpublic Move "
+                    blinkers_line = "\tpublic Move "
+                    moves_dictionary = {"k": [], "p": [], "B": []}
+
+                    # build the dictionary
+                    for name in all_moves_names:
+                        moves_dictionary[name[0]].append(name)
+
+                    # create the line of the traffic lights moves
+                    for item in moves_dictionary["k"]:
+                        cars_line += f"{item}, "
+                    cars_line = cars_line[:-2] + ";  // traffic\n"
+
+                    # create the line of the pedestrian moves
+                    for item in moves_dictionary["p"]:
+                        pedestrians_line += f"{item}, "
+                    pedestrians_line = pedestrians_line[:-2] + "; // pedestrians\n"
+
+                    # create the line of the Blinkers moves
+                    for item in moves_dictionary["B"]:
+                        blinkers_line += f"{item}, "
+                    blinkers_line = blinkers_line[:-2] + ";	// blinkers\n"
+
+                    # append the lines of the moves to the code
+                    if not moves_dictionary["k"] == []:
+                        code.append("\t// Moves (signal groups)\n")
+                        code.append("\t// Traffic moves: vehicles, LRTs, BRTs, bicycles\n")
+                        code.append(cars_line)
+                    if not moves_dictionary["p"] == []:
+                        code.append("\t// Pedestrians\n")
+                        code.append(pedestrians_line)
+                    if not moves_dictionary["B"] == []:
+                        code.append("\t// Blinkers (regular and conditional) (FFTs should not be defined in here)\n")
+                        code.append(blinkers_line)
+                    continue
+
+                # append line that are not related to moves
+                code.append(line)
+
+        # return the code
+        return code
+
+    @staticmethod
     def get_moves_code_init_tk1_ta(path, all_moves):
         all_moves_names = [m.name for m in all_moves]
         code = []

@@ -15,7 +15,10 @@ import hw.tk.HwTeilknoten;
 public class Tk1 extends Node {
     
     public int structure;
-    
+
+    // write moves here
+
+
 	// Moves (signal groups)
     // Traffic moves: vehicles, LRTs, BRTs, bicycles
 	public Move k1, k2, k3, k4;

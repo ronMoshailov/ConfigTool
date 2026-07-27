@@ -10,6 +10,10 @@ import special.Stage;
 
 public class Tk1 extends Node {
 
+    // write moves here
+
+
+
 	//signal groups
 	public Move k1, k10, k3, k4, k5, k6; // traffic
 	public Move pa, pb, pc, pd, pe, pf, pg, ph; // pedestrians

@@ -67,7 +67,7 @@ class SetupBuilder:
         This method build all the views and return them as a dictionary.
         """
         views = {"settings": SettingsView(),
-                 # "move": MoveView(),
+                 "move": MoveView(),
                  # "matrix": MatrixView(),
                  # "sk": SkView(),
                  # "io24": Io24View(),
@@ -89,7 +89,7 @@ class SetupBuilder:
         This method build all the controllers and return them as a dictionary.
         """
         return {"settings": SettingsController(views["settings"], models["settings"]),
-                # "move": MoveController(views["move"], models["move"]),
+                "move": MoveController(views["move"], models["move"]),
                 # "matrix": MatrixController(views["matrix"], models["matrix"]),
                 # "sk": SkController(views["sk"], models["sk"]),
                 # "io24": Io24Controller(views["io24"], models["io24"]),

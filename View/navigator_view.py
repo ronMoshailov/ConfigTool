@@ -83,7 +83,7 @@ class NavigatorView(BaseView):
         buttons = [
             set_paths_btn,           #  0
             settings_btn,            #  1
-            # move_panel_btn,          #  2
+            move_panel_btn,          #  2
             # matrix_panel_btn,        #  3
             # sk24_panel_btn,          #  4
             # io24_panel_btn,          #  5
@@ -99,7 +99,7 @@ class NavigatorView(BaseView):
     #     # =============== connect listener =============== #
         buttons[ 0].clicked.connect(lambda: self.show_view_method("init"))
         buttons[ 1].clicked.connect(lambda: self.show_view_method("settings"))
-        # buttons[ 2].clicked.connect(lambda: self.show_view_method("move"))
+        buttons[ 2].clicked.connect(lambda: self.show_view_method("move"))
         # buttons[ 3].clicked.connect(lambda: self.show_view_method("matrix"))
         # buttons[ 4].clicked.connect(lambda: self.show_view_method("sk"))
         # buttons[ 5].clicked.connect(lambda: self.show_view_method("io24"))
@@ -109,7 +109,7 @@ class NavigatorView(BaseView):
         # buttons[ 9].clicked.connect(lambda: self.show_view_method("image"))
         # buttons[10].clicked.connect(lambda: self.show_view_method("phue"))
         # buttons[11].clicked.connect(lambda: self.show_view_method("parameters_ta"))
-        buttons[2].clicked.connect(lambda: self.print_all_method())
+        buttons[3].clicked.connect(lambda: self.print_all_method())
     #
     #     # =============== special methods =============== #
         Utilities.special.set_property("class", "navigator_button", buttons)
