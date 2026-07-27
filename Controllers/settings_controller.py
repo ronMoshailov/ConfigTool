@@ -99,7 +99,7 @@ class SettingsController:
         This method write the data from the model to the project
         """
         if Var.AUTHORITY == Authority.TEL_AVIV:
-            code = WriteDataManager.get_settings_code_init_ta(path, self.model.to_dict())
+            code = WriteDataManager.get_moves_code_tk1_ta(path, self.model.to_dict())
             WriteDataManager.write_code(path, code)
 
         elif Var.AUTHORITY == Authority.JERUSALEM:

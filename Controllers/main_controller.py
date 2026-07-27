@@ -160,9 +160,6 @@ class MainController:
         if not self.path_manager.create_project(self.root):
             return
 
-        # if maatz falcon
-
-
         # self.write_phase_imports()
         # WriteDataManager.write_phase_imports(self.path_manager.path_init_tk1_dst, self.controllers["image"].get_all_images())
 

@@ -20,7 +20,7 @@ class WriteDataManager:
                 if "write settings here" in line:
                     code.append(f"\tpublic static String anlagenName = \"{model_dict['junction_num']}\";\n")
                     code.append(f"\tpublic static String tk1Name     = \"{model_dict['junction_name']}\";\n")
-                    code.append(f"\tpublic static String version     = \" {model_dict['version']}\";\n")
+                    code.append(f"\tpublic static String version     = \"{model_dict['version']}\";\n")
                     code.append("\tpublic static String[] versions = {\n")
                     for date, author in model_dict['history']:
                         code.append(f"\t\t\"{date} - {author}\",\n")
@@ -41,10 +41,9 @@ class WriteDataManager:
 
                     code.append(f"\tpublic static String anlagenName = \"{model_dict['junction_num']}\";\n")
                     code.append(f"\tpublic static String tk1Name     = \"{model_dict['junction_name']}\";\n")
-                    code.append(f"\tpublic static String version     = \" {model_dict['version']}\";\n")
+                    code.append(f"\tpublic static String version     = \"{model_dict['version']}\";\n")
                     code.append(f"\tpublic static String date        = \"{date}\";\n")
                     code.append(f"\tpublic static String editor      = \"{author}\";\n")
-                    code.append("\n};\n")
                     continue
                 code.append(line)
         return code
@@ -60,8 +59,8 @@ class WriteDataManager:
 
                     code.append(f"\tpublic static String anlagenName = \"{model_dict['junction_num']}\";\n")
                     code.append(f"\tpublic static String tk1Name     = \"{model_dict['junction_name']}\";\n")
-                    code.append(f"\tpublic static String version     = \" {model_dict['version']}\";\n")
-                    code.append(f"\tpublic static String revision    = \" 28/01/2025\";\n")
+                    code.append(f"\tpublic static String version     = \"{model_dict['version']}\";\n")
+                    code.append(f"\tpublic static String revision    = \"28/01/2025\";\n")
                     code.append(f"\tpublic static String date        = \"{date}\";\n")
                     code.append(f"\tpublic static String editor      = \"{author}\";\n")
                     code.append("\n};\n")
@@ -74,7 +73,7 @@ class WriteDataManager:
     # ------------------------------------ Moves ----------------------------------- #
     # ============================================================================== #
     @staticmethod
-    def create_moves_tk1_code(path, all_moves_names):
+    def get_moves_code_tk1_ta(path, all_moves_names):
         code = []
 
         with open(path, 'r', encoding='utf-8') as file:
@@ -120,7 +119,7 @@ class WriteDataManager:
         return code
 
     @staticmethod
-    def create_moves_init_tk1_code(path, all_moves):
+    def get_moves_code_init_tk1_ta(path, all_moves):
         all_moves_names = [m.name for m in all_moves]
         code = []
 

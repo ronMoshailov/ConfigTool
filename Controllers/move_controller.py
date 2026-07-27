@@ -1,9 +1,11 @@
 import re
 
+from Utilities.enums import Authority
 from Utilities.exceptions import DuplicateMoveError, InvalidMoveName, InvalidValue
 
 from Managers.load_data_manager import LoadDataManager
 from Managers.write_data_manager import WriteDataManager
+from Utilities.variables import Var
 
 
 class MoveController:
@@ -144,11 +146,31 @@ class MoveController:
     # ============================== Write To File ============================== #
     def write_moves_to_project(self, path_tk1, path_init_tk1):
         # update tk1.java file
-        code = WriteDataManager.create_moves_tk1_code(path_tk1, self.model.get_all_moves_names())
-        WriteDataManager.write_code(path_tk1, code)
+        if Var.AUTHORITY == Authority.TEL_AVIV:
+            code = WriteDataManager.get_moves_code_tk1_ta(path_tk1, self.model.get_all_moves_names())
+            WriteDataManager.write_code(path_tk1, code)
+
+        # elif Var.AUTHORITY == Authority.JERUSALEM:
+        #     code = WriteDataManager.get_settings_code_init_jerusalem(path_tk1, self.model.to_dict())
+        #     WriteDataManager.write_code(path_tk1, code)
+        #
+        # elif Var.AUTHORITY == Authority.NETIVEI_ISRAEL_FALCON:
+        #     code = WriteDataManager.get_settings_code_init_maatz_falcon(path_tk1, self.model.to_dict())
+        #     WriteDataManager.write_code(path_tk1, code)
 
         # update init_tk1.java file
-        code = WriteDataManager.create_moves_init_tk1_code(path_init_tk1, self.model.all_moves)
-        WriteDataManager.write_code(path_init_tk1, code)
+        if Var.AUTHORITY == Authority.TEL_AVIV:
+            code = WriteDataManager.get_moves_code_init_tk1_ta(path_init_tk1, self.model.all_moves)
+            WriteDataManager.write_code(path_init_tk1, code)
+
+        # elif Var.AUTHORITY == Authority.JERUSALEM:
+        #     code = WriteDataManager.get_settings_code_init_jerusalem(path_tk1, self.model.to_dict())
+        #     WriteDataManager.write_code(path_tk1, code)
+        #
+        # elif Var.AUTHORITY == Authority.NETIVEI_ISRAEL_FALCON:
+        #     code = WriteDataManager.get_settings_code_init_maatz_falcon(path_tk1, self.model.to_dict())
+        #     WriteDataManager.write_code(path_tk1, code)
+
+
 
 

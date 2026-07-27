@@ -48,12 +48,15 @@ class PathManager:
         # set source project path
         if Var.AUTHORITY == Authority.TEL_AVIV:
             source_folder = Path(os.path.join(Var.PROJECT_DIR, "Templates", "Tel Aviv"))
+            default_package_name = "ta00"
 
         elif Var.AUTHORITY == Authority.JERUSALEM:
             source_folder = Path(os.path.join(Var.PROJECT_DIR, "Templates", "Jerusalem"))
+            default_package_name = "j0000"
 
         elif Var.AUTHORITY == Authority.NETIVEI_ISRAEL_FALCON:
             source_folder = Path(os.path.join(Var.PROJECT_DIR, "Templates", "Maatz - Falcon"))
+            default_package_name = "m0000"
 
         # set target project path
         target_dir = Path(target_dir)
@@ -102,7 +105,7 @@ class PathManager:
         self.path_phase_folder_dst.mkdir(parents=True, exist_ok=True)
 
         # rename
-        old_path = dst / "Code" / "src" / "t00"
+        old_path = dst / "Code" / "src" / default_package_name
         new_path = dst / "Code" / "src" / f"{Var.PROJECT_NUMBER}"
         old_path.rename(new_path)
 
