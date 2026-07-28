@@ -82,7 +82,7 @@ class DetectorView(BaseView):
             self.tbl.setCellWidget(idx, 3, line_edit)
 
             # Add "move name" (col 4)
-            callback = lambda _, c=combo, var=var_name: self.update_move_name_method(c.currentText(), var)
+            callback = lambda text, var=var_name: self.update_move_name_method(text, var)
             combo = self.create_combo(self.all_moves_names, callback, add_dash=True, disable_wheel_event=True)
             # combo.currentIndexChanged.connect()
             self.tbl.setCellWidget(idx, 4, combo)
