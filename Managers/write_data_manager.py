@@ -481,8 +481,7 @@ class WriteDataManager:
         return code
 
     @staticmethod
-    def get_detectors_code_tk1_ta(path, all_d_detectors, all_e_detectors, all_de_detectors, all_tp_detectors,
-                                  all_q_detectors):
+    def get_detectors_code_tk1_ta(path, all_d_detectors, all_e_detectors, all_de_detectors, all_tp_detectors, all_q_detectors):
         code = []
 
         with open(path, 'r', encoding='utf-8') as file:
@@ -503,6 +502,88 @@ class WriteDataManager:
                         line = "\t"
                         line += "public EDetector "
                         for detector in all_e_detectors:
+                            line += f"{detector.var_name}, "
+                        line = line[:-2]
+                        line += ";\n"
+                        code.append(line)
+
+                    # DE_DETECTOR
+                    if len(all_de_detectors) > 0:
+                        line = "\t"
+                        line += "public DEDetector "
+                        for detector in all_de_detectors:
+                            line += f"{detector.var_name}, "
+                        line = line[:-2]
+                        line += ";\n"
+                        code.append(line)
+
+                    # TPDETECTOR
+                    if len(all_tp_detectors) > 0:
+                        line = "\t"
+                        line += "public TPDetector "
+                        for detector in all_tp_detectors:
+                            line += f"{detector.var_name}, "
+                        line = line[:-2]
+                        line += ";\n"
+                        code.append(line)
+
+                    # QDETECTOR
+                    if len(all_q_detectors) > 0:
+                        line = "\t"
+                        line += "public QDetector "
+                        for detector in all_q_detectors:
+                            line += f"{detector.var_name}, "
+                        line = line[:-2]
+                        line += ";\n"
+                        code.append(line)
+                    continue
+                code.append(line)
+        return code
+
+    @staticmethod
+    def get_detectors_code_tk1_jerusalem(path, all_d_detectors, all_e_detectors, all_de_detectors, all_tp_detectors, all_q_detectors):
+        return WriteDataManager.get_detectors_code_tk1_ta(path, all_d_detectors, all_e_detectors, all_de_detectors, all_tp_detectors, all_q_detectors)
+
+    @staticmethod
+    def get_detectors_code_tk1_maatz_falcon(path, all_d_detectors, all_e_detectors, all_de_detectors, all_tp_detectors, all_q_detectors):
+        code = []
+
+        with open(path, 'r', encoding='utf-8') as file:
+            for line in file:
+                if "write detectors here" in line:
+                    # DDETECTOR
+                    if len(all_d_detectors) > 0:
+                        line = "\t"
+                        line += "public DDetector "
+                        for detector in all_d_detectors:
+                            line += f"{detector.var_name}, "
+                        line = line[:-2]
+                        line += ";\n"
+                        code.append(line)
+                    else:
+                        line = "\t// Moves (signal groups)"
+                        line += "\t// Traffic moves: vehicles, LRTs, BRTs, bicycles"
+                        line += "\tpublic DDetector "
+                        for detector in all_d_detectors:
+                            line += f"{detector.var_name}, "
+                        line = line[:-2]
+                        line += ";\n"
+                        code.append(line)
+
+                    # EDETECTOR
+                    if len(all_e_detectors) > 0:
+                        line = "\t"
+                        line += "public EDetector "
+                        for detector in all_e_detectors:
+                            line += f"{detector.var_name}, "
+                        line = line[:-2]
+                        line += ";\n"
+                        code.append(line)
+                    else:
+                        line = "\t// Moves (signal groups)"
+                        line += "\t// Traffic moves: vehicles, LRTs, BRTs, bicycles"
+                        line += "\tpublic Move "
+                        for detector in all_d_detectors:
                             line += f"{detector.var_name}, "
                         line = line[:-2]
                         line += ";\n"
