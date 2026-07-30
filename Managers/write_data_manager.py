@@ -259,9 +259,15 @@ class WriteDataManager:
     def get_matrix_code_init_tk1_ta(path, all_cells, is_maatz_falcon=False):
         code = []
 
+
+
         with open(path, 'r', encoding='utf-8') as file:
             for line in file:
                 if "write matrix here" in line:
+                    if all_cells == []:
+                        code.append(f"//\t\tThe length of all_cells is {len(all_cells)}")
+                        continue
+
                     tuple_list = []
                     line = ""
                     all_cells = all_cells
@@ -415,7 +421,7 @@ class WriteDataManager:
     # ---------------------------------- Detectors --------------------------------- #
     # ============================================================================== #
     @staticmethod
-    def create_detectors_init_tk1_code(path, all_detectors):
+    def get_detectors_code_init_tk1_ta(path, all_detectors):
         code = []
         with open(path, 'r', encoding='utf-8') as file:
             for line in file:
@@ -437,7 +443,7 @@ class WriteDataManager:
         return code
 
     @staticmethod
-    def create_detectors_tk1_code(path, all_d_detectors, all_e_detectors, all_de_detectors, all_tp_detectors,
+    def get_detectors_code_tk1_ta(path, all_d_detectors, all_e_detectors, all_de_detectors, all_tp_detectors,
                                   all_q_detectors):
         code = []
 

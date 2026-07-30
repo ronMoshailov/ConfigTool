@@ -1,6 +1,8 @@
+from Utilities.enums import Authority
 from Utilities.exceptions import DuplicateMoveError
 from Managers.load_data_manager import LoadDataManager
 from Managers.write_data_manager import WriteDataManager
+from Utilities.variables import Var
 
 
 class DetectorController:
@@ -114,13 +116,27 @@ class DetectorController:
 
     # ============================== Write To File ============================== #
     def write_to_file(self, path_init_tk1, path_tk1):
-        code = WriteDataManager.create_detectors_init_tk1_code(path_init_tk1, self.model.all_detectors)
-        WriteDataManager.write_code(path_init_tk1, code)
+        """
+        This method write the data from the model to the project
+        """
+        all_ddetectors  = self.model.get_all_d_detectors()
+        all_edetectors  = self.model.get_all_d_detectors()
+        all_dedetectors = self.model.get_all_d_detectors()
+        all_tpdetectors = self.model.get_all_d_detectors()
+        all_qdetectors  = self.model.get_all_d_detectors()
 
-        code = WriteDataManager.create_detectors_tk1_code(path_tk1,
-                                                          self.model.get_all_d_detectors(),
-                                                          self.model.get_all_e_detectors(),
-                                                          self.model.get_all_de_detectors(),
-                                                          self.model.get_all_tp_detectors(),
-                                                          self.model.get_all_q_detectors())
-        WriteDataManager.write_code(path_tk1, code)
+        if Var.AUTHORITY == Authority.TEL_AVIV:
+            code = WriteDataManager.get_detectors_code_init_tk1_ta(path_init_tk1, self.model.all_detectors)
+            WriteDataManager.write_code(path_init_tk1, code)
+            code = WriteDataManager.get_detectors_code_tk1_ta(path_tk1, all_ddetectors, all_edetectors, all_dedetectors, all_tpdetectors, all_qdetectors)
+            WriteDataManager.write_code(path_tk1, code)
+
+        # elif Var.AUTHORITY == Authority.JERUSALEM:
+        #     code = WriteDataManager.get_detectors_code_init_tk1_ta(path_init_tk1, self.model.all_detectors)
+        #     WriteDataManager.write_code(path_init_tk1, code)
+        # #
+        # elif Var.AUTHORITY == Authority.NETIVEI_ISRAEL_FALCON:
+        #     code = WriteDataManager.get_detectors_code_init_tk1_ta(path_init_tk1, self.model.all_detectors)
+        #     WriteDataManager.write_code(path_init_tk1, code)
+
+
