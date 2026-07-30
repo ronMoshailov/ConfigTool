@@ -421,7 +421,7 @@ class WriteDataManager:
     # ---------------------------------- Detectors --------------------------------- #
     # ============================================================================== #
     @staticmethod
-    def get_detectors_code_init_tk1_ta(path, all_detectors):
+    def get_detectors_code_init_tk1_ta(path, all_detectors, is_jerusalem=False):
         code = []
         with open(path, 'r', encoding='utf-8') as file:
             for line in file:
@@ -436,7 +436,45 @@ class WriteDataManager:
                         line += " " * (38 - len(line))  # add spaces
                         line += f", tk.{detector.move_name}"  # add code
                         line += " " * (46 - len(line))  # add spaces
-                        line += ", true    , true        , true );\n"  # add code
+                        if is_jerusalem:
+                            line += ", false   , true        , true );\n"  # add code
+                        else:
+                            line += ", true    , true        , true );\n"  # add code
+                        code.append(line)
+                    continue
+                code.append(line)
+        return code
+
+    @staticmethod
+    def get_detectors_code_init_tk1_jerusalem(path, all_detectors):
+        return WriteDataManager.get_detectors_code_init_tk1_ta(path, all_detectors, is_jerusalem=True)
+
+    @staticmethod
+    def get_detectors_code_init_tk1_maatz_falcon(path, all_detectors):
+        code = []
+        with open(path, 'r', encoding='utf-8') as file:
+            for line in file:
+                if "write detectors here" in line:
+                    for detector in all_detectors:
+                        idx = 1
+
+                        line = ""
+                        ############
+                        # tk.e_1   = new EDetector   ( "E1"   , tk.k1 , NetiveiIsraelParameters.PARAM_DM_EX_DET_01);
+                        ##########
+                        line += f"\t\ttk.{detector.var_name}"  # add code
+                        line += " " * (11 - len(line))  # add spaces
+                        line += f"= new {detector.class_name}"  # add code
+                        line += " " * (28 - len(line))  # add spaces
+                        line += f"( \"{detector.datector_name}\""  # add code
+                        line += " " * (38 - len(line))  # add spaces
+                        line += f", tk.{detector.move_name}"  # add code
+                        line += " " * (46 - len(line))  # add spaces
+                        if idx < 10:
+                            line += f", NetiveiIsraelParameters.PARAM_DM_EX_DET_0{idx});\n"  # add code
+                        else:
+                            line += f", NetiveiIsraelParameters.PARAM_DM_EX_DET_{idx});\n"  # add code
+                        idx += 1
                         code.append(line)
                     continue
                 code.append(line)

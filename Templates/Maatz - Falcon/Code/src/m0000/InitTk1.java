@@ -70,6 +70,8 @@ public class InitTk1 extends InitTk {
 	 */
 	public void initialisiereDet(){
 		//		                     Name   | Move  | Set from Parameters
+        // write detectors here
+
         tk.e_1   = new EDetector   ( "E1"   , tk.k1 , NetiveiIsraelParameters.PARAM_DM_EX_DET_01);
         tk.e_2   = new EDetector   ( "E2"   , tk.k2 , NetiveiIsraelParameters.PARAM_DM_EX_DET_02);
         tk.d_3   = new DDetector   ( "D3"   , tk.k3 , NetiveiIsraelParameters.PARAM_DM_EX_DET_03);

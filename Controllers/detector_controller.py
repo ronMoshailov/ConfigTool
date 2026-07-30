@@ -131,12 +131,16 @@ class DetectorController:
             code = WriteDataManager.get_detectors_code_tk1_ta(path_tk1, all_ddetectors, all_edetectors, all_dedetectors, all_tpdetectors, all_qdetectors)
             WriteDataManager.write_code(path_tk1, code)
 
-        # elif Var.AUTHORITY == Authority.JERUSALEM:
-        #     code = WriteDataManager.get_detectors_code_init_tk1_ta(path_init_tk1, self.model.all_detectors)
-        #     WriteDataManager.write_code(path_init_tk1, code)
-        # #
-        # elif Var.AUTHORITY == Authority.NETIVEI_ISRAEL_FALCON:
-        #     code = WriteDataManager.get_detectors_code_init_tk1_ta(path_init_tk1, self.model.all_detectors)
-        #     WriteDataManager.write_code(path_init_tk1, code)
+        elif Var.AUTHORITY == Authority.JERUSALEM:
+            code = WriteDataManager.get_detectors_code_init_tk1_jerusalem(path_init_tk1, self.model.all_detectors)
+            WriteDataManager.write_code(path_init_tk1, code)
+            # code = WriteDataManager.get_detectors_code_tk1_ta(path_tk1, all_ddetectors, all_edetectors, all_dedetectors, all_tpdetectors, all_qdetectors)
+            # WriteDataManager.write_code(path_tk1, code)
+        #
+        elif Var.AUTHORITY == Authority.NETIVEI_ISRAEL_FALCON:
+            code = WriteDataManager.get_detectors_code_init_tk1_maatz_falcon(path_init_tk1, self.model.all_detectors)
+            WriteDataManager.write_code(path_init_tk1, code)
+            # code = WriteDataManager.get_detectors_code_tk1_ta(path_tk1, all_ddetectors, all_edetectors, all_dedetectors, all_tpdetectors, all_qdetectors)
+            # WriteDataManager.write_code(path_tk1, code)
 
 
