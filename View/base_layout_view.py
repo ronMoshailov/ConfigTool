@@ -30,12 +30,16 @@ class BaseLayoutView(QWidget):
         return label
 
     @staticmethod
-    def create_combo(data, callback, add_dash = False, set_value = None, disable_wheel_event=False):
+    def create_combo(data, callback_index_changed=None, callback_text_changed=None, callback_activated=None, add_dash=False, set_value=None, disable_wheel_event=False):
         """
         This method creates a QComboBox object.
+        == Signals ==
+        callbackIndexChanged is a signal that send the chosen index each time new value has chosen.
+        callbackTextChanged is a signal that send the chosen value each time new value has chosen.
+        activated is a signal that send the index each time any value has chosen.
 
         :param data: List of items to insert into the combo box.
-        :param callback: Function to connect to the combo box change event.
+        :param callback_text_changed: Function to connect to the combo box change event.
         :param add_dash: Optional - Determines whether to add a default "-" item at the top.
         :param set_value: Optional - value to select as the current item.
         :param disable_wheel_event: Optional - Determines whether mouse wheel scrolling is disabled.
@@ -54,9 +58,14 @@ class BaseLayoutView(QWidget):
         if not disable_wheel_event:
             combo.wheelEvent = lambda event: None # override the wheel mouse event (disable the wheel mouse)
 
-        if callback:
-            combo.currentTextChanged.connect(callback)
+        if callback_index_changed:
+            combo.currentIndexChanged.connect(callback_text_changed)
 
+        if callback_text_changed:
+            combo.currentTextChanged.connect(callback_text_changed)
+
+        if callback_activated:
+            combo.activated.connect(callback_activated)
         return combo
 
     @staticmethod
