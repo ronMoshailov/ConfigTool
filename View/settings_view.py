@@ -73,7 +73,7 @@ class SettingsView(BaseView):
         self.history_list           = self.create_list(callback_double_click=self._remove_item_from_list)
 
         # Programmer
-        combo                       = self.create_combo(list(Constants.EMPLOYEES.keys()), self._on_change_programmer)
+        combo                       = self.create_combo(list(Constants.EMPLOYEES.keys()), callback_text_changed=self._on_change_programmer)
         self.programmer_textbox     = self.create_textbox()
         label                       = self.create_label("שם", to_center=True)
         programmer_layout           = self.create_h_layout([combo, self.programmer_textbox, label])

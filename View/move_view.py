@@ -63,7 +63,7 @@ class MoveView(BaseView):
 
             # type (col 2)
             all_types = [t.value for t in MoveType]
-            callback = lambda m=move.name: self.update_type_method(m, combo.currentText())
+            callback = lambda text, m=move.name: self.update_type_method(m, text)
             combo = self.create_combo(all_types, callback, disable_wheel_event=True)
             self.tbl.setCellWidget(idx, 2, combo)
 
