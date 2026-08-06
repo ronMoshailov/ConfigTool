@@ -1,77 +1,75 @@
-import subprocess
-from pathlib import Path
-import shutil
+import sys
 
-# ==========================
-# שנה כאן את הנתיב לקובץ ה-class
-# ==========================
-CLASS_FILE = r"C:\Users\ron.MENORAH-RND\Desktop\test\TeilKnoten.class"
+from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import QApplication, QListWidget, QListWidgetItem, QWidget, QVBoxLayout
 
-# ==========================
+app = QApplication([])
 
-SCRIPT_DIR = Path(__file__).resolve().parent
-CFR_JAR = SCRIPT_DIR / "cfr.jar"
+window = QWidget()
+layout = QVBoxLayout(window)
+
+list_widget = QListWidget()
+# list_widget.setMouseTracking(True)
+layout.addWidget(list_widget)
+
+# מאפשר itemEntered
+# list_widget.setMouseTracking(True)
+
+# יצירת פריטים
+for text in ["Apple", "Banana", "Cherry", "Orange"]:
+    item = QListWidgetItem(text)
+    # item.setFlags(item.flags() | Qt.ItemFlag.ItemIsEditable | Qt.ItemFlag.ItemIsUserCheckable)
+    item.setFlags(item.flags() | Qt.ItemFlag.ItemIsEditable)
+    # item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+    # item.setCheckState(Qt.CheckState.Unchecked)
+    list_widget.addItem(item)
+
+# -----------------------
+# Signals
+# -----------------------
+
+def on_item_changed(item):
+    print("itemChanged:", item.text())
+    # print("Checked =", item.checkState() == Qt.CheckState.Checked)
 
 
-def decompile_class(class_file):
-    class_path = Path(class_file).resolve()
-
-    if not class_path.exists():
-        raise FileNotFoundError(f"File not found:\n{class_path}")
-
-    if class_path.suffix.lower() != ".class":
-        raise ValueError("The file must be a .class file")
-
-    if not CFR_JAR.exists():
-        raise FileNotFoundError(
-            f"Cannot find cfr.jar\nExpected location:\n{CFR_JAR}"
-        )
-
-    if shutil.which("java") is None:
-        raise RuntimeError(
-            "Java is not installed or not in PATH."
-        )
-
-    output_dir = class_path.parent
-
-    cmd = [
-        "java",
-        "-jar",
-        str(CFR_JAR),
-        str(class_path),
-        "--outputdir",
-        str(output_dir)
-    ]
-
-    print("Running:")
-    print(" ".join(cmd))
-    print()
-
-    result = subprocess.run(
-        cmd,
-        capture_output=True,
-        text=True
+def on_current_item_changed(current, previous):
+    print(
+        "currentItemChanged:",
+        current.text() if current else None,
+        previous.text() if previous else None
     )
 
-    print("===== STDOUT =====")
-    print(result.stdout)
 
-    print("===== STDERR =====")
-    print(result.stderr)
-
-    if result.returncode != 0:
-        raise RuntimeError("CFR failed.")
-
-    print("\nDone!")
-
-    java_file = output_dir / (class_path.stem + ".java")
-
-    if java_file.exists():
-        print(f"Java file created:\n{java_file}")
-    else:
-        print("CFR finished, but the java file was not found.")
-        print("Check the output above.")
+def on_current_text_changed(text):
+    print("currentTextChanged:", text)
 
 
-if __name__ == "__main__":
-    decompile_class(CLASS_FILE)
+def on_current_row_changed(row):
+    print("currentRowChanged:", row)
+
+
+def on_selection_changed():
+    items = list_widget.selectedItems()
+    print(
+        "itemSelectionChanged:",
+        [item.text() for item in items]
+    )
+
+
+# -----------------------
+# Connections
+# -----------------------
+
+list_widget.itemChanged.connect(on_item_changed)
+
+# list_widget.currentItemChanged.connect(on_current_item_changed)
+# list_widget.currentTextChanged.connect(on_current_text_changed)
+# list_widget.currentRowChanged.connect(on_current_row_changed)
+
+# list_widget.itemSelectionChanged.connect(on_selection_changed)
+
+window.resize(300, 250)
+window.show()
+
+app.exec()
