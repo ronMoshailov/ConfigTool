@@ -19,7 +19,7 @@ layout.addWidget(list_widget)
 for text in ["Apple", "Banana", "Cherry", "Orange"]:
     item = QListWidgetItem(text)
     # item.setFlags(item.flags() | Qt.ItemFlag.ItemIsEditable | Qt.ItemFlag.ItemIsUserCheckable)
-    item.setFlags(item.flags() | Qt.ItemFlag.ItemIsEditable)
+    # item.setFlags(item.flags() | Qt.ItemFlag.ItemIsEditable)
     # item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
     # item.setCheckState(Qt.CheckState.Unchecked)
     list_widget.addItem(item)
@@ -27,19 +27,6 @@ for text in ["Apple", "Banana", "Cherry", "Orange"]:
 # -----------------------
 # Signals
 # -----------------------
-
-def on_item_changed(item):
-    print("itemChanged:", item.text())
-    # print("Checked =", item.checkState() == Qt.CheckState.Checked)
-
-
-def on_current_item_changed(current, previous):
-    print(
-        "currentItemChanged:",
-        current.text() if current else None,
-        previous.text() if previous else None
-    )
-
 
 def on_current_text_changed(text):
     print("currentTextChanged:", text)
@@ -61,10 +48,7 @@ def on_selection_changed():
 # Connections
 # -----------------------
 
-list_widget.itemChanged.connect(on_item_changed)
-
-# list_widget.currentItemChanged.connect(on_current_item_changed)
-# list_widget.currentTextChanged.connect(on_current_text_changed)
+list_widget.currentTextChanged.connect(on_current_text_changed)
 # list_widget.currentRowChanged.connect(on_current_row_changed)
 
 # list_widget.itemSelectionChanged.connect(on_selection_changed)

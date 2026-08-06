@@ -222,7 +222,7 @@ class BaseLayoutView(QWidget):
         return line_edit
 
     @staticmethod
-    def create_list(callback_item_clicked=None, callback_item_double_clicked=None, callback_item_pressed=None ,callback_item_activated=None, callback_item_entered=None    ,mouse_tracking=False):
+    def create_list(callback_item_clicked=None, callback_item_double_clicked=None, callback_item_pressed=None ,callback_item_activated=None, callback_item_entered=None, callback_item_changed=None    ,mouse_tracking=False):
         """
         This method creates a QListWidget object.
 
@@ -235,7 +235,7 @@ class BaseLayoutView(QWidget):
         callbackItemPressed send the clicked item when it is pressed.
         callbackItemActivated send the double-clicked item or the user pressed 'Enter'.
         callbackItemEntered send the item that the cursor hover above.
-
+        callbackItemChanged send the item that changed his value (Qt.ItemFlag.ItemIsEditable must be active).
 
 
         :param callback_item_clicked:
@@ -265,6 +265,14 @@ class BaseLayoutView(QWidget):
                 print_warning("The 'mouse_tracking' flag is needed for 'itemEntered'.")
                 lst.setMouseTracking(True)
             lst.itemEntered.connect(callback_item_entered)
+
+        if callback_item_changed is not None:
+            lst.itemChanged.connect(callback_item_changed)
+
+        # if callback_current_item_changed is not None:
+        #     lst.currentItemChanged.connect(callback_current_item_changed)
+
+        # list_widget.itemChanged.connect(on_item_changed)
 
         return lst
 
