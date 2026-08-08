@@ -1,6 +1,6 @@
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QWidget, QLabel, QComboBox, QPushButton, QLineEdit, QCheckBox, QListWidget, QHBoxLayout, \
-    QLayout, QVBoxLayout
+    QLayout, QVBoxLayout, QListWidgetItem
 
 
 class BaseLayoutView(QWidget):
@@ -222,12 +222,19 @@ class BaseLayoutView(QWidget):
         return line_edit
 
     @staticmethod
-    def create_list(callback_item_clicked=None, callback_item_double_clicked=None, callback_item_pressed=None ,callback_item_activated=None, callback_item_entered=None, callback_item_changed=None    ,mouse_tracking=False):
+    def create_list(data:list=None,   # data
+                    # callbacks
+                    callback_item_clicked=None, callback_item_double_clicked=None, callback_item_pressed=None,
+                    callback_item_activated=None, callback_item_entered=None, callback_item_changed=None,
+                    callback_current_row_changed=None, callback_item_selection_changed=None, callback_current_text_changed=None,
+                    # flag
+                    mouse_tracking=False, editable=False, checkable=False):
         """
         This method creates a QListWidget object.
 
         == More Information ==
         * value=item.text()
+        * callback_current_row_changed fire when items is added, fire with index 0.
 
         == Send Values ==
         callbackItemClicked send the clicked item (the item send when the click released).
@@ -236,26 +243,38 @@ class BaseLayoutView(QWidget):
         callbackItemActivated send the double-clicked item or the user pressed 'Enter'.
         callbackItemEntered send the item that the cursor hover above.
         callbackItemChanged send the item that changed his value (Qt.ItemFlag.ItemIsEditable must be active).
-
+        callbackCurrentRowChanged send the index of the selected row.
+        callbackCurrentTextChanged send the value of the selected item.
 
         :param callback_item_clicked:
         :param callback_item_double_clicked:
         :param callback_item_pressed:
+        :param callback_item_activated:
+        :param callback_item_selection_changed: Optional - Function to connect to press event.
         :return:
         """
         lst = QListWidget()
 
+        for text in data:
+            item = QListWidgetItem(text)
+            if editable:
+                item.setFlags(item.flags() | Qt.ItemFlag.ItemIsEditable)
+            if checkable:
+                # item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable) # not needed
+                item.setCheckState(Qt.CheckState.Unchecked)
+
         # Set flags
         lst.setMouseTracking(mouse_tracking)
+
+        # Set callbacks
+        if callback_item_pressed is not None:
+            lst.itemPressed.connect(callback_item_pressed)
 
         if callback_item_clicked is not None:
             lst.itemClicked.connect(callback_item_clicked)
 
         if callback_item_double_clicked is not None:
             lst.itemDoubleClicked.connect(callback_item_double_clicked)
-
-        if callback_item_pressed is not None:
-            lst.itemPressed.connect(callback_item_pressed)
 
         if callback_item_activated is not None:
             lst.itemActivated.connect(callback_item_activated)
@@ -267,7 +286,19 @@ class BaseLayoutView(QWidget):
             lst.itemEntered.connect(callback_item_entered)
 
         if callback_item_changed is not None:
+            if not editable:
+                print_warning("The 'editable' flag is needed for 'itemChanged'.")
+
             lst.itemChanged.connect(callback_item_changed)
+
+        if callback_current_row_changed is not None:
+            lst.currentRowChanged.connect(callback_current_row_changed)  # כאשר השורה הנוכחית השתנתה
+
+        if callback_item_selection_changed is not None:
+            lst.itemSelectionChanged.connect(callback_current_row_changed)  # כאשר הבחירה השתנתה
+
+        if callback_current_text_changed is not None:
+            lst.currentTextChanged.connect(callback_current_text_changed)  # כאשר הטקסט של הפריט הנוכחי השתנה
 
         # if callback_current_item_changed is not None:
         #     lst.currentItemChanged.connect(callback_current_item_changed)
