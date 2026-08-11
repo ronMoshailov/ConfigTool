@@ -90,9 +90,10 @@ class MainController:
         # self.detector_model.remove_move(move_name)
         # self.controllers["image"].remove_move(move_name)
         # self.controllers["phue"].remove_move(move_name)
-        self.controllers["matrix"].remove_move(move_name)
+        # self.controllers["matrix"].remove_move(move_name)
         # self.controllers["sk"].remove_move(move_name)
         # self.controllers["detector"].remove_move(move_name)
+        pass
 
     # ============================== Logic ============================== #
     def start_new_project(self):
@@ -112,13 +113,13 @@ class MainController:
         # self.views["schedule"].is_copy_sunday       = True
         self.views["navigator"].authority_combo.setDisabled(True)
         if self.views["navigator"].authority_combo.currentData() == Authority.TEL_AVIV:
-            Var.PROJECT_NUMBER = "ta00"
+            Var.PROJECT_NUMBER = "ta000"
             Var.AUTHORITY = Authority.TEL_AVIV
         elif self.views["navigator"].authority_combo.currentData() == Authority.JERUSALEM:
             Var.PROJECT_NUMBER = "j0000"
             Var.AUTHORITY = Authority.JERUSALEM
         elif self.views["navigator"].authority_combo.currentData() == Authority.NETIVEI_ISRAEL_FALCON:
-            Var.PROJECT_NUMBER = "m000"
+            Var.PROJECT_NUMBER = "m0000"
             Var.AUTHORITY = Authority.NETIVEI_ISRAEL_FALCON
 
         self._reset_models()
@@ -264,14 +265,14 @@ class MainController:
         out = ["\n============================== App =============================="]
         out.append(f"Var.AUTHORITY: {Var.AUTHORITY.value}")
 
-        out.append("\n============================== Moves ==============================")
-        if self.models["move"].is_empty():
-            out.append(f"Moves model is empty!!!!!")
-        else:
-            for move in self.models["move"].all_moves:
-                out.append(
-                    f"name: {move.name:<5}, move_type: {move.type:<25}, is_main: {move.is_main:<8}, min_green: {move.min_green:<3}")
-
+        # out.append("\n============================== Moves ==============================")
+        # if self.models["move"].is_empty():
+        #     out.append(f"Moves model is empty!!!!!")
+        # else:
+        #     for move in self.models["move"].all_moves:
+        #         out.append(
+        #             f"name: {move.name:<5}, move_type: {move.type:<25}, is_main: {move.is_main:<8}, min_green: {move.min_green:<3}")
+        #
         out.append("\n============================== Settings ==============================")
         if self.models["settings"].is_empty():
             out.append(f"Settings model is empty!!!!!")
@@ -290,87 +291,87 @@ class MainController:
                 date, author = h
                 out.append(f"date: {date:<5}, author: {author:<25}")
 
-        out.append("\n============================== Matrix ==============================")
-        if self.models["matrix"].is_empty():
-            out.append(f"Matrix model is empty!!!!!")
-        else:
-            for cell in self.models["matrix"].all_cells:
-                out.append(f"out: {cell.move_out:<5}, in: {cell.move_in:<5}, wait: {cell.wait_time:<5}")
-
-        out.append("\n============================== SK ==============================")
-        if self.models["sk"].is_empty():
-            out.append(f"SK model is empty!!!!!")
-        else:
-            for sk_card in self.models["sk"].sk_list:
-                out.append(f"----------------------------- sk:{sk_card.card_number} -----------------------------")
-                for channel in sk_card.all_channels:
-                    out.append(
-                        f"name: {channel.name:<5}, color: {channel.color:<10}, channel: {channel.channel:<5}, is_comment: {channel.is_comment}")
-                out.append("")
-
-        out.append("\n============================== Detector ==============================")
-        if self.models["detector"].is_empty():
-            out.append(f"Detector model is empty!!!!!")
-        else:
-            for detector in self.models["detector"].all_detectors:
-                out.append(
-                    f"var_name: {detector.var_name:<5}, class_name: {detector.class_name:<10}, datector_name: {detector.datector_name:<5}, move_name: {detector.move_name:<10}, ext_unit: {detector.ext_unit:<10}")
-
-        out.append("\n============================== Schedule ==============================")
-        if self.models["schedule"].is_empty():
-            out.append(f"Schedule model is empty!!!!!")
-        else:
-            for schedule_table in self.models["schedule"].all_schedule_tables:
-                out.append(f"----- table: {schedule_table.table_num} -----")
-                for cell in schedule_table.cell_list:
-                    out.append(f"hour: {cell.hour:<5}, minute: {cell.minute:<5}, program_num: {cell.prog_num:<5}")
-
-        out.append("\n============================== Image ==============================")
-        if self.models["image"].is_empty():
-            out.append(f"Image model is empty!!!!!")
-        else:
-            for image in self.models["image"].all_images:
-                if image.image_name == 'A':
-                    out.append(
-                        f"name: {image.image_name:<5}, number: {image.image_num:<5}, skeleton: {image.skeleton:<5}, is_police: {image.is_police:<5}")
-                else:
-                    out.append(
-                        f"name: {image.image_name:<5}, number: {image.image_num:<5}, skeleton: {image.skeleton:<5}, sp: {image.sp:<5}, is_police: {image.is_police:<5}")
-                move_str = ", ".join(image.move_names_list)
-                out.append(f"moves: {move_str}\n")
-
-        out.append("\n============================== Phue ==============================")
-        if self.models["phue"].is_empty():
-            out.append(f"Phue model is empty!!!!!")
-        else:
-            for phue in self.models["phue"].all_phue:
-                out.append(f"{phue.image_out:<4} → {phue.image_in:<4}, length: {phue.length:<3}")
-                for tran in phue.transitions:
-                    out.append(f"move: {tran.move_name:<4}, state: {tran.state:<5}, duration: {tran.duration:<5}")
-                out.append("")
-
-        out.append("\n============================== Parameters ==============================")
-        if self.models["parameters_ta"].is_empty():
-            out.append(f"Parameters TA model is empty!!!!!")
-        else:
-            for parameter in self.models["parameters_ta"].parameters:
-                out.append(f"Program number: {parameter.program_number:<4}")
-                min_str = ""
-                for min_param in parameter.min_list:
-                    min_str += f"{min_param:<4}"
-                out.append(f"Min: {min_str}")
-                max_str = ""
-                for max_param in parameter.max_list:
-                    max_str += f"{max_param:<4}"
-                out.append(f"Max: {max_str}")
-                type_str = ""
-                for type_param in parameter.type_list:
-                    type_str += f"{type_param:<4}"
-                out.append(f"Type: {type_str}")
-
-                out.append(f"str: {parameter.str:<4}")
-                out.append(f"cycle: {parameter.cycle:<4}")
-                out.append("")
+        # out.append("\n============================== Matrix ==============================")
+        # if self.models["matrix"].is_empty():
+        #     out.append(f"Matrix model is empty!!!!!")
+        # else:
+        #     for cell in self.models["matrix"].all_cells:
+        #         out.append(f"out: {cell.move_out:<5}, in: {cell.move_in:<5}, wait: {cell.wait_time:<5}")
+        #
+        # out.append("\n============================== SK ==============================")
+        # if self.models["sk"].is_empty():
+        #     out.append(f"SK model is empty!!!!!")
+        # else:
+        #     for sk_card in self.models["sk"].sk_list:
+        #         out.append(f"----------------------------- sk:{sk_card.card_number} -----------------------------")
+        #         for channel in sk_card.all_channels:
+        #             out.append(
+        #                 f"name: {channel.name:<5}, color: {channel.color:<10}, channel: {channel.channel:<5}, is_comment: {channel.is_comment}")
+        #         out.append("")
+        #
+        # out.append("\n============================== Detector ==============================")
+        # if self.models["detector"].is_empty():
+        #     out.append(f"Detector model is empty!!!!!")
+        # else:
+        #     for detector in self.models["detector"].all_detectors:
+        #         out.append(
+        #             f"var_name: {detector.var_name:<5}, class_name: {detector.class_name:<10}, datector_name: {detector.datector_name:<5}, move_name: {detector.move_name:<10}, ext_unit: {detector.ext_unit:<10}")
+        #
+        # out.append("\n============================== Schedule ==============================")
+        # if self.models["schedule"].is_empty():
+        #     out.append(f"Schedule model is empty!!!!!")
+        # else:
+        #     for schedule_table in self.models["schedule"].all_schedule_tables:
+        #         out.append(f"----- table: {schedule_table.table_num} -----")
+        #         for cell in schedule_table.cell_list:
+        #             out.append(f"hour: {cell.hour:<5}, minute: {cell.minute:<5}, program_num: {cell.prog_num:<5}")
+        #
+        # out.append("\n============================== Image ==============================")
+        # if self.models["image"].is_empty():
+        #     out.append(f"Image model is empty!!!!!")
+        # else:
+        #     for image in self.models["image"].all_images:
+        #         if image.image_name == 'A':
+        #             out.append(
+        #                 f"name: {image.image_name:<5}, number: {image.image_num:<5}, skeleton: {image.skeleton:<5}, is_police: {image.is_police:<5}")
+        #         else:
+        #             out.append(
+        #                 f"name: {image.image_name:<5}, number: {image.image_num:<5}, skeleton: {image.skeleton:<5}, sp: {image.sp:<5}, is_police: {image.is_police:<5}")
+        #         move_str = ", ".join(image.move_names_list)
+        #         out.append(f"moves: {move_str}\n")
+        #
+        # out.append("\n============================== Phue ==============================")
+        # if self.models["phue"].is_empty():
+        #     out.append(f"Phue model is empty!!!!!")
+        # else:
+        #     for phue in self.models["phue"].all_phue:
+        #         out.append(f"{phue.image_out:<4} → {phue.image_in:<4}, length: {phue.length:<3}")
+        #         for tran in phue.transitions:
+        #             out.append(f"move: {tran.move_name:<4}, state: {tran.state:<5}, duration: {tran.duration:<5}")
+        #         out.append("")
+        #
+        # out.append("\n============================== Parameters ==============================")
+        # if self.models["parameters_ta"].is_empty():
+        #     out.append(f"Parameters TA model is empty!!!!!")
+        # else:
+        #     for parameter in self.models["parameters_ta"].parameters:
+        #         out.append(f"Program number: {parameter.program_number:<4}")
+        #         min_str = ""
+        #         for min_param in parameter.min_list:
+        #             min_str += f"{min_param:<4}"
+        #         out.append(f"Min: {min_str}")
+        #         max_str = ""
+        #         for max_param in parameter.max_list:
+        #             max_str += f"{max_param:<4}"
+        #         out.append(f"Max: {max_str}")
+        #         type_str = ""
+        #         for type_param in parameter.type_list:
+        #             type_str += f"{type_param:<4}"
+        #         out.append(f"Type: {type_str}")
+        #
+        #         out.append(f"str: {parameter.str:<4}")
+        #         out.append(f"cycle: {parameter.cycle:<4}")
+        #         out.append("")
 
         text_to_show = "\n".join(out)
 

@@ -99,7 +99,7 @@ class SettingsView(BaseView):
 
         # Junction Number
         label = self.create_label("מספר צומת", center=True)
-        self.junc_textbox = self.create_textbox(callback_editing_finished=self._on_change_junction_number)
+        self.junc_textbox = self.create_textbox(callback_text_edited=self._on_change_junction_number)
 
         layout = QHBoxLayout()
         layout.addWidget(self.junc_textbox)
@@ -109,7 +109,7 @@ class SettingsView(BaseView):
 
         # Junction Name
         label = self.create_label("שם צומת", center=True)
-        self.junction_name_textbox = self.create_textbox(callback_editing_finished=self._on_change_junction_name)
+        self.junction_name_textbox = self.create_textbox(callback_text_edited=self._on_change_junction_name)
 
         layout = QHBoxLayout()
         layout.addWidget(self.junction_name_textbox)
@@ -119,7 +119,7 @@ class SettingsView(BaseView):
 
         # Version
         label = self.create_label("גרסה", center=True)
-        self.version_textbox = self.create_textbox(callback_editing_finished=self._on_change_version)
+        self.version_textbox = self.create_textbox(callback_text_edited=self._on_change_version)
 
         layout = QHBoxLayout()
         layout.addWidget(self.version_textbox)
@@ -129,7 +129,7 @@ class SettingsView(BaseView):
 
         # First Cycle Extension
         label = self.create_label("הארכה ראשונית", center=True)
-        self.first_cycle_ext_textbox = self.create_textbox(callback_editing_finished=self._on_change_first_cycle_ext)
+        self.first_cycle_ext_textbox = self.create_textbox(callback_text_edited=self._on_change_first_cycle_ext)
 
         layout = QHBoxLayout()
         layout.addWidget(self.first_cycle_ext_textbox)
@@ -166,17 +166,20 @@ class SettingsView(BaseView):
         self.programmer_textbox.clear()
         self.date_textbox.clear()
 
-    def _on_change_junction_number(self):
-        self.update_junction_number_method(self.junc_textbox.text())
+    def _on_change_junction_number(self, text):
+        self.update_junction_number_method(text)
 
-    def _on_change_junction_name(self):
-        self.update_junction_name_method(self.junction_name_textbox.text())
+    # def _on_change_full_junction_number(self):
+    #     self.update_junction_number_method(self.junc_textbox.text())
 
-    def _on_change_version(self):
-        self.update_version_method(self.version_textbox.text())
+    def _on_change_junction_name(self, text):
+        self.update_junction_name_method(text)
 
-    def _on_change_first_cycle_ext(self):
-        self.update_first_cycle_ext_method(self.first_cycle_ext_textbox.text())
+    def _on_change_version(self, text):
+        self.update_version_method(text)
+
+    def _on_change_first_cycle_ext(self, text):
+        self.update_first_cycle_ext_method(text)
 
     def _on_change_programmer(self, text):
         if text == "-":
