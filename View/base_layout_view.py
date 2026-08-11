@@ -9,20 +9,20 @@ class BaseLayoutView(QWidget):
 
     # ========== Create Layout - Combo ========== #
     @staticmethod
-    def create_label(name, object_name = None, to_center=None):
+    def create_label(name, object_name = None, center=None):
         """
         This method creates a QLabel object.
 
         == Parameters ==
         :param name: The text to display inside the label.
-        :param object_name: Optional object name used for styling or identification.
-        :param to_center: Determines whether the label text should be center-aligned.
+        :param object_name: Optional - object name used for styling or identification.
+        :param center: Optional - Determines whether the label text should be center-aligned.
 
         :return: Configured QLabel instance.
         """
         label = QLabel(name)
 
-        if to_center is not None:
+        if center is not None:
             label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         if object_name is not None:
@@ -36,9 +36,9 @@ class BaseLayoutView(QWidget):
         This method creates a QComboBox object.
 
         == Send Values ==
-        callbackIndexChanged send the chosen index each time new value has chosen.
-        callbackTextChanged send the chosen value each time new value has chosen.
-        callbackActivated send the index each time any value has chosen.
+        callback_index_changed send the chosen index each time new value has chosen.
+        callback_text_changed send the chosen value each time new value has chosen.
+        callback_activated send the index each time any value has chosen.
 
         == Parameters ==
         :param data: List of items to insert into the combo box.
@@ -79,9 +79,9 @@ class BaseLayoutView(QWidget):
         This method creates a QCheckBox object.
 
         == Send Values ==
-        callbackClicked send the 'True' if the checkbox is checked or 'False' if the checkbox is unchecked (the signal send just if the user really clicked on the checkbox).
-        callbackToggled send the 'True' if the checkbox is checked or 'False' if the checkbox is unchecked (the signal send if the checkbox changed state because the user clicked or changed in the code).
-        callbackStateChanged send: 2 - if the checkbox is "checked" (Qt.CheckState.Checked.value), 1 - if the checkbox is "partially checked" (Qt.CheckState.PartiallyChecked.value), 2 - if the checkbox is "unchecked" (Qt.CheckState.Unchecked.value).
+        callback_clicked send the 'True' if the checkbox is checked or 'False' if the checkbox is unchecked (the signal send just if the user really clicked on the checkbox).
+        callback_toggled send the 'True' if the checkbox is checked or 'False' if the checkbox is unchecked (the signal send if the checkbox changed state because the user clicked or changed in the code).
+        callback_state_changed send: 2 - if the checkbox is "checked" (Qt.CheckState.Checked.value), 1 - if the checkbox is "partially checked" (Qt.CheckState.PartiallyChecked.value), 2 - if the checkbox is "unchecked" (Qt.CheckState.Unchecked.value).
 
         == Parameters ==
         :param name: Optional - Text displayed next to the checkBox.
@@ -110,19 +110,19 @@ class BaseLayoutView(QWidget):
             check_box.setObjectName(object_name)
 
     @staticmethod
-    def create_button(text, callback_pressed=None, callback_released=None, callback_clicked=None, callback_toggled=None, is_checkable=False, object_name=None, property_name=None):
+    def create_button(text, callback_pressed=None, callback_released=None, callback_clicked=None, callback_toggled=None, checkable=False, object_name=None, property_name=None):
         """
         This method creates a QPushButton object.
 
         == More Information ==
-        callbackPressed fire each time the button is pressed (If the user keeps the mouse button pressed, moves the cursor outside the button and then back inside without releasing it, the callback is fired again).
-        callbackReleased fire each time the button is released (If the user keeps the mouse button pressed without releasing it, each time the cursor move outside the button the callback is fired again).
-        callbackClicked will always send 'False' if the button is not checkable.
-        callbackToggled will fire a signal just if the button is checkable, otherwise it will not send anything.
+        callback_pressed fire each time the button is pressed (If the user keeps the mouse button pressed, moves the cursor outside the button and then back inside without releasing it, the callback is fired again).
+        callback_released fire each time the button is released (If the user keeps the mouse button pressed without releasing it, each time the cursor move outside the button the callback is fired again).
+        callback_clicked will always send 'False' if the button is not checkable.
+        callback_toggled will fire a signal just if the button is checkable, otherwise it will not send anything.
 
         == Send Values ==
-        callbackClicked send the 'True' if the checkbox is checked or 'False' if the checkbox unchecked ().
-        callbackToggled send the 'True' if after the click the button is pressed or 'False' if after the click the button is not pressed.
+        callback_clicked send the 'True' if the checkbox is checked or 'False' if the checkbox unchecked ().
+        callback_toggled send the 'True' if after the click the button is pressed or 'False' if after the click the button is not pressed.
 
         == Parameters ==
         :param text: The text displayed on the button.
@@ -130,7 +130,7 @@ class BaseLayoutView(QWidget):
         :param callback_released: Optional - Function to connect to release event.
         :param callback_clicked: Optional - Function to connect to click event.
         :param callback_toggled: Optional - Function to connect to press & release event.
-        :param is_checkable: Optional - make the button checkable.
+        :param checkable: Optional - make the button checkable.
         :param object_name: Optional - object name used for styling or identification.
         :param property_name: Optional - custom property name for styling or behavior.
 
@@ -156,7 +156,7 @@ class BaseLayoutView(QWidget):
         if property_name is not None:
             btn.setProperty("class", property_name)
 
-        btn.setCheckable(is_checkable)
+        btn.setCheckable(checkable)
         return btn
 
     @staticmethod
@@ -165,27 +165,28 @@ class BaseLayoutView(QWidget):
         This method creates a QLineEdit object.
 
         == More Information ==
-        callbackReturnPressed fire when the user presses on 'Enter'.
-        callbackEditingFinished fire when the QLineEdit lose focus.
-        callbackSelectionChanged fire when the user mark text and hold it (to get the text need to use 'QLineEdit.selectedText')
+        callback_return_pressed fire when the user presses on 'Enter'.
+        callback_editing_finished fire when the QLineEdit lose focus.
+        callback_selection_changed fire when the user mark text and hold it (to get the text need to use 'QLineEdit.selectedText')
 
         == Send Values ==
-        callbackTextChanged send the value each time the value changed by the user or by the code.
-        callbackTextEdited send the value each time the value changed just by the user.
-        callbackCursorPositionChanged send the previous location and the new location of the cursor in the text, the method fire the text cursor change because the user or by the code.
+        callback_text_changed send the value in the textbox.
+        callback_text_edited send the value in the textbox.
+        callback_cursor_position_changed send the (previous location, new location) of the cursor in the text, the method fire the text cursor change because the user or by the code.
 
         == Parameters ==
-        :param text:
-        :param callback_text_changed:
-        :param callback_text_edited:
-        :param callback_return_pressed:
-        :param callback_editing_finished:
-        :param callback_selection_changed:
-        :param callback_cursor_position_changed:
-        :param placeholder:
-        :param center:
-        :param width:
-        :return:
+        :param text: Optional - The writen text in the textbox.
+        :param callback_text_changed:  Optional - Function to connect for each time the value changed by the user or by the code.
+        :param callback_text_edited: Optional - Function to connect for each time the value changed just by the user.
+        :param callback_return_pressed: Optional - Function to connect to press 'Enter' event.
+        :param callback_editing_finished: Optional - Function to connect to press 'Enter' event or changing focus.
+        :param callback_selection_changed: Optional - Function to connect when the selecting text is changed.
+        :param callback_cursor_position_changed: Optional - Function to connect when the cursor position is changed.
+        :param placeholder: Optional - Value to set as 'placeholder'.
+        :param center: Optional - Flag that set the value in the center of the textbox
+        :param width: Optional - Value to set as 'width' of the textbox (Default=300).
+
+        :return: Configured QLineEdit instance.
         """
         line_edit = QLineEdit()
 
@@ -214,7 +215,7 @@ class BaseLayoutView(QWidget):
             line_edit.setPlaceholderText(placeholder)
 
         if center:
-            line_edit.Alignment = Qt.AlignmentFlag.AlignRight
+            line_edit.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         if width is not None:
             line_edit.setFixedWidth(300)
@@ -222,11 +223,12 @@ class BaseLayoutView(QWidget):
         return line_edit
 
     @staticmethod
-    def create_list(data:list=None,   # data
+    def create_list(data:list=None,
                     # callbacks
-                    callback_item_clicked=None, callback_item_double_clicked=None, callback_item_pressed=None,
-                    callback_item_activated=None, callback_item_entered=None, callback_item_changed=None,
-                    callback_current_row_changed=None, callback_item_selection_changed=None, callback_current_text_changed=None,
+                    callback_item_clicked=None       , callback_item_double_click=None    ,  callback_item_pressed=None,
+                    callback_item_activated=None     , callback_item_entered=None         ,  callback_current_item_changed=None,
+                    callback_current_row_changed=None, callback_current_text_changed=None ,  callback_item_changed = None,
+                    callback_item_selection_changed=None,
                     # flag
                     mouse_tracking=False, editable=False, checkable=False):
         """
@@ -234,47 +236,67 @@ class BaseLayoutView(QWidget):
 
         == More Information ==
         * value=item.text()
+        * callback_item_entered must allow list.setMouseTracking(True) with the flag 'mouse_tracking'.
+        * callback_current_item_changed fire when items is added, fire empty object and the fist item that was added.
         * callback_current_row_changed fire when items is added, fire with index 0.
+        * callback_current_text_changed fire when items is added, fire with the text of the first item.
+        * callback_item_changed must allow for each item 'item.setFlags(item.flags() | Qt.ItemFlag.ItemIsEditable)'.
+        * callback_item_selection_changed fire each time the user press on different item from before. recommend to use: list_widget.selectedItems().
 
         == Send Values ==
-        callbackItemClicked send the clicked item (the item send when the click released).
-        callbackDoubleClick send the double-clicked item.
-        callbackItemPressed send the clicked item when it is pressed.
-        callbackItemActivated send the double-clicked item or the user pressed 'Enter'.
-        callbackItemEntered send the item that the cursor hover above.
-        callbackItemChanged send the item that changed his value (Qt.ItemFlag.ItemIsEditable must be active).
-        callbackCurrentRowChanged send the index of the selected row.
-        callbackCurrentTextChanged send the value of the selected item.
+        callback_item_clicked send the clicked item (the item send just if the item was pressed and released).
+        callback_item_double_click send the double-clicked item.
+        callback_item_pressed send the pressed item.
+        callback_item_activated send the double-clicked item or the user pressed 'Enter' item.
+        callback_item_entered send the item that the cursor hover above.
+        callback_current_item_changed send the (current item, previous item) after a click.
+        callback_current_row_changed send the index of the selected row (item).
+        callback_current_text_changed send the value of the selected item.
+        callback_item_changed send the item that changed his value or changed his state (Checked <-> Unchecked).
 
-        :param callback_item_clicked:
-        :param callback_item_double_clicked:
-        :param callback_item_pressed:
-        :param callback_item_activated:
+        == Parameters ==
+        :param data: Optional - list of the strings to add to the list
+
+        :param callback_item_clicked: Optional - Function to connect to press & release event.
+        :param callback_item_double_click: Optional - Function to connect to double-click event.
+        :param callback_item_pressed: Optional - Function to connect to press event.
+        :param callback_item_activated: Optional - Function to connect to double-clicked event or press 'Enter' event.
+        :param callback_item_entered: Optional - Function to connect hover above item event.
+        :param callback_current_item_changed: Optional - Function to connect to press event.
+        :param callback_current_row_changed: Optional - Function to connect to press event.
+        :param callback_current_text_changed: Optional - Function to connect to press event.
+        :param callback_item_changed: Optional - Function to connect for event that item change his value.
         :param callback_item_selection_changed: Optional - Function to connect to press event.
-        :return:
+
+        :param mouse_tracking: Optional - flag to set mouse tracking.
+        :param editable: Optional - flag to set the items editable.
+        :param checkable: Optional - flag to set the items checkable.
+
+        :return: Configured QListWidget instance.
         """
         lst = QListWidget()
 
-        for text in data:
-            item = QListWidgetItem(text)
-            if editable:
-                item.setFlags(item.flags() | Qt.ItemFlag.ItemIsEditable)
-            if checkable:
-                # item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable) # not needed
-                item.setCheckState(Qt.CheckState.Unchecked)
+        if data is not None:
+            for text in data:
+                item = QListWidgetItem(text)
+                if editable:
+                    item.setFlags(item.flags() | Qt.ItemFlag.ItemIsEditable)
+                if checkable:
+                    # item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable) # not needed
+                    item.setCheckState(Qt.CheckState.Unchecked)
 
         # Set flags
         lst.setMouseTracking(mouse_tracking)
 
         # Set callbacks
-        if callback_item_pressed is not None:
-            lst.itemPressed.connect(callback_item_pressed)
-
         if callback_item_clicked is not None:
             lst.itemClicked.connect(callback_item_clicked)
 
-        if callback_item_double_clicked is not None:
-            lst.itemDoubleClicked.connect(callback_item_double_clicked)
+        if callback_item_double_click is not None:
+            lst.itemDoubleClicked.connect(callback_item_double_click)
+
+        if callback_item_pressed is not None:
+            lst.itemPressed.connect(callback_item_pressed)
 
         if callback_item_activated is not None:
             lst.itemActivated.connect(callback_item_activated)
@@ -282,33 +304,33 @@ class BaseLayoutView(QWidget):
         if callback_item_entered is not None:
             if not mouse_tracking:
                 print_warning("The 'mouse_tracking' flag is needed for 'itemEntered'.")
+                print_warning("Because your forgot to set this flag as 'True' I did this for you.")
                 lst.setMouseTracking(True)
             lst.itemEntered.connect(callback_item_entered)
 
-        if callback_item_changed is not None:
-            if not editable:
-                print_warning("The 'editable' flag is needed for 'itemChanged'.")
-
-            lst.itemChanged.connect(callback_item_changed)
+        if callback_current_item_changed is not None:
+            lst.currentItemChanged.connect(callback_current_item_changed)
 
         if callback_current_row_changed is not None:
-            lst.currentRowChanged.connect(callback_current_row_changed)  # כאשר השורה הנוכחית השתנתה
-
-        if callback_item_selection_changed is not None:
-            lst.itemSelectionChanged.connect(callback_current_row_changed)  # כאשר הבחירה השתנתה
+            lst.currentRowChanged.connect(callback_current_row_changed)
 
         if callback_current_text_changed is not None:
-            lst.currentTextChanged.connect(callback_current_text_changed)  # כאשר הטקסט של הפריט הנוכחי השתנה
+            lst.currentTextChanged.connect(callback_current_text_changed)
 
-        # if callback_current_item_changed is not None:
-        #     lst.currentItemChanged.connect(callback_current_item_changed)
+        if callback_item_changed is not None:
+            if not editable:
+                print_error("itemChanged method didn't applied because the flag 'editable' wasn't activated.")
+            if not checkable:
+                print_warning("The 'checkable' flag is not activated.")
+            lst.itemChanged.connect(callback_item_changed)
 
-        # list_widget.itemChanged.connect(on_item_changed)
+        if callback_item_selection_changed is not None:
+            lst.itemSelectionChanged.connect(callback_current_row_changed)
 
         return lst
 
     @staticmethod
-    def create_h_layout(data:list=None, is_centered:bool=False):
+    def create_h_layout(data:list=None, center:bool=False):
         layout = QHBoxLayout()
 
         if data is not None:
@@ -319,7 +341,7 @@ class BaseLayoutView(QWidget):
                 elif isinstance(item, QLayout):
                     layout.addLayout(item)
 
-        if is_centered:
+        if center:
             layout.setAlignment(Qt.AlignmentFlag.AlignRight)
 
         return layout
@@ -346,3 +368,6 @@ class BaseLayoutView(QWidget):
 
 def print_warning(text):
     print(f"\033[38;5;208m{text}\033[0m")
+
+def print_error(text):
+    print(f"\033[31m{text}\033[0m")

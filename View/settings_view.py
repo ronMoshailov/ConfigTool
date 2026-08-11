@@ -67,21 +67,21 @@ class SettingsView(BaseView):
         The left side manages the history.
         """
         # Title
-        title                       = self.create_label("היסטוריה", to_center=True)
+        title                       = self.create_label("היסטוריה", center=True)
 
         # List
-        self.history_list           = self.create_list(callback_double_click=self._remove_item_from_list)
+        self.history_list           = self.create_list(callback_item_double_click=self._remove_item_from_list)
 
         # Programmer
         combo                       = self.create_combo(list(Constants.EMPLOYEES.keys()), callback_text_changed=self._on_change_programmer)
         self.programmer_textbox     = self.create_textbox()
-        label                       = self.create_label("שם", to_center=True)
+        label                       = self.create_label("שם", center=True)
         programmer_layout           = self.create_h_layout([combo, self.programmer_textbox, label])
 
         # Date
         btn                         = self.create_button("רשום תאריך", self._on_write_date, property_name="settings_button")
         self.date_textbox           = self.create_textbox()
-        label                       = self.create_label("תאריך", to_center=True)
+        label                       = self.create_label("תאריך", center=True)
         date_layout                 = self.create_h_layout([btn, self.date_textbox, label])
 
         # "Add To List" Button
@@ -98,8 +98,8 @@ class SettingsView(BaseView):
         settings_layout     = QVBoxLayout()
 
         # Junction Number
-        label = self.create_label("מספר צומת", to_center=True)
-        self.junc_textbox = self.create_textbox(callback=self._on_change_junction_number)
+        label = self.create_label("מספר צומת", center=True)
+        self.junc_textbox = self.create_textbox(callback_editing_finished=self._on_change_junction_number)
 
         layout = QHBoxLayout()
         layout.addWidget(self.junc_textbox)
@@ -108,8 +108,8 @@ class SettingsView(BaseView):
         settings_layout.addLayout(layout)
 
         # Junction Name
-        label = self.create_label("שם צומת", to_center=True)
-        self.junction_name_textbox = self.create_textbox(callback=self._on_change_junction_name)
+        label = self.create_label("שם צומת", center=True)
+        self.junction_name_textbox = self.create_textbox(callback_editing_finished=self._on_change_junction_name)
 
         layout = QHBoxLayout()
         layout.addWidget(self.junction_name_textbox)
@@ -118,8 +118,8 @@ class SettingsView(BaseView):
         settings_layout.addLayout(layout)
 
         # Version
-        label = self.create_label("גרסה", to_center=True)
-        self.version_textbox = self.create_textbox(callback=self._on_change_version)
+        label = self.create_label("גרסה", center=True)
+        self.version_textbox = self.create_textbox(callback_editing_finished=self._on_change_version)
 
         layout = QHBoxLayout()
         layout.addWidget(self.version_textbox)
@@ -128,8 +128,8 @@ class SettingsView(BaseView):
         settings_layout.addLayout(layout)
 
         # First Cycle Extension
-        label = self.create_label("הארכה ראשונית", to_center=True)
-        self.first_cycle_ext_textbox = self.create_textbox(callback=self._on_change_first_cycle_ext)
+        label = self.create_label("הארכה ראשונית", center=True)
+        self.first_cycle_ext_textbox = self.create_textbox(callback_editing_finished=self._on_change_first_cycle_ext)
 
         layout = QHBoxLayout()
         layout.addWidget(self.first_cycle_ext_textbox)
@@ -146,7 +146,7 @@ class SettingsView(BaseView):
         root_layout = QVBoxLayout()
 
         # Title
-        title = self.create_label("Tel Aviv Version", object_name="Title", to_center=True)
+        title = self.create_label("Tel Aviv Version", object_name="Title", center=True)
 
         # ========== Content Layout ========== #
         content_layout      = QHBoxLayout()

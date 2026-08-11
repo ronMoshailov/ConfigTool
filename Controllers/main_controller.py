@@ -71,12 +71,13 @@ class MainController:
         :return: None
         """
         try:
-            self.controllers["move"].rename_move(old_name, new_name)  # must be first
-            self.controllers["matrix"].rename_move(old_name, new_name)
+            # self.controllers["move"].rename_move(old_name, new_name)  # must be first
+            # self.controllers["matrix"].rename_move(old_name, new_name)
             # self.controllers["sk"].rename_move(old_name, new_name)
             # self.controllers["detector"].rename_move(old_name, new_name)
             # self.controllers["image"].rename_move(old_name, new_name)
             # self.controllers["phue"].rename_move(old_name, new_name)
+            pass
         except (InvalidMoveName, DuplicateMoveError):
             return
 
@@ -164,13 +165,13 @@ class MainController:
         # WriteDataManager.write_phase_imports(self.path_manager.path_init_tk1_dst, self.controllers["image"].get_all_images())
 
         self.controllers["settings"].write_settings_to_project(self.path_manager.path_init_dst)
-        self.controllers["move"].write_moves_to_project(self.path_manager.path_tk1_dst, self.path_manager.path_init_tk1_dst)
-        self.controllers["matrix"].write_matrix_to_file(self.path_manager.path_init_tk1_dst)
+        # self.controllers["move"].write_moves_to_project(self.path_manager.path_tk1_dst, self.path_manager.path_init_tk1_dst)
+        # self.controllers["matrix"].write_matrix_to_file(self.path_manager.path_init_tk1_dst)
         # self.controllers["sk"].write_to_file(self.path_manager.path_init_dst)
         # self.controllers["schedule"].write_to_file(self.path_manager.path_init_tk1_dst)
         # self.controllers["image"].write_to_file(self.path_manager.path_tk1_dst, self.path_manager.path_init_tk1_dst, self.path_manager.path_phase_folder_dst)
         # self.controllers["phue"].write_to_file(self.path_manager.path_tk1_dst, self.path_manager.path_init_tk1_dst, self.path_manager.path_phue_folder_dst)
-        self.controllers["detector"].write_to_file(self.path_manager.path_init_tk1_dst, self.path_manager.path_tk1_dst)
+        # self.controllers["detector"].write_to_file(self.path_manager.path_init_tk1_dst, self.path_manager.path_tk1_dst)
 
         # WriteDataManager.write_json(self.path_manager.path_json_dst)
         #
@@ -221,7 +222,7 @@ class MainController:
         # Initialize Controllers
         # self.path_manager.set_files_path(self.models["phue"].phue_paths)
         self.controllers["settings"].init_model(self.path_manager.path_init_src)
-        self.controllers["move"].init_model(self.path_manager.path_init_tk1_src)
+        # self.controllers["move"].init_model(self.path_manager.path_init_tk1_src)
         # self.controllers["matrix"].init_model(self.path_manager.path_init_tk1_src)
         # self.controllers["sk"].init_model(self.path_manager.path_init_src)
         # self.controllers["io24"].init_model(self.path_manager.path_init_src)
@@ -243,8 +244,8 @@ class MainController:
         """
         SetupBuilder.connect_controllers_methods(self.controllers)
 
-        self.controllers["move"].view.rename_move_method    = self.rename_move
-        self.controllers["move"].global_remove_move         = self.global_remove_move
+        # self.controllers["move"].view.rename_move_method    = self.rename_move
+        # self.controllers["move"].global_remove_move         = self.global_remove_move
         self.views["navigator"].write_to_code_method        = self.write_to_code
         self.views["navigator"].show_view_method            = self.show_view
         self.views["navigator"].start_new_project_method    = self.start_new_project
