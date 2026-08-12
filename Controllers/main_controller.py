@@ -1,6 +1,6 @@
 from PyQt6.QtWidgets import QMessageBox, QMainWindow, QDialog, QTextEdit, QVBoxLayout
 
-from Managers.builder import SetupBuilder
+from Managers.build_manager import SetupBuilder
 from Managers.display_manager import DisplayManager
 from Managers.path_manager import PathManager
 from Utilities.enums import *
@@ -265,14 +265,14 @@ class MainController:
         out = ["\n============================== App =============================="]
         out.append(f"Var.AUTHORITY: {Var.AUTHORITY.value}")
 
-        # out.append("\n============================== Moves ==============================")
-        # if self.models["move"].is_empty():
-        #     out.append(f"Moves model is empty!!!!!")
-        # else:
-        #     for move in self.models["move"].all_moves:
-        #         out.append(
-        #             f"name: {move.name:<5}, move_type: {move.type:<25}, is_main: {move.is_main:<8}, min_green: {move.min_green:<3}")
-        #
+        out.append("\n============================== Moves ==============================")
+        if self.models["move"].is_empty():
+            out.append(f"Moves model is empty!!!!!")
+        else:
+            for move in self.models["move"].all_moves:
+                out.append(
+                    f"name: {move.name:<5}, move_type: {move.type:<25}, is_main: {move.is_main:<8}, min_green: {move.min_green:<3}")
+
         out.append("\n============================== Settings ==============================")
         if self.models["settings"].is_empty():
             out.append(f"Settings model is empty!!!!!")

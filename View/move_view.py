@@ -52,12 +52,12 @@ class MoveView(BaseView):
             self.tbl.insertRow(self.tbl.rowCount())
 
             # Remove Button (col 0)
-            callback = lambda _, m=move.name: self.on_remove_move_clicked(m)
-            remove_btn = self.create_button("X", callback, object_name="remove_button")
+            callback = lambda m=move.name: self.remove_move_method(m)
+            remove_btn = self.create_button("X",callback_clicked=callback, object_name="remove_button")
             self.tbl.setCellWidget(idx, 0, remove_btn)
 
             # move name (col 1)
-            line_edit = self.create_textbox(move.name)
+            line_edit = self.create_textbox(text=move.name)
             self.handle_rename(line_edit, move.name)
             self.tbl.setCellWidget(idx, 1, line_edit)
 
@@ -68,7 +68,8 @@ class MoveView(BaseView):
             self.tbl.setCellWidget(idx, 2, combo)
 
             # is main (col 3)
-            checkbox = self.create_check_box(is_checked=move.is_main)
+            callback = lambda state, m=move.name: self.update_main_method(m, state)
+            checkbox = self.create_check_box(is_checked=move.is_main, callback_clicked=callback)
             # self.handle_main_change(checkbox, move.name)
             container = QWidget()
             layout = QHBoxLayout(container)
@@ -78,8 +79,8 @@ class MoveView(BaseView):
             self.tbl.setCellWidget(idx, 3, container)
 
             # min green (col 4)
-            line_edit = self.create_textbox(str(move.min_green))
-            self.handle_min_green_update(line_edit, move.name)
+            callback = lambda value, m=move.name: self.update_min_green_method(m, value)
+            line_edit = self.create_textbox(text=str(move.min_green), callback_text_edited=callback)
             self.tbl.setCellWidget(idx, 4, line_edit)
 
         self.show()
@@ -108,22 +109,6 @@ class MoveView(BaseView):
 
         line_edit.editingFinished.connect(handler)
 
-    def handle_min_green_update(self, line_edit, move_name):
-        def handler():
-            try:
-                self.update_min_green_method(move_name, line_edit.text())
-            except InvalidValue as e:
-                self.show_error(str(e))
-                self.show_view(self.move_list)
-        line_edit.editingFinished.connect(handler)
-
-    def handle_main_change(self, checkbox, move_name):
-        def handler(state):
-            self.update_main_method(move_name, state)
-        checkbox.stateChanged.connect(handler)
-
     def on_add_move_clicked(self):
         self.add_move_method()
 
-    def on_remove_move_clicked(self, move_name):
-        self.remove_move_method(move_name)

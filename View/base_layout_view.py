@@ -109,6 +109,8 @@ class BaseLayoutView(QWidget):
         if object_name is not None:
             check_box.setObjectName(object_name)
 
+        return check_box
+
     @staticmethod
     def create_button(text, callback_pressed=None, callback_released=None, callback_clicked=None, callback_toggled=None, checkable=False, object_name=None, property_name=None):
         """
@@ -160,7 +162,7 @@ class BaseLayoutView(QWidget):
         return btn
 
     @staticmethod
-    def create_textbox(text=None, callback_text_changed=None, callback_text_edited=None, callback_return_pressed=None, callback_editing_finished=None, callback_selection_changed=None, callback_cursor_position_changed=None, placeholder=None, center=False, width=None):
+    def create_textbox(text=None, callback_text_changed=None, callback_text_edited=None, callback_return_pressed=None, callback_editing_finished=None, callback_selection_changed=None, callback_cursor_position_changed=None, placeholder=None, center=False, width=None, min_width=200):
         """
         This method creates a QLineEdit object.
 
@@ -184,7 +186,8 @@ class BaseLayoutView(QWidget):
         :param callback_cursor_position_changed: Optional - Function to connect when the cursor position is changed.
         :param placeholder: Optional - Value to set as 'placeholder'.
         :param center: Optional - Flag that set the value in the center of the textbox
-        :param width: Optional - Value to set as 'width' of the textbox (Default=300).
+        :param width: Optional - Value to set fixed width for the textbox.
+        :param min_width: Optional - Value to set the minimum width for the textbox (default=200).
 
         :return: Configured QLineEdit instance.
         """
@@ -218,7 +221,9 @@ class BaseLayoutView(QWidget):
             line_edit.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         if width is not None:
-            line_edit.setFixedWidth(300)
+            line_edit.setFixedWidth(width)
+
+        line_edit.setMinimumWidth(min_width)
 
         return line_edit
 

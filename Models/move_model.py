@@ -61,7 +61,8 @@ class MoveModel:
         """
         for move in self.all_moves:
             if move.name == move_name:
-                move.is_main = True if new_state == 2 else False
+                move.is_main = new_state
+                return
 
     def get_all_moves_names(self):
         """

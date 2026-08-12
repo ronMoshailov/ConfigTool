@@ -118,14 +118,15 @@ class MoveController:
         """
         self.model.set_main(move_name, new_state)
 
-    def update_min_green(self, move, time):
+    def update_min_green(self, move, value):
         """
         This method set the new min green time to the move
         """
-        if not time.isdigit():
-            raise InvalidValue("הערך יכול להכיל מספרים בלבד")
+        if not value.isdigit():
+            self.view.show_error(str("הערך יכול להכיל מספרים בלבד"))
+            self.view.show_view(self.model.all_moves)
         else:
-            self.model.set_min_green(move, int(time))
+            self.model.set_min_green(move, int(value))
 
     def remove_move(self, move_name):
         """
