@@ -1,7 +1,6 @@
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QTableWidget, QHeaderView
+from PyQt6.QtWidgets import QWidget, QHBoxLayout, QTableWidget, QHeaderView
 
-from Utilities.exceptions import InvalidValue
 from Utilities.style import move_panel_style
 
 from Utilities.enums import MoveType
@@ -28,12 +27,10 @@ class MoveView(BaseView):
         self.create_table()
 
         # Add Move Button
-        add_detector_btn = self.create_button("הוסף מופע", self.on_add_move_clicked, object_name="add_button")
+        add_detector_btn = self.create_button("הוסף מופע", lambda: self.add_move_method(), object_name="add_button")
 
         # Root Layout
-        root_layout = QVBoxLayout()
-        root_layout.addWidget(self.tbl)
-        root_layout.addWidget(add_detector_btn)
+        root_layout = self.create_v_layout([self.tbl, add_detector_btn])
 
         # Self
         self.setLayout(root_layout)
@@ -109,6 +106,4 @@ class MoveView(BaseView):
 
         line_edit.editingFinished.connect(handler)
 
-    def on_add_move_clicked(self):
-        self.add_move_method()
 
