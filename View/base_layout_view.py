@@ -1,6 +1,6 @@
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QWidget, QLabel, QComboBox, QPushButton, QLineEdit, QCheckBox, QListWidget, QHBoxLayout, \
-    QLayout, QVBoxLayout, QListWidgetItem
+    QLayout, QVBoxLayout, QListWidgetItem, QTableWidget
 
 
 class BaseLayoutView(QWidget):
@@ -333,6 +333,67 @@ class BaseLayoutView(QWidget):
             lst.itemSelectionChanged.connect(callback_current_row_changed)
 
         return lst
+
+    @staticmethod
+    def create_table(callback_cell_clicked=None, callback_cell_double_clicked=None, callback_cell_changed=None, callback_item_clicked=None, callback_item_changed=None, callback_item_selection_changed=None,
+                     even_row_color=False):
+        """
+        This method creates a QTableWidget object.
+
+        == More Information ==
+        * item = table.item(row, column)
+        * text = item.text()
+        * row = item.row()
+        * column = item.column()
+        * row = table.currentRow()
+        * column = table.currentColumn()
+        * callback_cell_changed fire just if the value has been changed.
+        * callback_item_changed fire just if the value has been changed.
+        * callback_item_selection_changed fire without argument so to know the selected item the callback need to use 'currentRow()' and 'currentColumn()'.
+
+        == Send Values ==
+        callback_cell_clicked send the (row, column) after a click.
+        callback_cell_double_clicked send the (row, column) after a click.
+        callback_cell_changed send the (row, column) after a change.
+        callback_item_clicked send the clicked item.
+        callback_item_changed send the clicked item.
+
+        == Parameters ==
+        :param callback_cell_clicked: Optional - Function to connect to click event on the table.
+        :param callback_cell_double_clicked: Optional - Function to connect to double-click event on the table.
+        :param callback_cell_changed : Optional - Function to connect to edit value event of an item.
+        :param callback_item_clicked : Optional - Function to connect to click event on an item.
+        :param callback_item_changed : Optional - Function to connect to edit value event of an item.
+        :param callback_item_selection_changed : Optional - Function to connect selection on different item.
+
+        :return: Configured QTableWidget instance.
+        """
+        table = QTableWidget()
+
+        if callback_cell_clicked is not None:
+            table.cellClicked.connect(callback_cell_clicked)
+
+        if callback_cell_double_clicked is not None:
+            table.cellDoubleClicked.connect(callback_cell_double_clicked)
+
+        if callback_cell_changed is not None:
+            table.cellChanged.connect(callback_cell_changed)
+
+        if callback_item_clicked is not None:
+            table.itemClicked.connect(callback_item_clicked)
+
+        if callback_item_changed is not None:
+            table.itemChanged.connect(callback_item_changed)
+
+        if callback_item_selection_changed is not None:
+            table.itemSelectionChanged.connect(callback_item_selection_changed)
+
+        # flags
+        if even_row_color:
+            table.setAlternatingRowColors(True)  # allows every even row to be colored in different color
+
+
+
 
     @staticmethod
     def create_h_layout(data:list=None, center:bool=False):

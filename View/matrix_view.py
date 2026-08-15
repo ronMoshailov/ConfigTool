@@ -75,8 +75,9 @@ class MatrixView(BaseView):
 
     # ============================== Create ============================== #
     def _create_table(self):
-        self.tbl = QTableWidget(self)
-        self.tbl.setAlternatingRowColors(True)                                              # allows every even row to be colored in different color
+        self.tbl = self.create_table(even_row_color=True)
+        # self.tbl = QTableWidget(self)
+        # self.tbl.setAlternatingRowColors(True)                                              # allows every even row to be colored in different color
         self.tbl.setFocusPolicy(Qt.FocusPolicy.NoFocus)                                     # disable the focus
         self.tbl.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)              # disable the choosing
         self.tbl.itemChanged.connect(self._on_cell_changed)                                 # fire a function in every change on the table (by the code and the user)
