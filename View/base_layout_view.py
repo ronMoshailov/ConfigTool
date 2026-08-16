@@ -336,7 +336,7 @@ class BaseLayoutView(QWidget):
 
     @staticmethod
     def create_table(callback_cell_clicked=None, callback_cell_double_clicked=None, callback_cell_changed=None, callback_item_clicked=None, callback_item_changed=None, callback_item_selection_changed=None,
-                     even_row_color=False):
+                     even_row_color=False, vertical_header=True, horizontal_header:list=None):
         """
         This method creates a QTableWidget object.
 
@@ -361,13 +361,20 @@ class BaseLayoutView(QWidget):
         == Parameters ==
         :param callback_cell_clicked: Optional - Function to connect to click event on the table.
         :param callback_cell_double_clicked: Optional - Function to connect to double-click event on the table.
-        :param callback_cell_changed : Optional - Function to connect to edit value event of an item.
-        :param callback_item_clicked : Optional - Function to connect to click event on an item.
-        :param callback_item_changed : Optional - Function to connect to edit value event of an item.
-        :param callback_item_selection_changed : Optional - Function to connect selection on different item.
+        :param callback_cell_changed: Optional - Function to connect to edit value event of an item.
+        :param callback_item_clicked: Optional - Function to connect to click event on an item.
+        :param callback_item_changed: Optional - Function to connect to edit value event of an item.
+        :param callback_item_selection_changed: Optional - Function to connect selection on different item.
+
+        :param horizontal_header: Optional - List of strings for the horizontal header of the table.
+
+        :param even_row_color: Optional - Flag the set each even row in different color
+        :param vertical_header: Optional - Flag the set each vertical header in different color
 
         :return: Configured QTableWidget instance.
         """
+        if horizontal_header is None:
+            horizontal_header = []
         table = QTableWidget()
 
         if callback_cell_clicked is not None:
@@ -389,11 +396,12 @@ class BaseLayoutView(QWidget):
             table.itemSelectionChanged.connect(callback_item_selection_changed)
 
         # flags
-        if even_row_color:
-            table.setAlternatingRowColors(True)  # allows every even row to be colored in different color
+        table.setAlternatingRowColors(even_row_color)  # allows every even row to be colored in different color (default=false)
 
+        table.verticalHeader().setVisible(vertical_header) # allow remove the vertical header (default = true)
 
-
+        if horizontal_header:
+            table.setHorizontalHeaderLabels(horizontal_header)
 
     @staticmethod
     def create_h_layout(data:list=None, center:bool=False):

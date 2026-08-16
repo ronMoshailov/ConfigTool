@@ -24,7 +24,7 @@ class MoveView(BaseView):
         self.move_list  = None
 
         # Table
-        self.create_table()
+        self.create_table2()
 
         # Add Move Button
         add_detector_btn = self.create_button("הוסף מופע", lambda: self.add_move_method(), object_name="add_button")
@@ -49,13 +49,13 @@ class MoveView(BaseView):
             self.tbl.insertRow(self.tbl.rowCount())
 
             # Remove Button (col 0)
-            callback = lambda m=move.name: self.remove_move_method(m)
+            callback = lambda _, m=move.name: self.remove_move_method(m)
             remove_btn = self.create_button("X",callback_clicked=callback, object_name="remove_button")
             self.tbl.setCellWidget(idx, 0, remove_btn)
 
             # move name (col 1)
-            line_edit = self.create_textbox(text=move.name)
-            self.handle_rename(line_edit, move.name)
+            callback = lambda value, m=move.name: self.handle_rename(value, m)
+            line_edit = self.create_textbox(text=move.name, callback_text_edited=callback)
             self.tbl.setCellWidget(idx, 1, line_edit)
 
             # type (col 2)
@@ -69,7 +69,7 @@ class MoveView(BaseView):
             checkbox = self.create_check_box(is_checked=move.is_main, callback_clicked=callback)
             # self.handle_main_change(checkbox, move.name)
             container = QWidget()
-            layout = QHBoxLayout(container)
+            layout = self.create_h_layout([container])
             layout.addWidget(checkbox)
             layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
             layout.setContentsMargins(0, 0, 0, 0)
@@ -83,7 +83,7 @@ class MoveView(BaseView):
         self.show()
 
     # ============================== Create ============================== #
-    def create_table(self):
+    def create_table2(self):
         self.tbl = QTableWidget(0, 5, self)
         self.tbl.setHorizontalHeaderLabels(["מחיקה", "שם מופע", "סוג", "מופע ראשי", "מינימום ירוק"])
         self.tbl.setColumnWidth(0, 90)
@@ -98,12 +98,10 @@ class MoveView(BaseView):
             header.setSectionResizeMode(col, QHeaderView.ResizeMode.Stretch)    # set each column to stretch
 
     # ============================== Handler ============================== #
-    def handle_rename(self, line_edit, move_name):
-        def handler():
-            error = self.rename_move_method(move_name, line_edit.text())
-            if error:
-                self.show_error(error)
+    def handle_rename(self, value, move_name):
+        error = self.rename_move_method(move_name, value)
+        if error:
+            self.show_error(error)
 
-        line_edit.editingFinished.connect(handler)
 
 
