@@ -1,5 +1,5 @@
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QWidget, QHBoxLayout, QTableWidget, QHeaderView
+from PyQt6.QtWidgets import QWidget, QTableWidget, QHeaderView
 
 from Utilities.style import move_panel_style
 
@@ -23,14 +23,9 @@ class MoveView(BaseView):
         self.tbl        = None
         self.move_list  = None
 
-        # Table
-        self.create_table2()
-
-        # Add Move Button
-        add_detector_btn = self.create_button("הוסף מופע", lambda: self.add_move_method(), object_name="add_button")
-
-        # Root Layout
-        root_layout = self.create_v_layout([self.tbl, add_detector_btn])
+        self.set_table()
+        add_move_btn    = self.create_button(text="הוסף מופע", callback_clicked=self.handle_add_move, object_name="add_button")
+        root_layout     = self.create_v_layout([self.tbl, add_move_btn])
 
         # Self
         self.setLayout(root_layout)
@@ -48,42 +43,34 @@ class MoveView(BaseView):
             # Add New Row
             self.tbl.insertRow(self.tbl.rowCount())
 
-            # Remove Button (col 0)
-            callback = lambda _, m=move.name: self.remove_move_method(m)
-            remove_btn = self.create_button("X",callback_clicked=callback, object_name="remove_button")
-            self.tbl.setCellWidget(idx, 0, remove_btn)
-
-            # move name (col 1)
-            callback = lambda value, m=move.name: self.handle_rename(value, m)
-            line_edit = self.create_textbox(text=move.name, callback_text_edited=callback)
-            self.tbl.setCellWidget(idx, 1, line_edit)
-
-            # type (col 2)
             all_types = [t.value for t in MoveType]
-            callback = lambda text, m=move.name: self.update_type_method(m, text)
-            combo = self.create_combo(all_types, callback_text_changed=callback, disable_wheel_event=True)
-            self.tbl.setCellWidget(idx, 2, combo)
 
-            # is main (col 3)
-            callback = lambda state, m=move.name: self.update_main_method(m, state)
-            checkbox = self.create_check_box(is_checked=move.is_main, callback_clicked=callback)
-            # self.handle_main_change(checkbox, move.name)
-            container = QWidget()
-            layout = self.create_h_layout([container])
-            layout.addWidget(checkbox)
-            layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            layout.setContentsMargins(0, 0, 0, 0)
-            self.tbl.setCellWidget(idx, 3, container)
+            # callbacks
+            callback_remove_btn     = lambda _     , m=move.name: self.handle_remove_btn(m)
+            callback_rename_move    = lambda value , m=move.name: self.handle_rename(value, m)
+            callback_update_type    = lambda text  , m=move.name: self.update_type_method(m, text)
+            callback_update_main    = lambda state , m=move.name: self.update_main_method(m, state)
+            callback_min_green      = lambda value , m=move.name: self.update_min_green_method(m, value)
 
-            # min green (col 4)
-            callback = lambda value, m=move.name: self.update_min_green_method(m, value)
-            line_edit = self.create_textbox(text=str(move.min_green), callback_text_edited=callback)
-            self.tbl.setCellWidget(idx, 4, line_edit)
+            # items
+            remove_btn          = self.create_button (text="X", callback_clicked=callback_remove_btn, object_name="remove_button")
+            move_name_textbox   = self.create_textbox(text=move.name, callback_text_edited=callback_rename_move)
+            move_type_combo     = self.create_combo  (data=all_types, callback_text_changed=callback_update_type, disable_wheel_event=True)
+            checkbox            = self.create_checkbox(is_checked=move.is_main, callback_clicked=callback_update_main)
+            container_checkbox  = QWidget()
+            self.create_h_layout([checkbox], center=True, parent=container_checkbox, remove_margin=True)
+            min_green_textbox   = self.create_textbox(text=str(move.min_green), callback_text_edited=callback_min_green)
+
+            self.tbl.setCellWidget(idx, 0, remove_btn)
+            self.tbl.setCellWidget(idx, 1, move_name_textbox)
+            self.tbl.setCellWidget(idx, 2, move_type_combo)
+            self.tbl.setCellWidget(idx, 3, container_checkbox)
+            self.tbl.setCellWidget(idx, 4, min_green_textbox)
 
         self.show()
 
     # ============================== Create ============================== #
-    def create_table2(self):
+    def set_table(self):
         self.tbl = QTableWidget(0, 5, self)
         self.tbl.setHorizontalHeaderLabels(["מחיקה", "שם מופע", "סוג", "מופע ראשי", "מינימום ירוק"])
         self.tbl.setColumnWidth(0, 90)
@@ -98,10 +85,17 @@ class MoveView(BaseView):
             header.setSectionResizeMode(col, QHeaderView.ResizeMode.Stretch)    # set each column to stretch
 
     # ============================== Handler ============================== #
+    def handle_add_move(self, state):
+        self.add_move_method()
+        # self.add_documentation_method("new move added")
+
+    def handle_remove_btn(self, move_name):
+        self.remove_move_method(move_name)
+        # self.add_documentation_method(f"{move_name} removed.")
+
     def handle_rename(self, value, move_name):
         error = self.rename_move_method(move_name, value)
         if error:
             self.show_error(error)
-
 
 

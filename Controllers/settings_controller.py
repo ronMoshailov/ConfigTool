@@ -1,6 +1,7 @@
 from sunau import Au_write
 
 from Managers.load_data_manager import LoadDataManager
+from Managers.path_manager import PathManager
 from Managers.write_data_manager import WriteDataManager
 from datetime import datetime
 
@@ -28,7 +29,7 @@ class SettingsController:
         """
         This method initialize the settings model
         """
-        anlagenName, tk1Name, version, first_time_ext, history = LoadDataManager.load_settings_data(path)
+        anlagenName, tk1Name, version, first_time_ext, history = LoadDataManager.load_settings_data(PathManager.path_init_src)
         self.model.set(anlagenName, tk1Name, version, first_time_ext, history)
 
     def show_view(self):

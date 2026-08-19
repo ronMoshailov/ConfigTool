@@ -1,5 +1,5 @@
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QWidget, QPushButton, QVBoxLayout, QComboBox
+from PyQt6.QtWidgets import QWidget
 
 import Utilities
 from Utilities.enums import Authority
@@ -17,30 +17,35 @@ class NavigatorView(BaseView):
         self.print_all_method           = None
 
         # =============== QPushButton =============== #
-        self.buttons_list = self._initialize_buttons()
+        self.buttons_list   = self._initialize_buttons()
 
-        save_btn            = self.create_button("💾 עדכן קוד 💾", lambda: self.write_to_code_method(), property_name="navigator_button")                  # 13
-        new_project_btn     = self.create_button("🗽 פרויקט חדש 🗽", lambda: self.start_new_project_method(), property_name="navigator_button")     # 13
-        close_project_btn   = self.create_button("🔐 סגור פרויקט 🔐", lambda: self.close_project_method(), property_name="navigator_button")     # 13
+        save_btn            = self.create_button(text="💾 עדכן קוד 💾"   , callback_clicked=lambda: self.write_to_code_method()     , property_name="navigator_button")                  # 13
+        new_project_btn     = self.create_button(text="🗽 פרויקט חדש 🗽" , callback_clicked=lambda: self.start_new_project_method() , property_name="navigator_button")     # 13
+        close_project_btn   = self.create_button(text="🔐 סגור פרויקט 🔐", callback_clicked=lambda: self.close_project_method()     , property_name="navigator_button")     # 13
 
         # =============== Authority Combo =============== #
-        self.authority_combo = QComboBox()
+        # combo_data              = [(a.value, a) for a in Authority]
+        self.authority_combo    = self.create_combo()
         for a in Authority:
             self.authority_combo.addItem(a.value, a)
 
+        # =============== List =============== #
+        self.documentation_list = self.create_list()
+        self.documentation_list.addItem("Not used")
+
         # =============== Set Layout =============== #
-        buttons_layout = QVBoxLayout()
+        buttons_layout = self.create_v_layout()
         for idx, btn in enumerate (self.buttons_list):
             buttons_layout.addWidget(btn)
             if idx == 1:
                 buttons_layout.addSpacing(20)
         buttons_layout.addWidget(self.authority_combo)
-        buttons_layout.addStretch()
+        # buttons_layout.addStretch()
+        buttons_layout.addWidget(self.documentation_list)
         buttons_layout.addWidget(close_project_btn)
         buttons_layout.addWidget(new_project_btn)
         buttons_layout.addWidget(save_btn)
 
-    #
     #     # =============== Grid QWidget =============== #
         self.container = QWidget()
         self.container.setLayout(buttons_layout)
@@ -48,7 +53,7 @@ class NavigatorView(BaseView):
         self.container.setObjectName("btn_container")
     #
     #     # =============== Root Layout =============== #
-        root_layout = QVBoxLayout()
+        root_layout = self.create_v_layout()
         root_layout.addWidget(self.container)
     #
     #     # =============== Self =============== #
@@ -62,21 +67,19 @@ class NavigatorView(BaseView):
     #
     def _initialize_buttons(self):
         # =============== create buttons =============== #
-        set_paths_btn = QPushButton("👨🏻‍🦯‍➡️הגדר נתיב🧑🏻‍🦯")            #  0
-        set_paths_btn.setObjectName("MainButton")
-        settings_btn = QPushButton("⚙️ הגדרות ⚙️")                #  1
-        settings_btn.setObjectName("MainButton")
-        move_panel_btn = QPushButton("🚦 מופעים 🚦")              #  2
-        matrix_panel_btn = QPushButton("🔢 מטריצה 🔢")            #  4
-        sk24_panel_btn = QPushButton("🧑‍💻   SK24   👩‍💻")                #  5
-        io24_panel_btn = QPushButton("🔌   IO24   🔌")                #  6
-        io64_panel_btn = QPushButton("⚡   IO64   ⚡")                #  6
-        detector_panel_btn = QPushButton("👩🏻‍🔧  גלאים  👨🏻‍🔧")           #  7
-        schedule_panel_btn = QPushButton("🕛    לו\"ז    🕛")           #  8
-        image_panel_btn = QPushButton("🖼️ תמונות 🖼️")             #  9
-        inter_stage_panel_btn = QPushButton("➡️ מעברים ➡️")       # 11
-        display_all_btn = QPushButton("🖨️ הדפס הכל 🖨️")           # 12
-        parameters_panel_btn = QPushButton("📐פרמטרים📐")  # 13
+        set_paths_btn           = self.create_button("👨🏻‍🦯‍➡️הגדר נתיב🧑🏻‍🦯", object_name="MainButton")     # 0
+        settings_btn            = self.create_button("⚙️ הגדרות ⚙️", object_name="MainButton")      # 1
+        move_panel_btn          = self.create_button("🚦 מופעים 🚦")                                     # 2
+        matrix_panel_btn        = self.create_button("🔢 מטריצה 🔢")                                     # 4
+        sk24_panel_btn          = self.create_button("🧑‍💻   SK24   👩‍💻")                                   # 5
+        io24_panel_btn          = self.create_button("🔌   IO24   🔌")                                   # 6
+        io64_panel_btn          = self.create_button("⚡   IO64   ⚡")                                     # 6
+        detector_panel_btn      = self.create_button("👩🏻‍🔧  גלאים  👨🏻‍🔧")                                    # 7
+        schedule_panel_btn      = self.create_button("🕛    לו\"ז    🕛")                                # 8
+        image_panel_btn         = self.create_button("🖼️ תמונות 🖼️")                                     # 9
+        inter_stage_panel_btn   = self.create_button("➡️ מעברים ➡️")                                     # 11
+        display_all_btn         = self.create_button("🖨️ הדפס הכל 🖨️")                                   # 12
+        parameters_panel_btn    = self.create_button("📐פרמטרים📐")                                      # 13
 
     #
     #     # =============== create button list =============== #
@@ -115,3 +118,6 @@ class NavigatorView(BaseView):
         Utilities.special.set_property("class", "navigator_button", buttons)
     #
         return buttons
+
+    # def add_documentation(self, text):
+    #     self.documentation_list.addItem(text)

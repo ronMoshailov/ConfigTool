@@ -15,3 +15,6 @@ class InvalidImagesSP(Exception):
 
 class ControllerNotInitialized(Exception):
     pass
+
+class ValidationException(Exception):
+    pass

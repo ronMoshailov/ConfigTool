@@ -11,5 +11,7 @@ class Var:
     PROJECT_NUMBER      = None      # ta172
     # IS_NEW_PROJECT  = None      #
 
+    IS_INITIALIZED = False
+
     BASE_DIR = os.path.dirname(__file__)  # path of the file
     PROJECT_DIR = os.path.dirname(BASE_DIR)  # path of the project file

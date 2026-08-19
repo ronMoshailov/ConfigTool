@@ -31,7 +31,7 @@ class BaseLayoutView(QWidget):
         return label
 
     @staticmethod
-    def create_combo(data, callback_index_changed=None, callback_text_changed=None, callback_activated=None, add_dash=False, set_value=None, disable_wheel_event=False):
+    def create_combo(data=None, callback_index_changed=None, callback_text_changed=None, callback_activated=None, add_dash=False, set_value=None, disable_wheel_event=False):
         """
         This method creates a QComboBox object.
 
@@ -53,9 +53,10 @@ class BaseLayoutView(QWidget):
         """
         combo = QComboBox()
 
-        if add_dash:
-            data = [" - "] + data
-        combo.addItems(data)
+        if data is not None:
+            if add_dash:
+                data = [" - "] + data
+            combo.addItems(data)
 
         if set_value is not None:
             combo.setCurrentText(set_value)
@@ -74,7 +75,7 @@ class BaseLayoutView(QWidget):
         return combo
 
     @staticmethod
-    def create_check_box(name = "", callback_clicked = None, callback_toggled=None, callback_state_changed=None, is_checked = False, object_name = None):
+    def create_checkbox(name = "", callback_clicked = None, callback_toggled=None, callback_state_changed=None, is_checked = False, object_name = None):
         """
         This method creates a QCheckBox object.
 
@@ -112,7 +113,7 @@ class BaseLayoutView(QWidget):
         return check_box
 
     @staticmethod
-    def create_button(text, callback_pressed=None, callback_released=None, callback_clicked=None, callback_toggled=None, checkable=False, object_name=None, property_name=None):
+    def create_button(text=None, callback_pressed=None, callback_released=None, callback_clicked=None, callback_toggled=None, checkable=False, object_name=None, property_name=None):
         """
         This method creates a QPushButton object.
 
@@ -132,13 +133,15 @@ class BaseLayoutView(QWidget):
         :param callback_released: Optional - Function to connect to release event.
         :param callback_clicked: Optional - Function to connect to click event.
         :param callback_toggled: Optional - Function to connect to press & release event.
+
         :param checkable: Optional - make the button checkable.
         :param object_name: Optional - object name used for styling or identification.
         :param property_name: Optional - custom property name for styling or behavior.
 
         :return: Configured QPushButton instance.
         """
-        btn = QPushButton(text)
+        if text is not None:
+            btn = QPushButton(text)
 
         if callback_pressed is not None:
             btn.pressed.connect(callback_pressed)
@@ -403,9 +406,11 @@ class BaseLayoutView(QWidget):
         if horizontal_header:
             table.setHorizontalHeaderLabels(horizontal_header)
 
+        return table
+
     @staticmethod
-    def create_h_layout(data:list=None, center:bool=False):
-        layout = QHBoxLayout()
+    def create_h_layout(data:list=None, right:bool=False, center:bool=False, parent:QWidget=None, remove_margin:bool=False):
+        layout = QHBoxLayout(parent)
 
         if data is not None:
             for item in data:
@@ -415,8 +420,14 @@ class BaseLayoutView(QWidget):
                 elif isinstance(item, QLayout):
                     layout.addLayout(item)
 
-        if center:
+        if right:
             layout.setAlignment(Qt.AlignmentFlag.AlignRight)
+
+        if center:
+            layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        if remove_margin:
+         layout.setContentsMargins(0, 0, 0, 0)
 
         return layout
 

@@ -1,6 +1,7 @@
 import re
 
-from Utilities.enums import Authority
+from Controllers.base_controller import BaseController
+from Utilities.enums import Authority, MoveType
 from Utilities.exceptions import DuplicateMoveError, InvalidMoveName, InvalidValue
 
 from Managers.load_data_manager import LoadDataManager
@@ -8,9 +9,10 @@ from Managers.write_data_manager import WriteDataManager
 from Utilities.variables import Var
 
 
-class MoveController:
+class MoveController(BaseController):
     def __init__(self, view, model):
         # Fields
+        super().__init__()
         self.view   = view
         self.model  = model
 
@@ -143,6 +145,10 @@ class MoveController:
         This method clear all the data in the model
         """
         self.model.reset_move_model()
+
+    # ============================== debug ============================== #
+    def add_move(self, move_name:str, move_type:MoveType, is_main:bool, min_green:int):
+        self.model.add_move(move_name, move_type, is_main, min_green)
 
     # ============================== Write To File ============================== #
     def write_moves_to_project(self, path_tk1, path_init_tk1):
