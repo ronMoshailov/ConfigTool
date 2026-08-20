@@ -37,7 +37,7 @@ from Controllers.io64_controller import Io64Controller
 from Controllers.io24_controller import Io24Controller
 
 
-class SetupBuilder:
+class SetupManager:
     """
     This class build all the models, views and controllers.
     This class set methods from each one to other.

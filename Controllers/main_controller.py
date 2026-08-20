@@ -1,6 +1,6 @@
 from PyQt6.QtWidgets import QMessageBox, QMainWindow
 
-from Managers.build_manager import SetupBuilder
+from Managers.setup_manager import SetupManager
 from Managers.display_manager import DisplayManager
 from Managers.path_manager import PathManager
 from Utilities.debug import Debug
@@ -13,21 +13,14 @@ from Utilities.variables import Var
 class MainController:
     def __init__(self):
         # =============== Build =============== #
-        self.models = SetupBuilder.build_models()
-        self.views = SetupBuilder.build_views()
-        self.controllers = SetupBuilder.build_controllers(self.models, self.views)
+        self.models         = SetupManager.build_models()
+        self.views          = SetupManager.build_views()
+        self.controllers    = SetupManager.build_controllers(self.models, self.views)
 
-        self.path_manager = PathManager()
-        self.display_manager = DisplayManager(self.controllers)
+        self.display_manager    = DisplayManager(self.controllers)
 
         self._set_methods()  # set all methods
-
-        self.root = QMainWindow()
-        self.root.setWindowTitle("Config Tool")
-        self.root.setCentralWidget(self.views["main"])
-        self.root.setStyleSheet(main_window_style)
-        self.root.show()
-        self.root.showMaximized()  # show in full-screen
+        self._create_main_window()
 
     def show_view(self, act):
         # Initialize app
@@ -75,7 +68,6 @@ class MainController:
             ordered_controllers = [self.controllers["move"]] + [c for k, c in self.controllers.items() if k != "move"]
             for controller in ordered_controllers:
                 controller.rename_move(old_name, new_name)
-            pass
         except (InvalidMoveName, DuplicateMoveError):
             return
 
@@ -152,33 +144,34 @@ class MainController:
 
     # ============================== Write to file ============================== #
     def write_to_code(self):
-        """
-        This method writes all the data from the controllers to new project
-        :return: None
-        """
-        if not self._is_app_valid():
-            return
-
-        if not self.path_manager.create_project(self.root):
-            return
-
-        # self.write_phase_imports()
-        # WriteDataManager.write_phase_imports(self.path_manager.path_init_tk1_dst, self.controllers["image"].get_all_images())
-
-        self.controllers["settings"].write_settings_to_project(self.path_manager.path_init_dst)
-        # self.controllers["move"].write_moves_to_project(self.path_manager.path_tk1_dst, self.path_manager.path_init_tk1_dst)
-        # self.controllers["matrix"].write_matrix_to_file(self.path_manager.path_init_tk1_dst)
-        # self.controllers["sk"].write_to_file(self.path_manager.path_init_dst)
-        # self.controllers["schedule"].write_to_file(self.path_manager.path_init_tk1_dst)
-        # self.controllers["image"].write_to_file(self.path_manager.path_tk1_dst, self.path_manager.path_init_tk1_dst, self.path_manager.path_phase_folder_dst)
-        # self.controllers["phue"].write_to_file(self.path_manager.path_tk1_dst, self.path_manager.path_init_tk1_dst, self.path_manager.path_phue_folder_dst)
-        # self.controllers["detector"].write_to_file(self.path_manager.path_init_tk1_dst, self.path_manager.path_tk1_dst)
-
-        # WriteDataManager.write_json(self.path_manager.path_json_dst)
-        #
-        # if Var.AUTHORITY is Authority.TEL_AVIV:
-        #     self.controllers["parameters_ta"].write_to_file(self.path_manager.path_parameters_ta_dst, self.path_manager.path_init_tk1_dst, self.controllers["image"].fetch_images_by_sp())
-        #     WriteDataManager.write_ta_docs(self.path_manager)
+    #     """
+    #     This method writes all the data from the controllers to new project
+    #     :return: None
+    #     """
+    #     if not self._is_app_valid():
+    #         return
+    #
+    #     if not PathManager.create_project(self.root):
+    #         return
+    #
+    #     # self.write_phase_imports()
+    #     # WriteDataManager.write_phase_imports(self.path_manager.path_init_tk1_dst, self.controllers["image"].get_all_images())
+    #
+    #     self.controllers["settings"].write_settings_to_project(self.path_manager.path_init_dst)
+    #     # self.controllers["move"].write_moves_to_project(self.path_manager.path_tk1_dst, self.path_manager.path_init_tk1_dst)
+    #     # self.controllers["matrix"].write_matrix_to_file(self.path_manager.path_init_tk1_dst)
+    #     # self.controllers["sk"].write_to_file(self.path_manager.path_init_dst)
+    #     # self.controllers["schedule"].write_to_file(self.path_manager.path_init_tk1_dst)
+    #     # self.controllers["image"].write_to_file(self.path_manager.path_tk1_dst, self.path_manager.path_init_tk1_dst, self.path_manager.path_phase_folder_dst)
+    #     # self.controllers["phue"].write_to_file(self.path_manager.path_tk1_dst, self.path_manager.path_init_tk1_dst, self.path_manager.path_phue_folder_dst)
+    #     # self.controllers["detector"].write_to_file(self.path_manager.path_init_tk1_dst, self.path_manager.path_tk1_dst)
+    #
+    #     # WriteDataManager.write_json(self.path_manager.path_json_dst)
+    #     #
+    #     # if Var.AUTHORITY is Authority.TEL_AVIV:
+    #     #     self.controllers["parameters_ta"].write_to_file(self.path_manager.path_parameters_ta_dst, self.path_manager.path_init_tk1_dst, self.controllers["image"].fetch_images_by_sp())
+    #     #     WriteDataManager.write_ta_docs(self.path_manager)
+        pass
 
     # ============================== Inner methods ============================== #
     def _is_app_valid(self):
@@ -236,7 +229,7 @@ class MainController:
         This method set all the methods between the controllers and main controller
         :return: None
         """
-        SetupBuilder.connect_controllers_methods(self.controllers)
+        SetupManager.connect_controllers_methods(self.controllers)
 
         self.controllers["move"].view.rename_move_method    = self.rename_move
         self.controllers["move"].global_remove_move         = self.global_remove_move
@@ -244,6 +237,13 @@ class MainController:
         self.views["navigator"].show_view_method            = self.show_view
         self.views["navigator"].start_new_project_method    = self.start_new_project
         self.views["navigator"].close_project_method        = self.close_project
-        self.views["navigator"].print_all_method            = lambda: Debug.print_all(Var.IS_INITIALIZED, self.models, self.root)
+        self.views["navigator"].print_all_method            = lambda: Debug.print_all(self.models, self.root)
 
+    def _create_main_window(self):
+        self.root = QMainWindow()
+        self.root.setWindowTitle("Config Tool")
+        self.root.setCentralWidget(self.views["main"])
+        self.root.setStyleSheet(main_window_style)
+        self.root.show()
+        self.root.showMaximized()  # show in full-screen
 

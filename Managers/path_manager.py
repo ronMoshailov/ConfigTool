@@ -36,8 +36,8 @@ class PathManager:
     #     # self.path_json_dst          = None
     #     # self.dot_project            = None
 
-    # @staticmethod
-    # def create_project(view):
+    @staticmethod
+    def create_project(view):
     #     """
     #     This method create new project and set the destinations paths
     #     """
@@ -112,7 +112,7 @@ class PathManager:
     #
     #     QMessageBox.information(view, "הצלחה", "הפרויקט נשמר בהצלחה")
     #     return True
-
+            return true
     # def set_files_path(self, phue_paths):
     #     """
     #     This method set all the paths of the files that hold the data of the project

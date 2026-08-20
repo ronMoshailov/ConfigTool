@@ -9,12 +9,12 @@ class Debug:
         pass
 
     @staticmethod
-    def print_all(is_initialized, model_dict, view):
+    def print_all(model_dict, view):
         """
         This method prints all the data for the window.
         :return: None
         """
-        if not is_initialized:
+        if not Var.IS_INITIALIZED:
             return
 
         out = ["\n============================== App =============================="]
