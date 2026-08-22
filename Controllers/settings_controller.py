@@ -25,7 +25,7 @@ class SettingsController:
         self.view.get_date_method               = self.get_date
 
 
-    def init_model(self, path):
+    def init_model(self):
         """
         This method initialize the settings model
         """

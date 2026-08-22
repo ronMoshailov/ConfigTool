@@ -12,46 +12,57 @@ from Utilities.variables import Var
 
 class MainController:
     def __init__(self):
-        # =============== Build =============== #
-        self.models         = SetupManager.build_models()
-        self.views          = SetupManager.build_views()
-        self.controllers    = SetupManager.build_controllers(self.models, self.views)
-
+        self.models             = SetupManager.build_models()
+        self.views              = SetupManager.build_views()
+        self.controllers        = SetupManager.build_controllers(self.models, self.views)
+        self.shared_methods     = self._create_method_dict()
         self.display_manager    = DisplayManager(self.controllers)
 
-        self._set_methods()  # set all methods
+        self._set_methods()
         self._create_main_window()
 
-    def show_view(self, act):
-        # Initialize app
-        if act == "init":
-            if self._initialize_app():
-                Var.AUTHORITY = self.views["navigator"].authority_combo.currentData()
-                self.views["navigator"].authority_combo.setDisabled(True)
-                self.display_manager.show("settings")
-            return
 
+    def show_view(self, act):
+        """
+        This method manage the flow of hide & display the view.
+
+        :param act: fixed word that present the view
+        :return: None
+        """
         if not Var.IS_INITIALIZED:
             return
 
-        # Check if the project initialized
-        # if self.path_manager.path_project is None:
-        #     self.views["main"].show_error("פרויקט לא מאותחל")
-        #     return
-
-        # Choose which view to show
-        if act == "matrix":
+        if act == "init":
+            # if self._initialize_app():
+            #     Var.AUTHORITY = self.views["navigator"].authority_combo.currentData()
+            #     self.views["navigator"].authority_combo.setDisabled(True)
+            #     self.display_manager.show("settings")
+            return
+        elif act == "settings":
+            self.display_manager.show(act)
+        elif act == "move":
+            self.display_manager.show(act)
+        elif act == "matrix":
             self.display_manager.show(act, self.models["move"].all_moves)
+        elif act == "sk":
+            self.display_manager.show(act, self.models["move"].all_moves)
+        elif act == "io24":
+            self.display_manager.show(act)
+        elif act == "io64":
+            self.display_manager.show(act)
+        elif act == "detector":
+            self.display_manager.show(act)
+        elif act == "schedule":
+            self.display_manager.show(act)
         elif act == "image":
             self.display_manager.show(act, self.controllers["move"].get_all_moves_names())
         elif act == "phue":
             self.display_manager.show(act, self.models["image"].all_images, self.controllers["move"].get_all_moves_names())
         elif act == "parameters_ta":
             self.display_manager.show(act, self.models["image"].all_images)
-        elif act == "sk":
-            self.display_manager.show(act, self.models["move"].all_moves)
         else:
-            self.display_manager.show(act)
+            self.display_manager.hide_all()
+            self.views["main"].show_error("מסך לא קיים")
 
     # ============================== CRUD ============================== #
     def rename_move(self, old_name, new_name):
@@ -90,12 +101,7 @@ class MainController:
 
         :return: None
         """
-        reply = QMessageBox.question(self.views["main"], "אישור", "האם אתה בטוח?",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No           # default
-        )
-
-        if reply == QMessageBox.StandardButton.No:
+        if not self.make_sure():
             return
 
         # self.path_manager.path_project              = True
@@ -117,6 +123,7 @@ class MainController:
 
         Debug.add_samples(self.controllers)
 
+        self.display_manager.show("settings")
         QMessageBox.information(self.views["main"],"פרויקט חדש","הופעל פרויקט חדש")
 
     def close_project(self):
@@ -124,17 +131,12 @@ class MainController:
         This method close the application (not exit)
         :return:
         """
-        reply = QMessageBox.question(self.views["main"], "אישור", "האם אתה בטוח?",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No           # default
-        )
-
-        if reply == QMessageBox.StandardButton.No:
+        if not self.make_sure():
             return
 
         self.show_view("")
         self._reset_models()
-        self.path_manager.reset()
+        PathManager.reset()
         # self.path_manager.path_project          = None
         # self.views["schedule"].is_copy_sunday       = True
         self.views["navigator"].authority_combo.setDisabled(False)
@@ -143,7 +145,7 @@ class MainController:
         pass
 
     # ============================== Write to file ============================== #
-    def write_to_code(self):
+    def _write_to_code(self):
     #     """
     #     This method writes all the data from the controllers to new project
     #     :return: None
@@ -181,7 +183,7 @@ class MainController:
         """
         try:
             for controller in self.controllers.values():
-                controller.is_matrix_valid()
+                controller.is_valid()
             return True
         except ValidationException:
             self.views["main"].show_error(str(ValidationException))
@@ -195,49 +197,29 @@ class MainController:
         for controller in self.controllers.values():
             controller.reset()
 
-    def _initialize_app(self):
-        # Set Project Path
-        if not PathManager.set_folder_path():
-            self.views["main"].show_error("לא נבחרה תיקייה")
-            return False
+    # def _init_models(self):
+    #     for controller in self.controllers.values():
+    #         controller.init_model()
 
-        # Reset
-        self._reset_models()
-
-        # Initialize Controllers
-        for controller in self.controllers.values():
-            controller.init_model()
-
-        # self.path_manager.set_files_path(self.models["phue"].phue_paths)
-        # self.controllers["move"].init_model(self.path_manager.path_init_tk1_src)
-        # self.controllers["matrix"].init_model(self.path_manager.path_init_tk1_src)
-        # self.controllers["sk"].init_model(self.path_manager.path_init_src)
-        # self.controllers["io24"].init_model(self.path_manager.path_init_src)
-        # self.controllers["io64"].init_model(self.path_manager.path_init_src)
-        # self.controllers["detector"].init_model(self.path_manager.path_init_tk1_src)
-        # self.controllers["image"].init_model(self.path_manager.path_init_tk1_src, self.controllers["move"].get_all_moves_names())
-        # self.controllers["phue"].init_model(self.models["phue"].phue_paths, self.path_manager.path_init_tk1_src)
-        # self.controllers["schedule"].init_model(self.path_manager.path_init_tk1_src)
-        # self.controllers["parameters_ta"].init_model(self.path_manager.path_parameters_ta_src, len(self.models["image"].all_images))
-
-        # self.path_manager.load_project_number_and_name()
-        Var.IS_INITIALIZED = True
-        return True
+    # def _initialize_app(self):
+    #     if not PathManager.set_folder_path():
+    #         self.views["main"].show_error("לא נבחרה תיקייה")
+    #         return False
+    #
+    #     self._reset_models()
+    #     self._init_models()
+    #
+    #     Var.IS_INITIALIZED = True
+    #
+    #     return True
 
     def _set_methods(self):
         """
         This method set all the methods between the controllers and main controller
         :return: None
         """
-        SetupManager.connect_controllers_methods(self.controllers)
+        SetupManager.connect_controllers_methods(self.controllers, self.views, self.shared_methods)
 
-        self.controllers["move"].view.rename_move_method    = self.rename_move
-        self.controllers["move"].global_remove_move         = self.global_remove_move
-        self.views["navigator"].write_to_code_method        = self.write_to_code
-        self.views["navigator"].show_view_method            = self.show_view
-        self.views["navigator"].start_new_project_method    = self.start_new_project
-        self.views["navigator"].close_project_method        = self.close_project
-        self.views["navigator"].print_all_method            = lambda: Debug.print_all(self.models, self.root)
 
     def _create_main_window(self):
         self.root = QMainWindow()
@@ -247,3 +229,23 @@ class MainController:
         self.root.show()
         self.root.showMaximized()  # show in full-screen
 
+    def _create_method_dict(self):
+        return {
+            "rename_move":          self.rename_move,
+            "remove_move":          self.global_remove_move,
+            "write":                self._write_to_code,
+            "show_view":            self.show_view,
+            "start_new_project":    self.start_new_project,
+            "close_project":        self.close_project,
+            "print_all":            lambda: Debug.print_all(self.models, self.root),
+        }
+
+    def make_sure(self):
+        reply = QMessageBox.question(self.views["main"], "אישור", "האם אתה בטוח?",
+                                     QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                                     QMessageBox.StandardButton.No  # default
+                                     )
+
+        if reply == QMessageBox.StandardButton.No:
+            return False
+        return True

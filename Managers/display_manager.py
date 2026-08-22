@@ -44,3 +44,9 @@ class DisplayManager:
         for controller in self.views.values():
             controller.hide_view()
 
+    def error(self, name, msg):
+        self.hide_all()
+
+        controller = self.views.get(name)
+        if controller:
+            controller.show_error(msg)
