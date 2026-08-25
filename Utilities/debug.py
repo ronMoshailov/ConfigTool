@@ -147,9 +147,9 @@ class Debug:
 
     @staticmethod
     def add_samples(controllers_dict):
-        controllers_dict["move"].add_move("k1", MoveType.T , False , 1)
-        controllers_dict["move"].add_move("k2", MoveType.TF, True  , 2)
-        controllers_dict["move"].add_move("k3", MoveType.T , False , 3)
-        controllers_dict["move"].add_move("pa", MoveType.P , True  , 4)
-        controllers_dict["move"].add_move("pb", MoveType.P , False , 5)
-        controllers_dict["move"].add_move("Bc", MoveType.B , True  , 0)
+        controllers_dict["move"].add_move("k1", MoveType.T.value , False , 1)
+        controllers_dict["move"].add_move("k2", MoveType.TF.value, True  , 2)
+        controllers_dict["move"].add_move("k3", MoveType.T.value , False , 3)
+        controllers_dict["move"].add_move("pa", MoveType.P.value , True  , 4)
+        controllers_dict["move"].add_move("pb", MoveType.P.value , False , 5)
+        controllers_dict["move"].add_move("Bc", MoveType.B.value , True  , 0)

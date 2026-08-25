@@ -1,25 +1,9 @@
-import sys
-from PyQt6.QtWidgets import QApplication, QWidget, QLineEdit, QVBoxLayout
+import os
 
+path = r"R:\Actros\Projects\Maatz"
 
-class Window(QWidget):
-    def __init__(self):
-        super().__init__()
+for root, dirs, files in os.walk(path):
+    if "PhaseEv.java" in files:
+        full_path = os.path.join(root, "PhaseEv.java")
+        print(full_path)
 
-        self.line_edit = QLineEdit()
-        self.line_edit.textEdited.connect(self.on_text_edited)
-
-        layout = QVBoxLayout()
-        layout.addWidget(self.line_edit)
-        self.setLayout(layout)
-
-    def on_text_edited(self, text):
-        print("המשתמש כתב:", text)
-
-
-app = QApplication(sys.argv)
-
-window = Window()
-window.show()
-
-sys.exit(app.exec())

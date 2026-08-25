@@ -1,5 +1,4 @@
-from sunau import Au_write
-
+from Controllers.base_controller import BaseController
 from Managers.load_data_manager import LoadDataManager
 from Managers.path_manager import PathManager
 from Managers.write_data_manager import WriteDataManager
@@ -9,9 +8,10 @@ from Utilities.enums import Authority
 from Utilities.variables import Var
 
 
-class SettingsController:
+class SettingsController(BaseController):
     def __init__(self, view, model):
         # Fields
+        super().__init__()
         self.view           = view
         self.model          = model
 
