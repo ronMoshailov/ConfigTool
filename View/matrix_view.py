@@ -1,8 +1,8 @@
 import Utilities
 
 from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QColor, QFont
-from PyQt6.QtWidgets import QVBoxLayout, QAbstractItemView, QTableWidget, QTableWidgetItem, QHeaderView
+from PyQt6.QtWidgets import QTableWidgetItem
+from Utilities.constants import ConstantColor
 
 from View.base_view import BaseView
 
@@ -18,15 +18,10 @@ class MatrixView(BaseView):
         # Data
         self.moves_length   = None
         self.tbl            = None
-
-        # Table
-        self._create_table()
-
-        # Root Layout
-        root_layout = QVBoxLayout()
-        root_layout.addWidget(self.tbl)
+        self.tbl = self.create_table(callback_item_changed=self._on_cell_changed,even_row_color=True, focus=False, choosing=False, stretch_vertical_header=True, stretch_horizontal_header=True, min_col_px=80, min_row_px=50)
 
         # Self
+        root_layout = self.create_v_layout([self.tbl])
         self.setLayout(root_layout)
         self.setStyleSheet(Utilities.style.matrix_panel_style)
         self.setObjectName("RootWidget")
@@ -62,46 +57,37 @@ class MatrixView(BaseView):
         # Set empty cells in all the table
         for i in range(self.moves_length):
             for j in range(self.moves_length):
-                item = QTableWidgetItem("")
-                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-
-                # Set font
-                font = QFont()
-                font.setPointSize(22)
-                item.setFont(font)
-
-                # Add item
+                item = self.create_table_item(center=True, font_size=44)
                 self.tbl.setItem(i, j, item)
-
-    # ============================== Create ============================== #
-    def _create_table(self):
-        self.tbl = self.create_table(even_row_color=True)
-        # self.tbl = QTableWidget(self)
-        # self.tbl.setAlternatingRowColors(True)                                              # allows every even row to be colored in different color
-        self.tbl.setFocusPolicy(Qt.FocusPolicy.NoFocus)                                     # disable the focus
-        self.tbl.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)              # disable the choosing
-        self.tbl.itemChanged.connect(self._on_cell_changed)                                 # fire a function in every change on the table (by the code and the user)
-        self.tbl.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)    # Stretch the horizontal header
-        self.tbl.verticalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)      # Stretch the vertical header
-        self.tbl.horizontalHeader().setMinimumSectionSize(80)                               # Set minimum size
-        self.tbl.verticalHeader().setMinimumSectionSize(50)                                 # Set minimum size
 
     # ============================== Logic ============================== #
     def _disable_pedestrian(self):
+        """
+        This method disables all the cells that the move_in & move_out is pedestrian.
+        The cell become light red and not editable.
+
+        :return: None
+        """
         p_rows = p_cols = [i for i in range(self.tbl.rowCount()) if self.tbl.verticalHeaderItem(i).text().strip().lower().startswith('p')]
 
         for i in p_rows:
             for j in p_cols:
                 item = self.tbl.item(i, j)
-                item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
-                item.setBackground(Utilities.constants.light_red_color)
+                self.set_table_item_editable(item, False)
+                self.set_table_item_background(item, ConstantColor.light_red_color)
 
     def _shade_diagonal(self):
+        """
+        This method shades the diagonal of the matrix with the value '-'.
+        The cell become light gray and not editable.
+
+        :return: None
+        """
         for i in range(self.moves_length):
             item = self.tbl.item(i, i)
-            item.setText("—")
-            item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)   # make it not editable
-            item.setBackground(QColor(220, 220, 220))                   # light gray
+            self.set_table_item_text(item, "—")
+            self.set_table_item_editable(item, False)
+            self.set_table_item_background(item, ConstantColor.light_gray_color)
 
     def _on_cell_changed(self, item: QTableWidgetItem):
         row_idx = item.row()        # get row index of the item

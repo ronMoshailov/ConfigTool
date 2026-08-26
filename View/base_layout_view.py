@@ -1,6 +1,7 @@
 from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import QWidget, QLabel, QComboBox, QPushButton, QLineEdit, QCheckBox, QListWidget, QHBoxLayout, \
-    QLayout, QVBoxLayout, QListWidgetItem, QTableWidget
+    QLayout, QVBoxLayout, QListWidgetItem, QTableWidget, QHeaderView, QTableWidgetItem, QAbstractItemView
 
 
 class BaseLayoutView(QWidget):
@@ -339,7 +340,7 @@ class BaseLayoutView(QWidget):
 
     @staticmethod
     def create_table(callback_cell_clicked=None, callback_cell_double_clicked=None, callback_cell_changed=None, callback_item_clicked=None, callback_item_changed=None, callback_item_selection_changed=None,
-                     even_row_color=False, vertical_header=True, horizontal_header:list=None):
+                     even_row_color=False, focus=True, stretch_horizontal_header=False, stretch_vertical_header=False, choosing=False, vertical_header=True, horizontal_header:list=None, min_col_px=None, min_row_px=None):
         """
         This method creates a QTableWidget object.
 
@@ -403,10 +404,57 @@ class BaseLayoutView(QWidget):
 
         table.verticalHeader().setVisible(vertical_header) # allow remove the vertical header (default = true)
 
+        if not focus:
+            table.setFocusPolicy(Qt.FocusPolicy.NoFocus)  # disable the focus
+
+        if stretch_horizontal_header:
+            table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)  # Stretch the horizontal header
+
+        if stretch_vertical_header:
+            table.verticalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)  # Stretch the vertical header
+
         if horizontal_header:
             table.setHorizontalHeaderLabels(horizontal_header)
 
+        if min_col_px is not None:
+            table.horizontalHeader().setMinimumSectionSize(min_col_px)  # Set minimum size
+
+        if min_row_px is not None:
+            table.verticalHeader().setMinimumSectionSize(min_row_px)  # Set minimum size
+
+        if not choosing:
+            table.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)  # disable the choosing
+
         return table
+
+    @staticmethod
+    def create_table_item(text="", center=True, font_size=None):
+        item = QTableWidgetItem(text)
+
+        if center:
+            item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        if font_size is not None:
+            font = QFont()
+            font.setPointSize(font_size)
+            item.setFont(font)
+
+        return item
+
+    @staticmethod
+    def set_table_item_editable(item, state):
+        if state:
+            item.setFlags(item.flags() & Qt.ItemFlag.ItemIsEditable)  # make it editable
+        else:
+            item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)  # make it unable to edit
+
+    @staticmethod
+    def set_table_item_text(item, value):
+        item.setText(value)
+
+    @staticmethod
+    def set_table_item_background(item, color):
+        item.setBackground(color)  # light gray
 
     @staticmethod
     def create_h_layout(data:list=None, right:bool=False, center:bool=False, parent:QWidget=None, remove_margin:bool=False):

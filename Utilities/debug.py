@@ -46,13 +46,13 @@ class Debug:
                 date, author = h
                 out.append(f"date: {date:<5}, author: {author:<25}")
 
-        # out.append("\n============================== Matrix ==============================")
-        # if model_dict["matrix"].is_empty():
-        #     out.append(f"Matrix model is empty!!!!!")
-        # else:
-        #     for cell in model_dict["matrix"].all_cells:
-        #         out.append(f"out: {cell.move_out:<5}, in: {cell.move_in:<5}, wait: {cell.wait_time:<5}")
-        #
+        out.append("\n============================== Matrix ==============================")
+        if model_dict["matrix"].is_empty():
+            out.append(f"Matrix model is empty!!!!!")
+        else:
+            for cell in model_dict["matrix"].all_cells:
+                out.append(f"out: {cell.move_out:<5}, in: {cell.move_in:<5}, wait: {cell.wait_time:<5}")
+
         # out.append("\n============================== SK ==============================")
         # if model_dict["sk"].is_empty():
         #     out.append(f"SK model is empty!!!!!")

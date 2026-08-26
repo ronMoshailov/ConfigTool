@@ -1,5 +1,3 @@
-import os
-
 from PyQt6.QtGui import QColor
 
 class Constants:
@@ -25,6 +23,7 @@ class Constants:
         "MAATZ_FALCON" : "192.168.16.99"
     }
 
+class ConstantColor:
     # =============== QColor =============== #
     gray_color          = QColor(230, 230, 230)
     light_green_color   = QColor(180, 255, 180)
@@ -32,6 +31,7 @@ class Constants:
     light_red_color     = QColor(255, 236, 235)
     black_color         = QColor(  0,   0,   0)
     light_blue_color    = QColor(153, 207, 249)
+    light_gray_color     = QColor(220, 220, 220)
 
 
 # This file holds the data that don't change.

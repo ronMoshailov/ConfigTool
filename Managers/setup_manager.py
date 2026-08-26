@@ -50,7 +50,7 @@ class SetupManager:
         """
         return {"settings": SettingsModel(),
                 "move": MoveModel(),
-                # "matrix": MatrixModel(),
+                "matrix": MatrixModel(),
                 # "sk": SkModel(),
                 # "io24": Io24Model(),
                 # "io64": Io64Model(),
@@ -68,7 +68,7 @@ class SetupManager:
         """
         views = {"settings": SettingsView(),
                  "move": MoveView(),
-                 # "matrix": MatrixView(),
+                 "matrix": MatrixView(),
                  # "sk": SkView(),
                  # "io24": Io24View(),
                  # "io64": Io64View(),
@@ -90,7 +90,7 @@ class SetupManager:
         """
         return {"settings": SettingsController(views["settings"], models["settings"]),
                 "move": MoveController(views["move"], models["move"]),
-                # "matrix": MatrixController(views["matrix"], models["matrix"]),
+                "matrix": MatrixController(views["matrix"], models["matrix"]),
                 # "sk": SkController(views["sk"], models["sk"]),
                 # "io24": Io24Controller(views["io24"], models["io24"]),
                 # "io64": Io64Controller(views["io64"], models["io64"]),
@@ -115,8 +115,8 @@ class SetupManager:
         views["navigator"].close_project_method        = main_methods["close_project"]
         views["navigator"].print_all_method            = main_methods["print_all"]
 
-        # controllers["move"].remove_move_from_matrix_method = controllers["matrix"].remove_move
-        # controllers["matrix"].get_move_type = controllers["move"].get_move_type
+        controllers["move"].remove_move_from_matrix_method = controllers["matrix"].remove_move
+        controllers["matrix"].get_move_type = controllers["move"].get_move_type
         # controllers["parameters_ta"].get_sp_by_image_method = controllers["image"].get_sp_by_image
         # controllers["detector"].get_all_moves_names = controllers["move"].get_all_moves_names
 
