@@ -150,8 +150,10 @@ class MainController:
     #     This method writes all the data from the controllers to new project
     #     :return: None
     #     """
-    #     if not self._is_app_valid():
-    #         return
+        if not self._is_app_valid():
+            print("not valid")
+            return
+        print("valid")
     #
     #     if not PathManager.create_project(self.root):
     #         return

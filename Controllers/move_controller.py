@@ -2,7 +2,7 @@ import re
 
 from Controllers.base_controller import BaseController
 from Utilities.enums import Authority, MoveType
-from Utilities.exceptions import DuplicateMoveError, InvalidMoveName, InvalidValue
+from Utilities.exceptions import DuplicateMoveError, InvalidMoveName
 
 from Managers.load_data_manager import LoadDataManager
 from Managers.write_data_manager import WriteDataManager

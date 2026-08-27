@@ -43,7 +43,7 @@ class MatrixController:
         self.view.hide_view()
 
     # ============================== CRUD ============================== #
-    def update_wait_time(self, out_name, in_name, val):
+    def update_wait_time(self, out_name:str, in_name:str, val:str):
         """
         This method update the cell
         """
@@ -72,7 +72,7 @@ class MatrixController:
         self.show_view(self.all_moves)
 
     # ============================== Logic ============================== #
-    def is_matrix_valid(self):
+    def is_valid(self):
         # Used by Main Controller
         """
         This method check if the matrix has valid logic
