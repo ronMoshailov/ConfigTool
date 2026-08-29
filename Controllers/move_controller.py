@@ -27,17 +27,17 @@ class MoveController(BaseController):
         self.remove_move_from_matrix_method     = None
         self.global_remove_move                 = None
 
-    def init_model(self, path):
-        """
-        This method initialize the model from the data in the file
-        """
-        # Used in Main Controller
-        all_moves = LoadDataManager.load_moves_data(path)
-        for variable_name, move_type, is_main, min_green in all_moves:
-            try:
-                self.model.add_move(variable_name, move_type, is_main, int(min_green))
-            except DuplicateMoveError:
-                self.view.show_error(f"המופע {variable_name} כבר קיים במערכת")
+    # def init_model(self, path):
+    #     """
+    #     This method initialize the model from the data in the file
+    #     """
+    #     # Used in Main Controller
+    #     all_moves = LoadDataManager.load_moves_data(path)
+    #     for variable_name, move_type, is_main, min_green in all_moves:
+    #         try:
+    #             self.model.add_move(variable_name, move_type, is_main, int(min_green))
+    #         except DuplicateMoveError:
+    #             self.view.show_error(f"המופע {variable_name} כבר קיים במערכת")
 
     def show_view(self):
         self.view.show_view(self.model.all_moves)

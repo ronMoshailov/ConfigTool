@@ -104,7 +104,7 @@ class NavigatorView(BaseView):
         buttons[ 1].clicked.connect(lambda: self.show_view_method("settings"))
         buttons[ 2].clicked.connect(lambda: self.show_view_method("move"))
         buttons[ 3].clicked.connect(lambda: self.show_view_method("matrix"))
-        # buttons[ 4].clicked.connect(lambda: self.show_view_method("sk"))
+        buttons[ 4].clicked.connect(lambda: self.show_view_method("sk"))
         # buttons[ 5].clicked.connect(lambda: self.show_view_method("io24"))
         # buttons[ 6].clicked.connect(lambda: self.show_view_method("io64"))
         buttons[ 7].clicked.connect(lambda: self.show_view_method("detector"))

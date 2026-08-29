@@ -28,24 +28,27 @@ class MatrixView(BaseView):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.hide()
 
-    def show_view(self, all_moves, all_cells):
+    def show_view(self, all_names, all_cells):
         # Data
-        all_names           = [m.name for m in all_moves if not m.name.startswith("B")]
         self.moves_length   = len(all_names)
 
         # Set Matrix
         self.tbl.blockSignals(True)         # block signals
-        self._init_table(all_names)
+        self._init_table(all_names)         # create table without values
         self._fill_values(all_cells)        # set values from DB
         self._disable_pedestrian()          # disable pedestrian cells
         self._shade_diagonal()              # shade diagonal
         self.tbl.blockSignals(False)        # release signals
         self.show()
 
-
-
     # ============================== Layout ============================== #
-    def _init_table(self, all_moves_names):
+    def _init_table(self, all_moves_names: list):
+        """
+        This method create the table with all the items (without values)
+
+        :param all_moves_names: list of names of all the moves
+        :return: None
+        """
         self.tbl.clear()                                        # clear content and headers
 
         # Set headers

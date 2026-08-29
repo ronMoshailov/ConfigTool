@@ -1,3 +1,7 @@
+from Models.base_model import BaseModel
+from Utilities.exceptions import ValidationException
+
+
 class _MatrixCell:
     def __init__(self, move_out: str, move_in: str, wait_time: int):
         self.move_out = move_out
@@ -7,6 +11,7 @@ class _MatrixCell:
 
 class MatrixModel:
     def __init__(self):
+        # super().__init__()
         self.all_cells = []
 
     # ============================== CRUD ============================== #
@@ -20,7 +25,7 @@ class MatrixModel:
         # sort
         self.all_cells.sort(key=lambda c: (c.move_out, c.move_in))
 
-    def get_tuples_list(self):
+    def _get_tuples_list(self):
         return [(cell.move_out, cell.move_in) for cell in self.all_cells]
 
     def set_wait_time(self, out_name, in_name, val):
@@ -58,7 +63,6 @@ class MatrixModel:
         """
         self.all_cells = [cell for cell in self.all_cells if not ((cell.move_out == out_name and cell.move_in == in_name) or (cell.move_out == in_name and cell.move_in == out_name))]
 
-
     def _clear_cells(self):
         """
         This method clear all values from pedestrian and blinkers
@@ -82,3 +86,12 @@ class MatrixModel:
         if not self.all_cells:
             return True
         return False
+
+    def is_valid(self):
+        pairs = self._get_tuples_list()
+
+        # Check if the cells valid
+        for move_out, move_in in pairs:
+            if (move_in, move_out) not in pairs:
+                raise ValidationException(f"חסר תא במטריצה ב-[{move_in}, {move_out}]")
+

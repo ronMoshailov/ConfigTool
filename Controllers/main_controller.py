@@ -43,7 +43,7 @@ class MainController:
         elif act == "move":
             self.display_manager.show(act)
         elif act == "matrix":
-            self.display_manager.show(act, self.models["move"].all_moves)
+            self.display_manager.show(act, self.models["move"].get_all_moves_names_without_blinkers())
         elif act == "sk":
             self.display_manager.show(act, self.models["move"].all_moves)
         elif act == "io24":
@@ -183,13 +183,15 @@ class MainController:
         This method checks if the data in all the application is valid.
         :return: True if the data is valid, False otherwise.
         """
-        try:
-            for controller in self.controllers.values():
-                controller.is_valid()
-            return True
-        except ValidationException:
-            self.views["main"].show_error(str(ValidationException))
-            return False
+        # try:
+        for key, controller in self.controllers.items():
+            if not controller.is_valid():
+                self.show_view(key)
+                return False
+        return True
+        # except ValidationException as e:
+        #     self.views["main"].show_error(str(e))
+        #     return False
 
     def _reset_models(self):
         """

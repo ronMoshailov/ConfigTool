@@ -9,4 +9,4 @@ class BaseController:
         pass
 
     def is_valid(self):
-        pass
+        return True

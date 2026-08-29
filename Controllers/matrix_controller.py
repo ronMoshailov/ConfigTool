@@ -1,6 +1,7 @@
 from Managers.load_data_manager import LoadDataManager
 from Managers.write_data_manager import WriteDataManager
 from Utilities.enums import Authority
+from Utilities.exceptions import ValidationException
 from Utilities.variables import Var
 
 
@@ -33,7 +34,7 @@ class MatrixController:
         """
         This method show the view
         """
-        self.all_moves = all_moves
+        self.all_moves  = all_moves
         self.view.show_view(self.all_moves, self.model.all_cells)
 
     def hide_view(self):
@@ -80,15 +81,11 @@ class MatrixController:
 
         Used by Main Controller before writing to project
         """
-        # Get cell's moves
-        pairs = self.model.get_tuples_list()
-
-        # Check if the cells valid
-        for move_out, move_in in pairs:
-            if (move_in, move_out) not in pairs:
-                self.view.show_error(f"חסר תא במטריצה ב-[{move_in}, {move_out}]")
-                return False
-        return True
+        try:
+            self.model.is_valid()
+            return True
+        except ValidationException as e:
+            self.view.show_error(str(e))
 
     def reset(self):
         # Used By Main Controller

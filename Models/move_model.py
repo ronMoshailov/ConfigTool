@@ -1,3 +1,4 @@
+from Models.base_model import BaseModel
 from Utilities.exceptions import DuplicateMoveError
 
 
@@ -9,8 +10,9 @@ class _Move:
         self.min_green  = min_green
 
 
-class MoveModel:
+class MoveModel(BaseModel):
     def __init__(self):
+        super().__init__()
         self.all_moves = []
 
     # ============================== CRUD ============================== #
@@ -69,6 +71,12 @@ class MoveModel:
         This method return all the names of the moves in the model
         """
         return [m.name for m in self.all_moves]
+
+    def get_all_moves_names_without_blinkers(self):
+        """
+        This method return all the names of the moves in the model
+        """
+        return [m.name for m in self.all_moves if not m.name.startswith("B")]
 
     def update_name(self, old_name, new_name):
         """
