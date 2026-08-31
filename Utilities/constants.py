@@ -1,4 +1,5 @@
-from PyQt6.QtGui import QColor
+from PyQt6.QtGui import QColor, QBrush
+
 
 class Constants:
     """
@@ -31,8 +32,11 @@ class ConstantColor:
     light_red_color     = QColor(255, 236, 235)
     black_color         = QColor(  0,   0,   0)
     light_blue_color    = QColor(153, 207, 249)
-    light_gray_color     = QColor(220, 220, 220)
+    light_gray_color    = QColor(220, 220, 220)
 
+    gray_brush          = QBrush(gray_color)
+    light_green_brush   = QBrush(light_green_color)
+    white_brush         = QBrush(white_color)
 
 # This file holds the data that don't change.
 

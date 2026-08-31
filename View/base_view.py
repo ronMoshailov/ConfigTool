@@ -13,3 +13,5 @@ class BaseView(BaseLayoutView):
     def show_error(self, msg):
         QMessageBox.critical(self, "שגיאה", msg)
 
+    def show_message(self, msg):
+        QMessageBox.information(self, "הודעה", msg)

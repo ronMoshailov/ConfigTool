@@ -57,7 +57,7 @@ class MoveView(BaseView):
             move_name_textbox   = self.create_textbox(text=move.name, callback_text_edited=callback_rename_move)
             move_type_combo     = self.create_combo  (data=all_types, callback_text_changed=callback_update_type, disable_wheel_event=True)
             checkbox            = self.create_checkbox(is_checked=move.is_main, callback_clicked=callback_update_main)
-            container_checkbox  = QWidget()
+            container_checkbox  = self.create_widget()
             self.create_h_layout([checkbox], center=True, parent=container_checkbox, remove_margin=True)
             min_green_textbox   = self.create_textbox(text=str(move.min_green), callback_text_edited=callback_min_green)
 

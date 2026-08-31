@@ -1,10 +1,12 @@
+from Controllers.base_controller import BaseController
 from Managers.load_data_manager import LoadDataManager
 from Managers.write_data_manager import WriteDataManager
 
 
-class SkController:
+class SkController(BaseController):
     def __init__(self, view, model):
         # Fields
+        super().__init__()
         self.view = view
         self.model = model
         self.all_moves = None
@@ -25,7 +27,7 @@ class SkController:
 
     def show_view(self, all_moves):
         self.all_moves = all_moves
-        self.view.show_view(self.model.sk_list, all_moves)
+        self.view.show_view(self.model.sk_list, self.all_moves)
 
     def hide_view(self):
         self.view.hide_view()

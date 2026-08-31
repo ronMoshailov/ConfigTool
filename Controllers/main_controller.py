@@ -45,7 +45,7 @@ class MainController:
         elif act == "matrix":
             self.display_manager.show(act, self.models["move"].get_all_moves_names_without_blinkers())
         elif act == "sk":
-            self.display_manager.show(act, self.models["move"].all_moves)
+            self.display_manager.show(act, self.models["move"].get_all_moves_names())
         elif act == "io24":
             self.display_manager.show(act)
         elif act == "io64":

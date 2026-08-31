@@ -1,9 +1,8 @@
 from PyQt6.QtCore import Qt, QSignalBlocker
 from PyQt6.QtGui import QBrush
-from PyQt6.QtWidgets import QWidget, QPushButton, QVBoxLayout, QHBoxLayout, QLabel, QAbstractItemView, \
-    QTableWidget, QTableWidgetItem, QComboBox, QCheckBox, QHeaderView, QMessageBox
+from PyQt6.QtWidgets import QTableWidget, QTableWidgetItem
 
-from Utilities.constants import Constants, ConstantColor
+from Utilities.constants import ConstantColor
 from Utilities.special import clear_widget_from_layout
 from Utilities.style import sk_panel_style
 
@@ -22,29 +21,21 @@ class SkView(BaseView):
         self.set_channel_method     = None
 
         # Data
-        self.tables_list            = []
-        self.btn_add                = None
-        self.btn_update             = None
+        self.tables_list    = []
+        self.btn_add        = self.create_button(text="הוסף כרטיס", callback_clicked=lambda: self.add_sk_card_method(), object_name="add_button")
+        self.btn_update     = self.create_button(text="עדכן", callback_clicked=lambda: self.update_data(self.tables_list), object_name="update_button")
 
         # Cards Layout
-        self.cards_layout = QHBoxLayout()
-        self.cards_layout.setContentsMargins(0, 0, 0, 0)
-        self.cards_layout.setSpacing(16)
+        self.cards_layout = self.create_h_layout(remove_margin=True, spacing=16)
 
         # QScrollArea
         scroll_area = Utilities.special.init_scroll(self.cards_layout)
 
-        self._create_buttons()
-
         # Layout Buttons
-        button_layout = QHBoxLayout()
-        button_layout.addWidget(self.btn_update)
-        button_layout.addWidget(self.btn_add)
+        button_layout = self.create_h_layout([self.btn_update, self.btn_add])
 
         # Root Layout
-        root_layout = QVBoxLayout()
-        root_layout.addWidget(scroll_area)
-        root_layout.addLayout(button_layout)
+        root_layout = self.create_v_layout([scroll_area, button_layout])
 
         # Self
         self.setLayout(root_layout)
@@ -76,35 +67,16 @@ class SkView(BaseView):
         """
         This method initialize the table (title, table with values and signals)
         """
-        # Widget That Holds a Card
-        wrap = QWidget()
-        wrap.setObjectName("wrap")
+        wrap        = self.create_widget(object_name="wrap")
 
-        # Title
-        table = QTableWidget()
-        title = self.create_label(f"SK_{card_number}", object_name="title", center=True)
+        title       = self.create_label(f"SK_{card_number}", object_name="title", center=True)
+        tbl         = self.create_table(focus=False, row_count=24, column_count=4, parent=wrap, choosing=False, stretch_vertical_header=True)
+        btn_remove  = self.create_button("מחק SK", lambda _, card_num=card_number: self.remove_sk_method(card_num), object_name="remove_button")
 
-        # Table
-        tbl = QTableWidget(24, 4, wrap)
-        tbl.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
-        tbl.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        tbl.verticalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-
-        # Add Table To List
         self.tables_list.append(tbl)
 
-        # Remove Button
-        btn_remove = self.create_button("מחק SK", lambda _, card_num = card_number: self.remove_sk_method(card_num), object_name="remove_button")
-
         # Set Layout
-        column_layout = QVBoxLayout()
-        column_layout.addWidget(title)
-        column_layout.addWidget(tbl)
-        column_layout.addSpacing(10)
-        column_layout.addWidget(btn_remove)
-
-        # Set Layout To Warp (Card)
-        wrap.setLayout(column_layout)
+        self.create_v_layout([title, tbl, 10, btn_remove], parent=wrap)
 
         # Build Table
         was_tbl = tbl.blockSignals(True)                # block signals
@@ -128,7 +100,7 @@ class SkView(BaseView):
         This method create the table with all the rows and columns (without values).
         """
         # Data
-        all_moves_names = ["-"] + [m.name for m in all_moves]
+        all_moves_names = ["-"] + all_moves
 
         # Table
         tbl.setHorizontalHeaderLabels(["#", "move", "color", "comment"])
@@ -139,15 +111,11 @@ class SkView(BaseView):
         tbl.setColumnWidth(2, 50)
         tbl.setColumnWidth(3, 90)
 
-        gray = QBrush(ConstantColor.gray_color)
-
         # Set columns (without values)
         for r in range(24):
-            # Col 0 (display)
-            col_0 = QTableWidgetItem(str(r + 1))
+            col_0 = self.create_table_item(text=str(r + 1), center=True)
             col_0.setFlags(Qt.ItemFlag.NoItemFlags)
-            col_0.setBackground(gray)
-            col_0.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+            col_0.setBackground(ConstantColor.gray_brush)
             tbl.setItem(r, 0, col_0)
 
             # Col 1 (combo)
@@ -155,8 +123,7 @@ class SkView(BaseView):
             tbl.setCellWidget(r, 1, combo)
 
             # Col 2 (color)
-            col_2 = QTableWidgetItem("")
-            col_2.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+            col_2 = self.create_table_item("", center=True)
             col_2.setFlags(col_2.flags() & ~Qt.ItemFlag.ItemIsEditable)
             tbl.setItem(r, 2, col_2)
 
@@ -170,7 +137,6 @@ class SkView(BaseView):
         This method fill the tables with values from DB.
         """
         all_channels_list   = sk_list[card_number - 1].all_channels
-        green_bg            = QBrush(ConstantColor.light_green_color)
 
         for ch in all_channels_list:
             # get data
@@ -187,7 +153,7 @@ class SkView(BaseView):
             it2 = tbl.item(row, 2)
             it2.setText("🔴" if ch.color == "hwRed200" else "🟢" if ch.color == "hwGreen200" else "🟡" if ch.color == "hwAmber200" else "")
             if is_commented:
-                it2.setBackground(green_bg)
+                it2.setBackground(ConstantColor.light_green_brush)
 
             # col 1 (combo)
             combo = tbl.cellWidget(row, 1)
@@ -201,18 +167,7 @@ class SkView(BaseView):
 
             # col 0 (display)
             if is_commented:
-                tbl.item(row, 0).setBackground(green_bg)
-
-    def _create_buttons(self):
-        # Add Buttons
-        self.btn_add = QPushButton("הוסף כרטיס")
-        self.btn_add.clicked.connect(lambda: self.add_sk_card_method())
-        self.btn_add.setObjectName("add_button")
-
-        # Update Buttons
-        self.btn_update = QPushButton("עדכן")
-        self.btn_update.clicked.connect(lambda: self.update_data(self.tables_list))
-        self.btn_update.setObjectName("update_button")
+                tbl.item(row, 0).setBackground(ConstantColor.light_green_brush)
 
     # ============================== Logic ============================== #
     def change_name(self, table: QTableWidget, row: int, col: int):
@@ -277,25 +232,21 @@ class SkView(BaseView):
             table.cellWidget(row_number, 3).setCheckState(Qt.CheckState.Unchecked)
             return False
 
-        gray_brush = QBrush(ConstantColor.gray_color)
-        light_green_brush = QBrush(ConstantColor.light_green_color)
-        white_brush = QBrush(ConstantColor.white_color)
-
         # color the rows
         if Qt.CheckState(state) == Qt.CheckState.Checked:
             # col 0
-            (table.item(row_number, 0) or QTableWidgetItem()).setBackground(light_green_brush)
+            (table.item(row_number, 0) or QTableWidgetItem()).setBackground(ConstantColor.light_green_brush)
             # col 1
             # table.cellWidget(row_number, 1).setStyleSheet(f"QComboBox {{ background-color: rgb({light_green_brush.color().red()},{light_green_brush.color().green()},{light_green_brush.color().blue()}); }}")
             # col 2
-            (table.item(row_number, 2) or QTableWidgetItem()).setBackground(light_green_brush)
+            (table.item(row_number, 2) or QTableWidgetItem()).setBackground(ConstantColor.light_green_brush)
         else:
             # col 0
-            (table.item(row_number, 0) or QTableWidgetItem()).setBackground(gray_brush)
+            (table.item(row_number, 0) or QTableWidgetItem()).setBackground(ConstantColor.gray_brush)
             # col 1
             # table.cellWidget(row_number, 1).setStyleSheet(f"QComboBox {{ background-color: rgb({white_brush.color().red()},{white_brush.color().green()},{white_brush.color().blue()}); }}")
             # col 2
-            (table.item(row_number, 2) or QTableWidgetItem()).setBackground(white_brush)
+            (table.item(row_number, 2) or QTableWidgetItem()).setBackground(ConstantColor.white_brush)
         return True
 
     def update_data(self, tables_list):
@@ -324,7 +275,7 @@ class SkView(BaseView):
                     # update the row
                     self.set_channel_method(idx + 1, move_name, color, row_num+1, status)
 
-            QMessageBox.information(self, "SK כרטיס", "העדכון הצליח")
+            self.show_message("העדכון הצליח")
 
     # ============================== Validation ============================== #
     def _is_names_valid(self, tables_list):

@@ -10,6 +10,14 @@ class BaseLayoutView(QWidget):
 
     # ========== Create Layout - Combo ========== #
     @staticmethod
+    def create_widget(object_name = None):
+        widget = QWidget()
+
+        if object_name is not None:
+            widget.setObjectName(object_name)
+
+        return widget
+    @staticmethod
     def create_label(name, object_name = None, center=None):
         """
         This method creates a QLabel object.
@@ -340,7 +348,7 @@ class BaseLayoutView(QWidget):
 
     @staticmethod
     def create_table(callback_cell_clicked=None, callback_cell_double_clicked=None, callback_cell_changed=None, callback_item_clicked=None, callback_item_changed=None, callback_item_selection_changed=None,
-                     even_row_color=False, focus=True, stretch_horizontal_header=False, stretch_vertical_header=False, choosing=False, vertical_header=True, horizontal_header:list=None, min_col_px=None, min_row_px=None):
+                     even_row_color=False, focus=True, stretch_horizontal_header=False, stretch_vertical_header=False, choosing=False, vertical_header=True, horizontal_header:list=None, min_col_px=None, min_row_px=None, row_count=None, column_count=None, parent=None):
         """
         This method creates a QTableWidget object.
 
@@ -425,6 +433,15 @@ class BaseLayoutView(QWidget):
         if not choosing:
             table.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)  # disable the choosing
 
+        if row_count is not None:
+            table.setRowCount(row_count)
+
+        if column_count is not None:
+            table.setColumnCount(column_count)
+
+        if parent is not None:
+            table.setParent(parent)
+
         return table
 
     @staticmethod
@@ -457,7 +474,7 @@ class BaseLayoutView(QWidget):
         item.setBackground(color)  # light gray
 
     @staticmethod
-    def create_h_layout(data:list=None, right:bool=False, center:bool=False, parent:QWidget=None, remove_margin:bool=False):
+    def create_h_layout(data:list=None, right:bool=False, center:bool=False, parent:QWidget=None, remove_margin:bool=False, spacing=0):
         layout = QHBoxLayout(parent)
 
         if data is not None:
@@ -477,16 +494,21 @@ class BaseLayoutView(QWidget):
         if remove_margin:
          layout.setContentsMargins(0, 0, 0, 0)
 
+        if spacing != 0:
+            layout.addSpacing(spacing)
         return layout
 
     @staticmethod
-    def create_v_layout(data:list=None):
-        layout = QVBoxLayout()
+    def create_v_layout(data:list=None, parent:QWidget=None):
+        layout = QVBoxLayout(parent)
 
         if data is not None:
             for item in data:
                 if isinstance(item, QWidget):
                     layout.addWidget(item)
+
+                if isinstance(item, (int, float)):
+                    layout.addSpacing(item)
 
                 elif isinstance(item, QLayout):
                     layout.addLayout(item)
