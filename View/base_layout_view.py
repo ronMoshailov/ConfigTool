@@ -445,7 +445,7 @@ class BaseLayoutView(QWidget):
         return table
 
     @staticmethod
-    def create_table_item(text="", center=True, font_size=None):
+    def create_table_item(text="", center=True, font_size=None, editable=True):
         item = QTableWidgetItem(text)
 
         if center:
@@ -455,6 +455,9 @@ class BaseLayoutView(QWidget):
             font = QFont()
             font.setPointSize(font_size)
             item.setFont(font)
+
+        if not editable:
+            item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
 
         return item
 

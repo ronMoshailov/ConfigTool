@@ -67,11 +67,12 @@ class SkView(BaseView):
         """
         This method initialize the table (title, table with values and signals)
         """
-        wrap        = self.create_widget(object_name="wrap")
+        wrap            = self.create_widget(object_name="wrap")
 
-        title       = self.create_label(f"SK_{card_number}", object_name="title", center=True)
-        tbl         = self.create_table(focus=False, row_count=24, column_count=4, parent=wrap, choosing=False, stretch_vertical_header=True)
-        btn_remove  = self.create_button("מחק SK", lambda _, card_num=card_number: self.remove_sk_method(card_num), object_name="remove_button")
+        title           = self.create_label(f"SK_{card_number}", object_name="title", center=True)
+        tbl_callback    = lambda row_num, col_num: self._change_color(tbl, row_num, col_num)
+        tbl             = self.create_table(focus=False, row_count=24, column_count=4, parent=wrap, choosing=False, stretch_vertical_header=True, callback_cell_clicked=tbl_callback)
+        btn_remove      = self.create_button("מחק SK", lambda _, card_num=card_number: self.remove_sk_method(card_num), object_name="remove_button")
 
         self.tables_list.append(tbl)
 
@@ -87,11 +88,10 @@ class SkView(BaseView):
         # col 1 (name) changes (add signal)
         for row_number in range(24):
             combo = tbl.cellWidget(row_number, 1)
-            combo.currentTextChanged.connect(
-                lambda _text, row_num = row_number: self.change_name(tbl, row_num, 1))
+            callback = lambda _text, row_num = row_number: self.change_name(tbl, row_num, 1)
+            combo.currentTextChanged.connect(callback)
 
         # col 2 (color) click (add signal)
-        tbl.cellClicked.connect(lambda row_num, col_num: self._change_color(tbl, row_num, col_num))
 
         return wrap
 
@@ -113,8 +113,7 @@ class SkView(BaseView):
 
         # Set columns (without values)
         for r in range(24):
-            col_0 = self.create_table_item(text=str(r + 1), center=True)
-            col_0.setFlags(Qt.ItemFlag.NoItemFlags)
+            col_0 = self.create_table_item(text=str(r + 1), center=True, editable=False)
             col_0.setBackground(ConstantColor.gray_brush)
             tbl.setItem(r, 0, col_0)
 
@@ -123,8 +122,7 @@ class SkView(BaseView):
             tbl.setCellWidget(r, 1, combo)
 
             # Col 2 (color)
-            col_2 = self.create_table_item("", center=True)
-            col_2.setFlags(col_2.flags() & ~Qt.ItemFlag.ItemIsEditable)
+            col_2 = self.create_table_item("", center=True, editable=False)
             tbl.setItem(r, 2, col_2)
 
             # Col 3 (check box)
@@ -151,7 +149,7 @@ class SkView(BaseView):
 
             # col 2 (color)
             it2 = tbl.item(row, 2)
-            it2.setText("🔴" if ch.color == "hwRed200" else "🟢" if ch.color == "hwGreen200" else "🟡" if ch.color == "hwAmber200" else "")
+            it2.setText(self._color_name_to_icon(ch.color))
             if is_commented:
                 it2.setBackground(ConstantColor.light_green_brush)
 
@@ -170,6 +168,9 @@ class SkView(BaseView):
                 tbl.item(row, 0).setBackground(ConstantColor.light_green_brush)
 
     # ============================== Logic ============================== #
+    def _color_name_to_icon(self, cholor_name):
+        return "🔴" if cholor_name == "hwRed200" else "🟢" if cholor_name == "hwGreen200" else "🟡" if cholor_name == "hwAmber200" else ""
+
     def change_name(self, table: QTableWidget, row: int, col: int):
         """
         This method manages the change of the name of the channel
