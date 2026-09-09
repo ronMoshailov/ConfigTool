@@ -29,8 +29,8 @@ class MoveView(BaseView):
 
         # Self
         self.setLayout(root_layout)
-        self.setObjectName("RootWidget")
-        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        # self.setObjectName("RootWidget")
+        # self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setStyleSheet(move_panel_style)
         self.hide()
 

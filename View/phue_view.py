@@ -2,7 +2,6 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QWidget, QFrame, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QComboBox, QMessageBox, \
     QTableWidgetItem, QLineEdit, QHeaderView, QAbstractItemView, QTableWidget
 
-from Utilities.special import clear_widget_from_layout, init_scroll
 from Utilities.style import inter_stage_panel_style
 from View.base_view import BaseView
 
@@ -31,7 +30,7 @@ class PhueView(BaseView):
         self.tables_layout  = QHBoxLayout()
 
         # Scroll
-        self.scroll_area = init_scroll(self.tables_layout)
+        self.scroll_area = self.init_scroll(self.tables_layout)
 
         # Root Layout
         root_layout.addLayout(add_phue_layout)
@@ -48,7 +47,7 @@ class PhueView(BaseView):
 
     def show_view(self, all_phue, all_images, all_moves_names):
         self._reset_view()
-        clear_widget_from_layout([self.tables_layout])
+        self.clear_widget_from_layout([self.tables_layout])
 
         # fill the combos with values
         all_images_name_list = [image.image_name for image in all_images]

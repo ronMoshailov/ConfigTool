@@ -25,9 +25,12 @@ class SkController(BaseController):
         for card_number, move_name, color, channel, is_commented in all_cells:
             self.set_channel(card_number, move_name, color, channel, is_commented)
 
-    def show_view(self, all_moves):
-        self.all_moves = all_moves
-        self.view.show_view(self.model.sk_list, self.all_moves)
+    def show_view(self, all_moves=None):
+        if all_moves is not None:
+            self.all_moves  = all_moves
+        formatted_data  = self._convert_model_data()
+
+        self.view.show_view(formatted_data, self.all_moves)
 
     def hide_view(self):
         self.view.hide_view()
@@ -38,7 +41,7 @@ class SkController(BaseController):
         This method add new sk card to the model
         """
         self.model.add_sk_card()
-        self.view.show_view(self.model.sk_list, self.all_moves)
+        self.show_view()
 
     def set_channel(self, card_number, move_name, color, channel, is_commented):
         self.model.set_channel(card_number, move_name, color, channel, is_commented)
@@ -48,7 +51,7 @@ class SkController(BaseController):
         This method remove sk card from the model
         """
         self.model.remove_sk(card_num)
-        self.view.show_view(self.model.sk_list, self.all_moves)
+        self.show_view()
 
     def rename_move(self, old_name, new_name):
         # Used By Main Controller
@@ -71,6 +74,29 @@ class SkController(BaseController):
         This method clear all the data in the model
         """
         self.model.reset_sk_model()
+
+    def _convert_model_data(self):
+        """
+        This method convert the data from the model to dictionary.
+        :return: Dictionary
+        """
+        formatted_data = []
+
+        for card in self.model.sk_list:
+            card_dict = {
+                "card_number": card.card_number,
+                "channels": []
+            }
+            for ch in card.all_channels:
+                card_dict["channels"].append({
+                    "channel": ch.channel,
+                    "name": ch.name,
+                    "color": ch.color,
+                    "is_comment": ch.is_comment
+                })
+            formatted_data.append(card_dict)
+
+        return formatted_data
 
     # ============================== Write To File ============================== #
     def write_to_file(self, path):

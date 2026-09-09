@@ -3,7 +3,6 @@ from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import QWidget, QPushButton, QCheckBox, QHBoxLayout, QVBoxLayout, QLabel, QTimeEdit, \
     QAbstractSpinBox, QComboBox, QAbstractItemView, QHeaderView, QTableWidget, QMessageBox
 
-from Utilities.special import clear_widget_from_layout
 from Utilities.style import schedule_panel_style
 from View.base_view import BaseView
 
@@ -60,7 +59,7 @@ class ScheduleView(BaseView):
 
     def show_view(self):
         # clear the tables
-        clear_widget_from_layout([self.schedule_layout])
+        self.clear_widget_from_layout([self.schedule_layout])
         self.table_list.clear()
         self.add_row_btn_list.clear()
 

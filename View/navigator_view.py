@@ -1,8 +1,9 @@
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QWidget
 
-import Utilities
+from Utilities.special import set_property
 from Utilities.enums import Authority
+from Utilities.style import navigator_panel_style
 from View.base_view import BaseView
 
 
@@ -62,7 +63,7 @@ class NavigatorView(BaseView):
     #     # =============== Style =============== #
         self.setFixedWidth(300)
         self.setObjectName("root_panel")
-        self.setStyleSheet(Utilities.style.navigator_panel_style)
+        self.setStyleSheet(navigator_panel_style)
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
     #
     def _initialize_buttons(self):
@@ -115,7 +116,7 @@ class NavigatorView(BaseView):
         buttons[12].clicked.connect(lambda: self.print_all_method())
     #
     #     # =============== special methods =============== #
-        Utilities.special.set_property("class", "navigator_button", buttons)
+        set_property("class", "navigator_button", buttons)
     #
         return buttons
 

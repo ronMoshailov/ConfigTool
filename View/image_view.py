@@ -58,9 +58,7 @@ class ImageView(BaseView):
 
         # =============== Self =============== #
         self.setLayout(self.root_layout)
-        self.setObjectName("RootWidget")
         self.setStyleSheet(Utilities.style.image_panel_style)
-        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True) # ask from the engine style of Qt to color the background of the widget (QWidget not always active this)
         self.hide()
 
     def show_view(self, all_images, all_moves_names):

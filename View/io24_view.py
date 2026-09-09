@@ -1,6 +1,5 @@
 from PyQt6.QtWidgets import QTableWidget, QHBoxLayout, QLabel, QVBoxLayout, QTableWidgetItem
 
-from Utilities.special import clear_widget_from_layout
 from View.base_view import BaseView
 
 
@@ -33,7 +32,7 @@ class Io24View(BaseView):
         This method clears the main layout and build back with data from DB.
         """
         # refresh the table
-        clear_widget_from_layout([self.io_table_layout])
+        self.clear_widget_from_layout([self.io_table_layout])
         # self.tables_list.clear()
 
         io_len = len(io_list)
