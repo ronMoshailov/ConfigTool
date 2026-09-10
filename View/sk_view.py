@@ -25,6 +25,19 @@ class SkView(BaseView):
         # self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.hide()
 
+    def show_view(self, data, all_moves):
+        """
+        This method clears the main layout and build back with data from DB.
+        """
+        self._reset_view()
+
+        for card_data in data:
+            card_widget = self._build_card(card_data, all_moves)
+            self.cards_layout.addWidget(card_widget)
+
+        self.cards_layout.addStretch(1) # move all tables left
+        self.show()
+
     # ============================== Logic ============================== #
     def _reset_view(self):
         """
@@ -65,20 +78,8 @@ class SkView(BaseView):
 
 
 
-    def show_view(self, data, all_moves):
-        """
-        This method clears the main layout and build back with data from DB.
-        """
-        self._reset_view()
 
-        for card in data:
-            card_widget = self._build_table_layout(card, all_moves)
-            self.cards_layout.addWidget(card_widget)
 
-        # move all tables left
-        self.cards_layout.addStretch(1)
-
-        self.show()
 
 
     def _create_root_layout(self):
@@ -102,24 +103,24 @@ class SkView(BaseView):
 
 
     # ============================== Layout ============================== #
-    def _build_table_layout(self, card:dict, all_moves:list):
+    def _build_card(self, card:dict, all_moves:list):
         """
-        This method initialize the table (title, table with values and signals)
+        This method initialize the card (title, table with values and signals)
         """
-        container       = self.create_widget(object_name="wrap")
-
-        # data
         card_number     = card["card_number"]
 
-        # components
-        title           = self.create_label(f"SK_{card_number}", object_name="title", center=True)
-        tbl_callback    = None # lambda row_num, col_num: self._change_color(tbl, row_num, col_num)
-        tbl             = self.create_table(focus=False, row_count=24, column_count=4, parent=container, choosing=False, stretch_vertical_header=True, callback_cell_clicked=tbl_callback)
-        btn_remove      = self.create_button("מחק SK", lambda _, card_num=card_number: self.remove_sk_method(card_num), object_name="remove_button")
+        # callbacks
+        tbl_callback        = None # lambda row_num, col_num: self._change_color(tbl, row_num, col_num)
+        remove_btn_callback = lambda _, card_num=card_number: self.remove_sk_method(card_num)
 
-        self.tables_list.append(tbl)
+        # components
+        container       = self.create_widget(object_name="wrap")
+        title           = self.create_label(f"SK_{card_number}", object_name="title", center=True)
+        tbl             = self.create_table(focus=False, row_count=24, even_row_color=True, column_count=4, parent=container, choosing=False, stretch_vertical_header=True, callback_cell_clicked=tbl_callback)
+        btn_remove      = self.create_button(text="מחק SK", callback_clicked=remove_btn_callback , object_name="remove_button")
 
         # Set Layout
+        self.tables_list.append(tbl)
         self.create_v_layout([title, tbl, 10, btn_remove], parent=container)
 
         # Build Table
@@ -146,31 +147,33 @@ class SkView(BaseView):
         all_moves_names = ["-"] + all_moves
 
         # Table
-        tbl.setHorizontalHeaderLabels(["#", "move", "color", "comment"])
-        tbl.setFixedWidth(351)
-        tbl.verticalHeader().setVisible(False)
+        tbl.setHorizontalHeaderLabels(["#", "a", "b", "c", "d"])
+        # tbl.setFixedWidth(351)
+        # tbl.verticalHeader().setVisible(False)
+        # tbl.setColumnWidth(0, 40)
         tbl.setColumnWidth(0, 40)
-        tbl.setColumnWidth(1, 160)
+        tbl.setColumnWidth(1, 10)
         tbl.setColumnWidth(2, 50)
-        tbl.setColumnWidth(3, 90)
 
         # Set columns (without values)
         for r in range(24):
-            col_0 = self.create_table_item(text=str(r + 1), center=True, editable=False, background=ConstantColor.gray_brush)
-            tbl.setItem(r, 0, col_0)
+            # col_0 = self.create_table_item(text=str(r + 1), center=True, editable=False, background=ConstantColor.gray_brush)
+            # tbl.setItem(r, 0, col_0)
 
             # Col 1 (combo)
             combo = self.create_combo(all_moves_names, None, disable_wheel_event=True)
-            tbl.setCellWidget(r, 1, combo)
+            tbl.setCellWidget(r, 0, combo)
 
             # Col 2 (color)
-            col_2 = self.create_table_item("", center=True, editable=False)
-            tbl.setItem(r, 2, col_2)
+            # col_2 = self.create_table_item("", center=True, editable=False)
+            # tbl.setItem(r, 2, col_2)
+            col_2 = self.create_button("N")
+            tbl.setCellWidget(r, 1, col_2)
 
             # Col 3 (check box)
             callback = None # lambda state, row=r: self._update_comment(tbl, row, state)
             col_3 = self.create_checkbox(is_checked=False, object_name="checkbox_comment", callback_state_changed=callback)
-            tbl.setCellWidget(r, 3, col_3)
+            tbl.setCellWidget(r, 2, col_3)
 
     # def _fill_table(self, tbl: QTableWidget, card_number: int, sk_list):
     #     """
@@ -210,53 +213,8 @@ class SkView(BaseView):
     #             tbl.item(row, 0).setBackground(ConstantColor.light_green_brush)
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     # ============================== Logic ============================== #
-    # def _color_name_to_icon(self, cholor_name):
-    #     return "🔴" if cholor_name == "hwRed200" else "🟢" if cholor_name == "hwGreen200" else "🟡" if cholor_name == "hwAmber200" else ""
-    #
-    # def change_name(self, table: QTableWidget, row: int, col: int):
-    #     """
-    #     This method manages the change of the name of the channel
-    #     """
-    #     combo       = table.cellWidget(row, col)
-    #     move_name   = combo.currentText()
-    #
-    #     with QSignalBlocker(combo), QSignalBlocker(table):
-    #         move_name = "" if move_name == "-" else move_name
-    #
-    #         # clear the row
-    #         if move_name == "":
-    #             (table.item(row, 0) or QTableWidgetItem()).setBackground(ConstantColor.gray_brush)
-    #             table.cellWidget(row, 1).setStyleSheet(f"QComboBox {{ background-color: rgb({ConstantColor.white_brush.color().red()},{ConstantColor.white_brush.color().green()},{ConstantColor.white_brush.color().blue()}); }}")
-    #             (table.item(row, 2) or QTableWidgetItem()).setBackground(ConstantColor.white_brush)
-    #             table.item(row, 2).setText("")
-    #             table.cellWidget(row, 3).setStyleSheet("margin-left:auto; margin-right:auto;")
-    #             table.cellWidget(row, 3).setCheckState(Qt.CheckState.Unchecked)
-    #         else:
-    #             self._change_color(table, row, 2)
-    #
+
     # def _change_color(self, table: QTableWidget, row: int, col: int):
     #         """
     #         This method manages the change of the color of the channel
@@ -284,6 +242,59 @@ class SkView(BaseView):
     #             nxt_color = "🟡"
     #
     #         item.setText(nxt_color)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    # def _color_name_to_icon(self, cholor_name):
+    #     return "🔴" if cholor_name == "hwRed200" else "🟢" if cholor_name == "hwGreen200" else "🟡" if cholor_name == "hwAmber200" else ""
+    #
+    # def change_name(self, table: QTableWidget, row: int, col: int):
+    #     """
+    #     This method manages the change of the name of the channel
+    #     """
+    #     combo       = table.cellWidget(row, col)
+    #     move_name   = combo.currentText()
+    #
+    #     with QSignalBlocker(combo), QSignalBlocker(table):
+    #         move_name = "" if move_name == "-" else move_name
+    #
+    #         # clear the row
+    #         if move_name == "":
+    #             (table.item(row, 0) or QTableWidgetItem()).setBackground(ConstantColor.gray_brush)
+    #             table.cellWidget(row, 1).setStyleSheet(f"QComboBox {{ background-color: rgb({ConstantColor.white_brush.color().red()},{ConstantColor.white_brush.color().green()},{ConstantColor.white_brush.color().blue()}); }}")
+    #             (table.item(row, 2) or QTableWidgetItem()).setBackground(ConstantColor.white_brush)
+    #             table.item(row, 2).setText("")
+    #             table.cellWidget(row, 3).setStyleSheet("margin-left:auto; margin-right:auto;")
+    #             table.cellWidget(row, 3).setCheckState(Qt.CheckState.Unchecked)
+    #         else:
+    #             self._change_color(table, row, 2)
+    #
     #
     # def _update_comment(self, table, row_number, state):
     #     """

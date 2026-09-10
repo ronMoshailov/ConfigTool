@@ -1,3 +1,5 @@
+from typing import List
+
 from Controllers.base_controller import BaseController
 from Managers.load_data_manager import LoadDataManager
 from Managers.write_data_manager import WriteDataManager
@@ -29,7 +31,6 @@ class SkController(BaseController):
         if all_moves is not None:
             self.all_moves  = all_moves
         formatted_data  = self._convert_model_data()
-
         self.view.show_view(formatted_data, self.all_moves)
 
     def hide_view(self):
@@ -51,6 +52,7 @@ class SkController(BaseController):
         This method remove sk card from the model
         """
         self.model.remove_sk(card_num)
+        print("sk removed")
         self.show_view()
 
     def rename_move(self, old_name, new_name):
@@ -75,7 +77,7 @@ class SkController(BaseController):
         """
         self.model.reset_sk_model()
 
-    def _convert_model_data(self):
+    def _convert_model_data(self) -> list[dict]:
         """
         This method convert the data from the model to dictionary.
         :return: Dictionary
