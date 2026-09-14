@@ -105,7 +105,8 @@ class SkView(BaseView):
     # ============================== Layout ============================== #
     def _build_card(self, card:dict, all_moves:list):
         """
-        This method initialize the card (title, table with values and signals)
+        This method create the card (title, table with values and signals).
+        :return: QWidget
         """
         card_number     = card["card_number"]
 
