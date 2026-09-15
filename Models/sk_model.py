@@ -1,3 +1,6 @@
+from Utilities.exceptions import SkCountNameException
+
+
 class _SkChannel:
     def __init__(self, name: str = "", color: str = "", channel: int = None, is_comment: bool = False):
         self.name           = name
@@ -101,3 +104,53 @@ class SkModel:
         if not self.sk_list:
             return True
         return False
+
+    def is_valid(self):
+        pass
+
+
+    def _is_names_valid(self):
+        """
+        This method check if every name exist exactly like he should (T, TF is 3, P is 2, B, BF is 1)
+        :return: True if names exist, Exception otherwise
+        """
+        dict_count = {}
+
+        # Count the names
+        for card in self.sk_list:
+            for channel in card.all_channels:
+                if channel.name != "-":
+                    if channel.name in dict_count:
+                        dict_count[channel.name] += 1
+                    else:
+                        dict_count[channel.name] = 1
+
+        # Check if the counter is valid
+        for key, val in dict_count.items():
+            if key.startswith("k"):
+                if val != 3:
+                    raise SkCountNameException(f"המופע {key} מופיע {val} פעמים")
+            elif key.startswith("p"):
+                if val != 2:
+                    raise SkCountNameException(f"המופע {key} מופיע {val} פעמים")
+            elif key.startswith("B"):
+                if val != 1:
+                    raise SkCountNameException(f"המופע {key} מופיע {val} פעמים")
+
+        return True
+
+    def _is_color_valid(self):
+        dict_count = {}
+
+        for card in self.sk_list:
+            for channel in card.all_channels:
+                if channel.name != "-":
+                    if channel.name in dict_count:
+                        if channel.color in dict_count[channel.name]:
+                            raise SkCountNameException(f"המופע {channel.name} בעל מספר שגוי של הצבע ה-{channel.color}")
+                        dict_count[channel.name].append(channel.color)
+                    else:
+                        dict_count[channel.name] = []
+                        dict_count[channel.name].append(channel.color)
+
+        return True

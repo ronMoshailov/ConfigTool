@@ -72,6 +72,10 @@ class SkController(BaseController):
         """
         self.model.reset_sk_model()
 
+    def is_valid(self):
+        self.model.is_valid()
+
+
     # ============================== Write To File ============================== #
     def write_to_file(self, path):
         code = WriteDataManager.create_sk_init_code(path, self.model.sk_list)

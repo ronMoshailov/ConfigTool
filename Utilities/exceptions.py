@@ -18,3 +18,6 @@ class ControllerNotInitialized(Exception):
 
 class ValidationException(Exception):
     pass
+
+class SkCountNameException(Exception):
+    pass

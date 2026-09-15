@@ -22,20 +22,20 @@ def init_scroll(scroll_layout):
     return scroll_area
 
 
-def clear_widget_from_layout(layout_list):
-    """
-    This method clears the layout from all his widgets.
-
-    :param layout_list: List of layouts to clear.
-    :return: None
-    """
-    for row in layout_list:
-        # Warning: 'row.takeAt(0)' remove from first item in the 'row' list, I added just widgets, so I just remove them, it someone will add in the future any layout they will be removed from 'row' but still exist in Qt and because it belongs to Qt the garbage collector will not remove them
-        while row.count():  # return how many 'QLayoutItem' exist in the list of 'QLayoutItem'
-            item = row.takeAt(0)  # get the first QLayoutItem of the layout 'row' and remove him from the list of the 'QLayoutItem'
-            widget = item.widget()  # get the widget
-            if widget:
-                widget.deleteLater()  # remove widget (when widget remove -> all his layouts and children removed also), safer not remove now so he will be removed safely later by Qt
+# def clear_widget_from_layout(layout_list):
+#     """
+#     This method clears the layout from all his widgets.
+#
+#     :param layout_list: List of layouts to clear.
+#     :return: None
+#     """
+#     for row in layout_list:
+#         # Warning: 'row.takeAt(0)' remove from first item in the 'row' list, I added just widgets, so I just remove them, it someone will add in the future any layout they will be removed from 'row' but still exist in Qt and because it belongs to Qt the garbage collector will not remove them
+#         while row.count():  # return how many 'QLayoutItem' exist in the list of 'QLayoutItem'
+#             item = row.takeAt(0)  # get the first QLayoutItem of the layout 'row' and remove him from the list of the 'QLayoutItem'
+#             widget = item.widget()  # get the widget
+#             if widget:
+#                 widget.deleteLater()  # remove widget (when widget remove -> all his layouts and children removed also), safer not remove now so he will be removed safely later by Qt
 
 def clean_text(text):
     """
