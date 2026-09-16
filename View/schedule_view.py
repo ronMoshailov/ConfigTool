@@ -1,7 +1,7 @@
 from PyQt6.QtCore import Qt, QTime
 from PyQt6.QtGui import QFont
-from PyQt6.QtWidgets import QWidget, QPushButton, QCheckBox, QHBoxLayout, QVBoxLayout, QLabel, QTimeEdit, \
-    QAbstractSpinBox, QComboBox, QAbstractItemView, QHeaderView, QTableWidget, QMessageBox
+from PyQt6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QTimeEdit, \
+    QAbstractSpinBox, QAbstractItemView, QHeaderView, QTableWidget, QMessageBox
 
 from Utilities.style import schedule_panel_style
 from View.base_view import BaseView
