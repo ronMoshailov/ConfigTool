@@ -32,8 +32,22 @@ class SkView(BaseView):
         self._reset_view()
 
         for card_data in data:
-            card_widget, tbl = self._build_card(card_data, all_moves)
+            card_number = card_data["card_number"]
 
+            card_widget, tbl = self._build_card(card_number)
+
+            was_tbl = tbl.blockSignals(True)  # block signals
+            self._init_table(tbl, all_moves)  # create the table with no values
+            # self._fill_table(tbl, card_number, sk_list)     # set values
+            tbl.blockSignals(was_tbl)  # release signals
+
+            # col 1 (name) changes (add signal)
+            # for row_number in range(24):
+            #     combo = tbl.cellWidget(row_number, 1)
+            #     callback = lambda _text, row_num = row_number: self.change_name(tbl, row_num, 1)
+            #     combo.currentTextChanged.connect(callback)
+
+            # col 2 (color) click (add signal)
             self.cards_layout.addWidget(card_widget)
 
         self.cards_layout.addStretch(1) # move all tables left
@@ -148,13 +162,11 @@ class SkView(BaseView):
 
 
     # ============================== Layout ============================== #
-    def _build_card(self, card:dict, all_moves:list):
+    def _build_card(self, card_number:str):
         """
         This method create the card (title, table with values and signals).
         :return: QWidget
         """
-        card_number     = card["card_number"]
-
         # callbacks
         tbl_callback        = None # lambda row_num, col_num: self._change_color(tbl, row_num, col_num)
         remove_btn_callback = lambda _, card_num=card_number: self.remove_sk_method(card_num)
@@ -168,20 +180,6 @@ class SkView(BaseView):
         # Set Layout
         self.tables_list.append(tbl)
         self.create_v_layout([title, tbl, 10, btn_remove], parent=container)
-
-        # Build Table
-        was_tbl = tbl.blockSignals(True)                # block signals
-        self._init_table(tbl, all_moves)                # create the table with no values
-        # self._fill_table(tbl, card_number, sk_list)     # set values
-        tbl.blockSignals(was_tbl)                       # release signals
-
-        # col 1 (name) changes (add signal)
-        # for row_number in range(24):
-        #     combo = tbl.cellWidget(row_number, 1)
-        #     callback = lambda _text, row_num = row_number: self.change_name(tbl, row_num, 1)
-        #     combo.currentTextChanged.connect(callback)
-
-        # col 2 (color) click (add signal)
 
         return container, tbl
 
