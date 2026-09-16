@@ -3,6 +3,7 @@ from typing import List
 from Controllers.base_controller import BaseController
 from Managers.load_data_manager import LoadDataManager
 from Managers.write_data_manager import WriteDataManager
+from Utilities.variables import Var
 
 
 class SkController(BaseController):
@@ -42,7 +43,8 @@ class SkController(BaseController):
         This method add new sk card to the model
         """
         self.model.add_sk_card()
-        self.show_view()
+        if Var.IS_INITIALIZED:
+            self.show_view()
 
     def set_channel(self, card_number, move_name, color, channel, is_commented):
         self.model.set_channel(card_number, move_name, color, channel, is_commented)

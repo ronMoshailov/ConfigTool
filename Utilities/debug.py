@@ -164,3 +164,22 @@ class Debug:
         controllers_dict["matrix"].update_wait_time("pa", "k1" , "1")
         controllers_dict["matrix"].update_wait_time("pa", "k3" , "2")
         controllers_dict["matrix"].update_wait_time("pb", "k2" , "3")
+
+        controllers_dict["sk"].add_sk_card()
+        controllers_dict["sk"].add_sk_card()
+
+        controllers_dict["sk"].set_channel(1, "k1" , "hwRed200", 1, False)
+        controllers_dict["sk"].set_channel(1, "k1" , "hwAmber200", 2, False)
+        controllers_dict["sk"].set_channel(1, "k1" , "hwGreen200", 3, False)
+        controllers_dict["sk"].set_channel(1, "k2" , "hwRed200", 4, True)
+        controllers_dict["sk"].set_channel(1, "k2" , "hwAmber200", 5, True)
+        controllers_dict["sk"].set_channel(1, "k2" , "hwGreen200", 6, True)
+        controllers_dict["sk"].set_channel(1, "k3" , "hwRed200", 7, False)
+        controllers_dict["sk"].set_channel(1, "k3" , "hwAmber200", 8, False)
+        controllers_dict["sk"].set_channel(1, "k3" , "hwGreen200", 9, False)
+        controllers_dict["sk"].set_channel(1, "pa" , "hwRed200",10, False)
+        controllers_dict["sk"].set_channel(1, "pa" , "hwGreen200",11, False)
+        controllers_dict["sk"].set_channel(1, "Bc" , "hwAmber200",12, False)
+
+        controllers_dict["sk"].set_channel(2, "pb" , "hwRed200", 1, False)
+        controllers_dict["sk"].set_channel(2, "pb" , "hwGreen200", 2, False)

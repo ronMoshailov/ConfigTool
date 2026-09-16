@@ -32,7 +32,8 @@ class SkView(BaseView):
         self._reset_view()
 
         for card_data in data:
-            card_widget = self._build_card(card_data, all_moves)
+            card_widget, tbl = self._build_card(card_data, all_moves)
+
             self.cards_layout.addWidget(card_widget)
 
         self.cards_layout.addStretch(1) # move all tables left
@@ -46,6 +47,50 @@ class SkView(BaseView):
         """
         self.clear_widget_from_layout([self.cards_layout])
         self.tables_list.clear()
+
+    # ============================== Layout ============================== #
+    def _set_table_size(self, tbl):
+        tbl.setFixedWidth(351)
+        tbl.verticalHeader().setVisible(False)
+        tbl.setColumnWidth(0, 40)
+        # tbl.setColumnWidth(0, 40)
+        tbl.setColumnWidth(1, 10)
+        tbl.setColumnWidth(2, 50)
+
+    def _create_col_0(self, tbl: QTableWidget, row_num: int):
+        col_0 = self.create_table_item(text=str(row_num + 1), center=True, editable=False, background=ConstantColor.gray_brush)
+        tbl.setItem(row_num, 0, col_0)
+
+    def _create_col_1(self, tbl: QTableWidget, row_num: int, moves: list[str]):
+        combo = self.create_combo(moves, None, disable_wheel_event=True)
+        tbl.setCellWidget(row_num, 1, combo)
+
+    def _create_col_2(self, tbl: QTableWidget, row_num: int):
+        col_2 = self.create_button("N")
+        tbl.setCellWidget(row_num, 2, col_2)
+
+    def _create_col_3(self, tbl: QTableWidget, row_num: int):
+        callback = None  # lambda state, row=r: self._update_comment(tbl, row, state)
+        col_3 = self.create_checkbox(is_checked=False, object_name="checkbox_comment", callback_state_changed=callback)
+        tbl.setCellWidget(row_num, 3, col_3)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -138,7 +183,7 @@ class SkView(BaseView):
 
         # col 2 (color) click (add signal)
 
-        return container
+        return container, tbl
 
     def _init_table(self, tbl: QTableWidget, all_moves):
         """
@@ -146,35 +191,17 @@ class SkView(BaseView):
         """
         # Data
         all_moves_names = ["-"] + all_moves
-
-        # Table
         tbl.setHorizontalHeaderLabels(["#", "a", "b", "c", "d"])
-        # tbl.setFixedWidth(351)
-        # tbl.verticalHeader().setVisible(False)
-        # tbl.setColumnWidth(0, 40)
-        tbl.setColumnWidth(0, 40)
-        tbl.setColumnWidth(1, 10)
-        tbl.setColumnWidth(2, 50)
 
-        # Set columns (without values)
+        self._set_table_size(tbl)
+
         for r in range(24):
-            # col_0 = self.create_table_item(text=str(r + 1), center=True, editable=False, background=ConstantColor.gray_brush)
-            # tbl.setItem(r, 0, col_0)
+            self._create_col_0(tbl, r)
+            self._create_col_1(tbl, r, all_moves_names) # Col 1 (combo)
+            self._create_col_2(tbl, r) # Col 2 (color)
+            self._create_col_3(tbl, r) # Col 3 (check box)
 
-            # Col 1 (combo)
-            combo = self.create_combo(all_moves_names, None, disable_wheel_event=True)
-            tbl.setCellWidget(r, 0, combo)
 
-            # Col 2 (color)
-            # col_2 = self.create_table_item("", center=True, editable=False)
-            # tbl.setItem(r, 2, col_2)
-            col_2 = self.create_button("N")
-            tbl.setCellWidget(r, 1, col_2)
-
-            # Col 3 (check box)
-            callback = None # lambda state, row=r: self._update_comment(tbl, row, state)
-            col_3 = self.create_checkbox(is_checked=False, object_name="checkbox_comment", callback_state_changed=callback)
-            tbl.setCellWidget(r, 2, col_3)
 
     # def _fill_table(self, tbl: QTableWidget, card_number: int, sk_list):
     #     """

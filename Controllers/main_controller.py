@@ -119,9 +119,9 @@ class MainController:
 
         self._reset_models()
         self.show_view("settings")
+        Debug.add_samples(self.controllers)
         Var.IS_INITIALIZED = True
 
-        Debug.add_samples(self.controllers)
 
         self.display_manager.show("settings")
         QMessageBox.information(self.views["main"],"פרויקט חדש","הופעל פרויקט חדש")
