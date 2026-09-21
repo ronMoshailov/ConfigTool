@@ -152,7 +152,16 @@ class SkController(BaseController):
             all_channels[row_num].color = ""
             all_channels[row_num].is_comment = False
         else:
+            # name
             all_channels[row_num].name = text
+            # color
+            if text.startswith("k") or text.startswith("p"):
+                all_channels[row_num].color = "hwRed200"
+            elif text.startswith("B"):
+                all_channels[row_num].color = "hwAmber200"
+            else:
+                raise Exception("Invalid color")
+
 
         self.show_view()
 

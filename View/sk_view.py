@@ -1,5 +1,4 @@
-from PyQt6.QtCore import Qt, QSignalBlocker
-from PyQt6.QtWidgets import QTableWidget, QTableWidgetItem
+from PyQt6.QtWidgets import QTableWidget
 
 from Utilities.constants import ConstantColor
 from Utilities.style import sk_panel_style
@@ -39,7 +38,7 @@ class SkView(BaseView):
             card_widget, tbl = self._build_card(card_number)
 
             self._init_table(tbl, all_moves, card_number)  # create the table with no values
-            self._fill_table(tbl, card_data["channels"], all_moves)     # set values
+            self._fill_table(tbl, card_data["channels"])     # set values
 
             self.cards_layout.addWidget(card_widget)
 
@@ -139,7 +138,7 @@ class SkView(BaseView):
 
         return container, tbl
 
-    def _fill_table(self, tbl: QTableWidget, channels: list[dict], all_moves):
+    def _fill_table(self, tbl: QTableWidget, channels: list[dict]):
         """
         This method fill the tables with values from DB.
         """
