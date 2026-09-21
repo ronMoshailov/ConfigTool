@@ -17,6 +17,7 @@ class BaseLayoutView(QWidget):
             widget.setObjectName(object_name)
 
         return widget
+
     @staticmethod
     def create_label(name, object_name = None, center=None):
         """

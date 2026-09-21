@@ -33,6 +33,9 @@ class _SkCard:
             if sk_channel.channel == channel_number:
                 sk_channel.set(name, color, is_comment)
 
+    def get_all_channels(self):
+        return self.all_channels
+
 class SkModel:
     def __init__(self):
         self.sk_list = []
@@ -44,6 +47,16 @@ class SkModel:
         """
         sk_card = _SkCard(len(self.sk_list) + 1)
         self.sk_list.append(sk_card)
+
+    def get_sk_card(self, sk_number: int):
+        """
+        This method return the sk card that match with the sk_number
+        """
+        for sk in self.sk_list:
+            if sk.card_number == sk_number:
+                return sk
+
+        return None
 
     def remove_sk(self, card_num):
         """
@@ -106,8 +119,9 @@ class SkModel:
         return False
 
     def is_valid(self):
-        pass
-
+        if self._is_names_valid() and self._is_color_valid():
+            return True
+        return False
 
     def _is_names_valid(self):
         """
@@ -144,13 +158,16 @@ class SkModel:
 
         for card in self.sk_list:
             for channel in card.all_channels:
-                if channel.name != "-":
+                if channel.name != "":
                     if channel.name in dict_count:
                         if channel.color in dict_count[channel.name]:
-                            raise SkCountNameException(f"המופע {channel.name} בעל מספר שגוי של הצבע ה-{channel.color}")
+                            raise SkCountNameException(f"המופע {channel.name} בעל מספר שגוי של הצבע ה-{self._color_name_to_icon(channel.color)}")
                         dict_count[channel.name].append(channel.color)
                     else:
                         dict_count[channel.name] = []
                         dict_count[channel.name].append(channel.color)
 
         return True
+
+    def  _color_name_to_icon(self, color_name):
+        return "🔴" if color_name == "hwRed200" else "🟢" if color_name == "hwGreen200" else "🟡" if color_name == "hwAmber200" else ""

@@ -53,17 +53,17 @@ class Debug:
             for cell in model_dict["matrix"].all_cells:
                 out.append(f"out: {cell.move_out:<5}, in: {cell.move_in:<5}, wait: {cell.wait_time:<5}")
 
-        # out.append("\n============================== SK ==============================")
-        # if model_dict["sk"].is_empty():
-        #     out.append(f"SK model is empty!!!!!")
-        # else:
-        #     for sk_card in model_dict["sk"].sk_list:
-        #         out.append(f"----------------------------- sk:{sk_card.card_number} -----------------------------")
-        #         for channel in sk_card.all_channels:
-        #             out.append(
-        #                 f"name: {channel.name:<5}, color: {channel.color:<10}, channel: {channel.channel:<5}, is_comment: {channel.is_comment}")
-        #         out.append("")
-        #
+        out.append("\n============================== SK ==============================")
+        if model_dict["sk"].is_empty():
+            out.append(f"SK model is empty!!!!!")
+        else:
+            for sk_card in model_dict["sk"].sk_list:
+                out.append(f"----------------------------- sk:{sk_card.card_number} -----------------------------")
+                for channel in sk_card.all_channels:
+                    out.append(
+                        f"name: {channel.name:<10}, color: {channel.color:<25}, channel: {channel.channel:<10}, is_comment: {channel.is_comment}")
+                out.append("")
+
         # out.append("\n============================== Detector ==============================")
         # if model_dict["detector"].is_empty():
         #     out.append(f"Detector model is empty!!!!!")

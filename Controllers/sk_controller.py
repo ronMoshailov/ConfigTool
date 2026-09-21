@@ -3,6 +3,7 @@ from typing import List
 from Controllers.base_controller import BaseController
 from Managers.load_data_manager import LoadDataManager
 from Managers.write_data_manager import WriteDataManager
+from Utilities.exceptions import SkCountNameException
 from Utilities.variables import Var
 
 
@@ -18,6 +19,10 @@ class SkController(BaseController):
         self.view.add_sk_card_method = self.add_sk_card
         self.view.remove_sk_method = self.remove_sk_card_card
         self.view.set_channel_method = self.set_channel
+        self.view.change_color_method = self.change_color
+        self.view.update_comment_method = self.update_comment
+        self.view.update_name_method = self.update_name
+
 
     def init_model(self, path):
         sk_count = LoadDataManager.check_sk_count(path)
@@ -101,6 +106,119 @@ class SkController(BaseController):
             formatted_data.append(card_dict)
 
         return formatted_data
+
+    def update_comment(self, card_number, row_num):
+        """
+        This method manages the change of the color of the channel
+        """
+        card = self.model.get_sk_card(card_number)
+        all_channels = card.get_all_channels()
+
+        all_channels[row_num].is_comment = not all_channels[row_num].is_comment
+        self.show_view()
+
+    def change_color(self, card_number, row_num, col_num):
+        """
+        This method manages the change of the color of the channel
+        """
+        if col_num != 2:
+            return
+
+        card = self.model.get_sk_card(card_number)
+        all_channels = card.get_all_channels()
+
+        move_name = all_channels[row_num].name
+        color_txt = all_channels[row_num].color
+
+        if move_name.startswith("k"):
+            nxt_color = {"hwRed200": "hwAmber200", "hwAmber200": "hwGreen200", "hwGreen200": "hwRed200",
+                         "": "hwRed200"}.get(color_txt, "hwRed200")
+        elif move_name.startswith("p"):
+            nxt_color = {"hwRed200": "hwGreen200", "hwGreen200": "hwRed200", "": "hwRed200"}.get(color_txt,
+                                                                                                 "hwRed200")
+        elif move_name.startswith("B"):
+            nxt_color = "hwAmber200"
+
+        all_channels[row_num].color = nxt_color
+
+        self.show_view()
+
+    def update_name(self, card_number, row_num, text):
+        card = self.model.get_sk_card(card_number)
+        all_channels = card.get_all_channels()
+
+        if text == "-":
+            all_channels[row_num].name = ""
+            all_channels[row_num].color = ""
+            all_channels[row_num].is_comment = False
+        else:
+            all_channels[row_num].name = text
+
+        self.show_view()
+
+    def is_valid(self):
+        try:
+            return self.model.is_valid()
+        except SkCountNameException as e:
+            self.view.show_error(str(e))
+            return False
+            #
+        # return self.model._is_names_valid() and self._is_color_valid()
+
+    # def _is_names_valid(self):
+    #     """
+    #     This method check if names has exactly the count instances he needs.
+    #     """
+    #     dict_count = {}
+    #
+    #     for sk_card in self.model.sk_list:
+    #         all_channels = sk_card.get_all_channels()
+    #         for channel in all_channels:
+    #             move_name = channel.name
+    #             if move_name != "":
+    #                 if move_name in dict_count:
+    #                     dict_count[move_name] += 1
+    #                 else:
+    #                     dict_count[move_name] = 1
+    #
+    #     for key, val in dict_count.items():
+    #         if key.startswith("k"):
+    #             if val != 3:
+    #                 self.view.show_error(f"המופע {key} מופיע {val} פעמים")
+    #                 return False
+    #         elif key.startswith("p"):
+    #             if val != 2:
+    #                 self.view.show_error(f"המופע {key} מופיע {val} פעמים")
+    #                 return False
+    #         elif key.startswith("B"):
+    #             if val != 1:
+    #                 self.view.show_error(f"המופע {key} מופיע {val} פעמים")
+    #                 return False
+    #     return True
+
+    # def _is_color_valid(self):
+    #     """
+    #     This method check if color has exactly the count instances he needs (Traffics - 3, Pedestrians-2, Blinkers - 1).
+    #     """
+    #     dict_count = {}
+    #
+    #     for sk_card in self.model.sk_list:
+    #         all_channels = sk_card.get_all_channels()
+    #         for channel in all_channels:
+    #             move_name = channel.name
+    #             move_color = channel.color
+    #
+    #             if move_name != "":
+    #                 if move_name in dict_count:
+    #                     if move_color in dict_count[move_name]:
+    #                         self.view.show_error(f"המופע {move_name} בעל מספר שגוי של הצבע ה-{self._color_name_to_icon(move_color)}")
+    #                         return False
+    #                     dict_count[move_name].append(move_color)
+    #                 else:
+    #                     dict_count[move_name] = []
+    #                     dict_count[move_name].append(move_color)
+    #     return True
+
 
     # ============================== Write To File ============================== #
     def write_to_file(self, path):
