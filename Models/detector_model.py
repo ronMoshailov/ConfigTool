@@ -24,6 +24,12 @@ class DetectorModel:
         detector = _Detector(var_name, class_name, detector_name, move_name, ext_unit)
         self.all_detectors.append(detector)
 
+    def get_all_detectors(self):
+        """
+        This method return all the detectors in the model
+        """
+        return self.all_detectors
+
     def get_all_types(self):
         """
         This method return all the possible types of the detectors

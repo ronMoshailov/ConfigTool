@@ -71,7 +71,7 @@ class BaseLayoutView(QWidget):
         if set_value is not None:
             combo.setCurrentText(set_value)
 
-        if not disable_wheel_event:
+        if disable_wheel_event:
             combo.wheelEvent = lambda event: None # override the wheel mouse event (disable the wheel mouse)
 
         if callback_index_changed:
@@ -479,6 +479,13 @@ class BaseLayoutView(QWidget):
     @staticmethod
     def set_table_item_background(item, color):
         item.setBackground(color)  # light gray
+
+    @staticmethod
+    def add_row_to_table(tbl: QTableWidget):
+        """
+        This method add new row to the table.
+        """
+        tbl.insertRow(tbl.rowCount())  # add new row
 
     @staticmethod
     def create_h_layout(data:list=None, right:bool=False, center:bool=False, parent:QWidget=None, remove_margin:bool=False, spacing=0):

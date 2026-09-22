@@ -87,7 +87,6 @@ class SkController(BaseController):
     def _convert_model_data(self) -> list[dict]:
         """
         This method convert the data from the model to dictionary.
-        :return: Dictionary
         """
         formatted_data = []
 
@@ -130,6 +129,10 @@ class SkController(BaseController):
         move_name = all_channels[row_num].name
         color_txt = all_channels[row_num].color
 
+        if move_name == "":
+            return
+
+        nxt_color = "error"
         if move_name.startswith("k"):
             nxt_color = {"hwRed200": "hwAmber200", "hwAmber200": "hwGreen200", "hwGreen200": "hwRed200",
                          "": "hwRed200"}.get(color_txt, "hwRed200")

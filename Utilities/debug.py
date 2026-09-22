@@ -183,3 +183,12 @@ class Debug:
 
         controllers_dict["sk"].set_channel(2, "pb" , "hwRed200", 1, False)
         controllers_dict["sk"].set_channel(2, "pb" , "hwGreen200", 2, False)
+
+        controllers_dict["detector"].add_detector("d_1", "DDetector", "D1", "k1", 0)
+        controllers_dict["detector"].add_detector("e_1", "EDetector", "E1", "k1", 1)
+        controllers_dict["detector"].add_detector("de_2", "DEDetector", "DE2", "k2", 2)
+        controllers_dict["detector"].add_detector("tp_a", "TPDetector", "TPa", "pa", 0)
+
+
+
+

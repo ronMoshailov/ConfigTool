@@ -54,7 +54,7 @@ class SetupManager:
                 "sk": SkModel(),
                 # "io24": Io24Model(),
                 # "io64": Io64Model(),
-                # "detector": DetectorModel(),
+                "detector": DetectorModel(),
                 # "schedule": ScheduleModel(),
                 # "image": ImageModel(),
                 # "phue": PhueModel(),
@@ -72,7 +72,7 @@ class SetupManager:
                  "sk": SkView(),
                  # "io24": Io24View(),
                  # "io64": Io64View(),
-                 # "detector": DetectorView(),
+                 "detector": DetectorView(),
                  # "schedule": ScheduleView(),
                  # "image": ImageView(),
                  # "phue": PhueView(),
@@ -94,7 +94,7 @@ class SetupManager:
                 "sk": SkController(views["sk"], models["sk"]),
                 # "io24": Io24Controller(views["io24"], models["io24"]),
                 # "io64": Io64Controller(views["io64"], models["io64"]),
-                # "detector": DetectorController(views["detector"], models["detector"]),
+                "detector": DetectorController(views["detector"], models["detector"]),
                 # "schedule": ScheduleController(views["schedule"], models["schedule"]),
                 # "image": ImageController(views["image"], models["image"]),
                 # "phue": PhueController(views["phue"], models["phue"]),
@@ -118,6 +118,6 @@ class SetupManager:
         controllers["move"].remove_move_from_matrix_method = controllers["matrix"].remove_move
         controllers["matrix"].get_move_type = controllers["move"].get_move_type
         # controllers["parameters_ta"].get_sp_by_image_method = controllers["image"].get_sp_by_image
-        # controllers["detector"].get_all_moves_names = controllers["move"].get_all_moves_names
+        controllers["detector"].get_all_moves_names = controllers["move"].get_all_moves_names
 
 

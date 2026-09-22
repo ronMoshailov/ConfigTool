@@ -77,7 +77,7 @@ class SkView(BaseView):
     def _create_col_2(self, tbl: QTableWidget, row_num: int):
         # col_2 = self.create_button("N")
         # tbl.setCellWidget(row_num, 2, col_2)
-        col_2 = self.create_table_item(text="N", center=True)
+        col_2 = self.create_table_item(text="N", center=True, editable=False)
         tbl.setItem(row_num, 2, col_2)
 
     def _create_col_3(self, tbl: QTableWidget, row_num: int, card_number):
@@ -178,7 +178,7 @@ class SkView(BaseView):
                 tbl.item(row, 0).setBackground(ConstantColor.light_green_brush)
 
     def _color_name_to_icon(self, color_name):
-        return "🔴" if color_name == "hwRed200" else "🟢" if color_name == "hwGreen200" else "🟡" if color_name == "hwAmber200" else ""
+        return "🔴" if color_name == "hwRed200" else "🟢" if color_name == "hwGreen200" else "🟡" if color_name == "hwAmber200" else "" if color_name == "" else "error"
 
 
 
