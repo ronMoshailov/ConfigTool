@@ -45,7 +45,7 @@ class ScheduleModel:
     def __init__(self):
         self.all_schedule_tables = []
         for i in range(7):
-            self.all_schedule_tables.append(_TableScheduleModel(i+1))
+            self.all_schedule_tables.append(_TableScheduleModel(i))
 
     # ============================== CRUD ============================== #
     def create_cell(self, table_num, hour, minute, prog_num):
@@ -97,7 +97,7 @@ class ScheduleModel:
         """
         self.all_schedule_tables.clear()
         for i in range(7):
-            self.all_schedule_tables.append(_TableScheduleModel(i+1))
+            self.all_schedule_tables.append(_TableScheduleModel(i))
 
     def is_sunday_to_thursday_equal(self):
         for i in range(1,5):

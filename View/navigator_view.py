@@ -109,7 +109,7 @@ class NavigatorView(BaseView):
         # buttons[ 5].clicked.connect(lambda: self.show_view_method("io24"))
         # buttons[ 6].clicked.connect(lambda: self.show_view_method("io64"))
         buttons[ 7].clicked.connect(lambda: self.show_view_method("detector"))
-        # buttons[ 8].clicked.connect(lambda: self.show_view_method("schedule"))
+        buttons[ 8].clicked.connect(lambda: self.show_view_method("schedule"))
         # buttons[ 9].clicked.connect(lambda: self.show_view_method("image"))
         # buttons[10].clicked.connect(lambda: self.show_view_method("phue"))
         # buttons[11].clicked.connect(lambda: self.show_view_method("parameters_ta"))

@@ -13,11 +13,11 @@ class BaseView(BaseLayoutView):
     def hide_view(self):
         self.hide()
 
-    def show_error(self, msg):
-        QMessageBox.critical(self, "שגיאה", msg)
+    def show_error(self, msg, title="שגיאה"):
+        QMessageBox.critical(self, title, msg)
 
-    def show_message(self, msg):
-        QMessageBox.information(self, "הודעה", msg)
+    def show_message(self, msg, title="הודעה"):
+        QMessageBox.information(self, title, msg)
 
     def clear_widget_from_layout(self, layout_list):
         """

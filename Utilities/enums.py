@@ -20,3 +20,12 @@ class MoveType(Enum):
     P  = "Pedestrian"
     B  = "Blinker"
     BC = "Blinker_Conditional"
+
+class Day(Enum):
+    SUNDAY = "sunday"
+    MONDAY = "monday"
+    TUESDAY  = "tuesday"
+    WEDNESDAY  = "wednesday"
+    THURSDAY = "thursday"
+    FRIDAY = "friday"
+    SATURDAY = "saturday"

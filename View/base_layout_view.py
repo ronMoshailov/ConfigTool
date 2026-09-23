@@ -10,8 +10,11 @@ class BaseLayoutView(QWidget):
 
     # ========== Create Layout - Combo ========== #
     @staticmethod
-    def create_widget(object_name = None):
+    def create_widget(layout=None, object_name = None):
         widget = QWidget()
+
+        if layout is not None:
+            widget.setLayout(layout)
 
         if object_name is not None:
             widget.setObjectName(object_name)
@@ -41,7 +44,13 @@ class BaseLayoutView(QWidget):
         return label
 
     @staticmethod
-    def create_combo(data=None, callback_index_changed=None, callback_text_changed=None, callback_activated=None, add_dash=False, set_value=None, disable_wheel_event=False):
+    def create_combo(data=None,
+                     # callback
+                     callback_index_changed=None, callback_text_changed=None, callback_activated=None,
+                     # flags
+                     add_dash=False, set_value=None, disable_wheel_event=False,
+                     # etc
+                     object_name=None):
         """
         This method creates a QComboBox object.
 
@@ -82,6 +91,10 @@ class BaseLayoutView(QWidget):
 
         if callback_activated:
             combo.activated.connect(callback_activated)
+
+        if object_name is not None:
+            combo.setObjectName(object_name)
+
         return combo
 
     @staticmethod
@@ -348,8 +361,16 @@ class BaseLayoutView(QWidget):
         return lst
 
     @staticmethod
-    def create_table(callback_cell_clicked=None, callback_cell_double_clicked=None, callback_cell_changed=None, callback_item_clicked=None, callback_item_changed=None, callback_item_selection_changed=None,
-                     even_row_color=False, focus=True, stretch_horizontal_header=False, stretch_vertical_header=False, choosing=False, vertical_header=True, horizontal_header:list=None, min_col_px=None, min_row_px=None, row_count=None, column_count=None, parent=None):
+    def create_table(row_count=None, column_count=None,
+                     # callbaack
+                     callback_cell_clicked=None, callback_cell_double_clicked=None, callback_cell_changed=None,
+                     callback_item_clicked=None, callback_item_changed=None, callback_item_selection_changed=None,
+                     # flags
+                     even_row_color=False, focus=True, stretch_horizontal_header=False, stretch_vertical_header=False,
+                     choosing=False, vertical_header=True, min_col_px=None, min_row_px=None, parent=None,
+                     # etc
+                    horizontal_header: list = None):
+
         """
         This method creates a QTableWidget object.
 
@@ -486,6 +507,10 @@ class BaseLayoutView(QWidget):
         This method add new row to the table.
         """
         tbl.insertRow(tbl.rowCount())  # add new row
+
+    @staticmethod
+    def remove_all_rows_from_table(tbl: QTableWidget):
+        tbl.setRowCount(0)
 
     @staticmethod
     def create_h_layout(data:list=None, right:bool=False, center:bool=False, parent:QWidget=None, remove_margin:bool=False, spacing=0):
