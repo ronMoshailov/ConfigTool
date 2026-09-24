@@ -90,6 +90,13 @@ class ScheduleModel:
         for (hour, minute, prog_num) in data_list:
             self.all_schedule_tables[idx].add_cell(hour, minute, prog_num)
 
+    def set_prog_number(self, idx, row_num, prog_num):
+        """
+        This method set program number to a cell of a table
+        """
+        channels = self.all_schedule_tables[idx].get_all_channels()
+        channels[row_num].prog_num = prog_num
+
     # ============================== Logic ============================== #
     def reset_schedule_model(self):
         """

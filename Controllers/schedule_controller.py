@@ -1,6 +1,3 @@
-from PyQt6.QtWidgets import QMessageBox
-
-import Utilities
 from Managers.load_data_manager import LoadDataManager
 from Managers.write_data_manager import WriteDataManager
 
@@ -15,8 +12,9 @@ class ScheduleController:
         # Set View Methods
         self.view.remove_row_method             = self.remove_row
         self.view.add_row_method                = self.add_row
-        self.view.toggle_copy_sunday_method     = self.toggle_copy_sunday
-        self.view.set_new_cells_method          = self.set_new_cells
+        self.view.set_prog_number_method        = self.set_prog_number
+        # self.view.toggle_copy_sunday_method     = self.toggle_copy_sunday
+        # self.view.set_new_cells_method          = self.set_new_cells
 
     def init_model(self, path):
         data = LoadDataManager.load_schedule_data(path)
@@ -58,6 +56,9 @@ class ScheduleController:
         self.model.add_cell_to_table(table_number)
         self.show_view()
 
+    def set_prog_number(self, idx, row_num, prog_num):
+        self.model.set_prog_number(idx, row_num, prog_num)
+        self.show_view()
 
     # ============================== Logic ============================== #
     def _convert_model_data(self) -> list[dict]:
@@ -89,11 +90,11 @@ class ScheduleController:
         self.model.reset_schedule_model()
 
 
-    def toggle_copy_sunday(self):
-        """
-        This method swap the value of the variable "is_copy_sunday"
-        """
-        self.is_copy_sunday = not self.is_copy_sunday
+    # def toggle_copy_sunday(self):
+    #     """
+    #     This method swap the value of the variable "is_copy_sunday"
+    #     """
+    #     self.is_copy_sunday = not self.is_copy_sunday
 
     # ============================== Write To File ============================== #
     def write_to_file(self, path):

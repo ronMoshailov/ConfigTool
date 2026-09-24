@@ -11,10 +11,11 @@ class ScheduleView(BaseView):
         super().__init__()
 
         # Controller Methods
-        self.remove_row_method          = None
-        self.add_row_method             = None
-        self.toggle_copy_sunday_method  = None
-        self.set_new_cells_method       = None
+        self.remove_row_method          = None # working
+        self.add_row_method             = None # working
+        self.set_prog_number_method     = None # working
+        # self.toggle_copy_sunday_method  = None
+        # self.set_new_cells_method       = None
 
         # Root
         self._create_root()
@@ -135,7 +136,8 @@ class ScheduleView(BaseView):
                 time_edit.setFont(font)
                 time_edit.wheelEvent = lambda event: None
 
-                combo_num_prog = self.create_combo(data=[str(i) for i in range(1, 33)], set_value=str(ch["prog_num"]), disable_wheel_event=True, object_name="combo_num_prog")
+                callback = lambda value, tbl_num=table_num, r=row: self.set_prog_number_method(tbl_num, r, value)
+                combo_num_prog = self.create_combo(data=[str(i) for i in range(1, 33)], callback_text_changed=callback, set_value=str(ch["prog_num"]), disable_wheel_event=True, object_name="combo_num_prog")
                 combo_num_prog.setFont(font)
 
                 table.setCellWidget(row, 0, btn_remove)

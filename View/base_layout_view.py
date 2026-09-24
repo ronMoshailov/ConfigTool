@@ -1,7 +1,8 @@
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, QTime
 from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import QWidget, QLabel, QComboBox, QPushButton, QLineEdit, QCheckBox, QListWidget, QHBoxLayout, \
-    QLayout, QVBoxLayout, QListWidgetItem, QTableWidget, QHeaderView, QTableWidgetItem, QAbstractItemView, QScrollArea
+    QLayout, QVBoxLayout, QListWidgetItem, QTableWidget, QHeaderView, QTableWidgetItem, QAbstractItemView, QScrollArea, \
+    QTimeEdit
 
 
 class BaseLayoutView(QWidget):
@@ -361,8 +362,68 @@ class BaseLayoutView(QWidget):
         return lst
 
     @staticmethod
+    def create_time_edit(h:int=None, m:int=None, s:int=None, ms:int=None,
+                         # callback
+                        callback_item_clicked=None
+                         ):
+        """
+        == More Information ==
+        :param callback_item_clicked: The change should be from the QTimeEdit itself with 'setTime' (not by changing the QTime itself).
+
+        == Send Values ==
+        :param callback_item_clicked: Function to connect to change event of the QTime (by the user or the code with 'setTime(QTime(HH, MM)))'.
+
+        == Parameters ==
+        :param h: The hour time
+        :param m: The minute time
+        :param s: The second time
+        :param ms: The millisecond time
+
+        :param callback_item_clicked: Optional - Function to connect to change event of the QTime (by the user or the code with 'setTime(QTime(HH, MM)))'.
+        :return:
+        """
+        qtime = BaseLayoutView.create_qtime(h, m, s, ms)
+        time_edit = QTimeEdit(qtime)
+
+        if callback_item_clicked is not None:
+            time_edit.timeChanged.connect(callback_item_clicked)
+
+        return time_edit
+
+    @staticmethod
+    def create_qtime(h:int=None, m:int=None, s:int=None, ms:int=None):
+        """
+
+        :param h: hour
+        :param m: minute
+        :param s: second
+        :param ms: millisecond
+
+        :return: return QTimeEdit object
+        """
+        if h is None:
+            raise Exception("Invalid argument for 'create_qtime'.")
+
+        if ms is not None:
+            miliscond = ms
+        else:
+            miliscond = 0
+
+        if s is not None:
+            second = s
+        else:
+            second = 0
+
+        if m is not None:
+            minute = m
+        else:
+            minute = 0
+
+        return QTime(h, minute, second, miliscond)
+
+    @staticmethod
     def create_table(row_count=None, column_count=None,
-                     # callbaack
+                     # callback
                      callback_cell_clicked=None, callback_cell_double_clicked=None, callback_cell_changed=None,
                      callback_item_clicked=None, callback_item_changed=None, callback_item_selection_changed=None,
                      # flags
