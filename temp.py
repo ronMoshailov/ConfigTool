@@ -18,7 +18,6 @@ window.setWindowTitle("QTimeEdit Signals")
 
 layout = QVBoxLayout(window)
 
-label = QLabel("בחר שעה:")
 qtime = QTime(12, 30)
 
 
@@ -90,7 +89,6 @@ time_edit.setTime(QTime(15, 30, 0))
 # button.clicked.connect(set_time)
 
 
-layout.addWidget(label)
 layout.addWidget(time_edit)
 # layout.addWidget(button)
 

@@ -371,7 +371,7 @@ class BaseLayoutView(QWidget):
         :param callback_item_clicked: The change should be from the QTimeEdit itself with 'setTime' (not by changing the QTime itself).
 
         == Send Values ==
-        :param callback_item_clicked: Function to connect to change event of the QTime (by the user or the code with 'setTime(QTime(HH, MM)))'.
+        :param callback_item_clicked: send the QTime item with the new value.
 
         == Parameters ==
         :param h: The hour time
