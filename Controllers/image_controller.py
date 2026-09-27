@@ -17,17 +17,16 @@ class ImageController:
         self.view.update_image_number_method        = self.update_image_number
         self.view.update_move_assignment_method     = self.update_move_assignment
 
-        # Data
-        self.all_moves_names = None
+        # Controller Methods
+        self.get_all_moves_names_method = None
 
     def init_model(self, path, all_moves_names):
         all_images_data = LoadDataManager.load_images_data(path, all_moves_names)
         for image_name, image_num, image_skeleton, image_sp, is_police, collection in all_images_data:
             self.model.new_image(image_name, image_num, image_skeleton, image_sp, is_police, collection)
 
-    def show_view(self, all_moves_names):
-        self.all_moves_names = all_moves_names
-        self.view.show_view(self.model.all_images, self.all_moves_names)
+    def show_view(self):
+        self.view.show_view(self.model.all_images, self.get_all_moves_names_method())
 
     def hide_view(self):
         self.view.hide_view()
@@ -39,7 +38,7 @@ class ImageController:
         """
         if not self.model.new_image(name, (len(self.model.all_images) - 1) * 10, 1, len(self.model.all_images)):
             self.view.show_error("התמונה כבר קיימת במערכת")
-        self.show_view(self.all_moves_names)
+        self.show_view()
 
     def fetch_images_by_sp(self):
         # Used By Parameters ta Controller
@@ -63,7 +62,7 @@ class ImageController:
         This method removes image from the model
         """
         self.model.remove_image(name)
-        self.show_view(self.all_moves_names)
+        self.show_view()
 
     def remove_move(self, move_name):
         # Used By Main Controller
@@ -83,7 +82,7 @@ class ImageController:
         This method update the image number of the image
         """
         self.model.set_image_number(image_name, skeleton)
-        self.show_view(self.all_moves_names)
+        self.show_view()
 
     def update_move_assignment(self, image_name, move_name):
         """

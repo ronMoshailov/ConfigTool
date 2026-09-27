@@ -55,7 +55,7 @@ class MainController:
         elif act == "schedule":
             self.display_manager.show(act)
         elif act == "image":
-            self.display_manager.show(act, self.controllers["move"].get_all_moves_names())
+            self.display_manager.show(act)
         elif act == "phue":
             self.display_manager.show(act, self.models["image"].all_images, self.controllers["move"].get_all_moves_names())
         elif act == "parameters_ta":

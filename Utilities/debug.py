@@ -194,3 +194,6 @@ class Debug:
             controllers_dict["schedule"].set_new_cells(5, [( 1, 10, 1), ( 2, 20, 3), ( 3, 30, 5), ( 4, 40, 7), (5, 50, 9)])
             controllers_dict["schedule"].set_new_cells(6, [(0,  0, 1), (1, 20, 3), (2, 40, 2), (3,  0, 1)])
 
+            controllers_dict["image"].add_image("A")
+            controllers_dict["image"].add_image("B")
+            controllers_dict["image"].add_image("C")

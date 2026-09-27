@@ -1,8 +1,5 @@
-from gc import callbacks
-
-from PyQt6.QtCore import Qt, QTime
-from PyQt6.QtGui import QFont
-from PyQt6.QtWidgets import QTimeEdit, QAbstractSpinBox, QHeaderView
+from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import QHeaderView
 
 from Utilities.style import schedule_panel_style
 from View.base_view import BaseView
@@ -18,7 +15,6 @@ class ScheduleView(BaseView):
         self.set_prog_number_method     = None # working
         self.copy_sunday_method         = None
         self.set_time_method            = None
-        # self.set_new_cells_method       = None
 
         # Root
         self._create_root()
@@ -182,29 +178,4 @@ class ScheduleView(BaseView):
     def _disable_add_prog_btn(self):
         for btn in self.add_row_btn_list[1:5]:
             btn.setDisabled(self.check_box.isChecked())
-
-    # ============================== Validation ============================== #
-    # def _check_time(self, table_list):
-    #     """
-    #     This method check if the logic of the time is valid
-    #     """
-    #     for idx, table in enumerate (table_list):      # for each table
-    #
-    #         prev = None                     # reset
-    #         current = None                  # reset
-    #         row_count = table.rowCount()    # get row count
-    #
-    #         for row in range(row_count):                    # for each row in table
-    #             prev = current
-    #             current = table.cellWidget(row, 1).time()
-    #
-    #             # if first iteration or if last iteration
-    #             if prev is None or current is None:
-    #                 continue
-    #
-    #             # compare
-    #             if current <= prev:
-    #                 self.show_error(f"יש בעיה עם הזמנים בטבלה מספר {idx + 1}")
-    #                 return False
-    #     return True
 

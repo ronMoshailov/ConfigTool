@@ -23,7 +23,7 @@ class BaseLayoutView(QWidget):
         return widget
 
     @staticmethod
-    def create_label(name, object_name = None, center=None):
+    def create_label(name, object_name = None, center=None, font=None):
         """
         This method creates a QLabel object.
 
@@ -31,6 +31,7 @@ class BaseLayoutView(QWidget):
         :param name: The text to display inside the label.
         :param object_name: Optional - object name used for styling or identification.
         :param center: Optional - Determines whether the label text should be center-aligned.
+        :param font: Optional - Determines whether the label text should be fonted.
 
         :return: Configured QLabel instance.
         """
@@ -41,6 +42,9 @@ class BaseLayoutView(QWidget):
 
         if object_name is not None:
             label.setObjectName(object_name)
+
+        if font is not None:
+            label.setFont(font)
 
         return label
 
@@ -616,6 +620,9 @@ class BaseLayoutView(QWidget):
                 elif isinstance(item, QLayout):
                     layout.addLayout(item)
 
+                elif item == "s":
+                    layout.addStretch()
+
         if right:
             layout.setAlignment(Qt.AlignmentFlag.AlignRight)
 
@@ -660,6 +667,23 @@ class BaseLayoutView(QWidget):
                 widget = item.widget()  # get the widget
                 if widget:
                     widget.deleteLater()  # remove widget (when widget remove -> all his layouts and children removed also), safer not remove now so he will be removed safely later by Qt
+
+    @staticmethod
+    def create_font(family=None, size=None):
+        """
+
+        :return:
+        """
+
+        font = QFont()
+
+        if family is not None:
+            font.setFamily(family)
+
+        if size is not None:
+            font.setPointSize(size)
+
+        return font
 
     @staticmethod
     def init_scroll(scroll_layout):

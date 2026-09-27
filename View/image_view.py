@@ -1,10 +1,9 @@
-from PyQt6.QtGui import QFont
+from sympy.abc import lamda
 
 import Utilities
 
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QLineEdit, QLabel, QCheckBox, \
-    QAbstractItemView, QTableWidget, QHeaderView, QSizePolicy
+from PyQt6.QtWidgets import QWidget, QCheckBox, QAbstractItemView, QTableWidget, QHeaderView, QSizePolicy
 
 from View.base_view import BaseView
 
@@ -27,43 +26,43 @@ class ImageView(BaseView):
         # Data
         self.table_dict = {}
 
-        # Scroll
-        self.scroll_layout = QHBoxLayout()
-        self.scroll_layout.setContentsMargins(0, 0, 0, 0)
-        self.scroll_layout.setSpacing(16)
-
-        # QScrollArea
-        self.scroll_area = Utilities.special.init_scroll(self.scroll_layout)
-
-        # Add Button
-        self.btn_add = self.create_button("הוסף", self.on_add_image_clicked, object_name="add_button")
-        self.handle_add_image(self.btn_add)
-
-        self.btn_add.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-        self.btn_add.setFixedWidth(400)
-
-        # =============== QLineEdit =============== #
-        self.edit_add = self.create_textbox(placeholder="שם התמונה", center=True, width=300)
-
-        # Button Layout
-        self.btn_layout = QHBoxLayout()
-        self.btn_layout.addStretch()
-        self.btn_layout.addWidget(self.edit_add)
-        self.btn_layout.addWidget(self.btn_add)
-
-        # =============== Root Layout =============== #
-        self.root_layout = QVBoxLayout()
-        self.root_layout.addWidget(self.scroll_area)
-        self.root_layout.addLayout(self.btn_layout)
+        # Create Root
+        self._create_root()
 
         # =============== Self =============== #
         self.setLayout(self.root_layout)
         self.setStyleSheet(Utilities.style.image_panel_style)
         self.hide()
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     def show_view(self, all_images, all_moves_names):
         # clear view
-        Utilities.special.clear_widget_from_layout([self.scroll_layout])
+        self.clear_widget_from_layout([self.scroll_layout])
         self.table_dict.clear()
 
         # widget that holds title and table
@@ -76,14 +75,40 @@ class ImageView(BaseView):
         self.show()                                                         # show panel
 
     # ============================== Layout ============================== #
+    def _create_root(self):
+        # Scroll
+        self.scroll_layout = self.create_h_layout(remove_margin=True, )
+        self.scroll_layout.setSpacing(16)
+
+        # QScrollArea
+        self.scroll_area = self.init_scroll(self.scroll_layout)
+
+        # QLineEdit
+        self.edit_add = self.create_textbox(placeholder="שם התמונה", center=True, width=300)
+
+        # Add Button
+        self.btn_add = self.create_button("הוסף", callback_clicked=lambda :self.add_image_method(self.edit_add.text(), object_name="add_button"))
+        # self.handle_add_image(self.btn_add)
+
+        self.btn_add.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.btn_add.setFixedWidth(400)
+
+        # ===============  =============== #
+
+        # Button Layout
+        self.btn_layout = self.create_h_layout(["s", self.edit_add, self.btn_add])
+
+        # =============== Root Layout =============== #
+        self.root_layout = self.create_v_layout([self.scroll_area, self.btn_layout])
+
     def _create_wrap(self, image, all_moves_names):
         # warp
-        wrap = QWidget()
+        wrap = self.create_widget()
         wrap.setObjectName("column_wrap")
         wrap.setFixedWidth(self.MOVE_NAME_WIDTH + self.CHECKBOX_WIDTH + 30)
 
         # title
-        title = self.create_label(f"{image.image_name}({image.image_num})", object_name="title", to_center=True)
+        title = self.create_label(f"{image.image_name}({image.image_num})", object_name="title", center=True)
 
         wrap.title = image.image_name
 
@@ -96,48 +121,31 @@ class ImageView(BaseView):
         remove_button = self.create_button("מחק", lambda _, w=wrap: self.remove_image_method(w.title), object_name="remove_button")
 
         # skeleton
-        textbox_skeleton = QLineEdit()
-        textbox_skeleton.setText(str(image.skeleton))
-        textbox_skeleton.editingFinished.connect(lambda textbox=textbox_skeleton, m=image.image_name: self.update_skeleton_method(m, textbox.text()))
+        callback = lambda value, m=image.image_name: self.update_skeleton_method(m, value)
+        textbox_skeleton = self.create_textbox(text=str(image.skeleton), callback_text_edited=callback)
 
         label = self.create_label("שלד")
 
-        skeleton_layout = QHBoxLayout()
-        skeleton_layout.addWidget(textbox_skeleton)
-        skeleton_layout.addWidget(label)
+        skeleton_layout = self.create_h_layout([textbox_skeleton, label])
 
         # image number
-        textbox_image_number = QLineEdit()
-        textbox_image_number.setText(str(image.image_num))
-        textbox_image_number.editingFinished.connect(lambda textbox=textbox_image_number, m=image.image_name: self.update_image_number_method(m, textbox.text()))
+        callback = lambda value, m=image.image_name: self.update_image_number_method(m, value)
+        textbox_image_number = self.create_textbox(text=str(image.image_num), callback_text_edited=callback)
 
-        label = QLabel("מספר תמונה")
+        label = self.create_label("מספר תמונה")
 
-        skeleton_image_number = QHBoxLayout()
-        skeleton_image_number.addWidget(textbox_image_number)
-        skeleton_image_number.addWidget(label)
+        skeleton_image_number = self.create_h_layout([textbox_image_number, label])
 
         # sp
-        textbox_sp = QLineEdit()
-        textbox_sp.textChanged.connect(lambda text, name=image.image_name: self.update_stop_point_method(name, text))
-        textbox_sp.setText(str(image.sp))
+        callback = lambda text, name=image.image_name: self.update_stop_point_method(name, text)
+        textbox_sp = self.create_textbox(text=str(image.sp), callback_text_edited=callback)
 
-        label = QLabel("נקודת החלטה")
+        label = self.create_label("נקודת החלטה")
 
-        sp_layout = QHBoxLayout()
-        sp_layout.addWidget(textbox_sp)
-        sp_layout.addWidget(label)
-
+        sp_layout = self.create_h_layout([textbox_sp, label])
 
         # add to wrap
-        wrap_layout = QVBoxLayout()
-        wrap_layout.addWidget(title)
-        wrap_layout.addWidget(table)
-
-        wrap_layout.addLayout(sp_layout)
-        wrap_layout.addLayout(skeleton_layout)
-        wrap_layout.addLayout(skeleton_image_number)
-        wrap_layout.addWidget(remove_button)
+        wrap_layout = self.create_v_layout([title, table, sp_layout, skeleton_layout, skeleton_image_number, remove_button])
 
         wrap.setLayout(wrap_layout)
         # attribute
@@ -194,39 +202,17 @@ class ImageView(BaseView):
             row_num = tbl.rowCount()
             tbl.insertRow(row_num)
 
-            label = self.create_label(move_name, to_center=True)
-
-            font = QFont()
-            font.setFamily("Arial")
-            font.setPointSize(16)
-            label.setFont(font)
+            font = self.create_font(family="Arial", size=16)
+            label = self.create_label(move_name, center=True, font=font)
 
             tbl.setCellWidget(row_num, 0, label)
 
-            check_box = QCheckBox()
-            check_box.setChecked(False)
-            check_box.setObjectName("checkbox_comment")
+            check_box = self.create_checkbox(is_checked=False, object_name="checkbox_comment")
             check_box.stateChanged.connect(lambda _, img=image_name, m=move_name: self.update_move_assignment_method(img, m))
 
             container = QWidget()
-            layout = QHBoxLayout(container)
-            layout.addStretch()
-            layout.addWidget(check_box)
-            layout.addStretch()
-            layout.setContentsMargins(0, 0, 0, 0)  # with no unnecessary margins
+            self.create_h_layout(["s", check_box, "s"], parent=container, remove_margin=True)
             tbl.setCellWidget(row_num, 1, container)
 
         return tbl
 
-    # ============================== Handler ============================== #
-    def handle_add_image(self, add_btn):
-        def handler():
-            name = self.edit_add.text().capitalize()
-            name = "EQA" if name.lower == "Eqa" else name
-
-            self.add_image_method(name)
-        add_btn.clicked.connect(handler)
-
-    def on_add_image_clicked(self):
-        # self.add_image_method(name)
-        pass
