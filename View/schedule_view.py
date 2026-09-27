@@ -1,3 +1,5 @@
+from gc import callbacks
+
 from PyQt6.QtCore import Qt, QTime
 from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import QTimeEdit, QAbstractSpinBox, QHeaderView
@@ -15,6 +17,7 @@ class ScheduleView(BaseView):
         self.add_row_method             = None # working
         self.set_prog_number_method     = None # working
         self.copy_sunday_method         = None
+        self.set_time_method            = None
         # self.set_new_cells_method       = None
 
         # Root
@@ -131,7 +134,7 @@ class ScheduleView(BaseView):
                 self.add_row_to_table(table)
 
                 btn_remove      = self._create_remove_prog_btn(table_num, row)
-                time_edit       = self._create_time_edit_prog(ch["hour"], ch["minute"])
+                time_edit       = self._create_time_edit_prog(table_num, row, ch["hour"], ch["minute"])
                 combo_num_prog  = self._create_combo_prog_number(table_num, row, str(ch["prog_num"]))
 
                 table.setCellWidget(row, 0, btn_remove)
@@ -155,8 +158,9 @@ class ScheduleView(BaseView):
 
         return btn_remove
 
-    def _create_time_edit_prog(self, hour, minute):
-        time_edit = self.create_time_edit(hour, minute, object_name="edit_time", disable_wheel_event=True, hide_button=True, display_format="HH:mm")
+    def _create_time_edit_prog(self, table_num, row, hour, minute):
+        callback = lambda qtime, t=table_num, r=row: self.set_time_method(t, r, qtime)
+        time_edit = self.create_time_edit(hour, minute, callback_item_clicked=callback, object_name="edit_time", disable_wheel_event=True, hide_button=True, display_format="HH:mm")
 
         return time_edit
 
@@ -178,62 +182,6 @@ class ScheduleView(BaseView):
     def _disable_add_prog_btn(self):
         for btn in self.add_row_btn_list[1:5]:
             btn.setDisabled(self.check_box.isChecked())
-
-# def _toggle_button(self):
-    #     self.toggle_copy_sunday_method()
-    #     self.is_copy_sunday = not self.is_copy_sunday
-    #     # self._enable_mon_thu()
-
-    # def _enable_mon_thu(self):
-    #     pass
-    #     self.check_box.setChecked(self.is_copy_sunday)
-    #
-    #     for table in self.table_list[1:5]:
-    #         table.setDisabled(self.check_box.isChecked())
-    #
-
-    # def update_schedule(self, is_copy_sunday, table_list):
-    #     """
-    #     This method update the model with the new data
-    #     """
-    #     # check data
-    #     if not self._check_time(table_list):
-    #         return
-    #
-    #     # save data
-    #     self.is_copy_sunday     = is_copy_sunday
-    #     data_list               = []
-    #
-    #     for idx, table in enumerate(table_list):
-    #         if 1 <= idx <= 4 and self.is_copy_sunday:
-    #             for row_num in range(table_list[0].rowCount()):
-    #                 # get time
-    #                 time_edit = table_list[0].cellWidget(row_num, 1)
-    #                 hours = time_edit.time().hour()
-    #                 minutes = time_edit.time().minute()
-    #
-    #                 # get number program
-    #                 combo = table_list[0].cellWidget(row_num, 2)
-    #                 num_prog = int(combo.currentText())
-    #                 data_list.append((hours, minutes, num_prog))
-    #             self.set_new_cells_method(idx, data_list)
-    #             data_list.clear()
-    #         else:
-    #             for row_num in range(table_list[idx].rowCount()):
-    #                 # get time
-    #                 time_edit = table_list[idx].cellWidget(row_num, 1)
-    #                 hours = time_edit.time().hour()
-    #                 minutes = time_edit.time().minute()
-    #
-    #                 # get number program
-    #                 combo = table_list[idx].cellWidget(row_num, 2)
-    #                 num_prog = int(combo.currentText())
-    #                 data_list.append((hours, minutes, num_prog))
-    #             self.set_new_cells_method(idx, data_list)
-    #             data_list.clear()
-    #
-    #     self.show_view()
-    #     self.show_message("העדכון הצליח")
 
     # ============================== Validation ============================== #
     # def _check_time(self, table_list):

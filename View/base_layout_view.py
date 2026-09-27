@@ -375,20 +375,21 @@ class BaseLayoutView(QWidget):
 
         == Send Values ==
         callback_item_clicked send the QTime item with the new value.
-        callback_text_changed send the value in the textbox.
+        callback_text_changed send the value in the textbox. (Example: 11:30 PM)
 
         == Parameters ==
         :param h: The hour time
         :param m: The minute time
         :param s: The second time
         :param ms: The millisecond time
-        :param object_name: Optional - object name used for styling or identification.
-        :param disable_wheel_event: Optional - Determines whether mouse wheel scrolling is disabled.
-        :param hide_button: Optional - Flag that determines whether button up/down will be shown or hidden.
 
         :param callback_item_clicked: Optional - Function to connect to change event of the time (by the user or the code).
         :param callback_editing_finished: Optional - Function to connect to press 'Enter' event or changing focus.
         :param callback_text_changed:  Optional - Function to connect for each time the value changed by the user or by the code.
+
+        :param object_name: Optional - object name used for styling or identification.
+        :param disable_wheel_event: Optional - Determines whether mouse wheel scrolling is disabled.
+        :param hide_button: Optional - Flag that determines whether button up/down will be shown or hidden.
 
         :return: Configured QTimeEdit instance
         """

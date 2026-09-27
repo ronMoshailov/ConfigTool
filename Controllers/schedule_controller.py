@@ -1,9 +1,12 @@
+from Controllers.base_controller import BaseController
 from Managers.load_data_manager import LoadDataManager
 from Managers.write_data_manager import WriteDataManager
+from Utilities.exceptions import EmptyScheduleException, ScheduleContinuousException
 
 
-class ScheduleController:
+class ScheduleController(BaseController):
     def __init__(self, view, model):
+        super().__init__()
         # Fields
         self.view               = view
         self.model              = model
@@ -13,6 +16,7 @@ class ScheduleController:
         self.view.remove_row_method             = self.remove_row
         self.view.add_row_method                = self.add_row
         self.view.set_prog_number_method        = self.set_prog_number
+        self.view.set_time_method               = self.set_time
         self.view.copy_sunday_method            = self.copy_sunday
         # self.view.set_new_cells_method          = self.set_new_cells
 
@@ -58,6 +62,16 @@ class ScheduleController:
 
     def set_prog_number(self, idx, row_num, prog_num):
         self.model.set_prog_number(idx, row_num, prog_num)
+        self.copy_sunday(self.is_copy_sunday)
+        self.show_view()
+
+    def set_time(self, table_num, row_num, qtime):
+        hour   = qtime.hour()
+        minute = qtime.minute()
+        # second = qtime.second()
+
+        self.model.update_cell_time(table_num, row_num, hour, minute)
+        self.copy_sunday(self.is_copy_sunday)
         self.show_view()
 
     # ============================== Logic ============================== #
@@ -89,16 +103,30 @@ class ScheduleController:
         """
         self.model.reset_schedule_model()
 
-
     def copy_sunday(self, state):
         """
         This method swap the value of the variable "is_copy_sunday"
         """
         if not state:
+            self.is_copy_sunday = False
             return
         self.model.copy_sunday()
         self.is_copy_sunday = True
         self.show_view()
+
+    # ============================== Validation ============================== #
+    def is_valid(self):
+        try:
+            self.model.is_valid()
+            return True
+
+        except EmptyScheduleException as e:
+            self.view.show_error(str(e))
+            return False
+
+        except ScheduleContinuousException as e:
+            self.view.show_error(str(e))
+            return False
 
     # ============================== Write To File ============================== #
     def write_to_file(self, path):

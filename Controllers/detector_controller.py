@@ -1,3 +1,4 @@
+from Controllers.base_controller import BaseController
 from Utilities.enums import Authority
 from Utilities.exceptions import DuplicateMoveError
 from Managers.load_data_manager import LoadDataManager
@@ -5,8 +6,9 @@ from Managers.write_data_manager import WriteDataManager
 from Utilities.variables import Var
 
 
-class DetectorController:
+class DetectorController(BaseController):
     def __init__(self, view, model):
+        super().__init__()
         # Fields
         self.view = view
         self.model = model

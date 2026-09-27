@@ -1,5 +1,7 @@
 import copy
 
+from Utilities.exceptions import EmptyScheduleException, ScheduleContinuousException
+
 
 class _CellScheduleModel:
     def __init__(self, hour: int, minute: int, prog_num: int):
@@ -7,6 +9,9 @@ class _CellScheduleModel:
         self.minute = minute
         self.prog_num = prog_num
 
+    def set_cell_data(self, hour, minute):
+        self.hour = hour
+        self.minute = minute
 
 class _TableScheduleModel:
     def __init__(self, table_num):
@@ -19,21 +24,61 @@ class _TableScheduleModel:
         """
         self.cell_list.append(_CellScheduleModel(hour, minute, prog_num))
 
+
     def get_all_channels(self):
         """
         This method return all cells that belong to this table
         """
         return self.cell_list
 
+    # ============================== Validation ============================== #
     def is_empty(self):
         """
         This method check if the model has value
         :return: True if empty, False otherwise
         """
+        day = {0: "ראשון", 1: "שני", 2: "שלישי", 3: "רביעי", 4: "חמישי", 5: "שישי", 6: "שבת"}.get(self.table_num, "לא קיים")
         if not self.cell_list:
-            return True
-        return False
+            raise EmptyScheduleException(f"הטבלה של יום {day} ריקה")
 
+    def is_sequential(self):
+        """
+        """
+        if len(self.cell_list) < 2:
+            return
+
+        perv = None
+        curr = None
+        day = {0: "ראשון", 1: "שני", 2: "שלישי", 3: "רביעי", 4: "חמישי", 5: "שישי", 6: "שבת"}.get(self.table_num, "לא קיים")
+
+        for cell_list in self.cell_list:
+            #
+            if perv is None:
+                perv = cell_list.hour*60 + cell_list.minute
+                continue
+
+            #
+            curr = cell_list.hour*60 + cell_list.minute
+
+            # check
+            if curr < perv:
+                raise ScheduleContinuousException(f"השעות של יום {day} לא עיקביות")
+
+            #
+            perv = curr
+
+            # prev_cell = self.cell_list[i - 1]
+            # curr_cell = self.cell_list[i]
+            #
+            # # המרה לדקות מתחילת היממה לשם השוואה קלה
+            # prev_total_minutes = prev_cell.hour * 60 + prev_cell.minute
+            # curr_total_minutes = curr_cell.hour * 60 + curr_cell.minute
+
+            # אם התא הנוכחי שווה או קודם לתא שלפניו - הזמנים לא עוקבים/תקינים
+            # if curr_total_minutes <= prev_total_minutes:
+            #     return False
+        #
+        # return True
     def is_table_equal(self, tbl):
         for cell1, cell2 in zip(self.cell_list, tbl.cell_list):
             if cell1.prog_num != cell2.prog_num:
@@ -93,6 +138,10 @@ class ScheduleModel:
         for (hour, minute, prog_num) in data_list:
             self.all_schedule_tables[idx].add_cell(hour, minute, prog_num)
 
+    def update_cell_time(self, table_num, row_num, hour, minute):
+        all_channels = self.get_all_channels(table_num)
+        all_channels[row_num].set_cell_data(hour, minute)
+
     def set_prog_number(self, idx, row_num, prog_num):
         """
         This method set program number to a cell of a table
@@ -108,6 +157,10 @@ class ScheduleModel:
         self.all_schedule_tables.clear()
         for i in range(7):
             self.all_schedule_tables.append(_TableScheduleModel(i))
+
+    def is_valid(self):
+        self.is_empty()
+        self.is_sequential()
 
     def copy_sunday(self):
         for i in range(1, 5):
@@ -136,4 +189,9 @@ class ScheduleModel:
         This method check if the model has value
         :return: True if empty, False otherwise
         """
-        return all(table.is_empty() for table in self.all_schedule_tables)
+        for table in self.all_schedule_tables:
+            table.is_empty()
+
+    def is_sequential(self):
+        for table in self.all_schedule_tables:
+            table.is_sequential()

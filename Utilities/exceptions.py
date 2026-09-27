@@ -21,3 +21,9 @@ class ValidationException(Exception):
 
 class SkCountNameException(Exception):
     pass
+
+class EmptyScheduleException(Exception):
+    pass
+
+class ScheduleContinuousException(Exception):
+    pass
