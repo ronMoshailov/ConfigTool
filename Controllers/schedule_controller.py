@@ -7,13 +7,13 @@ class ScheduleController:
         # Fields
         self.view               = view
         self.model              = model
-        # self.is_copy_sunday     = None
+        self.is_copy_sunday     = None
 
         # Set View Methods
         self.view.remove_row_method             = self.remove_row
         self.view.add_row_method                = self.add_row
         self.view.set_prog_number_method        = self.set_prog_number
-        # self.view.toggle_copy_sunday_method     = self.toggle_copy_sunday
+        self.view.copy_sunday_method            = self.copy_sunday
         # self.view.set_new_cells_method          = self.set_new_cells
 
     def init_model(self, path):
@@ -24,7 +24,7 @@ class ScheduleController:
         self.view.is_copy_sunday = self.is_copy_sunday
 
     def show_view(self):
-        self.view.show_view(self._convert_model_data())
+        self.view.show_view(self._convert_model_data(), self.is_copy_sunday)
 
     def hide_view(self):
         """
@@ -90,11 +90,15 @@ class ScheduleController:
         self.model.reset_schedule_model()
 
 
-    # def toggle_copy_sunday(self):
-    #     """
-    #     This method swap the value of the variable "is_copy_sunday"
-    #     """
-    #     self.is_copy_sunday = not self.is_copy_sunday
+    def copy_sunday(self, state):
+        """
+        This method swap the value of the variable "is_copy_sunday"
+        """
+        if not state:
+            return
+        self.model.copy_sunday()
+        self.is_copy_sunday = True
+        self.show_view()
 
     # ============================== Write To File ============================== #
     def write_to_file(self, path):

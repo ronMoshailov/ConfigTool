@@ -1,3 +1,6 @@
+import copy
+
+
 class _CellScheduleModel:
     def __init__(self, hour: int, minute: int, prog_num: int):
         self.hour = hour
@@ -105,6 +108,22 @@ class ScheduleModel:
         self.all_schedule_tables.clear()
         for i in range(7):
             self.all_schedule_tables.append(_TableScheduleModel(i))
+
+    def copy_sunday(self):
+        for i in range(1, 5):
+            self.all_schedule_tables[i].cell_list = copy.deepcopy(self.all_schedule_tables[0].cell_list)
+        # source_table = self.all_schedule_tables[0]
+        #
+        # # עוברים על האינדקסים 1 עד 4 כולל
+        # for i in range(1, 5):
+        #     dest_table = self.all_schedule_tables[i]
+        #
+        #     # מנקים את הטבלה היעד
+        #     dest_table.cell_list.clear()
+        #
+        #     # מעתיקים את התאים מאינדקס 0 עם יצירת אובייקטים חדשים (לשמירה על עצמאות)
+        #     for cell in source_table.cell_list:
+        #         dest_table.add_cell(cell.hour, cell.minute, cell.prog_num)
 
     def is_sunday_to_thursday_equal(self):
         for i in range(1,5):
