@@ -193,7 +193,7 @@ class BaseLayoutView(QWidget):
         return btn
 
     @staticmethod
-    def create_textbox(text=None, callback_text_changed=None, callback_text_edited=None, callback_return_pressed=None, callback_editing_finished=None, callback_selection_changed=None, callback_cursor_position_changed=None, placeholder=None, center=False, width=None, min_width=200):
+    def create_textbox(text=None, callback_text_changed=None, callback_text_edited=None, callback_return_pressed=None, callback_editing_finished=None, callback_selection_changed=None, callback_cursor_position_changed=None, placeholder=None, center=False, width=None, min_width=None):
         """
         This method creates a QLineEdit object.
 
@@ -254,7 +254,8 @@ class BaseLayoutView(QWidget):
         if width is not None:
             line_edit.setFixedWidth(width)
 
-        line_edit.setMinimumWidth(min_width)
+        if min_width is not None:
+            line_edit.setMinimumWidth(min_width)
 
         return line_edit
 

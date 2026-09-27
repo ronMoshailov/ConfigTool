@@ -1,8 +1,8 @@
-from Utilities.exceptions import InvalidImagesSP
+from Utilities.exceptions import InvalidImagesSP, DuplicateImageName, EmptyImageListMovesName, DuplicateImageNumber
 
 
 class _Image:
-    def __init__(self, name: str, num: str, skeleton: str, sp: str, is_police: bool, move_names_list: list):
+    def __init__(self, name: str, num: int, skeleton: int, sp: int, is_police: bool, move_names_list: list):
         self.image_name = name
         self.image_num = num
         self.skeleton = skeleton
@@ -10,22 +10,37 @@ class _Image:
         self.is_police = is_police
         self.move_names_list = move_names_list
 
+    def set_sp(self, sp:int):
+        self.sp = sp
+
+    def set_sk(self, sk:int):
+        self.skeleton = sk
+
+    def set_img_num(self, img_num:int):
+        self.image_num = img_num
 
 class ImageModel:
     def __init__(self):
         self.all_images = []
 
     # ============================== CRUD ============================== #
-    def new_image(self, name, num, skeleton, sp, is_police = False, move_names_list = []):
+    def new_image(self, name, num="0", skeleton="0", sp="0", is_police = False, move_names_list=None):
         """
         This method create a new image
         """
-        for image in self.all_images:
-            if image.image_name == name:
-                return False
+        if move_names_list is None:
+            move_names_list = []
+        self._is_image_exist(name)
         image = _Image(name, num, skeleton, sp, is_police, move_names_list)
         self.all_images.append(image)
         return True
+
+    def set_sp(self, image_name, sp_num):
+        for image in self.all_images:
+            if image.image_name == image_name:
+                image.set_sp(sp_num)
+                return
+
 
     def get_images_by_sp(self):
         """
@@ -51,7 +66,7 @@ class ImageModel:
     def get_all_images_names(self):
         return [i.image_name for i in self.all_images]
 
-    def update_move_assignment(self, image_name, move_name_arg):
+    def update_move_assignment(self, image_name:str, move_name_arg:int):
         """
         This method append/remove move from image
         """
@@ -74,25 +89,25 @@ class ImageModel:
     #             image.skeleton = skeleton_num
     #             return
 
-    def set_skeleton(self, name, skeleton):
+    def set_skeleton(self, name:str, skeleton:int):
         """
         This method set skeleton number to image
         """
         for image in self.all_images:
             if image.image_name == name:
-                image.skeleton = skeleton
+                image.set_sk(skeleton)
                 return
 
-    def set_image_number(self, name, image_num):
+    def set_image_number(self, name:str, image_num:int):
         """
         This method set image number to image
         """
         for image in self.all_images:
             if image.image_name == name:
-                image.image_num = image_num
+                image.set_img_num(image_num)
                 return
 
-    def remove_image(self, name):
+    def remove_image(self, name:str):
         """
         This method removes image from the model
         """
@@ -100,6 +115,11 @@ class ImageModel:
             if image.image_name == name:
                 self.all_images.remove(image)
                 return
+
+    def _is_image_exist(self, name:str):
+        for image in self.all_images:
+            if image.image_name == name:
+                raise DuplicateImageName("התמונה כבר קיימת במערכת")
 
     # ============================== Logic ============================== #
     def is_sp_valid(self):
@@ -129,6 +149,20 @@ class ImageModel:
         # if highest_sp  == len(self.all_images)-1:
         #     return True
         # return False
+
+    def is_valid(self):
+        self.is_empty_moves()
+        self._is_image_num_valid()
+
+    def is_empty_moves(self):
+        for image in self.all_images:
+            if len(image.move_names_list) == 0:
+                raise EmptyImageListMovesName(f"התמונה {image.image_name} ללא מופעים")
+
+    def _is_image_num_valid(self):
+        all_image_nums = [img.image_num for img in self.all_images]
+        if not len(all_image_nums) == len(set(all_image_nums)):
+            raise DuplicateImageNumber("קיימים מספרי תמונה כפולים")
 
     def reset_image_model(self):
         """

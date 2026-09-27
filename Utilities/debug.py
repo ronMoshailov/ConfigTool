@@ -64,37 +64,37 @@ class Debug:
                         f"name: {channel.name:<10}, color: {channel.color:<25}, channel: {channel.channel:<10}, is_comment: {channel.is_comment}")
                 out.append("")
 
-        # out.append("\n============================== Detector ==============================")
-        # if model_dict["detector"].is_empty():
-        #     out.append(f"Detector model is empty!!!!!")
-        # else:
-        #     for detector in model_dict["detector"].all_detectors:
-        #         out.append(
-        #             f"var_name: {detector.var_name:<5}, class_name: {detector.class_name:<10}, datector_name: {detector.datector_name:<5}, move_name: {detector.move_name:<10}, ext_unit: {detector.ext_unit:<10}")
-        #
-        # out.append("\n============================== Schedule ==============================")
-        # if model_dict["schedule"].is_empty():
-        #     out.append(f"Schedule model is empty!!!!!")
-        # else:
-        #     for schedule_table in model_dict["schedule"].all_schedule_tables:
-        #         out.append(f"----- table: {schedule_table.table_num} -----")
-        #         for cell in schedule_table.cell_list:
-        #             out.append(f"hour: {cell.hour:<5}, minute: {cell.minute:<5}, program_num: {cell.prog_num:<5}")
-        #
-        # out.append("\n============================== Image ==============================")
-        # if model_dict["image"].is_empty():
-        #     out.append(f"Image model is empty!!!!!")
-        # else:
-        #     for image in model_dict["image"].all_images:
-        #         if image.image_name == 'A':
-        #             out.append(
-        #                 f"name: {image.image_name:<5}, number: {image.image_num:<5}, skeleton: {image.skeleton:<5}, is_police: {image.is_police:<5}")
-        #         else:
-        #             out.append(
-        #                 f"name: {image.image_name:<5}, number: {image.image_num:<5}, skeleton: {image.skeleton:<5}, sp: {image.sp:<5}, is_police: {image.is_police:<5}")
-        #         move_str = ", ".join(image.move_names_list)
-        #         out.append(f"moves: {move_str}\n")
-        #
+        out.append("\n============================== Detector ==============================")
+        if model_dict["detector"].is_empty():
+            out.append(f"Detector model is empty!!!!!")
+        else:
+            for detector in model_dict["detector"].all_detectors:
+                out.append(
+                    f"var_name: {detector.var_name:<5}, class_name: {detector.class_name:<10}, datector_name: {detector.datector_name:<5}, move_name: {detector.move_name:<10}, ext_unit: {detector.ext_unit:<10}")
+
+        out.append("\n============================== Schedule ==============================")
+        if model_dict["schedule"].is_empty():
+            out.append(f"Schedule model is empty!!!!!")
+        else:
+            for schedule_table in model_dict["schedule"].all_schedule_tables:
+                out.append(f"----- table: {schedule_table.table_num} -----")
+                for cell in schedule_table.cell_list:
+                    out.append(f"hour: {cell.hour:<5}, minute: {cell.minute:<5}, program_num: {cell.prog_num:<5}")
+
+        out.append("\n============================== Image ==============================")
+        if model_dict["image"].is_empty():
+            out.append(f"Image model is empty!!!!!")
+        else:
+            for image in model_dict["image"].all_images:
+                if image.image_name == 'A':
+                    out.append(
+                        f"name: {image.image_name:<5}, number: {image.image_num:<5}, skeleton: {image.skeleton:<5}, is_police: {image.is_police:<5}")
+                else:
+                    out.append(
+                        f"name: {image.image_name:<5}, number: {image.image_num:<5}, skeleton: {image.skeleton:<5}, sp: {image.sp:<5}, is_police: {image.is_police:<5}")
+                move_str = ", ".join(image.move_names_list)
+                out.append(f"moves: {move_str}\n")
+
         # out.append("\n============================== Phue ==============================")
         # if model_dict["phue"].is_empty():
         #     out.append(f"Phue model is empty!!!!!")

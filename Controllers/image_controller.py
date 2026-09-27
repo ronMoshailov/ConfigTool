@@ -1,10 +1,12 @@
-from Utilities.exceptions import InvalidImagesSP
+from Controllers.base_controller import BaseController
+from Utilities.exceptions import InvalidImagesSP, DuplicateImageName, EmptyImageListMovesName, DuplicateImageNumber
 from Managers.load_data_manager import LoadDataManager
 from Managers.write_data_manager import WriteDataManager
 
 
-class ImageController:
+class ImageController(BaseController):
     def __init__(self, view, model):
+        super().__init__()
         # Fields
         self.view = view
         self.model = model
@@ -36,8 +38,11 @@ class ImageController:
         """
         This method add new image to the model
         """
-        if not self.model.new_image(name, (len(self.model.all_images) - 1) * 10, 1, len(self.model.all_images)):
-            self.view.show_error("התמונה כבר קיימת במערכת")
+        try:
+            self.model.new_image(name)
+        except DuplicateImageName as e:
+            self.view.show_error(str(e))
+            return
         self.show_view()
 
     def fetch_images_by_sp(self):
@@ -50,61 +55,61 @@ class ImageController:
     def get_all_images(self):
         return self.model.all_images
 
-    def rename_move(self, old_name, new_name):
+    def rename_move(self, old_name:str, new_name:str):
         # Used By Main Controller
         """
         This method rename a move
         """
         self.model.rename_move(old_name, new_name)
 
-    def remove_image(self, name):
+    def remove_image(self, name:str):
         """
         This method removes image from the model
         """
         self.model.remove_image(name)
         self.show_view()
 
-    def remove_move(self, move_name):
+    def remove_move(self, move_name:str):
         # Used By Main Controller
         """
         This method removes a move from all the images of the model
         """
         self.model.remove_move(move_name)
 
-    def update_skeleton(self, image_name, skeleton):
+    def update_skeleton(self, image_name:str, skeleton:str):
         """
         This method update the skeleton number of the image
         """
-        self.model.set_skeleton(image_name, skeleton)
+        self.model.set_skeleton(image_name, int(skeleton))
+        self.show_view()
 
-    def update_image_number(self, image_name, skeleton):
+    def update_image_number(self, image_name:str, image_num:str):
         """
         This method update the image number of the image
         """
-        self.model.set_image_number(image_name, skeleton)
+        self.model.set_image_number(image_name, int(image_num))
         self.show_view()
 
-    def update_move_assignment(self, image_name, move_name):
+    def update_move_assignment(self, image_name:str, move_name:str):
         """
         This method toggle the assignment of a move to the image
         """
         self.model.update_move_assignment(image_name, move_name)
+        self.show_view()
 
-    def get_sp_by_image(self, image_name):
+    def get_sp_by_image(self, image_name:str):
         # Used By Parameters ta Controller
         """
         This method returns a stop point by the image name
         """
         return self.model.get_sp_by_image(image_name)
 
-    def update_stop_point(self, image_name, sp):
+    def update_stop_point(self, image_name:str, sp:str):
         """
         This method updates the stop point of the image
         """
-        for image in self.model.all_images:
-            if image.image_name == image_name:
-                image.sp = int(sp)
-                break
+        self.model.set_sp(image_name, int(sp))
+        self.show_view()
 
     # ============================== Logic ============================== #
 
@@ -122,6 +127,15 @@ class ImageController:
         except InvalidImagesSP as e:
             self.view.show_error(str(e))
             return False
+
+    # ============================== Validation ============================== #
+    def is_valid(self):
+        try:
+            self.model.is_valid()
+            return True
+        except (EmptyImageListMovesName, DuplicateImageNumber) as e:
+            self.view.show_error(str(e))
+            self.show_view()
 
     # ============================== Write To File ============================== #
     def write_to_file(self, path_tk, path_init_tk, phase_folder_dst):

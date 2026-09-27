@@ -27,3 +27,12 @@ class EmptyScheduleException(Exception):
 
 class ScheduleContinuousException(Exception):
     pass
+
+class DuplicateImageName(Exception):
+    pass
+
+class EmptyImageListMovesName(Exception):
+    pass
+
+class DuplicateImageNumber(Exception):
+    pass
