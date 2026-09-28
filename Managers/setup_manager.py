@@ -57,7 +57,7 @@ class SetupManager:
                 "detector": DetectorModel(),
                 "schedule": ScheduleModel(),
                 "image": ImageModel(),
-                # "phue": PhueModel(),
+                "phue": PhueModel(),
                 # "parameters_ta": ParametersTaModel(),
                 }
 
@@ -75,7 +75,7 @@ class SetupManager:
                  "detector": DetectorView(),
                  "schedule": ScheduleView(),
                  "image": ImageView(),
-                 # "phue": PhueView(),
+                 "phue": PhueView(),
                  # "parameters_ta": ParametersTaView(),
                  "navigator": NavigatorView()
                  }
@@ -97,7 +97,7 @@ class SetupManager:
                 "detector": DetectorController(views["detector"], models["detector"]),
                 "schedule": ScheduleController(views["schedule"], models["schedule"]),
                 "image": ImageController(views["image"], models["image"]),
-                # "phue": PhueController(views["phue"], models["phue"]),
+                "phue": PhueController(views["phue"], models["phue"]),
                 # "parameters_ta": ParametersTaController(views["parameters_ta"], models["parameters_ta"]),
                 }
 
@@ -118,6 +118,8 @@ class SetupManager:
         controllers["move"].remove_move_from_matrix_method      = controllers["matrix"].remove_move
         controllers["matrix"].get_move_type                     = controllers["move"].get_move_type
         controllers["image"].get_all_moves_names_method         = controllers["move"].get_all_moves_names
+        controllers["phue"].get_all_moves_names_method         = controllers["move"].get_all_moves_names
+        controllers["phue"].get_all_image_names_method         = controllers["image"].get_all_images_names
         # controllers["parameters_ta"].get_sp_by_image_method = controllers["image"].get_sp_by_image
         controllers["detector"].get_all_moves_names             = controllers["move"].get_all_moves_names
 

@@ -55,6 +55,9 @@ class ImageController(BaseController):
     def get_all_images(self):
         return self.model.all_images
 
+    def get_all_images_names(self):
+        return self.model.get_all_images_names()
+
     def rename_move(self, old_name:str, new_name:str):
         # Used By Main Controller
         """

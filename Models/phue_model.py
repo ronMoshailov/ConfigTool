@@ -17,10 +17,10 @@ class _Transition:
 class PhueModel:
     def __init__(self):
         self.all_phue       = []
-        self.phue_paths     = []
+        # self.phue_paths     = []
 
     # ============================== CRUD ============================== #
-    def create_new_phue(self, image_out_arg, image_in_arg, length = 0, transitions = []):
+    def create_new_phue(self, image_out_arg, image_in_arg, length = 0, transitions = None):
         """
         This method create new phue in the model with length of 0 and empty transitions
         """
@@ -29,7 +29,8 @@ class PhueModel:
             img_in = phue.image_in
             if img_out == image_out_arg and img_in == image_in_arg:
                 raise DuplicatePhueError("המעבר כבר קיים במערכת")
-
+        if transitions is None:
+            transitions = []
         phue = _Phue(image_out_arg, image_in_arg, length, transitions)
         self.all_phue.append(phue)
         return True
@@ -135,7 +136,7 @@ class PhueModel:
         This method clear all the data in the model
         """
         self.all_phue.clear()
-        self.phue_paths.clear()
+        # self.phue_paths.clear()
 
     def rename_move(self, old_name, new_name):
         """
@@ -161,6 +162,7 @@ class PhueModel:
         This method check if the model has value
         :return: True if empty, False otherwise
         """
-        if not self.all_phue and not self.phue_paths:
-            return True
-        return False
+        # if not self.all_phue and not self.phue_paths:
+        #     return True
+        # return False
+        pass

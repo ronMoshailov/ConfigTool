@@ -24,7 +24,7 @@ class ImageModel:
         self.all_images = []
 
     # ============================== CRUD ============================== #
-    def new_image(self, name, num="0", skeleton="0", sp="0", is_police = False, move_names_list=None):
+    def new_image(self, name, num=0, skeleton=0, sp=0, is_police = False, move_names_list=None):
         """
         This method create a new image
         """

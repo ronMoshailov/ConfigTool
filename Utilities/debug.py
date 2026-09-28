@@ -197,3 +197,7 @@ class Debug:
             controllers_dict["image"].add_image("A")
             controllers_dict["image"].add_image("B")
             controllers_dict["image"].add_image("C")
+
+            controllers_dict["phue"].add_phue("A", "B")
+            controllers_dict["phue"].add_phue("B", "C")
+            controllers_dict["phue"].add_phue("C", "A")

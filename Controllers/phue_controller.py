@@ -24,6 +24,10 @@ class PhueController:
         self.view.update_duration_method            = self.update_duration
         self.view.update_phue_len_method            = self.update_phue_len
 
+        # Controller Methods
+        self.get_all_moves_names_method = None
+        self.get_all_image_names_method = None
+
     def init_model(self, phue_paths, path_init_tk1): # self.phue_model.phue_paths, self.path_init_tk1
 
         data = LoadDataManager.load_phue_data(phue_paths)
@@ -41,10 +45,8 @@ class PhueController:
         for img_out, img_in, length in data:
             self.model.set_phue_len(img_out, img_in, length)
 
-    def show_view(self, all_images, all_moves_names):
-        self.all_images = all_images
-        self.all_moves_names = all_moves_names
-        self.view.show_view(self.model.all_phue, self.all_images, self.all_moves_names)
+    def show_view(self):
+        self.view.show_view(self.model.all_phue, self.get_all_image_names_method(), self.get_all_moves_names_method())
 
     def hide_view(self):
         self.view.hide_view()
@@ -59,7 +61,7 @@ class PhueController:
             self.model.create_new_phue(img_out, img_in, 0, [])
 
             # refresh the view
-            self.show_view(self.all_images, self.all_moves_names)
+            self.show_view()
 
         except DuplicatePhueError as e:
             self.view.show_error(str(e))
@@ -70,21 +72,21 @@ class PhueController:
         This method add new transition to the phue
         """
         self.model.add_transition(img_out, img_in)
-        self.show_view(self.all_images, self.all_moves_names)
+        self.show_view()
 
     def remove_phue(self, img_out, img_in):
         """
         This method remove phue from the model
         """
         self.model.remove_phue(img_out, img_in)
-        self.show_view(self.all_images, self.all_moves_names)
+        self.show_view()
 
     def remove_transition(self, img_out, img_in, move_name):
         """
         This method removes transition from a phue
         """
         self.model.remove_transition(img_out, img_in, move_name)
-        self.show_view(self.all_images, self.all_moves_names)
+        self.show_view()
 
     def remove_move(self, move_name):
         # Used By Main Controller
@@ -99,11 +101,11 @@ class PhueController:
         """
         try:
             self.model.set_transition_move(image_out, image_in, old_name, new_name)
-            self.show_view(self.all_images, self.all_moves_names)
+            self.show_view()
         except DuplicateMoveError as e:
             self.view.show_error(str(e))
             # QMessageBox.critical(self.view, "שגיאה", f"{e}")
-            self.show_view(self.all_images, self.all_moves_names)
+            self.show_view()
 
     def update_duration(self, img_out, img_in, move_name, duration):
         """
@@ -118,14 +120,14 @@ class PhueController:
             value = int(duration)
 
         self.model.set_duration(img_out, img_in, move_name, value)
-        self.show_view(self.all_images, self.all_moves_names)
+        self.show_view()
 
     def update_color(self, img_out, img_in, move_name):
         """
         This method swap the value for the color
         """
         self.model.swap_move_color(img_out, img_in, move_name)
-        self.show_view(self.all_images, self.all_moves_names)
+        self.show_view()
 
     def update_phue_len(self, img_out, img_in, new_len):
         """

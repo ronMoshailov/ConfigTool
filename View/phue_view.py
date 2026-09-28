@@ -45,12 +45,9 @@ class PhueView(BaseView):
         self.setStyleSheet(inter_stage_panel_style)
         self.hide()
 
-    def show_view(self, all_phue, all_images, all_moves_names):
+    def show_view(self, all_phue, all_images_name_list, all_moves_names):
         self._reset_view()
         self.clear_widget_from_layout([self.tables_layout])
-
-        # fill the combos with values
-        all_images_name_list = [image.image_name for image in all_images]
 
         self.move_out_combo_top.addItems(["-"] + all_images_name_list)
         self.move_in_combo_top.addItems(["-"] + all_images_name_list)
@@ -152,7 +149,7 @@ class PhueView(BaseView):
         wrap.setObjectName("Wrap")
 
         # set title
-        title = self.create_label(f"{img_out} → {img_in}", "title", to_center=True)
+        title = self.create_label(f"{img_out} → {img_in}", "title", center=True)
 
         # set table
         tbl = QTableWidget(len(transitions), 4, wrap)
