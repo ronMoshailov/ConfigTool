@@ -197,3 +197,23 @@ class ImageModel:
         if not self.all_images:
             return True
         return False
+
+    def get_data(self) -> list[dict]:
+        """
+        This method convert the data from the model to dictionary.
+        """
+        formatted_data = []
+
+        for img in self.all_images:
+            img_dict = {
+                "name": img.image_name,
+                "number": img.image_num,
+                "skeleton": img.skeleton,
+                "sp": img.sp,
+                "is_police": img.is_police,
+                "moves": img.move_names_list.copy()
+            }
+            formatted_data.append(img_dict)
+
+        return formatted_data
+

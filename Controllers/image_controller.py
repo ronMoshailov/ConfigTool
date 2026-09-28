@@ -28,7 +28,7 @@ class ImageController(BaseController):
             self.model.new_image(image_name, image_num, image_skeleton, image_sp, is_police, collection)
 
     def show_view(self):
-        self.view.show_view(self.model.all_images, self.get_all_moves_names_method())
+        self.view.show_view(self.model.get_data(), self.get_all_moves_names_method())
 
     def hide_view(self):
         self.view.hide_view()

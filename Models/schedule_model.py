@@ -195,3 +195,4 @@ class ScheduleModel:
     def is_sequential(self):
         for table in self.all_schedule_tables:
             table.is_sequential()
+

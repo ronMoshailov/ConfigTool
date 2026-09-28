@@ -81,8 +81,8 @@ class ImageView(BaseView):
 
         return self.create_h_layout([textbox_image_number, label])
 
-    def _create_remove_btn(self):
-        callback = None # lambda _, w=container: self.remove_image_method(w.title)
+    def _create_remove_btn(self, image_name):
+        callback = lambda _, img=image_name: self.remove_image_method(img)
         remove_button   = self.create_button("מחק", callback_clicked=callback , object_name="remove_button")
 
         return remove_button
@@ -108,22 +108,28 @@ class ImageView(BaseView):
     def _create_image_column(self, image, all_moves_names):
         # Data
 
+        img_name = image["name"]
+        img_num = image["number"]
+        img_sk = image["skeleton"]
+        img_sp = image["sp"]
+        img_moves = image["moves"]
+
 
         #
         container       = self._create_container()
-        title           = self.create_label(f"{image.image_name}({image.image_num})", object_name="title", center=True)
-        table           = self._init_table(image.image_name, all_moves_names)
-        sp_layout       = self._create_sp_layout(image.image_name, image.sp)
-        sk_layout       = self._create_skeleton_layout(image.image_name, image.skeleton)
-        img_num_layout  = self._create_image_num_layout(image.image_name, image.image_num)
-        remove_button   = self._create_remove_btn()
+        title           = self.create_label(f"{img_name}({img_num})", object_name="title", center=True)
+        table           = self._init_table(img_name, all_moves_names)
+        sp_layout       = self._create_sp_layout(img_name, img_sp)
+        sk_layout       = self._create_skeleton_layout(img_name, img_sk)
+        img_num_layout  = self._create_image_num_layout(img_name, img_num)
+        remove_button   = self._create_remove_btn(img_name)
 
         container_layout = self.create_v_layout([title, table, sp_layout, sk_layout, img_num_layout, remove_button])
         container.setLayout(container_layout)
 
         #
-        self._fill_table(table, image.move_names_list)
-        self.table_dict[image.image_name] = table
+        self._fill_table(table, img_moves)
+        self.table_dict[img_name] = table
         self.scroll_layout.addWidget(container)
 
     def _create_table(self):
