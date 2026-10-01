@@ -1,18 +1,20 @@
 from Utilities.exceptions import DuplicateMoveError, DuplicatePhueError
 
 
-class _Phue:
-    def __init__(self, move_out: str, move_in: str, length: int, transitions: list = []):
-        self.image_out      = move_out
-        self.image_in       = move_in
-        self.length         = length
-        self.transitions    = transitions
-
 class _Transition:
     def __init__(self, move_name, state, duration):
         self.move_name      = move_name
         self.state          = state
         self.duration       = duration
+
+class _Phue:
+    def __init__(self, move_out: str, move_in: str, length: int, transitions: list = None):
+        self.image_out      = move_out
+        self.image_in       = move_in
+        self.length         = length
+        if transitions is None:
+            transitions = []
+        self.transitions = transitions
 
 class PhueModel:
     def __init__(self):
@@ -166,3 +168,27 @@ class PhueModel:
         #     return True
         # return False
         pass
+
+    def get_data(self) -> list[dict]:
+        """
+        This method convert the data from the model to dictionary.
+        """
+        formatted_data = []
+
+        for phue in self.all_phue:
+            phue_dict = {
+                "image_out": phue.image_out,
+                "image_in": phue.image_in,
+                "length": phue.length,
+                "transitions": []
+            }
+            for transition in phue.transitions:
+                phue_dict["transitions"].append({
+                    "move": transition.move_name,
+                    "state": transition.state,
+                    "duration": transition.duration
+                })
+
+            formatted_data.append(phue_dict)
+
+        return formatted_data

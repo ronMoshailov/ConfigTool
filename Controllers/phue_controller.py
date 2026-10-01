@@ -28,25 +28,25 @@ class PhueController:
         self.get_all_moves_names_method = None
         self.get_all_image_names_method = None
 
-    def init_model(self, phue_paths, path_init_tk1): # self.phue_model.phue_paths, self.path_init_tk1
-
-        data = LoadDataManager.load_phue_data(phue_paths)
-        for img_out, img_in, transitions_data in data:
-            transitions = []
-            for move, state, time in transitions_data:
-                transition = self.model.create_new_transition(move, state, time)
-                transitions.append(transition)
-            try:
-                self.model.create_new_phue(img_out, img_in, 0, transitions)
-            except DuplicatePhueError as e:
-                self.view.show_error(f"נמצא אותו מעבר פעמיים ולכן השני דולג (מצב שלא אמור היה להתקיים)")
-
-        data = LoadDataManager.load_phue_length(path_init_tk1)
-        for img_out, img_in, length in data:
-            self.model.set_phue_len(img_out, img_in, length)
+    # def init_model(self, phue_paths, path_init_tk1): # self.phue_model.phue_paths, self.path_init_tk1
+    #
+    #     data = LoadDataManager.load_phue_data(phue_paths)
+    #     for img_out, img_in, transitions_data in data:
+    #         transitions = []
+    #         for move, state, time in transitions_data:
+    #             transition = self.model.create_new_transition(move, state, time)
+    #             transitions.append(transition)
+    #         try:
+    #             self.model.create_new_phue(img_out, img_in, 0, transitions)
+    #         except DuplicatePhueError as e:
+    #             self.view.show_error(f"נמצא אותו מעבר פעמיים ולכן השני דולג (מצב שלא אמור היה להתקיים)")
+    #
+    #     data = LoadDataManager.load_phue_length(path_init_tk1)
+    #     for img_out, img_in, length in data:
+    #         self.model.set_phue_len(img_out, img_in, length)
 
     def show_view(self):
-        self.view.show_view(self.model.all_phue, self.get_all_image_names_method(), self.get_all_moves_names_method())
+        self.view.show_view(self.model.get_data(), self.get_all_image_names_method(), self.get_all_moves_names_method())
 
     def hide_view(self):
         self.view.hide_view()
@@ -56,6 +56,8 @@ class PhueController:
         """
         This method add new phue to the model
         """
+        if img_out == "-" or img_in == "-":
+            return
         # add the new phue
         try:
             self.model.create_new_phue(img_out, img_in, 0, [])
@@ -133,7 +135,7 @@ class PhueController:
         """
         This method set a new value for the phue length
         """
-        self.model.set_phue_len(img_out, img_in, new_len)
+        self.model.set_phue_len(img_out, img_in, int(new_len))
 
     # ============================== Logic ============================== #
     def reset(self):
@@ -161,13 +163,13 @@ class PhueController:
         return True
 
     # ============================== Write To File ============================== #
-    def write_to_file(self, tk1_dst, init_tk1_dst, phue_folder_dst):
-        # create files
-        WriteDataManager.create_phue_file_code(self.model.all_phue, phue_folder_dst)
-
-        code = WriteDataManager.create_phue_init_tk1_code(init_tk1_dst, self.model.all_phue)
-        WriteDataManager.write_code(init_tk1_dst, code)
-
-        code = WriteDataManager.create_phue_tk1_code(tk1_dst, self.model.all_phue)
-        WriteDataManager.write_code(tk1_dst, code)
+    # def write_to_file(self, tk1_dst, init_tk1_dst, phue_folder_dst):
+    #     # create files
+    #     WriteDataManager.create_phue_file_code(self.model.all_phue, phue_folder_dst)
+    #
+    #     code = WriteDataManager.create_phue_init_tk1_code(init_tk1_dst, self.model.all_phue)
+    #     WriteDataManager.write_code(init_tk1_dst, code)
+    #
+    #     code = WriteDataManager.create_phue_tk1_code(tk1_dst, self.model.all_phue)
+    #     WriteDataManager.write_code(tk1_dst, code)
 

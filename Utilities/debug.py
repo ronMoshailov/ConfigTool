@@ -201,3 +201,6 @@ class Debug:
             controllers_dict["phue"].add_phue("A", "B")
             controllers_dict["phue"].add_phue("B", "C")
             controllers_dict["phue"].add_phue("C", "A")
+
+    def print_selected_text(self):
+        return lambda text: print(text)
