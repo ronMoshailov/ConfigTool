@@ -148,6 +148,8 @@ class Debug:
     @staticmethod
     def add_samples(controllers_dict):
         if not Var.IS_PRODUCTION:
+            Var.IS_DEBUGGING = True
+            print("Start debugging")
             controllers_dict["move"].add_move("k1", MoveType.T.value , False , 1)
             controllers_dict["move"].add_move("k2", MoveType.TF.value, True  , 2)
             controllers_dict["move"].add_move("k3", MoveType.T.value , False , 3)
@@ -201,6 +203,19 @@ class Debug:
             controllers_dict["phue"].add_phue("A", "B")
             controllers_dict["phue"].add_phue("B", "C")
             controllers_dict["phue"].add_phue("C", "A")
+            controllers_dict["phue"].model.add_transition_debug("A", "B", "k1")
+            controllers_dict["phue"].model.add_transition_debug("A", "B", "k2")
+            controllers_dict["phue"].model.add_transition_debug("B", "C", "k1")
+            controllers_dict["phue"].model.add_transition_debug("B", "C", "k2")
+            controllers_dict["phue"].model.add_transition_debug("B", "C", "k3")
+            controllers_dict["phue"].model.add_transition_debug("B", "C", "pa")
+            controllers_dict["phue"].model.add_transition_debug("C", "A", "k1")
+            controllers_dict["phue"].model.add_transition_debug("C", "A", "k2")
+            controllers_dict["phue"].model.add_transition_debug("C", "A", "pa")
+
+            print("End debugging")
+            Var.IS_DEBUGGING = False
+
 
     def print_selected_text(self):
         return lambda text: print(text)

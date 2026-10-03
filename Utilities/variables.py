@@ -13,6 +13,6 @@ class Var:
 
     IS_INITIALIZED = False
     IS_PRODUCTION = False
-
+    IS_DEBUGGING = False
     BASE_DIR = os.path.dirname(__file__)  # path of the file
     PROJECT_DIR = os.path.dirname(BASE_DIR)  # path of the project file

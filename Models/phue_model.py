@@ -16,6 +16,11 @@ class _Phue:
             transitions = []
         self.transitions = transitions
 
+    def is_dash_exist(self):
+        for t in self.transitions:
+            if t.move_name == "-":
+                return True
+        return False
 class PhueModel:
     def __init__(self):
         self.all_phue       = []
@@ -48,10 +53,11 @@ class PhueModel:
         """
         This method add a new transition to the model with default data
         """
-        for phue in self.all_phue:
-            if phue.image_out == img_out and phue.image_in == img_in:
-                t = self.create_new_transition("-", "TurnOff", 0)
-                phue.transitions.append(t)
+        phue = self._get_phue(img_out, img_in)
+        if phue.is_dash_exist():
+            return
+        t = self.create_new_transition("-", "TurnOff", 0)
+        phue.transitions.append(t)
 
     def remove_move(self, move_name):
         # Used By Main Controller
@@ -89,15 +95,15 @@ class PhueModel:
         """
         transition_to_change = None
 
-        for phue in self.all_phue:
-            if phue.image_out == image_out and phue.image_in == image_in:
-                for t in phue.transitions:
-                    if t.move_name == old_name:
-                        transition_to_change = t
-                    elif t.move_name == new_name:
-                        raise DuplicateMoveError("המופע כבר קיים במעבר")
-                transition_to_change.move_name = new_name
-                return
+        phue = self._get_phue(image_out, image_in)
+        for t in phue.transitions:
+            if t.move_name == old_name:
+                if transition_to_change is None:
+                    transition_to_change = t
+            elif t.move_name == new_name:
+                raise DuplicateMoveError("המופע כבר קיים במעבר")
+        transition_to_change.move_name = new_name
+        return
 
     def set_duration(self, img_out, img_in, move_name, duration):
         """
@@ -131,6 +137,12 @@ class PhueModel:
             if phue.image_out == img_out and phue.image_in == img_in:
                 phue.length = length
                 return
+
+    def _get_phue(self, img_out, img_in):
+        for phue in self.all_phue:
+            if phue.image_out == img_out and phue.image_in == img_in:
+                return phue
+        raise Exception("מעבר לא נמצא, תקלה שלא הייתה אמורה להתרחש")
 
     # ============================== Logic ============================== #
     def reset_phue_model(self):
@@ -192,3 +204,10 @@ class PhueModel:
             formatted_data.append(phue_dict)
 
         return formatted_data
+
+    # ============================== Debug ============================== #
+    def add_transition_debug(self, img_out, img_in, move_name):
+        phue = self._get_phue(img_out, img_in)
+        t = self.create_new_transition(move_name, "TurnOff", 0)
+        phue.transitions.append(t)
+

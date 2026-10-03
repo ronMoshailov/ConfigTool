@@ -67,7 +67,7 @@ class BaseLayoutView(QWidget):
         == Parameters ==
         :param data: List of items to insert into the combo box.
         :param callback_index_changed: Optional - Function to connect to the combo box change event.
-        :param callback_text_changed: Optional - Function to connect to the combo box change event.
+        :param callback_text_changed: Optional - Function to connect to the combo box change event by the user or by the code.
         :param callback_activated: Optional      - Function to connect to the combo box change event.
         :param add_dash: Optional - Determines whether to add a default "-" item at the top.
         :param set_value: Optional - value to select as the current item.
@@ -79,7 +79,7 @@ class BaseLayoutView(QWidget):
 
         if data is not None:
             if add_dash:
-                data = [" - "] + data
+                data = ["-"] + data
             combo.addItems(data)
 
         if set_value is not None:
@@ -540,6 +540,12 @@ class BaseLayoutView(QWidget):
         if stretch_vertical_header:
             table.verticalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)  # Stretch the vertical header
 
+        if row_count is not None:
+            table.setRowCount(row_count)
+
+        if column_count is not None:
+            table.setColumnCount(column_count)
+
         if horizontal_header:
             table.setHorizontalHeaderLabels(horizontal_header)
 
@@ -551,12 +557,6 @@ class BaseLayoutView(QWidget):
 
         if not choosing:
             table.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)  # disable the choosing
-
-        if row_count is not None:
-            table.setRowCount(row_count)
-
-        if column_count is not None:
-            table.setColumnCount(column_count)
 
         if parent is not None:
             table.setParent(parent)
@@ -576,6 +576,7 @@ class BaseLayoutView(QWidget):
             item.setFont(font)
 
         if not editable:
+            # מסיר את האפשרות לערוך
             item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
 
         if background is not None:

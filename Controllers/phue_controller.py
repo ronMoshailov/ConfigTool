@@ -1,6 +1,7 @@
 from Utilities.exceptions import DuplicateMoveError, DuplicatePhueError
 from Managers.load_data_manager import LoadDataManager
 from Managers.write_data_manager import WriteDataManager
+from Utilities.variables import Var
 
 
 class PhueController:
@@ -61,9 +62,10 @@ class PhueController:
         # add the new phue
         try:
             self.model.create_new_phue(img_out, img_in, 0, [])
-
+            print(f"new phue: {img_out} -> {img_in}")
             # refresh the view
-            self.show_view()
+            if not Var.IS_DEBUGGING:
+                self.show_view()
 
         except DuplicatePhueError as e:
             self.view.show_error(str(e))
@@ -74,7 +76,9 @@ class PhueController:
         This method add new transition to the phue
         """
         self.model.add_transition(img_out, img_in)
-        self.show_view()
+        print(f"new transition: {img_out} -> {img_in}")
+        if not Var.IS_DEBUGGING:
+            self.show_view()
 
     def remove_phue(self, img_out, img_in):
         """
