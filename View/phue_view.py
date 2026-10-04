@@ -22,7 +22,7 @@ class PhueView(BaseView):
         # Data
         self.table_wrap_list = []
 
-        #
+        # Layout
         root_layout = self._create_root_layout()
 
         # Self
@@ -42,9 +42,9 @@ class PhueView(BaseView):
         # out_in_images = [(inter_stage.image_out, inter_stage.image_in, inter_stage.length, inter_stage.transitions) for inter_stage in all_phue]
         #
         for phue in all_phue:
-            wrap = self._init_table(phue["image_out"], phue["image_in"], phue["length"], phue["transitions"], all_moves_names)
-            self.table_wrap_list.append(wrap)
-            self.tables_layout.addWidget(wrap)
+            container = self._create_container(phue["image_out"], phue["image_in"], phue["length"], phue["transitions"], all_moves_names)
+            self.table_wrap_list.append(container)
+            self.tables_layout.addWidget(container)
         self.tables_layout.addStretch()
         self.show()
 
@@ -111,33 +111,51 @@ class PhueView(BaseView):
         line.setFixedHeight(1)                              # Thickness
         return line
 
-    def _create_col_0(self, all_moves_names:list[str], current_move, img_out, img_in):
+    def _create_col_0(self, img_out, img_in, tbl, row, current_move, all_moves_names:list[str]):
         callback = lambda value: self.update_transition_move_method(img_out, img_in, current_move, value)
         combo_widget = self.create_combo(data=all_moves_names, add_dash=True, disable_wheel_event=True, set_value=current_move, callback_text_changed=callback)
+        tbl.setCellWidget(row, 0, combo_widget)
 
-        return combo_widget
-
-    def _create_col_1(self, img_out, img_in, current_state, move_name):
+    def _create_col_1(self, img_out, img_in, tbl, row, move_name, current_state):
         color = "🔴" if current_state == "TurnOff" else "🟢"
         # color_widget = self.create_table_item(text=color, editable=False, center=True)
         callback = lambda _: self.update_color_method(img_out, img_in, move_name)
         color_btn = self.create_button(text=color, callback_clicked=callback)
-        return color_btn
+        tbl.setCellWidget(row, 1, color_btn)
+        # tbl.setItem(row, 1, color_widget)
 
-    def _create_col_3(self, img_out, img_in, move_name, time:str):
+    def _create_col_2(self, img_out, img_in, tbl, row, move_name, time:str):
         callback = lambda value: self.update_duration_method(img_out, img_in, move_name, value)
         duration_table_widget = self.create_textbox(text=time, callback_text_edited=callback)
         # duration_table_widget.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
         # self.update_duration_handler(img_out, img_in, duration_table_widget, transition["move"])
+        tbl.setCellWidget(row, 2, duration_table_widget)
 
-        return duration_table_widget
-
-    def _create_col_4(self, img_out, img_in, move_name):
+    def _create_col_3(self, img_out, img_in, tbl, row, move_name):
         callback = lambda _: self.remove_transition_method(img_out, img_in, move_name)
         remove_btn = self.create_button(text="❌", callback_clicked=callback)
         # self.remove_transition_handler(remove_btn, tbl, img_out, img_in)
+        tbl.setCellWidget(row, 3, remove_btn)
 
-        return remove_btn
+    def _create_update_phue_len_layout(self, img_out, img_in, length):
+        len_label   = self.create_label(f"אורך מעבר")
+        callback    = lambda value, image_out=img_out, image_in=img_in: self.update_phue_len_method(image_out, image_in, value)
+        len_textbox = self.create_textbox(text=str(length), placeholder="אורך מעבר", callback_text_edited=callback)
+
+        length_layout = self.create_h_layout([len_textbox, len_label])
+
+        return length_layout
+
+    def _create_button_layout(self, img_out, img_in):
+        callback        = lambda _, image_out=img_out, image_in=img_in: self.add_transition_method(image_out, image_in)
+        add_action_btn  = self.create_button(text="הוסף פעולה", object_name="add_action_button", callback_clicked=callback)
+
+        callback        = lambda _, image_out=img_out, image_in=img_in: self.remove_phue_method(image_out, image_in)
+        remove_btn      = self.create_button(text="מחק מעבר", object_name="remove_button", callback_clicked=callback)
+
+        btn_layout      = self.create_h_layout([add_action_btn, remove_btn])
+
+        return btn_layout
 
     # ============================== Logic ============================== #
     def _reset_view(self):
@@ -187,7 +205,7 @@ class PhueView(BaseView):
 
 
     # ============================== Logic ============================== #
-    def _init_table(self, img_out, img_in, length, transitions, all_moves_names):
+    def _create_container(self, img_out, img_in, length, transitions, all_moves_names):
         """
         This method initialize the widget of the table (title, table with values and signals)
         """
@@ -196,25 +214,13 @@ class PhueView(BaseView):
         tbl         = self.create_table(row_count=len(transitions), column_count=4, parent=container, focus=False, vertical_header=False, stretch_horizontal_header=True, choosing=False, horizontal_header=["Move", "State", "Duration", "Remove"])
 
         for row, transition in enumerate(transitions):
-            # col 1
-            combo_widget = self._create_col_0(all_moves_names, transition["move"], img_out, img_in)
-            tbl.setCellWidget(row, 0, combo_widget)
+            self._create_col_0(img_out, img_in, tbl, row, transition["move"], all_moves_names)
+            self._create_col_1(img_out, img_in, tbl, row, transition["move"], str(transition["state"]))
+            self._create_col_2(img_out, img_in, tbl, row, transition["move"], str(transition["duration"]))
+            self._create_col_3(img_out, img_in, tbl, row, transition["move"])
 
-            # col 2
-            color_widget = self._create_col_1(img_out, img_in, str(transition["state"]), transition["move"])
-            # tbl.setItem(row, 1, color_widget)
-            tbl.setCellWidget(row, 1, color_widget)
-
-            # col 3
-            duration_table_widget = self._create_col_3(img_out, img_in, transition["move"], str(transition["duration"]))
-            tbl.setCellWidget(row, 2, duration_table_widget)
-
-            # col 4
-            remove_btn = self._create_col_4(img_out, img_in, transition["move"])
-            tbl.setCellWidget(row, 3, remove_btn)
-
-        length_layout = self._create_update_phue_len_layout(img_out, img_in, length)
-        btn_layout = self._create_button_layout(img_out, img_in)
+        length_layout   = self._create_update_phue_len_layout(img_out, img_in, length)
+        btn_layout      = self._create_button_layout(img_out, img_in)
 
         # set layout
         column_layout = self.create_v_layout([title, tbl, 10, length_layout, btn_layout])
@@ -225,22 +231,3 @@ class PhueView(BaseView):
 
         return container
 
-    def _create_update_phue_len_layout(self, img_out, img_in, length):
-        len_label   = self.create_label(f"אורך מעבר")
-        callback    = lambda value, image_out=img_out, image_in=img_in: self.update_phue_len_method(image_out, image_in, value)
-        len_textbox = self.create_textbox(text=str(length), placeholder="אורך מעבר", callback_text_edited=callback)
-
-        length_layout = self.create_h_layout([len_textbox, len_label])
-
-        return length_layout
-
-    def _create_button_layout(self, img_out, img_in):
-        callback        = lambda _, image_out=img_out, image_in=img_in: self.add_transition_method(image_out, image_in)
-        add_action_btn  = self.create_button(text="הוסף פעולה", object_name="add_action_button", callback_clicked=callback)
-
-        callback        = lambda _, image_out=img_out, image_in=img_in: self.remove_phue_method(image_out, image_in)
-        remove_btn      = self.create_button(text="מחק מעבר", object_name="remove_button", callback_clicked=callback)
-
-        btn_layout      = self.create_h_layout([add_action_btn, remove_btn])
-
-        return btn_layout
