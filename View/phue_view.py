@@ -126,7 +126,7 @@ class PhueView(BaseView):
 
     def _create_col_2(self, img_out, img_in, tbl, row, move_name, time:str):
         callback = lambda value: self.update_duration_method(img_out, img_in, move_name, value)
-        duration_table_widget = self.create_textbox(text=time, callback_text_edited=callback)
+        duration_table_widget = self.create_textbox(text=time, callback_text_edited=callback, int_validator=True)
         # duration_table_widget.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
         # self.update_duration_handler(img_out, img_in, duration_table_widget, transition["move"])
         tbl.setCellWidget(row, 2, duration_table_widget)

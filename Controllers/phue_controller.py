@@ -59,7 +59,7 @@ class PhueController:
         """
         if img_out == "-" or img_in == "-":
             return
-        # add the new phue
+
         try:
             self.model.create_new_phue(img_out, img_in, 0, [])
             print(f"new phue: {img_out} -> {img_in}")
@@ -69,7 +69,6 @@ class PhueController:
 
         except DuplicatePhueError as e:
             self.view.show_error(str(e))
-
 
     def add_transition(self, img_out, img_in):
         """
@@ -107,25 +106,8 @@ class PhueController:
         """
         try:
             self.model.set_transition_move(image_out, image_in, old_name, new_name)
-            self.show_view()
         except DuplicateMoveError as e:
             self.view.show_error(str(e))
-            # QMessageBox.critical(self.view, "שגיאה", f"{e}")
-            self.show_view()
-
-    def update_duration(self, img_out, img_in, move_name, duration):
-        """
-        This method set a new value for the duration
-        """
-        if '-' in duration:
-            first, second = duration.split("-")
-            first = int(first)
-            second = int(second)
-            value = first - second
-        else:
-            value = int(duration)
-
-        self.model.set_duration(img_out, img_in, move_name, value)
         self.show_view()
 
     def update_color(self, img_out, img_in, move_name):
@@ -134,6 +116,22 @@ class PhueController:
         """
         self.model.swap_move_color(img_out, img_in, move_name)
         self.show_view()
+
+    def update_duration(self, img_out, img_in, move_name, duration):
+        """
+        This method set a new value for the duration
+        """
+        # if '-' in duration:
+        #     first, second = duration.split("-")
+        #     first = int(first)
+        #     second = int(second)
+        #     value = first - second
+        # else:
+        #     value = int(duration)
+        value = int(duration)
+        self.model.set_duration(img_out, img_in, move_name, value)
+        self.show_view()
+
 
     def update_phue_len(self, img_out, img_in, new_len):
         """
@@ -156,15 +154,15 @@ class PhueController:
         """
         self.model.rename_move(old_name, new_name)
 
-    def is_names_valid(self):
-        """
-        This method check if the names contain "-"
-        """
-        if not self.model.is_names_valid():
-            self.view.show_error("המעברים כוללים שם מופע לא תקין")
-            # QMessageBox.critical(self.view, "הודעה", "המעברים כוללים שם מופע לא תקין")
-            return False
-        return True
+    # def is_names_valid(self):
+    #     """
+    #     This method check if the names contain "-"
+    #     """
+    #     if not self.model.is_names_valid():
+    #         self.view.show_error("המעברים כוללים שם מופע לא תקין")
+    #         # QMessageBox.critical(self.view, "הודעה", "המעברים כוללים שם מופע לא תקין")
+    #         return False
+    #     return True
 
     # ============================== Write To File ============================== #
     # def write_to_file(self, tk1_dst, init_tk1_dst, phue_folder_dst):

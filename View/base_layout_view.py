@@ -1,5 +1,5 @@
 from PyQt6.QtCore import Qt, QTime
-from PyQt6.QtGui import QFont
+from PyQt6.QtGui import QFont, QIntValidator
 from PyQt6.QtWidgets import QWidget, QLabel, QComboBox, QPushButton, QLineEdit, QCheckBox, QListWidget, QHBoxLayout, \
     QLayout, QVBoxLayout, QListWidgetItem, QTableWidget, QHeaderView, QTableWidgetItem, QAbstractItemView, QScrollArea, \
     QTimeEdit, QAbstractSpinBox
@@ -193,7 +193,15 @@ class BaseLayoutView(QWidget):
         return btn
 
     @staticmethod
-    def create_textbox(text=None, callback_text_changed=None, callback_text_edited=None, callback_return_pressed=None, callback_editing_finished=None, callback_selection_changed=None, callback_cursor_position_changed=None, placeholder=None, center=False, width=None, min_width=None):
+    def create_textbox(text=None,
+                       # callbacks
+                       callback_text_changed=None    , callback_text_edited=None      , callback_return_pressed=None,
+                       callback_editing_finished=None, callback_selection_changed=None, callback_cursor_position_changed=None,
+                       # flag
+                       placeholder=None, center=False, width=None, min_width=None,
+                       # Validation
+                       int_validator:bool=False, validation_start:int=0, validation_end:int=999
+                       ):
         """
         This method creates a QLineEdit object.
 
@@ -215,10 +223,14 @@ class BaseLayoutView(QWidget):
         :param callback_editing_finished: Optional - Function to connect to press 'Enter' event or changing focus.
         :param callback_selection_changed: Optional - Function to connect when the selecting text is changed.
         :param callback_cursor_position_changed: Optional - Function to connect when the cursor position is changed.
+
         :param placeholder: Optional - Value to set as 'placeholder'.
         :param center: Optional - Flag that set the value in the center of the textbox
         :param width: Optional - Value to set fixed width for the textbox.
         :param min_width: Optional - Value to set the minimum width for the textbox (default=200).
+        :param int_validator: Optional - Flag to set validate the integer value.
+        :param validation_start: Optional - Value to set the start value for the textbox (default=0).
+        :param validation_end: Optional - Value to set the end value for the textbox (default=999).
 
         :return: Configured QLineEdit instance.
         """
@@ -256,6 +268,10 @@ class BaseLayoutView(QWidget):
 
         if min_width is not None:
             line_edit.setMinimumWidth(min_width)
+
+        if int_validator:
+            validator = QIntValidator(validation_start, validation_end)
+            line_edit.setValidator(validator)
 
         return line_edit
 

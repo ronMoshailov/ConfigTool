@@ -1,37 +1,46 @@
 import sys
-
-from PyQt6.QtCore import QTime
-from PyQt6.QtWidgets import (
-    QApplication,
-    QWidget,
-    QVBoxLayout,
-    QTimeEdit, QPushButton,
-)
+from PyQt6.QtWidgets import QApplication, QWidget, QVBoxLayout, QLineEdit, QLabel, QSpinBox
+from PyQt6.QtGui import QIntValidator
 
 
-app = QApplication(sys.argv)
+class NumberExampleWindow(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("QLineEdit Number Validation Example")
+        self.resize(300, 200)
 
-window = QWidget()
-window.setWindowTitle("QTimeEdit Signals")
-button = QPushButton()
+        layout = QVBoxLayout()
 
-layout = QVBoxLayout(window)
+        # --- אפשרות 1: QLineEdit עם QIntValidator ---
+        layout.addWidget(QLabel("1. QLineEdit עם QIntValidator (מספרים בלבד):"))
+        self.line_edit_numbers = QLineEdit()
 
-time_edit = QTimeEdit()
-time_edit.setTime(QTime(12, 30))
+        # מגדירים Validator למספרים בלבד (אפשר להוסיף טווח, למשל בין 0 ל-999)
+        validator = QIntValidator(0, 999)
+        self.line_edit_numbers.setValidator(validator)
+        self.line_edit_numbers.setPlaceholderText("הקלד רק מספרים (0-999)...")
 
-def on_text_changed(text):
-    print("textChanged:")
-    print("  text =", text)
-time_edit.lineEdit().textChanged.connect(on_text_changed)
+        # חיבור הסיגנל למתודה
+        self.line_edit_numbers.textChanged.connect(self.on_text_changed)
+
+        layout.addWidget(self.line_edit_numbers)
+
+        # --- אפשרות 2: QSpinBox (רכיב מספרים מובנה ומומלץ) ---
+        layout.addWidget(QLabel("2. QSpinBox (חלופה מומלצת למספרים):"))
+        self.spin_box = QSpinBox()
+        self.spin_box.setRange(0, 999)  # טווח מספרים
+
+        layout.addWidget(self.spin_box)
+
+        self.setLayout(layout)
+
+    def on_text_changed(self, text):
+        """המתודה הזו רצה אוטומטית בכל פעם שהטקסט משתנה"""
+        print(f"הערך החדש ב-QLineEdit הוא: {text}")
 
 
-# ============================================================
-
-layout.addWidget(time_edit)
-layout.addWidget(button)
-
-window.resize(300, 150)
-window.show()
-
-sys.exit(app.exec())
+if __name__ == "__main__":
+    app = QApplication(sys.argv)
+    window = NumberExampleWindow()
+    window.show()
+    sys.exit(app.exec())
