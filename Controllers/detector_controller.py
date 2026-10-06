@@ -1,5 +1,5 @@
 from Controllers.base_controller import BaseController
-from Utilities.enums import Authority
+from Utilities.enums import Authority, DetectorType
 from Utilities.exceptions import DuplicateMoveError
 from Managers.load_data_manager import LoadDataManager
 from Managers.write_data_manager import WriteDataManager
@@ -27,13 +27,13 @@ class DetectorController(BaseController):
         self.get_all_moves_names = None
 
     def show_view(self):
-        self.view.show_view(self._convert_model_data(), self.model.get_all_types(), self.get_all_moves_names())
+        self.view.show_view(self.get_model_data(), self.model.get_all_types(), self.get_all_moves_names())
 
     def hide_view(self):
         self.view.hide_view()
 
     # ============================== CRUD ============================== #
-    def add_detector(self, var_name:str, class_name:str, detector_name:str, move_name:str, ext_unit:int):
+    def add_detector(self, var_name:str, class_name:DetectorType, detector_name:str, move_name:str, ext_unit:int):
         """
         This method add new move to the model
         """
@@ -44,7 +44,8 @@ class DetectorController(BaseController):
 
         self.show_view()
 
-
+    def get_model_data(self):
+        return self.model.get_data()
 
 
 
@@ -139,24 +140,24 @@ class DetectorController(BaseController):
     def remove_move(self, move_name):
         self.model.remove_move(move_name)
 
-    def _convert_model_data(self) -> list[dict]:
-        """
-        This method convert the data from the model to dictionary.
-        """
-        formatted_data = []
-
-        for detector in self.model.all_detectors:
-            detector_dict = {
-                "var_name": detector.var_name,
-                "class_name": detector.class_name,
-                "datector_name": detector.datector_name,
-                "move_name": detector.move_name,
-                "ext_unit": detector.ext_unit
-            }
-
-            formatted_data.append(detector_dict)
-
-        return formatted_data
+    # def _convert_model_data(self) -> list[dict]:
+    #     """
+    #     This method convert the data from the model to dictionary.
+    #     """
+    #     formatted_data = []
+    #
+    #     for detector in self.model.all_detectors:
+    #         detector_dict = {
+    #             "var_name": detector.var_name,
+    #             "class_name": detector.class_name,
+    #             "datector_name": detector.datector_name,
+    #             "move_name": detector.move_name,
+    #             "ext_unit": detector.ext_unit
+    #         }
+    #
+    #         formatted_data.append(detector_dict)
+    #
+    #     return formatted_data
 
     # ============================== Write To File ============================== #
     def write_to_file(self, path_init_tk1, path_tk1):

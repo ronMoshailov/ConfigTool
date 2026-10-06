@@ -2,12 +2,14 @@ from View.base_view import BaseView
 
 
 class Io24View(BaseView):
+    MOVE_NAME_WIDTH = 70
+    CHECKBOX_WIDTH = 70
 
     def __init__(self):
         super().__init__()
 
         # Set Controller Methods
-        self.add_image_method = None  #
+        self.add_io_method = None  #
 
         # Data
         self.table_dict = {}
@@ -20,31 +22,10 @@ class Io24View(BaseView):
         # self.setStyleSheet(Utilities.style.image_panel_style)
         self.hide()
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    def show_view(self, io24_data, move_data):
+    def show_view(self, io24_data, possible_channels):
         self._clear_view()  # clear view
-        for i in range(len(all_images)):
-            self._create_image_column(all_images[i], all_moves_names)
+        for i in range(len(io24_data)):
+            self._create_io_column(io24_data[i], possible_channels)
         self.scroll_layout.addStretch(1)
         self.show()  # show panel
 
@@ -66,29 +47,35 @@ class Io24View(BaseView):
 
         return root_layout
 
-    def _create_sp_layout(self, image_name: str, image_sp: int):
-        callback = lambda text, name=image_name: self.update_stop_point_method(name, text)
-        textbox_sp = self.create_textbox(text=str(image_sp), callback_text_edited=callback, width=120)
-        label = self.create_label("נקודת החלטה")
+    def _create_add_btn(self):
+        btn = self.create_button("הוסף", callback_clicked=self.add_io_method)
+        # btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        # btn.setFixedWidth(400)
 
-        return self.create_h_layout([textbox_sp, label])
+        return btn
 
-    def _create_skeleton_layout(self, image_name, skeleton):
-        callback = lambda value, m=image_name: self.update_skeleton_method(m, value)
-        textbox_skeleton = self.create_textbox(text=str(skeleton), callback_text_edited=callback, width=150)
-        label = self.create_label("שלד")
 
-        return self.create_h_layout([textbox_skeleton, label])
 
-    def _create_image_num_layout(self, image_name, image_num):
-        callback = lambda value, m=image_name: self.update_image_number_method(m, value)
-        textbox_image_number = self.create_textbox(text=str(image_num), callback_text_edited=callback, width=120)
-        label = self.create_label("מספר תמונה")
 
-        return self.create_h_layout([textbox_image_number, label])
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     def _create_remove_btn(self, image_name):
-        callback = lambda _, img=image_name: self.remove_image_method(img)
+        callback = None # lambda _, img=image_name: self.remove_image_method(img)
         remove_button = self.create_button("מחק", callback_clicked=callback, object_name="remove_button")
 
         return remove_button
@@ -99,57 +86,46 @@ class Io24View(BaseView):
 
         return wrap
 
-    def _create_add_btn(self):
-        callback = None # lambda: self.add_image_method(self.edit_add.text())
-        btn = self.create_button("הוסף", callback_clicked=callback)
-        # btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-        # btn.setFixedWidth(400)
-
-        return btn
 
     def _clear_view(self):
         self.clear_widget_from_layout([self.scroll_layout])
         self.table_dict.clear()
 
-    def _create_image_column(self, image, all_moves_names):
-        # Data
+    def _create_io_column(self, io24_data, possible_channels):
+        """
 
-        img_name = image["name"]
-        img_num = image["number"]
-        img_sk = image["skeleton"]
-        img_sp = image["sp"]
-        img_moves = image["moves"]
+        :param io24_data:
+        :param move_data:
+        :param detector_data:
+        :return:
+        """
+        # Data
+        card_number = io24_data["card_number"]
+        channels    = io24_data["channels"]
 
         #
         container = self._create_container()
-        title = self.create_label(f"{img_name}({img_num})", object_name="title", center=True)
-        table = self._init_table(img_name, all_moves_names)
-        sp_layout = self._create_sp_layout(img_name, img_sp)
-        sk_layout = self._create_skeleton_layout(img_name, img_sk)
-        img_num_layout = self._create_image_num_layout(img_name, img_num)
-        remove_button = self._create_remove_btn(img_name)
+        title = self.create_label(f"IO_{card_number})", object_name="title", center=True)
+        table = self._init_table(possible_channels)
+        remove_button = self._create_remove_btn(f"IO_{card_number})")
 
-        container_layout = self.create_v_layout([title, table, sp_layout, sk_layout, img_num_layout, remove_button])
+        container_layout = self.create_v_layout([title, table, remove_button])
         container.setLayout(container_layout)
 
         #
-        self._fill_table(table, img_moves)
-        self.table_dict[img_name] = table
+        self._fill_table(table, channels)
+        self.table_dict[card_number] = table
         self.scroll_layout.addWidget(container)
 
     def _create_table(self):
-        tbl = self.create_table(row_count=0, column_count=2, even_row_color=True, vertical_header=False,
-                                stretch_horizontal_header=True)
+        tbl = self.create_table(row_count=0, column_count=2, even_row_color=True, vertical_header=False, stretch_horizontal_header=True, choosing=False, focus=False, horizontal_header=["מספר", "חיווט"])
         tbl.setObjectName("tbl")
-        tbl.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
-        tbl.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        tbl.setHorizontalHeaderLabels(["מופע", "קיים"])
         tbl.setColumnWidth(0, self.MOVE_NAME_WIDTH)
         tbl.setColumnWidth(1, self.CHECKBOX_WIDTH)
         tbl.verticalHeader().setMinimumSectionSize(40)  # Set minimum size
         return tbl
 
-    def _init_table(self, image_name, all_moves_names):
+    def _init_table(self, possible_channels):
         """
         Create table and config the table.
 
@@ -158,26 +134,26 @@ class Io24View(BaseView):
         tbl = self._create_table()
 
         # build move rows in table
-        for row_num, move_name in enumerate(all_moves_names):
+        for row_num in range (24):
             self.add_row_to_table(tbl)
 
             # col 0 (label)
             font = self.create_font(family="Arial", size=16)
-            label = self.create_label(move_name, center=True, font=font)
+            label = self.create_label(str(row_num+1), center=True, font=font)
             tbl.setCellWidget(row_num, 0, label)
 
             # col 1 (checkbox)
-            callback = lambda _, img=image_name, m=move_name: self.update_move_assignment_method(img, m)
-            check_box = self.create_checkbox(is_checked=False, callback_state_changed=callback,
-                                             object_name="checkbox_comment")
-            container = self.create_widget()
-            self.create_h_layout(["s", check_box, "s"], parent=container, remove_margin=True)
-            tbl.setCellWidget(row_num, 1, container)
+            callback = None #lambda _, img=image_name, m=move_name: self.update_move_assignment_method(img, m)
+            combo = self.create_combo(data=possible_channels, callback_text_changed=callback)
+            # container = self.create_widget()
+            # self.create_h_layout(["s", check_box, "s"], parent=container, remove_margin=True)
+            # tbl.setCellWidget(row_num, 1, container)
+            tbl.setCellWidget(row_num, 1, combo)
 
         return tbl
 
-    # ============================== Logic ============================== #
-    def _fill_table(self, table, all_moves_names):
+    # # ============================== Logic ============================== #
+    def _fill_table(self, table, channels):
         """
         This method fill the table with all moves and values.
 
@@ -185,16 +161,14 @@ class Io24View(BaseView):
         :param all_moves: All moves that belong to the image(table)
         :return: None
         """
-        row_num = table.rowCount()
+        for channel in channels:
+            # skip
+            if channel["name"] == "":
+                continue
 
-        for i in range(row_num):
-            table_move_name = table.cellWidget(i, 0).text()
-            checkbox = table.cellWidget(i, 1).findChild(QCheckBox)
-
-            for move_name in all_moves_names:
-                if move_name == table_move_name:
-                    checkbox.blockSignals(True)
-                    checkbox.setChecked(True)
-                    checkbox.blockSignals(False)
+            #
+            row_num = channel["channel"] - 1
+            combo = table.cellWidget(row_num, 1)
+            combo.setCurrentText(channel["name"])
 
 

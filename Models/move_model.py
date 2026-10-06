@@ -1,9 +1,10 @@
 from Models.base_model import BaseModel
+from Utilities.enums import MoveType
 from Utilities.exceptions import DuplicateMoveError
 
 
 class _Move:
-    def __init__(self, name: str, move_type: str, is_main: bool, min_green: int):
+    def __init__(self, name: str, move_type: MoveType, is_main: bool, min_green: int):
         self.name       = name
         self.type       = move_type
         self.is_main    = is_main
@@ -16,7 +17,7 @@ class MoveModel(BaseModel):
         self.all_moves = []
 
     # ============================== CRUD ============================== #
-    def add_move(self, name: str, move_type: str, is_main: bool, min_green: int = 0):
+    def add_move(self, name: str, move_type: MoveType, is_main: bool, min_green: int = 0):
         """
         This method add new move to the model
         """
@@ -91,12 +92,12 @@ class MoveModel(BaseModel):
                 move.name = new_name
 
                 # Update type depend on the name
-                if move.name.startswith("k") and (move.type != "Traffic" and move.type != "Traffic_Flashing"):
-                    self.set_type(move.name, "Traffic")
-                if move.name.startswith("p") and move.type != "Pedestrian":
-                    self.set_type(move.name, "Pedestrian")
-                if move.name.startswith("B") and (move.type != "Blinker_Conditional" and move.type != "Blinker"):
-                    self.set_type(move.name, "Blinker")
+                if move.name.startswith("k") and (move.type != MoveType.T and move.type != MoveType.TF):
+                    self.set_type(move.name, MoveType.T)
+                if move.name.startswith("p") and move.type != MoveType.P:
+                    self.set_type(move.name, MoveType.P)
+                if move.name.startswith("B") and (move.type != MoveType.BC and move.type != MoveType.B):
+                    self.set_type(move.name, MoveType.B)
 
                 # Sort the moves
                 self._sort_moves()
@@ -149,5 +150,19 @@ class MoveModel(BaseModel):
             return True
         return False
 
+    def get_data(self) -> list[dict]:
+        """
+        This method convert the data from the model to dictionary.
+        """
+        formatted_data = []
 
+        for move in self.all_moves:
+            img_dict = {
+                "name": move.name,
+                "type": move.type,
+                "main": move.is_main,
+                "min_green": move.min_green
+            }
+            formatted_data.append(img_dict)
 
+        return formatted_data

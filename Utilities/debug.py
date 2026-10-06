@@ -1,6 +1,6 @@
 from PyQt6.QtWidgets import QTextEdit, QDialog, QVBoxLayout
 
-from Utilities.enums import MoveType
+from Utilities.enums import MoveType, DetectorType
 from Utilities.variables import Var
 
 
@@ -150,12 +150,12 @@ class Debug:
         if not Var.IS_PRODUCTION:
             Var.IS_DEBUGGING = True
             print("Start debugging")
-            controllers_dict["move"].add_move("k1", MoveType.T.value , False , 1)
-            controllers_dict["move"].add_move("k2", MoveType.TF.value, True  , 2)
-            controllers_dict["move"].add_move("k3", MoveType.T.value , False , 3)
-            controllers_dict["move"].add_move("pa", MoveType.P.value , True  , 4)
-            controllers_dict["move"].add_move("pb", MoveType.P.value , False , 5)
-            controllers_dict["move"].add_move("Bc", MoveType.B.value , True  , 0)
+            controllers_dict["move"].add_move("k1", MoveType.T , False , 1)
+            controllers_dict["move"].add_move("k2", MoveType.TF, True  , 2)
+            controllers_dict["move"].add_move("k3", MoveType.T , False , 3)
+            controllers_dict["move"].add_move("pa", MoveType.P , True  , 4)
+            controllers_dict["move"].add_move("pb", MoveType.P , False , 5)
+            controllers_dict["move"].add_move("Bc", MoveType.B , True  , 0)
 
             controllers_dict["matrix"].update_wait_time("k1", "k2" , "3")
             controllers_dict["matrix"].update_wait_time("k1", "k3" , "6")
@@ -187,10 +187,10 @@ class Debug:
             controllers_dict["sk"].set_channel(2, "pb" , "hwRed200"    , 1, False)
             controllers_dict["sk"].set_channel(2, "pb" , "hwGreen200"  , 2, False)
 
-            controllers_dict["detector"].add_detector("d_1", "DDetector", "D1", "k1", 0)
-            controllers_dict["detector"].add_detector("e_1", "EDetector", "E1", "k1", 1)
-            controllers_dict["detector"].add_detector("de_2", "DEDetector", "DE2", "k2", 2)
-            controllers_dict["detector"].add_detector("tp_a", "TPDetector", "TPa", "pa", 0)
+            controllers_dict["detector"].add_detector("d_1", DetectorType.D, "D1", "k1", 0)
+            controllers_dict["detector"].add_detector("e_1", DetectorType.E, "E1", "k1", 1)
+            controllers_dict["detector"].add_detector("de_2", DetectorType.DE, "DE2", "k2", 2)
+            controllers_dict["detector"].add_detector("tp_a", DetectorType.TP, "TPa", "pa", 0)
 
             controllers_dict["schedule"].set_new_cells(0, [( 0,  0, 1), ( 2, 20, 2), ( 4,  0, 3), ( 8, 30, 4), (12,  0, 5), (16, 40, 6), (20,  0, 7), (22,  0, 8)])
             controllers_dict["schedule"].set_new_cells(5, [( 1, 10, 1), ( 2, 20, 3), ( 3, 30, 5), ( 4, 40, 7), (5, 50, 9)])
@@ -212,6 +212,8 @@ class Debug:
             controllers_dict["phue"].model.add_transition_debug("C", "A", "k1")
             controllers_dict["phue"].model.add_transition_debug("C", "A", "k2")
             controllers_dict["phue"].model.add_transition_debug("C", "A", "pa")
+
+            controllers_dict["io24"].add_io()
 
             print("End debugging")
             Var.IS_DEBUGGING = False

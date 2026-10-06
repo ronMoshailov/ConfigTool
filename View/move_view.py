@@ -46,20 +46,20 @@ class MoveView(BaseView):
             all_types = [t.value for t in MoveType]
 
             # callbacks
-            callback_remove_btn     = lambda _     , m=move.name: self.handle_remove_btn(m)
-            callback_rename_move    = lambda value , m=move.name: self.handle_rename(value, m)
-            callback_update_type    = lambda text  , m=move.name: self.update_type_method(m, text)
-            callback_update_main    = lambda state , m=move.name: self.update_main_method(m, state)
-            callback_min_green      = lambda value , m=move.name: self.update_min_green_method(m, value)
+            callback_remove_btn     = lambda _     , m=move["name"]: self.handle_remove_btn(m)
+            callback_rename_move    = lambda value , m=move["name"]: self.handle_rename(value, m)
+            callback_update_type    = lambda text  , m=move["name"]: self.update_type_method(m, text)
+            callback_update_main    = lambda state , m=move["name"]: self.update_main_method(m, state)
+            callback_min_green      = lambda value , m=move["name"]: self.update_min_green_method(m, value)
 
             # items
             remove_btn          = self.create_button (text="X", callback_clicked=callback_remove_btn, object_name="remove_button")
-            move_name_textbox   = self.create_textbox(text=move.name, callback_text_edited=callback_rename_move)
+            move_name_textbox   = self.create_textbox(text=move["name"], callback_text_edited=callback_rename_move)
             move_type_combo     = self.create_combo  (data=all_types, callback_text_changed=callback_update_type, disable_wheel_event=True)
-            checkbox            = self.create_checkbox(is_checked=move.is_main, callback_clicked=callback_update_main)
+            checkbox            = self.create_checkbox(is_checked=move["main"], callback_clicked=callback_update_main)
             container_checkbox  = self.create_widget()
             self.create_h_layout([checkbox], center=True, parent=container_checkbox, remove_margin=True)
-            min_green_textbox   = self.create_textbox(text=str(move.min_green), callback_text_edited=callback_min_green)
+            min_green_textbox   = self.create_textbox(text=str(move["min_green"]), callback_text_edited=callback_min_green)
 
             self.tbl.setCellWidget(idx, 0, remove_btn)
             self.tbl.setCellWidget(idx, 1, move_name_textbox)

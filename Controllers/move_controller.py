@@ -40,7 +40,7 @@ class MoveController(BaseController):
     #             self.view.show_error(f"המופע {variable_name} כבר קיים במערכת")
 
     def show_view(self):
-        self.view.show_view(self.model.all_moves)
+        self.view.show_view(self.get_model_data())
 
     def hide_view(self):
         self.view.hide_view()
@@ -51,7 +51,7 @@ class MoveController(BaseController):
         This method add new move to the model
         """
         try:
-            self.model.add_move("k0", "Traffic", False, 0)
+            self.model.add_move("k0", MoveType.T, False, 0)
             self.show_view()
         except DuplicateMoveError:
             return
@@ -69,6 +69,9 @@ class MoveController(BaseController):
         This method return all the moves names
         """
         return self.model.get_all_moves_names()
+
+    def get_model_data(self):
+        return self.model.get_data()
 
     def rename_move(self, old_name, new_name):
         # Used By Main Controller
@@ -145,6 +148,7 @@ class MoveController(BaseController):
         This method clear all the data in the model
         """
         self.model.reset_move_model()
+
 
     # ============================== debug ============================== #
     def add_move(self, move_name:str, move_type:MoveType, is_main:bool, min_green:int):

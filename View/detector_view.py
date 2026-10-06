@@ -38,7 +38,7 @@ class DetectorView(BaseView):
     def show_view(self, detector_list: list, all_types, all_moves_names):
         # Data
         self.remove_all_rows_from_table(self.tbl)
-        self.all_types = all_types
+        self.all_types = [detector.value for detector in all_types]
         self.all_moves_names = all_moves_names
 
         # Fill Table
@@ -88,7 +88,7 @@ class DetectorView(BaseView):
         # col_2 = self.create_button("N")
         # tbl.setCellWidget(row_num, 2, col_2)
         callback = lambda value, var=var_name: self.update_detector_type_method(value, var)
-        combo = self.create_combo(data=self.all_types, disable_wheel_event=True, set_value=class_name, add_dash=True, callback_text_changed=callback)
+        combo = self.create_combo(data=self.all_types, disable_wheel_event=True, set_value=class_name.value, add_dash=True, callback_text_changed=callback)
         self.tbl.setCellWidget(idx, 2, combo)
 
     def _create_col_3(self, var_name: str, idx: int, detector_name: str):

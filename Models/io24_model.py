@@ -94,6 +94,28 @@ class Io24Model:
         """
         self.io_list.clear()
 
+    def get_data(self) -> list[dict]:
+        """
+        This method convert the data from the model to dictionary.
+        """
+        formatted_data = []
+
+        for io in self.io_list:
+            io_dict = {
+                "card_number": io.card_number,
+                "channels": []
+            }
+            for channel in io.all_channels:
+                io_dict["channels"].append({
+                    "name": channel.name,
+                    "channel": channel.channel,
+                    "is_comment": channel.is_comment
+                })
+
+            formatted_data.append(io_dict)
+
+        return formatted_data
+
     def print_data(self):
         for io in self.io_list:
             card_num = io.card_number
