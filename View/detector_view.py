@@ -1,6 +1,7 @@
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QTableWidget, QHeaderView
 
+from Utilities.enums import DetectorType
 from Utilities.style import detector_panel_style
 from View.base_view import BaseView
 
@@ -22,7 +23,7 @@ class DetectorView(BaseView):
         self._set_table()
 
         # Button
-        callback = lambda: self.add_detector_method("Variable Name", "-", "Detector Name", "-", 0)
+        callback = lambda: self.add_detector_method("Variable Name", DetectorType.D, "Detector Name", "-", 0)
         add_detector_btn = self.create_button('הוסף גלאי', callback_clicked=callback, object_name="add_button")
 
         btn_layout = self.create_h_layout([add_detector_btn])               # Button Layout
@@ -44,7 +45,7 @@ class DetectorView(BaseView):
         # Fill Table
         for idx, detector in enumerate (detector_list):
             var_name        = detector["var_name"]         # str
-            class_name      = detector["class_name"]       # str
+            class_name      = detector["class_name"].value # str
             detector_name   = detector["datector_name"]    # str
             move_name       = detector["move_name"]        # str
             ext_unit        = detector["ext_unit"]         # int
@@ -88,7 +89,8 @@ class DetectorView(BaseView):
         # col_2 = self.create_button("N")
         # tbl.setCellWidget(row_num, 2, col_2)
         callback = lambda value, var=var_name: self.update_detector_type_method(value, var)
-        combo = self.create_combo(data=self.all_types, disable_wheel_event=True, set_value=class_name.value, add_dash=True, callback_text_changed=callback)
+
+        combo = self.create_combo(data=self.all_types, disable_wheel_event=True, set_value=class_name, add_dash=True, callback_text_changed=callback)
         self.tbl.setCellWidget(idx, 2, combo)
 
     def _create_col_3(self, var_name: str, idx: int, detector_name: str):

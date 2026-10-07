@@ -17,7 +17,9 @@ class Io24Controller(BaseController):
         self.model = model
 
         #
-        self.view.add_io_method   = self.add_io
+        self.view.add_io_method     = self.add_io
+        self.view.remove_io_method  = self.remove_io
+        self.view.update_channel_method = self.update_channel
 
     # def init_model(self, path):
     #     io_count = LoadDataManager.check_io_count(path)
@@ -32,7 +34,7 @@ class Io24Controller(BaseController):
 
 
     def show_view(self):
-        moves_data = self.get_moves_channels()
+        moves_data = self.get_moves_channels() + self.get_detectors_channels()
         self.view.show_view(self.model.get_data(), moves_data)
 
     def hide_view(self):
@@ -47,10 +49,13 @@ class Io24Controller(BaseController):
 
     # ============================== CRUD ============================== #
     def add_io(self):
+        print("Adding new IO24 card")
         self.model.add_io_card()
         self.show_view()
 
-
+    def remove_io(self, card_number):
+        self.model.remove_io(card_number)
+        self.show_view()
 
     def _get_input_options(self, move_data, detector_data) -> list:
         data_list = []
@@ -92,6 +97,10 @@ class Io24Controller(BaseController):
                 continue
 
         return traffic_list + pedestrian_list
+
+    def update_channel(self, card_num, idx, value):
+        self.model.update_channel(card_num, idx+1, value)
+
 
     def get_detectors_channels(self):
         detectors_data = self.get_detectors_data_method()

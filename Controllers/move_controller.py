@@ -129,7 +129,7 @@ class MoveController(BaseController):
         """
         if not value.isdigit():
             self.view.show_error(str("הערך יכול להכיל מספרים בלבד"))
-            self.view.show_view(self.model.all_moves)
+            self.show_view()
         else:
             self.model.set_min_green(move, int(value))
 
@@ -139,7 +139,7 @@ class MoveController(BaseController):
         """
         if self.model.remove_move(move_name):
             self.global_remove_move(move_name)
-            self.view.show_view(self.model.all_moves)
+            self.show_view()
 
     # ============================== Logic ============================== #
     def reset(self):

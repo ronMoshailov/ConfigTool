@@ -43,10 +43,11 @@ class Io24Model:
     def get_io_list(self):
         return self.io_list
 
-    def remove_card_sk(self, card_num):
+    def remove_io(self, card_num):
         """
         This method removes sk card from the model
         """
+
         is_removed = False
         io_to_remove = None
 
@@ -59,6 +60,17 @@ class Io24Model:
                 card.card_number = card.card_number - 1
 
         self.io_list.remove(io_to_remove)
+
+    def update_channel(self, card_num, idx, value):
+
+        for card in self.io_list:
+            if card.card_number == card_num:
+                for channel in card.all_channels:
+                    if channel.channel == idx:
+                        channel.name = value
+                        return
+
+
 
     # def rename_move(self, old_name, new_name):
     #     """

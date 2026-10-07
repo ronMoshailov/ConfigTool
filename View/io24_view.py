@@ -10,6 +10,8 @@ class Io24View(BaseView):
 
         # Set Controller Methods
         self.add_io_method = None  #
+        self.remove_io_method = None  #
+        self.update_channel_method = None #
 
         # Data
         self.table_dict = {}
@@ -48,7 +50,7 @@ class Io24View(BaseView):
         return root_layout
 
     def _create_add_btn(self):
-        btn = self.create_button("הוסף", callback_clicked=self.add_io_method)
+        btn = self.create_button("הוסף", callback_clicked= lambda _: self.add_io_method())
         # btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         # btn.setFixedWidth(400)
 
@@ -74,8 +76,8 @@ class Io24View(BaseView):
 
 
 
-    def _create_remove_btn(self, image_name):
-        callback = None # lambda _, img=image_name: self.remove_image_method(img)
+    def _create_remove_btn(self, card_number):
+        callback = lambda _: self.remove_io_method(card_number)
         remove_button = self.create_button("מחק", callback_clicked=callback, object_name="remove_button")
 
         return remove_button
@@ -105,9 +107,9 @@ class Io24View(BaseView):
 
         #
         container = self._create_container()
-        title = self.create_label(f"IO_{card_number})", object_name="title", center=True)
-        table = self._init_table(possible_channels)
-        remove_button = self._create_remove_btn(f"IO_{card_number})")
+        title = self.create_label(f"IO_0{card_number}", object_name="title", center=True)
+        table = self._init_table(possible_channels, card_number)
+        remove_button = self._create_remove_btn(card_number)
 
         container_layout = self.create_v_layout([title, table, remove_button])
         container.setLayout(container_layout)
@@ -125,7 +127,7 @@ class Io24View(BaseView):
         tbl.verticalHeader().setMinimumSectionSize(40)  # Set minimum size
         return tbl
 
-    def _init_table(self, possible_channels):
+    def _init_table(self, possible_channels, card_number):
         """
         Create table and config the table.
 
@@ -143,8 +145,8 @@ class Io24View(BaseView):
             tbl.setCellWidget(row_num, 0, label)
 
             # col 1 (checkbox)
-            callback = None #lambda _, img=image_name, m=move_name: self.update_move_assignment_method(img, m)
-            combo = self.create_combo(data=possible_channels, callback_text_changed=callback)
+            callback = lambda value, idx=row_num, card_num = card_number: self.update_channel_method(card_num, idx, value)
+            combo = self.create_combo(data=possible_channels, callback_text_changed=callback, add_dash=True, disable_wheel_event=True)
             # container = self.create_widget()
             # self.create_h_layout(["s", check_box, "s"], parent=container, remove_margin=True)
             # tbl.setCellWidget(row_num, 1, container)
