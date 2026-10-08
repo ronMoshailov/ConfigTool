@@ -40,7 +40,7 @@ from Controllers.io24_controller import Io24Controller
 class SetupManager:
     """
     This class build all the models, views and controllers.
-    This class set methods from each one to other.
+    This class set methods from each one to others.
     """
 
     @staticmethod
@@ -53,7 +53,7 @@ class SetupManager:
                 "matrix": MatrixModel(),
                 "sk": SkModel(),
                 "io24": Io24Model(),
-                # "io64": Io64Model(),
+                "io64": Io64Model(),
                 "detector": DetectorModel(),
                 "schedule": ScheduleModel(),
                 "image": ImageModel(),
@@ -71,7 +71,7 @@ class SetupManager:
                  "matrix": MatrixView(),
                  "sk": SkView(),
                  "io24": Io24View(),
-                 # "io64": Io64View(),
+                 "io64": Io64View(),
                  "detector": DetectorView(),
                  "schedule": ScheduleView(),
                  "image": ImageView(),
@@ -93,7 +93,7 @@ class SetupManager:
                 "matrix": MatrixController(views["matrix"], models["matrix"]),
                 "sk": SkController(views["sk"], models["sk"]),
                 "io24": Io24Controller(views["io24"], models["io24"]),
-                # "io64": Io64Controller(views["io64"], models["io64"]),
+                "io64": Io64Controller(views["io64"], models["io64"]),
                 "detector": DetectorController(views["detector"], models["detector"]),
                 "schedule": ScheduleController(views["schedule"], models["schedule"]),
                 "image": ImageController(views["image"], models["image"]),
@@ -124,5 +124,7 @@ class SetupManager:
         controllers["detector"].get_all_moves_names         = controllers["move"].get_all_moves_names
         controllers["io24"].get_moves_data_method           = controllers["move"].get_model_data
         controllers["io24"].get_detectors_data_method       = controllers["detector"].get_model_data
+        controllers["io64"].get_moves_data_method           = controllers["move"].get_model_data
+        controllers["io64"].get_detectors_data_method       = controllers["detector"].get_model_data
 
 

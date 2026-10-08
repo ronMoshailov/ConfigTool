@@ -1,19 +1,17 @@
 class _IoChannel:
-    def __init__(self, name: str = "", channel: int = None, is_comment: bool = False, comment: str = None):
+    def __init__(self, name: str = "", channel: int = None, is_comment: bool = False):
         self.name           = name
         self.channel        = channel
         self.is_comment     = is_comment
-        self.comment        = comment
 
-    def set(self, name, is_comment, comment):
+    def set(self, name, is_comment):
         """
         This method sets the values of the channel
         """
         self.name           = name
         self.is_comment     = is_comment
-        self.comment        = comment
 
-class _IoCard:
+class Io64Model:
     def __init__(self):
         self.all_channels   = []
 
@@ -21,13 +19,11 @@ class _IoCard:
             channel = _IoChannel(channel=i+1)
             self.all_channels.append(channel)
 
-    def set_channel(self, name, channel_number, is_comment, comment):
+    def update_channel(self, channel, value):
         """
         This method sets the values of the channel
         """
-        for sk_channel in self.all_channels:
-            if sk_channel.channel == channel_number:
-                sk_channel.set(name, is_comment, comment)
+        self.all_channels[channel].name = value
 
     def reset(self):
         self.all_channels.clear()
@@ -35,9 +31,56 @@ class _IoCard:
             channel = _IoChannel(channel=i+1)
             self.all_channels.append(channel)
 
-class Io64Model:
-    def __init__(self):
-        self.io64_card = _IoCard()
+    def get_all_channels(self):
+        return self.all_channels
+
+    def print_data(self):
+        channels = self.all_channels
+
+        print(f"==== IO64 ====")
+        for channel in channels:
+            if channel.name == "":
+                continue
+            print(f"name: {channel.name:<30}, channel: {channel.channel:<10}, is_comment: {channel.is_comment:<10}, comment: {channel.comment}")
+
+    def get_data(self) -> list[dict]:
+        """
+        This method convert the data from the model to dictionary.
+        """
+        formatted_data = []
+
+        for io in self.all_channels:
+            io_dict = {
+                "channel": io.channel,
+                "name": io.name,
+                "is_comment": io.is_comment,
+            }
+
+            formatted_data.append(io_dict)
+
+        return formatted_data
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# class Io64Model:
+#     def __init__(self):
+#         self.io64_card = _IoCard()
 
     # ============================== CRUD ============================== #
     # def add_io_card(self):
@@ -47,8 +90,6 @@ class Io64Model:
     #     io_card = _IoCard(len(self.io_list) + 1)
     #     self.io_list.append(io_card)
 
-    def get_all_channels(self):
-        return self.io64_card.all_channels
 
     # def remove_card_sk(self, card_num):
     #     """
@@ -87,23 +128,15 @@ class Io64Model:
     #                 channel.is_comment = True
 
     # ============================== Logic ============================== #
-    def set_channel(self, var_name, channel, is_commented, comment):
-        """
-        This method set channel of a sk card
-        """
-        self.io64_card.set_channel(var_name, channel, is_commented, comment)
+    # def set_channel(self, var_name, channel, is_commented, comment):
+    #     """
+    #     This method set channel of a sk card
+    #     """
+    #     self.io64_card.set_channel(var_name, channel, is_commented, comment)
 
-    def reset_io64_model(self):
-        """
-        This method removes all the data in the model
-        """
-        self.io64_card.reset()
+    # def reset_io64_model(self):
+    #     """
+    #     This method removes all the data in the model
+    #     """
+    #     self.all_channels.clear()
 
-    def print_data(self):
-        channels = self.io64_card.all_channels
-
-        print(f"==== IO64 ====")
-        for channel in channels:
-            if channel.name == "":
-                continue
-            print(f"name: {channel.name:<30}, channel: {channel.channel:<10}, is_comment: {channel.is_comment:<10}, comment: {channel.comment}")

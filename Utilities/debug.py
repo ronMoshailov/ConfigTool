@@ -215,6 +215,9 @@ class Debug:
 
             controllers_dict["io24"].add_io()
 
+            controllers_dict["io64"].update_channel(1, "RM_Gr1")
+            controllers_dict["io64"].update_channel(2, "RM_Gr55")
+
             print("End debugging")
             Var.IS_DEBUGGING = False
 
