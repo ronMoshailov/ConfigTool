@@ -25,6 +25,12 @@ class Io64Model:
         """
         self.all_channels[channel].name = value
 
+    def update_comment(self, state, channel):
+        """
+        This method sets the values of the channel
+        """
+        self.all_channels[channel].is_comment = state
+
     def reset(self):
         self.all_channels.clear()
         for i in range(64):

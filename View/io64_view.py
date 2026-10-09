@@ -15,10 +15,15 @@ class Io64View(BaseView):
 
         # Create Root
         root_layout = self._create_root()
-
+        style = """
+        QCheckBox#checkbox_comment{
+            margin-left:auto;
+            margin-right:auto;
+        }
+        """
         # =============== Self =============== #
         self.setLayout(root_layout)
-        # self.setStyleSheet(Utilities.style.image_panel_style)
+        self.setStyleSheet(style)
         self.hide()
 
     def show_view(self, io64_data, possible_channels):
@@ -76,21 +81,24 @@ class Io64View(BaseView):
 
 
     def init_col_2(self, possible_channels):
-        for row_num in range(1, 33):
+        for row_num in range(32):
             callback = lambda value, channel_num=row_num: self.update_channel_method(channel_num, value)
             combo = self.create_combo(data=possible_channels, callback_text_changed=callback, add_dash=True, disable_wheel_event=True)
-            self.input_table.setCellWidget(row_num-1, 1, combo)
+            self.input_table.setCellWidget(row_num, 1, combo)
 
-            combo = self.create_combo(data=possible_channels, callback_text_changed=self.update_channel_method, add_dash=True, disable_wheel_event=True)
-            self.output_table.setCellWidget(row_num-1, 1, combo)
+            callback = lambda value, channel_num=row_num+32: self.update_channel_method(channel_num, value)
+            combo = self.create_combo(data=possible_channels, callback_text_changed=callback, add_dash=True, disable_wheel_event=True)
+            self.output_table.setCellWidget(row_num, 1, combo)
 
     def init_col_3(self):
-        for row_num in range(1, 33):
-            checkbox = self.create_checkbox(is_checked=False, object_name="checkbox_comment", callback_state_changed=self.set_comment_method)
-            self.input_table.setCellWidget(row_num-1, 2, checkbox)
+        for row_num in range(32):
+            callback = lambda state ,r=row_num+1: self.set_comment_method(state, r)
+            checkbox = self.create_checkbox(is_checked=False, object_name="checkbox_comment", callback_clicked=callback)
+            self.input_table.setCellWidget(row_num, 2, checkbox)
 
-            checkbox = self.create_checkbox(is_checked=False, object_name="checkbox_comment", callback_state_changed=self.set_comment_method)
-            self.output_table.setCellWidget(row_num-1, 2, checkbox)
+            callback = lambda state ,r=row_num+1+32: self.set_comment_method(state, r)
+            checkbox = self.create_checkbox(is_checked=False, object_name="checkbox_comment", callback_clicked=callback)
+            self.output_table.setCellWidget(row_num, 2, checkbox)
 
     def fill_col_2(self, io64_data):
         for channel in io64_data:
@@ -103,7 +111,7 @@ class Io64View(BaseView):
             if row_num < 32:
                 combo = self.input_table.cellWidget(row_num, 1)
             else:
-                combo = self.output_table.cellWidget(row_num, 1)
+                combo = self.output_table.cellWidget(row_num-32, 1)
 
             combo.setCurrentText(channel["name"])
 
@@ -112,21 +120,3 @@ class Io64View(BaseView):
     def fill_col_3(self, io64_data):
         pass
 
-    # # # ============================== Logic ============================== #
-    # def _fill_table(self, table, channels):
-    #     """
-    #     This method fill the table with all moves and values.
-    #
-    #     :param table: The table to be filled
-    #     :param all_moves: All moves that belong to the image(table)
-    #     :return: None
-    #     """
-    #     for channel in channels:
-    #         # skip
-    #         if channel["name"] == "":
-    #             continue
-    #
-    #         #
-    #         row_num = channel["channel"] - 1
-    #         combo = table.cellWidget(row_num, 1)
-    #         combo.setCurrentText(channel["name"])

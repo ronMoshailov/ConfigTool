@@ -18,7 +18,7 @@ class Io64Controller(BaseController):
 
         #
         self.view.update_channel_method = self.update_channel
-
+        self.view.set_comment_method    = self.set_comment
         # Fields
         self.view = view
         self.model = model
@@ -82,7 +82,13 @@ class Io64Controller(BaseController):
         return channels
 
     def update_channel(self, channel, value):
+        if value == "-":
+            value = ""
+
         self.model.update_channel(channel, value)
+
+    def set_comment(self, state, channel):
+        self.model.update_comment(state, channel)
 
     # ============================== Write To File ============================== #
     # def write_io24_to_project(self, path_init_tk1):
