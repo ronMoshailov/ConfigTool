@@ -8,20 +8,41 @@ class Io64Controller(BaseController):
 
     def __init__(self, view, model):
         super().__init__()
-        #
+        # Fields
+        self.view = view
+        self.model = model
+
+        # Set View Methods
+        self.view.update_channel_method = self.update_channel
+        self.view.set_comment_method    = self.set_comment
+
+        # Controller Methods
         self.get_moves_data_method = None
         self.get_detectors_data_method = None
 
-        # Fields
-        self.view = view
-        self.model = model
+    def show_view(self):
+        possible_channels = self.get_moves_channels() + self.get_detectors_channels()
+        self.view.show_view(self.model.get_data(), possible_channels)
 
-        #
-        self.view.update_channel_method = self.update_channel
-        self.view.set_comment_method    = self.set_comment
-        # Fields
-        self.view = view
-        self.model = model
+    def hide_view(self):
+        self.view.hide_view()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     # def init_model(self, path):
     #     all_cells = LoadDataManager.load_io_data(path)
@@ -30,11 +51,6 @@ class Io64Controller(BaseController):
     #             continue
     #         self.model.set_channel(var_name, channel, comment, is_commented)
 
-    def show_view(self):
-        self.view.show_view(self.model.get_data(), self.get_moves_channels() + self.get_detectors_channels())
-
-    def hide_view(self):
-        self.view.hide_view()
 
     def reset(self):
         # Used By Main Controller

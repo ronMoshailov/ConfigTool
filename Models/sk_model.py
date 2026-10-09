@@ -171,3 +171,22 @@ class SkModel:
 
     def  _color_name_to_icon(self, color_name):
         return "🔴" if color_name == "hwRed200" else "🟢" if color_name == "hwGreen200" else "🟡" if color_name == "hwAmber200" else ""
+
+    def get_data(self):
+        formatted_data = []
+
+        for card in self.sk_list:
+            card_dict = {
+                "card_number": card.card_number,
+                "channels": []
+            }
+            for ch in card.all_channels:
+                card_dict["channels"].append({
+                    "channel": ch.channel,
+                    "name": ch.name,
+                    "color": ch.color,
+                    "is_comment": ch.is_comment
+                })
+            formatted_data.append(card_dict)
+
+        return formatted_data

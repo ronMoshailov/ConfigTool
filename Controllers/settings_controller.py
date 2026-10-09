@@ -24,6 +24,29 @@ class SettingsController(BaseController):
         self.view.remove_from_history_method    = self.remove_from_history
         self.view.get_date_method               = self.get_date
 
+    def show_view(self):
+        self.view.show_view(self.model.get_data())
+
+    def hide_view(self):
+        self.view.hide_view()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     def init_model(self):
         """
@@ -32,17 +55,6 @@ class SettingsController(BaseController):
         anlagenName, tk1Name, version, first_time_ext, history = LoadDataManager.load_settings_data(PathManager.path_init_src)
         self.model.set(anlagenName, tk1Name, version, first_time_ext, history)
 
-    def show_view(self):
-        """
-        This method show the view
-        """
-        self.view.show_view(self.model.junction_num, self.model.junction_name, self.model.version, self.model.first_ext, self.model.history)
-
-    def hide_view(self):
-        """
-        This method hide the view
-        """
-        self.view.hide_view()
 
     # ============================== CRUD ============================== #
     def push_to_history(self, date, author):

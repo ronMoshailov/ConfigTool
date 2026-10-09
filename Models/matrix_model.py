@@ -95,3 +95,16 @@ class MatrixModel:
             if (move_in, move_out) not in pairs:
                 raise ValidationException(f"חסר תא במטריצה ב-[{move_in}, {move_out}]")
 
+    def get_data(self):
+        formatted_data = []
+
+        for cell in self.all_cells:
+            cells_dict = {
+                "out": cell.move_out,
+                "in": cell.move_in,
+                "time": cell.wait_time,
+            }
+            formatted_data.append(cells_dict)
+
+        return formatted_data
+

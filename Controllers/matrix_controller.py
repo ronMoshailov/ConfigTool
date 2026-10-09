@@ -15,11 +15,34 @@ class MatrixController:
         self.view.update_wait_time_method   = self.update_wait_time
         self.view.remove_cell_method        = self.remove_cell
 
-        # Set Main Controller Methods
-        self.get_move_type = None
+        # Controller Methods
+        self.get_all_moves_without_blinkers = None
 
-        # Data
-        self.all_moves = None
+    def show_view(self):
+        self.view.show_view(self.get_all_moves_without_blinkers(), self.model.get_data())
+
+    def hide_view(self):
+        self.view.hide_view()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     def init_model(self, path):
         """
@@ -30,18 +53,6 @@ class MatrixController:
             self.model.new_cell(move_out, move_in, t1)
             self.model.new_cell(move_in, move_out, t2)
 
-    def show_view(self, all_moves):
-        """
-        This method show the view
-        """
-        self.all_moves  = all_moves
-        self.view.show_view(self.all_moves, self.model.all_cells)
-
-    def hide_view(self):
-        """
-        This method hide the view
-        """
-        self.view.hide_view()
 
     # ============================== CRUD ============================== #
     def update_wait_time(self, out_name:str, in_name:str, val:str):
@@ -50,7 +61,7 @@ class MatrixController:
         """
         if not val.isdigit():
             self.view.show_error("הערך במטריצה חייב להיות מספר")
-            self.show_view(self.all_moves)
+            self.show_view()
         else:
             self.model.set_wait_time(out_name, in_name, val)
 
@@ -70,7 +81,7 @@ class MatrixController:
 
     def remove_cell(self, out_name, in_name):
         self.model.remove_cell(out_name, in_name)
-        self.show_view(self.all_moves)
+        self.show_view()
 
     # ============================== Logic ============================== #
     def is_valid(self):

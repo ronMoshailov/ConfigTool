@@ -11,9 +11,8 @@ class ParametersTaController:
         # Fields
         self.view = view
         self.model = model
-
-        # Data
         self.all_images = None
+
 
         # Set View Methods
         # self.view.update_parameters_method  = self.update_parameters

@@ -1,14 +1,9 @@
-from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QTableWidget, QHBoxLayout, QVBoxLayout, QLabel, QTableWidgetItem
-
-from Utilities.style import io64_style
 from View.base_view import BaseView
 
 
 class Io64View(BaseView):
     def __init__(self):
         super().__init__()
-
         # Set Controller Methods
         self.update_channel_method = None
         self.set_comment_method = None
@@ -92,11 +87,11 @@ class Io64View(BaseView):
 
     def init_col_3(self):
         for row_num in range(32):
-            callback = lambda state ,r=row_num+1: self.set_comment_method(state, r)
+            callback = lambda state ,r=row_num: self.set_comment_method(state, r)
             checkbox = self.create_checkbox(is_checked=False, object_name="checkbox_comment", callback_clicked=callback)
             self.input_table.setCellWidget(row_num, 2, checkbox)
 
-            callback = lambda state ,r=row_num+1+32: self.set_comment_method(state, r)
+            callback = lambda state ,r=row_num+32: self.set_comment_method(state, r)
             checkbox = self.create_checkbox(is_checked=False, object_name="checkbox_comment", callback_clicked=callback)
             self.output_table.setCellWidget(row_num, 2, checkbox)
 
@@ -115,8 +110,14 @@ class Io64View(BaseView):
 
             combo.setCurrentText(channel["name"])
 
-        pass
-
     def fill_col_3(self, io64_data):
-        pass
+        for channel in io64_data:
+            row_num = channel["channel"] - 1
+            if row_num < 32:
+                checkbox = self.input_table.cellWidget(row_num, 2)
+            else:
+                checkbox = self.output_table.cellWidget(row_num - 32, 2)
+
+            checkbox.setChecked(channel["is_comment"])
+
 

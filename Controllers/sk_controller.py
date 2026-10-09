@@ -1,5 +1,3 @@
-from typing import List
-
 from Controllers.base_controller import BaseController
 from Managers.load_data_manager import LoadDataManager
 from Managers.write_data_manager import WriteDataManager
@@ -13,9 +11,8 @@ class SkController(BaseController):
         super().__init__()
         self.view = view
         self.model = model
-        self.all_moves = None
 
-        # Controller Methods
+        # Set View Methods
         self.view.add_sk_card_method = self.add_sk_card
         self.view.remove_sk_method = self.remove_sk_card_card
         self.view.set_channel_method = self.set_channel
@@ -23,21 +20,11 @@ class SkController(BaseController):
         self.view.update_comment_method = self.update_comment
         self.view.update_name_method = self.update_name
 
+        # Controller Methods
+        self.get_all_moves_name_method = None
 
-    def init_model(self, path):
-        sk_count = LoadDataManager.check_sk_count(path)
-        for _ in range(sk_count):
-            self.model.add_sk_card()
-
-        all_cells = LoadDataManager.load_sk_data(path)
-        for card_number, move_name, color, channel, is_commented in all_cells:
-            self.set_channel(card_number, move_name, color, channel, is_commented)
-
-    def show_view(self, all_moves=None):
-        if all_moves is not None:
-            self.all_moves  = all_moves
-        formatted_data  = self._convert_model_data()
-        self.view.show_view(formatted_data, self.all_moves)
+    def show_view(self):
+        self.view.show_view(self.model.get_data(), self.get_all_moves_name_method())
 
     def hide_view(self):
         self.view.hide_view()
@@ -84,27 +71,6 @@ class SkController(BaseController):
         """
         self.model.reset_sk_model()
 
-    def _convert_model_data(self) -> list[dict]:
-        """
-        This method convert the data from the model to dictionary.
-        """
-        formatted_data = []
-
-        for card in self.model.sk_list:
-            card_dict = {
-                "card_number": card.card_number,
-                "channels": []
-            }
-            for ch in card.all_channels:
-                card_dict["channels"].append({
-                    "channel": ch.channel,
-                    "name": ch.name,
-                    "color": ch.color,
-                    "is_comment": ch.is_comment
-                })
-            formatted_data.append(card_dict)
-
-        return formatted_data
 
     def update_comment(self, card_number, row_num):
         """
@@ -174,6 +140,35 @@ class SkController(BaseController):
         except SkCountNameException as e:
             self.view.show_error(str(e))
             return False
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    # def init_model(self, path):
+    #     sk_count = LoadDataManager.check_sk_count(path)
+    #     for _ in range(sk_count):
+    #         self.model.add_sk_card()
+    #
+    #     all_cells = LoadDataManager.load_sk_data(path)
+    #     for card_number, move_name, color, channel, is_commented in all_cells:
+    #         self.set_channel(card_number, move_name, color, channel, is_commented)
+
+
             #
         # return self.model._is_names_valid() and self._is_color_valid()
 

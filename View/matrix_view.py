@@ -117,8 +117,8 @@ class MatrixView(BaseView):
 
         # fill DB values
         for cell in all_cells:
-            i = row_idx.get(cell.move_out) # value = dict.get(key)
-            j = col_idx.get(cell.move_in)
-            self.tbl.item(i, j).setText(str(cell.wait_time)) # fill the cell
+            i = row_idx.get(cell["out"]) # value = dict.get(key)
+            j = col_idx.get(cell["in"])
+            self.tbl.item(i, j).setText(str(cell["time"])) # fill the cell
 
 

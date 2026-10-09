@@ -41,18 +41,18 @@ class SettingsView(BaseView):
         self.setStyleSheet(Utilities.style.settings_panel_style)
         self.hide()
 
-    def show_view(self, junction_name_num:str, junction_name:str, version:str, first_ext:str, history:list):
+    def show_view(self, data):
         # Clear
         self.history_list.clear()
 
         # Update data from DB to view
-        self.junc_textbox.setText(junction_name_num)
-        self.junction_name_textbox.setText(junction_name)
-        self.version_textbox.setText(version)
-        self.first_cycle_ext_textbox.setText(first_ext)
+        self.junc_textbox.setText(data["junction_num"])
+        self.junction_name_textbox.setText(data["junction_name"])
+        self.version_textbox.setText(data["version"])
+        self.first_cycle_ext_textbox.setText(data["first_ext"])
 
         # Insert data to the list
-        for date, author in history:
+        for date, author in data["history"]:
             text = f"{date} - {author}"
             item = QListWidgetItem(text)
             self.history_list.addItem(item)

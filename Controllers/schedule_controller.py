@@ -20,6 +20,33 @@ class ScheduleController(BaseController):
         self.view.copy_sunday_method            = self.copy_sunday
         # self.view.set_new_cells_method          = self.set_new_cells
 
+    def show_view(self):
+        self.view.show_view(self.model.get_data(), self.is_copy_sunday)
+
+    def hide_view(self):
+        self.view.hide_view()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     def init_model(self, path):
         data = LoadDataManager.load_schedule_data(path)
         for day, hour, minute, program_number in data:
@@ -27,14 +54,6 @@ class ScheduleController(BaseController):
         self.is_copy_sunday = self.model.is_sunday_to_thursday_equal()
         self.view.is_copy_sunday = self.is_copy_sunday
 
-    def show_view(self):
-        self.view.show_view(self._convert_model_data(), self.is_copy_sunday)
-
-    def hide_view(self):
-        """
-        This method hide the view
-        """
-        self.view.hide_view()
 
     # ============================== CRUD ============================== #
     def set_new_cells(self, idx, data_list):
@@ -75,26 +94,6 @@ class ScheduleController(BaseController):
         self.show_view()
 
     # ============================== Logic ============================== #
-    def _convert_model_data(self) -> list[dict]:
-        """
-        This method convert the data from the model to dictionary.
-        """
-        formatted_data = []
-
-        for table in self.model.all_schedule_tables:
-            table_dict = {
-                "table_num": table.table_num,
-                "channels": []
-            }
-            for ch in table.cell_list:
-                table_dict["channels"].append({
-                    "hour": ch.hour,
-                    "minute": ch.minute,
-                    "prog_num": ch.prog_num
-                })
-            formatted_data.append(table_dict)
-
-        return formatted_data
 
     def reset(self):
         # Used By Main Controller

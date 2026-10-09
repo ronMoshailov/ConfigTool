@@ -22,16 +22,35 @@ class ImageController(BaseController):
         # Controller Methods
         self.get_all_moves_names_method = None
 
-    def init_model(self, path, all_moves_names):
-        all_images_data = LoadDataManager.load_images_data(path, all_moves_names)
-        for image_name, image_num, image_skeleton, image_sp, is_police, collection in all_images_data:
-            self.model.new_image(image_name, image_num, image_skeleton, image_sp, is_police, collection)
-
     def show_view(self):
         self.view.show_view(self.model.get_data(), self.get_all_moves_names_method())
 
     def hide_view(self):
         self.view.hide_view()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    def init_model(self, path, all_moves_names):
+        all_images_data = LoadDataManager.load_images_data(path, all_moves_names)
+        for image_name, image_num, image_skeleton, image_sp, is_police, collection in all_images_data:
+            self.model.new_image(image_name, image_num, image_skeleton, image_sp, is_police, collection)
+
 
     # ============================== CRUD ============================== #
     def add_image(self, name):

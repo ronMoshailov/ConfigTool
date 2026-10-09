@@ -10,8 +10,6 @@ class PhueController:
         # Fields
         self.view               = view
         self.model              = model
-
-        # Data
         self.all_images         = None
         self.all_moves_names    = None
 
@@ -28,6 +26,30 @@ class PhueController:
         # Controller Methods
         self.get_all_moves_names_method = None
         self.get_all_image_names_method = None
+
+    def show_view(self):
+        self.view.show_view(self.model.get_data(), self.get_all_image_names_method(), self.get_all_moves_names_method())
+
+    def hide_view(self):
+        self.view.hide_view()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     # def init_model(self, phue_paths, path_init_tk1): # self.phue_model.phue_paths, self.path_init_tk1
     #
@@ -46,11 +68,6 @@ class PhueController:
     #     for img_out, img_in, length in data:
     #         self.model.set_phue_len(img_out, img_in, length)
 
-    def show_view(self):
-        self.view.show_view(self.model.get_data(), self.get_all_image_names_method(), self.get_all_moves_names_method())
-
-    def hide_view(self):
-        self.view.hide_view()
 
     # ============================== CRUD ============================== #
     def add_phue(self, img_out, img_in):

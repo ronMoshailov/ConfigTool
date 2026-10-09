@@ -23,7 +23,7 @@ class DetectorController(BaseController):
         self.view.update_detector_name_method = self.update_detector_name
         self.view.update_ext_unit_method = self.update_ext_unit
 
-        # Set Main Controller Methods
+        # Controller Methods
         self.get_all_moves_names = None
 
     def show_view(self):
@@ -31,6 +31,28 @@ class DetectorController(BaseController):
 
     def hide_view(self):
         self.view.hide_view()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     # ============================== CRUD ============================== #
     def add_detector(self, var_name:str, class_name:DetectorType, detector_name:str, move_name:str, ext_unit:int):

@@ -1,6 +1,4 @@
 from Controllers.base_controller import BaseController
-from Managers.load_data_manager import LoadDataManager
-from Managers.write_data_manager import WriteDataManager
 from Utilities.enums import MoveType, DetectorType
 
 
@@ -8,18 +6,18 @@ class Io24Controller(BaseController):
 
     def __init__(self, view, model):
         super().__init__()
-        #
-        self.get_moves_data_method = None
-        self.get_detectors_data_method = None
-
         # Fields
         self.view = view
         self.model = model
 
-        #
+        # Set View Methods
         self.view.add_io_method     = self.add_io
         self.view.remove_io_method  = self.remove_io
         self.view.update_channel_method = self.update_channel
+
+        # Controller Methods
+        self.get_moves_data_method = None
+        self.get_detectors_data_method = None
 
     # def init_model(self, path):
     #     io_count = LoadDataManager.check_io_count(path)

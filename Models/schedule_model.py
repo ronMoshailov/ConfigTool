@@ -196,3 +196,23 @@ class ScheduleModel:
         for table in self.all_schedule_tables:
             table.is_sequential()
 
+    def get_data(self) -> list[dict]:
+        """
+        This method convert the data from the model to dictionary.
+        """
+        formatted_data = []
+
+        for table in self.all_schedule_tables:
+            table_dict = {
+                "table_num": table.table_num,
+                "channels": []
+            }
+            for ch in table.cell_list:
+                table_dict["channels"].append({
+                    "hour": ch.hour,
+                    "minute": ch.minute,
+                    "prog_num": ch.prog_num
+                })
+            formatted_data.append(table_dict)
+
+        return formatted_data

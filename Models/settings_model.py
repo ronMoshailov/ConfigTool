@@ -92,7 +92,7 @@ class SettingsModel:
             return True
         return False
 
-    def to_dict(self):
+    def get_data(self):
         return {
             'junction_num': self.junction_num,
             'junction_name': self.junction_name,

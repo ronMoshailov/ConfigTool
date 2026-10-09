@@ -23,9 +23,34 @@ class MoveController(BaseController):
         self.view.update_min_green_method       = self.update_min_green
         self.view.update_main_method            = self.update_main
 
-        # Set Main Controller Methods
+        # Controller Methods
         self.remove_move_from_matrix_method     = None
         self.global_remove_move                 = None
+
+    def show_view(self):
+        self.view.show_view(self.get_model_data())
+
+    def hide_view(self):
+        self.view.hide_view()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     # def init_model(self, path):
     #     """
@@ -39,11 +64,6 @@ class MoveController(BaseController):
     #         except DuplicateMoveError:
     #             self.view.show_error(f"המופע {variable_name} כבר קיים במערכת")
 
-    def show_view(self):
-        self.view.show_view(self.get_model_data())
-
-    def hide_view(self):
-        self.view.hide_view()
 
     # ============================== CRUD ============================== #
     def add_new_move(self):
@@ -62,6 +82,9 @@ class MoveController(BaseController):
         This method return the type of the move
         """
         return self.model.get_move_type(move_name)
+
+    def get_all_moves_names_without_blinkers(self):
+        return self.model.get_all_moves_names_without_blinkers()
 
     def get_all_moves_names(self):
         # Used also in Main Controller
