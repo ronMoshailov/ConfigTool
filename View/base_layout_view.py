@@ -624,6 +624,12 @@ class BaseLayoutView(QWidget):
 
     @staticmethod
     def remove_all_rows_from_table(tbl: QTableWidget):
+        """
+        This method remove all rows from the table and release all the .
+
+        :param tbl: QTableWidget instance to remove all rows from.
+        :return: None
+        """
         tbl.setRowCount(0)
 
     @staticmethod

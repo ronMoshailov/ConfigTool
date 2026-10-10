@@ -1,5 +1,6 @@
 from PyQt6.QtWidgets import QMessageBox, QMainWindow
 
+from Controllers.base_controller import BaseController
 from Managers.setup_manager import SetupManager
 from Managers.display_manager import DisplayManager
 from Managers.path_manager import PathManager
@@ -10,8 +11,9 @@ from Utilities.style import main_window_style
 from Utilities.variables import Var
 
 
-class MainController:
+class MainController(BaseController):
     def __init__(self):
+        super().__init__()
         self.models             = SetupManager.build_models()
         self.views              = SetupManager.build_views()
         self.controllers        = SetupManager.build_controllers(self.models, self.views)

@@ -70,7 +70,13 @@ class Io24Model:
                         channel.name = value
                         return
 
+    def rename_move(self, old_name:str, new_name:str):
+        # TODO: Implement rename move for io24 model
+        pass
 
+    def remove_move(self, new_move_name):
+        # TODO: Implement rename move for io24 model
+        pass
 
     # def rename_move(self, old_name, new_name):
     #     """
@@ -100,7 +106,7 @@ class Io24Model:
             if io_card.card_number == card_number:
                 io_card.set_channel(var_name, channel, is_commented)
 
-    def reset_io_model(self):
+    def reset_model(self):
         """
         This method removes all the data in the model
         """

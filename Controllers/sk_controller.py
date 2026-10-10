@@ -7,10 +7,7 @@ from Utilities.variables import Var
 
 class SkController(BaseController):
     def __init__(self, view, model):
-        # Fields
-        super().__init__()
-        self.view = view
-        self.model = model
+        super().__init__(view, model)
 
         # Set View Methods
         self.view.add_sk_card_method = self.add_sk_card
@@ -23,11 +20,33 @@ class SkController(BaseController):
         # Controller Methods
         self.get_all_moves_name_method = None
 
-    def show_view(self):
-        self.view.show_view(self.model.get_data(), self.get_all_moves_name_method())
+    def show_view(self) -> None:
+        self.view.show_view(self.get_model_data(), self.get_all_moves_name_method())
 
-    def hide_view(self):
-        self.view.hide_view()
+    def is_valid(self) -> bool:
+        try:
+            return self.model.is_valid()
+        except SkCountNameException as e:
+            self.view.show_error(str(e))
+            return False
+
+    # ============================== Logic ============================== #
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     # ============================== CRUD ============================== #
     def add_sk_card(self):
@@ -49,29 +68,7 @@ class SkController(BaseController):
         print("sk removed")
         self.show_view()
 
-    def rename_move(self, old_name, new_name):
-        # Used By Main Controller
-        """
-        This method rename a move from all the sk cards in the model
-        """
-        self.model.rename_move(old_name, new_name)
-
-    def remove_move(self, move_name):
-        # Used By Main Controller
-        """
-        This method set a removed move as comment
-        """
-        self.model.remove_move(move_name)
-
     # ============================== Logic ============================== #
-    def reset(self):
-        # Used By Main Controller
-        """
-        This method clear all the data in the model
-        """
-        self.model.reset_sk_model()
-
-
     def update_comment(self, card_number, row_num):
         """
         This method manages the change of the color of the channel
@@ -133,13 +130,6 @@ class SkController(BaseController):
 
 
         self.show_view()
-
-    def is_valid(self):
-        try:
-            return self.model.is_valid()
-        except SkCountNameException as e:
-            self.view.show_error(str(e))
-            return False
 
 
 
@@ -228,7 +218,7 @@ class SkController(BaseController):
 
 
     # ============================== Write To File ============================== #
-    def write_to_file(self, path):
-        code = WriteDataManager.create_sk_init_code(path, self.model.sk_list)
-        WriteDataManager.write_code(path, code)
+    # def write_to_file(self, path):
+    #     code = WriteDataManager.create_sk_init_code(path, self.model.sk_list)
+    #     WriteDataManager.write_code(path, code)
 

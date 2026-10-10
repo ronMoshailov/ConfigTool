@@ -6,11 +6,7 @@ from Managers.write_data_manager import WriteDataManager
 
 class ImageController(BaseController):
     def __init__(self, view, model):
-        super().__init__()
-        # Fields
-        self.view = view
-        self.model = model
-
+        super().__init__(view, model)
         # Set View Methods
         self.view.add_image_method                  = self.add_image
         self.view.remove_image_method               = self.remove_image
@@ -22,21 +18,19 @@ class ImageController(BaseController):
         # Controller Methods
         self.get_all_moves_names_method = None
 
-    def show_view(self):
-        self.view.show_view(self.model.get_data(), self.get_all_moves_names_method())
+    def show_view(self) -> None:
+        self.view.show_view(self.get_model_data(), self.get_all_moves_names_method())
 
-    def hide_view(self):
-        self.view.hide_view()
+    def is_valid(self) -> bool:
+        try:
+            self.model.is_valid()
+            return True
+        except (EmptyImageListMovesName, DuplicateImageNumber) as e:
+            self.view.show_error(str(e))
+            self.show_view()
+            return False
 
-
-
-
-
-
-
-
-
-
+    # ============================== Logic ============================== #
 
 
 
@@ -46,10 +40,20 @@ class ImageController(BaseController):
 
 
 
-    def init_model(self, path, all_moves_names):
-        all_images_data = LoadDataManager.load_images_data(path, all_moves_names)
-        for image_name, image_num, image_skeleton, image_sp, is_police, collection in all_images_data:
-            self.model.new_image(image_name, image_num, image_skeleton, image_sp, is_police, collection)
+
+
+
+
+
+
+
+
+
+
+    # def init_model(self, path, all_moves_names):
+    #     all_images_data = LoadDataManager.load_images_data(path, all_moves_names)
+    #     for image_name, image_num, image_skeleton, image_sp, is_police, collection in all_images_data:
+    #         self.model.new_image(image_name, image_num, image_skeleton, image_sp, is_police, collection)
 
 
     # ============================== CRUD ============================== #
@@ -77,26 +81,12 @@ class ImageController(BaseController):
     def get_all_images_names(self):
         return self.model.get_all_images_names()
 
-    def rename_move(self, old_name:str, new_name:str):
-        # Used By Main Controller
-        """
-        This method rename a move
-        """
-        self.model.rename_move(old_name, new_name)
-
     def remove_image(self, name:str):
         """
         This method removes image from the model
         """
         self.model.remove_image(name)
         self.show_view()
-
-    def remove_move(self, move_name:str):
-        # Used By Main Controller
-        """
-        This method removes a move from all the images of the model
-        """
-        self.model.remove_move(move_name)
 
     def update_skeleton(self, image_name:str, skeleton:str):
         """
@@ -134,14 +124,6 @@ class ImageController(BaseController):
         self.show_view()
 
     # ============================== Logic ============================== #
-
-    def reset(self):
-        # Used By Main Controller
-        """
-        This method clear all the data in the model
-        """
-        self.model.reset_image_model()
-
     def is_sp_valid(self):
         try:
             self.model.is_sp_valid()
@@ -151,29 +133,22 @@ class ImageController(BaseController):
             return False
 
     # ============================== Validation ============================== #
-    def is_valid(self):
-        try:
-            self.model.is_valid()
-            return True
-        except (EmptyImageListMovesName, DuplicateImageNumber) as e:
-            self.view.show_error(str(e))
-            self.show_view()
 
     # ============================== Write To File ============================== #
-    def write_to_file(self, path_tk, path_init_tk, phase_folder_dst):
-        """
-        This method write the data from the model to the project
-        """
-        # create files
-        WriteDataManager.create_images_file_code(phase_folder_dst, self.model.get_all_images_names())
-
-        # tk1.java
-        code = WriteDataManager.create_image_tk1_code(path_tk, self.model.get_all_images_names())
-        WriteDataManager.write_code(path_tk, code)
-
-        # init_tk1.java
-        code = WriteDataManager.create_image_init_tk1_code(path_init_tk, self.model.all_images)
-        WriteDataManager.write_code(path_init_tk, code)
+    # def write_to_file(self, path_tk, path_init_tk, phase_folder_dst):
+    #     """
+    #     This method write the data from the model to the project
+    #     """
+    #     # create files
+    #     WriteDataManager.create_images_file_code(phase_folder_dst, self.model.get_all_images_names())
+    #
+    #     # tk1.java
+    #     code = WriteDataManager.create_image_tk1_code(path_tk, self.model.get_all_images_names())
+    #     WriteDataManager.write_code(path_tk, code)
+    #
+    #     # init_tk1.java
+    #     code = WriteDataManager.create_image_init_tk1_code(path_init_tk, self.model.all_images)
+    #     WriteDataManager.write_code(path_init_tk, code)
 
 
 

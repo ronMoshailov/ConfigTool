@@ -1,12 +1,67 @@
 class BaseController:
-    def __init__(self):
-        pass
+    def __init__(self, view=None, model=None):
+        self.view = view
+        self.model = model
 
-    def rename_move(self, old_name, new_name):
-        pass
+    def hide_view(self) -> None:
+        """
+        Hides the associated view.
 
-    def remove_move(self, move_name):
-        pass
+        :return: None
+        :raises NotImplementedError: If the view has not been assigned yet.
+        """
+        if self.view is None:
+            raise NotImplementedError(f"{self.__class__.__name__} view is not assigned!")
+        self.view.hide_view()
 
-    def is_valid(self):
+    def reset(self) -> None:
+        """
+        Resets the associated model.
+
+        :return: None
+        :raises NotImplementedError: If the model has not been assigned yet.
+        """
+        if self.model is None:
+            raise NotImplementedError(f"{self.__class__.__name__} view is not assigned!")
+        self.model.reset_model()
+
+    def rename_move(self, old_name:str, new_name:str) -> None:
+        """
+        Renames an existing move name in the model or set in comment if needed.
+        Used by the main controller.
+
+        :param old_name: The current name of the move.
+        :param new_name: The new name to assign to the move.
+        :return: None
+        """
+        self.model.rename_move(old_name, new_name)
+
+    def remove_move(self, move_name) -> None:
+        """
+        Removes a move from the model.
+        Used by the main controller.
+
+        :param move_name: The name of the move to remove.
+        :return: None
+        """
+        # Used By Main Controller
+        self.model.remove_move(move_name)
+
+    def is_valid(self) -> bool:
+        """
+        Validates the data of the model.
+
+        By default, returns True. Subclasses or models may override
+        this or perform strict checks that raise exceptions upon failure.
+
+        :return: True if the validation passes.
+        """
         return True
+
+    def get_model_data(self) -> list[dict]:
+        """
+        Retrieves the data from the model.
+
+        :return: A list of dictionaries containing the model data.
+        """
+        return self.model.get_data()

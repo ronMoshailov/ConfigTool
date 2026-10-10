@@ -72,7 +72,7 @@ class MatrixModel:
         self.all_cells = [cell for cell in self.all_cells if not (cell.move_out.startswith("B") or cell.move_in.startswith("B"))]
 
     # ============================== Logic ============================== #
-    def reset_matrix_model(self):
+    def reset_model(self):
         """
         This method clear all the data in the model
         """

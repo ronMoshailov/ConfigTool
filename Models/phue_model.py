@@ -145,7 +145,7 @@ class PhueModel:
         raise Exception("מעבר לא נמצא, תקלה שלא הייתה אמורה להתרחש")
 
     # ============================== Logic ============================== #
-    def reset_phue_model(self):
+    def reset_model(self):
         """
         This method clear all the data in the model
         """

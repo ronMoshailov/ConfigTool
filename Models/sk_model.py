@@ -103,7 +103,7 @@ class SkModel:
             if sk_card.card_number == sk_num:
                 sk_card.set_channel(name, color, channel, is_comment)
 
-    def reset_sk_model(self):
+    def reset_model(self):
         """
         This method removes all the data in the model
         """

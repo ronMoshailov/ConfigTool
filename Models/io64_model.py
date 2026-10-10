@@ -31,7 +31,7 @@ class Io64Model:
         """
         self.all_channels[channel].is_comment = state
 
-    def reset(self):
+    def reset_model(self):
         self.all_channels.clear()
         for i in range(64):
             channel = _IoChannel(channel=i+1)
@@ -69,7 +69,13 @@ class Io64Model:
 
 
 
+    def rename_move(self, old_name:str, new_name:str):
+        # TODO: Implement rename move for io24 model
+        pass
 
+    def remove_move(self, new_move_name):
+        # TODO: Implement rename move for io24 model
+        pass
 
 
 

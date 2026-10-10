@@ -5,11 +5,7 @@ from Utilities.enums import MoveType, DetectorType
 class Io24Controller(BaseController):
 
     def __init__(self, view, model):
-        super().__init__()
-        # Fields
-        self.view = view
-        self.model = model
-
+        super().__init__(view, model)
         # Set View Methods
         self.view.add_io_method     = self.add_io
         self.view.remove_io_method  = self.remove_io
@@ -18,6 +14,23 @@ class Io24Controller(BaseController):
         # Controller Methods
         self.get_moves_data_method = None
         self.get_detectors_data_method = None
+
+    def show_view(self) -> None:
+        moves_data = self.get_moves_channels() + self.get_detectors_channels()
+        self.view.show_view(self.model.get_data(), moves_data)
+
+    # ============================== Logic ============================== #
+
+
+
+
+
+
+
+
+
+
+
 
     # def init_model(self, path):
     #     io_count = LoadDataManager.check_io_count(path)
@@ -31,19 +44,7 @@ class Io24Controller(BaseController):
     #         self.model.set_channel(var_name, card_number, channel, is_commented)
 
 
-    def show_view(self):
-        moves_data = self.get_moves_channels() + self.get_detectors_channels()
-        self.view.show_view(self.model.get_data(), moves_data)
 
-    def hide_view(self):
-        self.view.hide_view()
-
-    def reset(self):
-        # Used By Main Controller
-        """
-        This method clear all the data in the model
-        """
-        self.model.reset_io_model()
 
     # ============================== CRUD ============================== #
     def add_io(self):

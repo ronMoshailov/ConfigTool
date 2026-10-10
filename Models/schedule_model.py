@@ -150,7 +150,7 @@ class ScheduleModel:
         channels[row_num].prog_num = prog_num
 
     # ============================== Logic ============================== #
-    def reset_schedule_model(self):
+    def reset_model(self):
         """
         This method clear all the data in the model
         """
@@ -216,3 +216,10 @@ class ScheduleModel:
             formatted_data.append(table_dict)
 
         return formatted_data
+
+    def rename_move(self, old_name:str, new_name:str):
+        pass
+
+    def remove_move(self, new_move_name):
+        pass
+

@@ -1,15 +1,15 @@
+from Controllers.base_controller import BaseController
 from Utilities.exceptions import DuplicateMoveError, DuplicatePhueError
 from Managers.load_data_manager import LoadDataManager
 from Managers.write_data_manager import WriteDataManager
 from Utilities.variables import Var
 
 
-class PhueController:
+class PhueController(BaseController):
 
     def __init__(self, view, model):
+        super().__init__(view, model)
         # Fields
-        self.view               = view
-        self.model              = model
         self.all_images         = None
         self.all_moves_names    = None
 
@@ -27,11 +27,10 @@ class PhueController:
         self.get_all_moves_names_method = None
         self.get_all_image_names_method = None
 
-    def show_view(self):
-        self.view.show_view(self.model.get_data(), self.get_all_image_names_method(), self.get_all_moves_names_method())
+    def show_view(self) -> None:
+        self.view.show_view(self.get_model_data(), self.get_all_image_names_method(), self.get_all_moves_names_method())
 
-    def hide_view(self):
-        self.view.hide_view()
+    # ============================== Logic ============================== #
 
 
 
@@ -110,13 +109,6 @@ class PhueController:
         self.model.remove_transition(img_out, img_in, move_name)
         self.show_view()
 
-    def remove_move(self, move_name):
-        # Used By Main Controller
-        """
-        This method remove all transitions that has the same 'move_name'
-        """
-        self.model.remove_move(move_name)
-
     def update_transition_move(self, image_out, image_in, old_name, new_name):
         """
         This method update the transition move
@@ -157,20 +149,6 @@ class PhueController:
         self.model.set_phue_len(img_out, img_in, int(new_len))
 
     # ============================== Logic ============================== #
-    def reset(self):
-        # Used By Main Controller
-        """
-        This method clear all the data in the model
-        """
-        self.model.reset_phue_model()
-
-    def rename_move(self, old_name, new_name):
-        # Used By Main Controller
-        """
-        This method rename a move in all the cells
-        """
-        self.model.rename_move(old_name, new_name)
-
     # def is_names_valid(self):
     #     """
     #     This method check if the names contain "-"

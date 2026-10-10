@@ -8,15 +8,16 @@ from Utilities.variables import Var
 
 class DetectorController(BaseController):
     def __init__(self, view, model):
-        super().__init__()
+        super().__init__(view, model)
         # Fields
-        self.view = view
-        self.model = model
         self.all_moves_names = None
 
         # Set View Methods
-        self.view.remove_detector_method = self.remove_detector
         self.view.add_detector_method = self.add_detector
+
+
+
+        self.view.remove_detector_method = self.remove_detector
         self.view.update_variable_name_method = self.update_variable_name
         self.view.update_detector_type_method = self.update_detector_type
         self.view.update_move_name_method = self.update_move_name
@@ -26,33 +27,16 @@ class DetectorController(BaseController):
         # Controller Methods
         self.get_all_moves_names = None
 
-    def show_view(self):
+    def show_view(self) -> None:
         self.view.show_view(self.get_model_data(), self.model.get_all_types(), self.get_all_moves_names())
 
-    def hide_view(self):
-        self.view.hide_view()
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    def is_valid(self) -> bool:
+        try:
+            self.model.is_data_valid()
+            return True
+        except Exception as e:
+            self.view.show_error(str(e))
+            return False
 
     # ============================== CRUD ============================== #
     def add_detector(self, var_name:str, class_name:DetectorType, detector_name:str, move_name:str, ext_unit:int):
@@ -61,13 +45,24 @@ class DetectorController(BaseController):
         """
         try:
             self.model.new_detector(var_name=var_name, class_name=class_name, detector_name=detector_name, move_name=move_name, ext_unit=ext_unit)
+            print("Added new detector to the model")
         except DuplicateMoveError as e:
             self.view.show_error(str(e))
 
         self.show_view()
 
-    def get_model_data(self):
-        return self.model.get_data()
+    # ============================== Debug ============================== #
+    def add_detector_debug(self, var_name:str, class_name:DetectorType, detector_name:str, move_name:str, ext_unit:int):
+        """
+        This method add new move to the model
+        """
+        try:
+            self.model.new_detector(var_name=var_name, class_name=class_name, detector_name=detector_name, move_name=move_name, ext_unit=ext_unit)
+            print("Added new detector to the model")
+        except DuplicateMoveError as e:
+            self.view.show_error(str(e))
+
+        self.show_view()
 
 
 
@@ -87,15 +82,34 @@ class DetectorController(BaseController):
 
 
 
-    def init_model(self, path):
-        all_detectors = LoadDataManager.load_detectors_data(path)
 
-        for var_name, class_name, detector_name, move_name in all_detectors:
-            try:
-                self.model.new_detector(var_name=var_name, class_name=class_name, detector_name=detector_name,
-                                        move_name=move_name, ext_unit=0)
-            except DuplicateMoveError as e:
-                self.view.show_error(str(e))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    # def init_model(self, path):
+    #     all_detectors = LoadDataManager.load_detectors_data(path)
+    #
+    #     for var_name, class_name, detector_name, move_name in all_detectors:
+    #         try:
+    #             self.model.new_detector(var_name=var_name, class_name=class_name, detector_name=detector_name,
+    #                                     move_name=move_name, ext_unit=0)
+    #         except DuplicateMoveError as e:
+    #             self.view.show_error(str(e))
 
 
 
@@ -137,31 +151,6 @@ class DetectorController(BaseController):
         self.show_view()
 
     # ============================== Logic ============================== #
-    def reset(self):
-        # Used By Main Controller
-        """
-        This method clear all the data in the model
-        """
-        self.model.reset_detector_model()
-
-    def rename_move(self, old_name, new_name):
-        # Used By Main Controller
-        """
-        This method rename a move that belong to detector
-        """
-        self.model.rename_move(old_name, new_name)
-
-    def is_detectors_valid(self):
-        try:
-            self.model.is_data_valid()
-            return True
-        except Exception as e:
-            self.view.show_error(str(e))
-            return False
-
-    def remove_move(self, move_name):
-        self.model.remove_move(move_name)
-
     # def _convert_model_data(self) -> list[dict]:
     #     """
     #     This method convert the data from the model to dictionary.
@@ -182,32 +171,32 @@ class DetectorController(BaseController):
     #     return formatted_data
 
     # ============================== Write To File ============================== #
-    def write_to_file(self, path_init_tk1, path_tk1):
-        """
-        This method write the data from the model to the project
-        """
-        all_ddetectors  = self.model.get_all_d_detectors()
-        all_edetectors  = self.model.get_all_d_detectors()
-        all_dedetectors = self.model.get_all_d_detectors()
-        all_tpdetectors = self.model.get_all_d_detectors()
-        all_qdetectors  = self.model.get_all_d_detectors()
-
-        if Var.AUTHORITY == Authority.TEL_AVIV:
-            code = WriteDataManager.get_detectors_code_init_tk1_ta(path_init_tk1, self.model.all_detectors)
-            WriteDataManager.write_code(path_init_tk1, code)
-            code = WriteDataManager.get_detectors_code_tk1_ta(path_tk1, all_ddetectors, all_edetectors, all_dedetectors, all_tpdetectors, all_qdetectors)
-            WriteDataManager.write_code(path_tk1, code)
-
-        elif Var.AUTHORITY == Authority.JERUSALEM:
-            code = WriteDataManager.get_detectors_code_init_tk1_jerusalem(path_init_tk1, self.model.all_detectors)
-            WriteDataManager.write_code(path_init_tk1, code)
-            code = WriteDataManager.get_detectors_code_tk1_jerusalem(path_tk1, all_ddetectors, all_edetectors, all_dedetectors, all_tpdetectors, all_qdetectors)
-            WriteDataManager.write_code(path_tk1, code)
-        #
-        elif Var.AUTHORITY == Authority.NETIVEI_ISRAEL_FALCON:
-            code = WriteDataManager.get_detectors_code_init_tk1_maatz_falcon(path_init_tk1, self.model.all_detectors)
-            WriteDataManager.write_code(path_init_tk1, code)
-            # code = WriteDataManager.get_detectors_code_tk1_ta(path_tk1, all_ddetectors, all_edetectors, all_dedetectors, all_tpdetectors, all_qdetectors)
-            # WriteDataManager.write_code(path_tk1, code)
+    # def write_to_file(self, path_init_tk1, path_tk1):
+    #     """
+    #     This method write the data from the model to the project
+    #     """
+    #     all_ddetectors  = self.model.get_all_d_detectors()
+    #     all_edetectors  = self.model.get_all_d_detectors()
+    #     all_dedetectors = self.model.get_all_d_detectors()
+    #     all_tpdetectors = self.model.get_all_d_detectors()
+    #     all_qdetectors  = self.model.get_all_d_detectors()
+    #
+    #     if Var.AUTHORITY == Authority.TEL_AVIV:
+    #         code = WriteDataManager.get_detectors_code_init_tk1_ta(path_init_tk1, self.model.all_detectors)
+    #         WriteDataManager.write_code(path_init_tk1, code)
+    #         code = WriteDataManager.get_detectors_code_tk1_ta(path_tk1, all_ddetectors, all_edetectors, all_dedetectors, all_tpdetectors, all_qdetectors)
+    #         WriteDataManager.write_code(path_tk1, code)
+    #
+    #     elif Var.AUTHORITY == Authority.JERUSALEM:
+    #         code = WriteDataManager.get_detectors_code_init_tk1_jerusalem(path_init_tk1, self.model.all_detectors)
+    #         WriteDataManager.write_code(path_init_tk1, code)
+    #         code = WriteDataManager.get_detectors_code_tk1_jerusalem(path_tk1, all_ddetectors, all_edetectors, all_dedetectors, all_tpdetectors, all_qdetectors)
+    #         WriteDataManager.write_code(path_tk1, code)
+    #     #
+    #     elif Var.AUTHORITY == Authority.NETIVEI_ISRAEL_FALCON:
+    #         code = WriteDataManager.get_detectors_code_init_tk1_maatz_falcon(path_init_tk1, self.model.all_detectors)
+    #         WriteDataManager.write_code(path_init_tk1, code)
+    #         # code = WriteDataManager.get_detectors_code_tk1_ta(path_tk1, all_ddetectors, all_edetectors, all_dedetectors, all_tpdetectors, all_qdetectors)
+    #         # WriteDataManager.write_code(path_tk1, code)
 
 

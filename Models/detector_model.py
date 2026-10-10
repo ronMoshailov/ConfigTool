@@ -139,7 +139,7 @@ class DetectorModel:
             if detector.move_name == old_name:
                 detector.move_name = new_name
 
-    def reset_detector_model(self):
+    def reset_model(self):
         """
         This method reset the data of the model
         """

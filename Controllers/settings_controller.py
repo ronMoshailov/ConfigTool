@@ -10,10 +10,7 @@ from Utilities.variables import Var
 
 class SettingsController(BaseController):
     def __init__(self, view, model):
-        # Fields
-        super().__init__()
-        self.view           = view
-        self.model          = model
+        super().__init__(view, model)
 
         # Set View Methods
         self.view.update_junction_number_method = self.update_junction_number
@@ -24,12 +21,10 @@ class SettingsController(BaseController):
         self.view.remove_from_history_method    = self.remove_from_history
         self.view.get_date_method               = self.get_date
 
-    def show_view(self):
-        self.view.show_view(self.model.get_data())
+    def show_view(self) -> None:
+        self.view.show_view(self.get_model_data())
 
-    def hide_view(self):
-        self.view.hide_view()
-
+    # ============================== Logic ============================== #
 
 
 
@@ -48,12 +43,13 @@ class SettingsController(BaseController):
 
 
 
-    def init_model(self):
-        """
-        This method initialize the settings model
-        """
-        anlagenName, tk1Name, version, first_time_ext, history = LoadDataManager.load_settings_data(PathManager.path_init_src)
-        self.model.set(anlagenName, tk1Name, version, first_time_ext, history)
+
+    # def init_model(self):
+    #     """
+    #     This method initialize the settings model
+    #     """
+    #     anlagenName, tk1Name, version, first_time_ext, history = LoadDataManager.load_settings_data(PathManager.path_init_src)
+    #     self.model.set(anlagenName, tk1Name, version, first_time_ext, history)
 
 
     # ============================== CRUD ============================== #
@@ -96,32 +92,25 @@ class SettingsController(BaseController):
         self.model.set_first_ext(text)
 
     # ============================== Logic ============================== #
-    def reset(self):
-        # Used By Main Controller
-        """
-        This method clear all the data in the model
-        """
-        self.model.reset_settings_model()
-
     def get_date(self):
         return datetime.now().strftime("%d/%m/%Y")
 
     # ============================== Write To File ============================== #
-    def write_settings_to_project(self, path):
-        """
-        This method write the data from the model to the project
-        """
-        if Var.AUTHORITY == Authority.TEL_AVIV:
-            code = WriteDataManager.get_moves_code_tk1_ta(path, self.model.to_dict())
-            WriteDataManager.write_code(path, code)
-
-        elif Var.AUTHORITY == Authority.JERUSALEM:
-            code = WriteDataManager.get_settings_code_init_jerusalem(path, self.model.to_dict())
-            WriteDataManager.write_code(path, code)
-
-        elif Var.AUTHORITY == Authority.NETIVEI_ISRAEL_FALCON:
-            code = WriteDataManager.get_settings_code_init_maatz_falcon(path, self.model.to_dict())
-            WriteDataManager.write_code(path, code)
+    # def write_settings_to_project(self, path):
+    #     """
+    #     This method write the data from the model to the project
+    #     """
+    #     if Var.AUTHORITY == Authority.TEL_AVIV:
+    #         code = WriteDataManager.get_moves_code_tk1_ta(path, self.model.to_dict())
+    #         WriteDataManager.write_code(path, code)
+    #
+    #     elif Var.AUTHORITY == Authority.JERUSALEM:
+    #         code = WriteDataManager.get_settings_code_init_jerusalem(path, self.model.to_dict())
+    #         WriteDataManager.write_code(path, code)
+    #
+    #     elif Var.AUTHORITY == Authority.NETIVEI_ISRAEL_FALCON:
+    #         code = WriteDataManager.get_settings_code_init_maatz_falcon(path, self.model.to_dict())
+    #         WriteDataManager.write_code(path, code)
 
 
 

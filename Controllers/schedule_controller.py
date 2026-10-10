@@ -6,10 +6,8 @@ from Utilities.exceptions import EmptyScheduleException, ScheduleContinuousExcep
 
 class ScheduleController(BaseController):
     def __init__(self, view, model):
-        super().__init__()
+        super().__init__(view, model)
         # Fields
-        self.view               = view
-        self.model              = model
         self.is_copy_sunday     = None
 
         # Set View Methods
@@ -20,25 +18,23 @@ class ScheduleController(BaseController):
         self.view.copy_sunday_method            = self.copy_sunday
         # self.view.set_new_cells_method          = self.set_new_cells
 
-    def show_view(self):
-        self.view.show_view(self.model.get_data(), self.is_copy_sunday)
+    def show_view(self) -> None:
+        self.view.show_view(self.get_model_data(), self.is_copy_sunday)
 
-    def hide_view(self):
-        self.view.hide_view()
+    def is_valid(self) -> bool:
+        try:
+            self.model.is_valid()
+            return True
 
+        except EmptyScheduleException as e:
+            self.view.show_error(str(e))
+            return False
 
+        except ScheduleContinuousException as e:
+            self.view.show_error(str(e))
+            return False
 
-
-
-
-
-
-
-
-
-
-
-
+    # ============================== Logic ============================== #
 
 
 
@@ -47,12 +43,26 @@ class ScheduleController(BaseController):
 
 
 
-    def init_model(self, path):
-        data = LoadDataManager.load_schedule_data(path)
-        for day, hour, minute, program_number in data:
-            self.model.create_cell(day, hour, minute, program_number)
-        self.is_copy_sunday = self.model.is_sunday_to_thursday_equal()
-        self.view.is_copy_sunday = self.is_copy_sunday
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    # def init_model(self, path):
+    #     data = LoadDataManager.load_schedule_data(path)
+    #     for day, hour, minute, program_number in data:
+    #         self.model.create_cell(day, hour, minute, program_number)
+    #     self.is_copy_sunday = self.model.is_sunday_to_thursday_equal()
+    #     self.view.is_copy_sunday = self.is_copy_sunday
 
 
     # ============================== CRUD ============================== #
@@ -95,12 +105,6 @@ class ScheduleController(BaseController):
 
     # ============================== Logic ============================== #
 
-    def reset(self):
-        # Used By Main Controller
-        """
-        This method clear all the data in the model
-        """
-        self.model.reset_schedule_model()
 
     def copy_sunday(self, state):
         """
@@ -113,26 +117,13 @@ class ScheduleController(BaseController):
         self.is_copy_sunday = True
         self.show_view()
 
-    # ============================== Validation ============================== #
-    def is_valid(self):
-        try:
-            self.model.is_valid()
-            return True
-
-        except EmptyScheduleException as e:
-            self.view.show_error(str(e))
-            return False
-
-        except ScheduleContinuousException as e:
-            self.view.show_error(str(e))
-            return False
 
     # ============================== Write To File ============================== #
-    def write_to_file(self, path):
-        """
-        This method write the data from the model to the project
-        """
-        code = WriteDataManager.create_schedule_init_tk1_code(path, self.is_copy_sunday, self.model.all_schedule_tables)
-
-        with open(path, 'w', encoding='utf-8') as file:
-            file.writelines(code)
+    # def write_to_file(self, path):
+    #     """
+    #     This method write the data from the model to the project
+    #     """
+    #     code = WriteDataManager.create_schedule_init_tk1_code(path, self.is_copy_sunday, self.model.all_schedule_tables)
+    #
+    #     with open(path, 'w', encoding='utf-8') as file:
+    #         file.writelines(code)

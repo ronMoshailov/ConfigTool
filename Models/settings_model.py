@@ -67,7 +67,7 @@ class SettingsModel:
         self.first_ext = first_ext
 
     # ============================== Logic ============================== #
-    def reset_settings_model(self):
+    def reset_model(self):
         """
         This method reset the data of the model
         """
@@ -100,3 +100,9 @@ class SettingsModel:
             'first_ext': self.first_ext,
             'history': self.history
         }
+
+    def rename_move(self, old_name:str, new_name:str):
+        pass
+
+    def remove_move(self, new_move_name):
+        pass

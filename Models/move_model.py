@@ -112,7 +112,7 @@ class MoveModel(BaseModel):
                 return
 
     # ============================== Logic ============================== #
-    def reset_move_model(self):
+    def reset_model(self):
         """
         This method reset the data of the model
         """

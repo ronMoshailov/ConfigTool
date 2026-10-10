@@ -7,11 +7,7 @@ from Utilities.enums import MoveType, DetectorType
 class Io64Controller(BaseController):
 
     def __init__(self, view, model):
-        super().__init__()
-        # Fields
-        self.view = view
-        self.model = model
-
+        super().__init__(view, model)
         # Set View Methods
         self.view.update_channel_method = self.update_channel
         self.view.set_comment_method    = self.set_comment
@@ -20,12 +16,11 @@ class Io64Controller(BaseController):
         self.get_moves_data_method = None
         self.get_detectors_data_method = None
 
-    def show_view(self):
+    def show_view(self) -> None:
         possible_channels = self.get_moves_channels() + self.get_detectors_channels()
-        self.view.show_view(self.model.get_data(), possible_channels)
+        self.view.show_view(self.get_model_data(), possible_channels)
 
-    def hide_view(self):
-        self.view.hide_view()
+    # ============================== Logic ============================== #
 
 
 
@@ -52,12 +47,6 @@ class Io64Controller(BaseController):
     #         self.model.set_channel(var_name, channel, comment, is_commented)
 
 
-    def reset(self):
-        # Used By Main Controller
-        """
-        This method clear all the data in the model
-        """
-        self.model.reset()
 
     def get_moves_channels(self):
         moves_data = self.get_moves_data_method()

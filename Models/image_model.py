@@ -164,7 +164,7 @@ class ImageModel:
         if not len(all_image_nums) == len(set(all_image_nums)):
             raise DuplicateImageNumber("קיימים מספרי תמונה כפולים")
 
-    def reset_image_model(self):
+    def reset_model(self):
         """
         This method clear all the data from the model
         """

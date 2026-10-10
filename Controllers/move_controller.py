@@ -11,11 +11,7 @@ from Utilities.variables import Var
 
 class MoveController(BaseController):
     def __init__(self, view, model):
-        # Fields
-        super().__init__()
-        self.view   = view
-        self.model  = model
-
+        super().__init__(view, model)
         # Set View Methods
         self.view.add_move_method               = self.add_new_move
         self.view.remove_move_method            = self.remove_move
@@ -27,12 +23,26 @@ class MoveController(BaseController):
         self.remove_move_from_matrix_method     = None
         self.global_remove_move                 = None
 
-    def show_view(self):
+    def show_view(self) -> None:
         self.view.show_view(self.get_model_data())
 
-    def hide_view(self):
-        self.view.hide_view()
+    # ============================== CRUD ============================== #
+    def add_new_move(self):
+        """
+        This method add new move to the model
+        """
+        try:
+            self.model.add_move("k0", MoveType.T, False, 0)
+            self.show_view()
+        except DuplicateMoveError:
+            return
 
+    # ============================== Debug ============================== #
+    def add_move_debug(self, move_name: str, move_type: MoveType, is_main: bool, min_green: int):
+        try:
+            self.model.add_move(move_name, move_type, is_main, min_green)
+        except DuplicateMoveError:
+            return
 
 
 
@@ -66,15 +76,6 @@ class MoveController(BaseController):
 
 
     # ============================== CRUD ============================== #
-    def add_new_move(self):
-        """
-        This method add new move to the model
-        """
-        try:
-            self.model.add_move("k0", MoveType.T, False, 0)
-            self.show_view()
-        except DuplicateMoveError:
-            return
 
     def get_move_type(self, move_name):
         # Used by Matrix Controller
@@ -92,9 +93,6 @@ class MoveController(BaseController):
         This method return all the moves names
         """
         return self.model.get_all_moves_names()
-
-    def get_model_data(self):
-        return self.model.get_data()
 
     def rename_move(self, old_name, new_name):
         # Used By Main Controller
@@ -164,46 +162,37 @@ class MoveController(BaseController):
             self.global_remove_move(move_name)
             self.show_view()
 
-    # ============================== Logic ============================== #
-    def reset(self):
-        # Used By Main Controller
-        """
-        This method clear all the data in the model
-        """
-        self.model.reset_move_model()
 
 
     # ============================== debug ============================== #
-    def add_move(self, move_name:str, move_type:MoveType, is_main:bool, min_green:int):
-        self.model.add_move(move_name, move_type, is_main, min_green)
 
     # ============================== Write To File ============================== #
-    def write_moves_to_project(self, path_tk1, path_init_tk1):
-        # update tk1.java file
-        if Var.AUTHORITY == Authority.TEL_AVIV:
-            code = WriteDataManager.get_moves_code_tk1_ta(path_tk1, self.model.get_all_moves_names())
-            WriteDataManager.write_code(path_tk1, code)
-
-        elif Var.AUTHORITY == Authority.JERUSALEM:
-            code = WriteDataManager.get_moves_code_tk1_jerusalem(path_tk1, self.model.get_all_moves_names())
-            WriteDataManager.write_code(path_tk1, code)
-        #
-        elif Var.AUTHORITY == Authority.NETIVEI_ISRAEL_FALCON:
-            code = WriteDataManager.get_moves_code_tk1_maatz_falcon(path_tk1, self.model.get_all_moves_names())
-            WriteDataManager.write_code(path_tk1, code)
-
-        # update init_tk1.java file
-        if Var.AUTHORITY == Authority.TEL_AVIV:
-            code = WriteDataManager.get_moves_code_init_tk1_ta(path_init_tk1, self.model.all_moves)
-            WriteDataManager.write_code(path_init_tk1, code)
-
-        elif Var.AUTHORITY == Authority.JERUSALEM:
-            code = WriteDataManager.get_moves_code_init_tk1_jerusalem(path_init_tk1, self.model.all_moves)
-            WriteDataManager.write_code(path_init_tk1, code)
-
-        elif Var.AUTHORITY == Authority.NETIVEI_ISRAEL_FALCON:
-            code = WriteDataManager.get_moves_code_init_tk1_maatz_falcon(path_init_tk1, self.model.all_moves)
-            WriteDataManager.write_code(path_init_tk1, code)
+    # def write_moves_to_project(self, path_tk1, path_init_tk1):
+    #     # update tk1.java file
+    #     if Var.AUTHORITY == Authority.TEL_AVIV:
+    #         code = WriteDataManager.get_moves_code_tk1_ta(path_tk1, self.model.get_all_moves_names())
+    #         WriteDataManager.write_code(path_tk1, code)
+    #
+    #     elif Var.AUTHORITY == Authority.JERUSALEM:
+    #         code = WriteDataManager.get_moves_code_tk1_jerusalem(path_tk1, self.model.get_all_moves_names())
+    #         WriteDataManager.write_code(path_tk1, code)
+    #     #
+    #     elif Var.AUTHORITY == Authority.NETIVEI_ISRAEL_FALCON:
+    #         code = WriteDataManager.get_moves_code_tk1_maatz_falcon(path_tk1, self.model.get_all_moves_names())
+    #         WriteDataManager.write_code(path_tk1, code)
+    #
+    #     # update init_tk1.java file
+    #     if Var.AUTHORITY == Authority.TEL_AVIV:
+    #         code = WriteDataManager.get_moves_code_init_tk1_ta(path_init_tk1, self.model.all_moves)
+    #         WriteDataManager.write_code(path_init_tk1, code)
+    #
+    #     elif Var.AUTHORITY == Authority.JERUSALEM:
+    #         code = WriteDataManager.get_moves_code_init_tk1_jerusalem(path_init_tk1, self.model.all_moves)
+    #         WriteDataManager.write_code(path_init_tk1, code)
+    #
+    #     elif Var.AUTHORITY == Authority.NETIVEI_ISRAEL_FALCON:
+    #         code = WriteDataManager.get_moves_code_init_tk1_maatz_falcon(path_init_tk1, self.model.all_moves)
+    #         WriteDataManager.write_code(path_init_tk1, code)
 
 
 

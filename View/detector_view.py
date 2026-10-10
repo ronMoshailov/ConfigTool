@@ -63,10 +63,12 @@ class DetectorView(BaseView):
 
     # ============================== Layout ============================== #
     def _set_table(self):
-        self.tbl = QTableWidget(0, 6, self)
-        self.tbl.setHorizontalHeaderLabels(["מחיקה", "שם משתנה", "סוג גלאי", "שם גלאי", "מופע תנועה", "יח' הארכה"])
+        headers = ["מחיקה", "שם משתנה", "סוג גלאי", "שם גלאי", "מופע תנועה", "יח' הארכה"]
+        self.tbl = self.create_table(row_count=0, column_count=6, parent=self, horizontal_header=headers, vertical_header=False)
+        # self.tbl = QTableWidget(0, 6, self)
+        # self.tbl.setHorizontalHeaderLabels()
         self.tbl.setColumnWidth(0, 80)                            # set column to width of 80px
-        self.tbl.verticalHeader().setVisible(False)
+        # self.tbl.verticalHeader().setVisible(False)
         self.tbl.verticalHeader().setDefaultSectionSize(60)                     # default row size
         self.tbl.setObjectName("RootTable")
 

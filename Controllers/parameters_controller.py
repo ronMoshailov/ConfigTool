@@ -29,8 +29,6 @@ class ParametersTaController:
         self.all_images = all_images
         self.view.show_view(self.all_images, self.model.get_parameters())
 
-    def hide_view(self):
-        self.view.hide_view()
 
     # ============================== CRUD ============================== #
     def update_program(self, program_number, min_list, max_list, type_list, str, cycle, to_copy):
