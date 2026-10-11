@@ -9,6 +9,8 @@ def main():
     app = QApplication([])      # create the app, if you want to get arguments so 'sys.argv'
     app.setStyle("Fusion")      # the QT manage alone the widgets (otherwise the OS manage, and it can make crashes)
     MainController()            # create main window
+    # with open("style.qss", "r") as f:
+    #     app.setStyleSheet(f.read())
     # window.showMaximized()    # show in full-screen
     # window.show()             # show the main window
     exit_code = app.exec()      # Qt start infinite loop
