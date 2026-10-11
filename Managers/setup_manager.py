@@ -109,23 +109,43 @@ class SetupManager:
         controllers["move"].view.rename_move_method    = main_methods["rename_move"]
         controllers["move"].global_remove_move         = main_methods["remove_move"]
 
+        controllers["matrix"].get_all_moves_without_blinkers = controllers["move"].get_all_moves_names_without_blinkers
+
+        controllers["sk"].get_all_moves_name_method         = controllers["move"].get_all_moves_names
+
+        controllers["detector"].get_all_moves_names_method  = controllers["move"].get_all_moves_names
+
+        controllers["image"].get_all_moves_names_method      = controllers["move"].get_all_moves_names
+
+        controllers["phue"].get_all_moves_names_method       = controllers["move"].get_all_moves_names
+
+
+
+
+
+
+
+
+
+
+        controllers["move"].remove_move_from_matrix_method   = controllers["matrix"].remove_move
+
+
+
+        controllers["io24"].get_moves_data_method           = controllers["move"].get_model_data
+        controllers["io24"].get_detectors_data_method       = controllers["detector"].get_model_data
+
+        controllers["io64"].get_moves_data_method           = controllers["move"].get_model_data
+        controllers["io64"].get_detectors_data_method       = controllers["detector"].get_model_data
+
+        controllers["phue"].get_all_image_names_method       = controllers["image"].get_all_images_names
+
         views["navigator"].write_to_code_method        = main_methods["write"]
         views["navigator"].show_view_method            = main_methods["show_view"]
         views["navigator"].start_new_project_method    = main_methods["start_new_project"]
         views["navigator"].close_project_method        = main_methods["close_project"]
         views["navigator"].print_all_method            = main_methods["print_all"]
 
-        controllers["move"].remove_move_from_matrix_method   = controllers["matrix"].remove_move
-        controllers["matrix"].get_all_moves_without_blinkers = controllers["move"].get_all_moves_names_without_blinkers
-        controllers["image"].get_all_moves_names_method      = controllers["move"].get_all_moves_names
-        controllers["phue"].get_all_moves_names_method       = controllers["move"].get_all_moves_names
-        controllers["phue"].get_all_image_names_method       = controllers["image"].get_all_images_names
         # controllers["parameters_ta"].get_sp_by_image_method = controllers["image"].get_sp_by_image
-        controllers["detector"].get_all_moves_names         = controllers["move"].get_all_moves_names
-        controllers["sk"].get_all_moves_name_method         = controllers["move"].get_all_moves_names
-        controllers["io24"].get_moves_data_method           = controllers["move"].get_model_data
-        controllers["io24"].get_detectors_data_method       = controllers["detector"].get_model_data
-        controllers["io64"].get_moves_data_method           = controllers["move"].get_model_data
-        controllers["io64"].get_detectors_data_method       = controllers["detector"].get_model_data
 
 

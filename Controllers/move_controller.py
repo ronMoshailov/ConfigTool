@@ -2,7 +2,7 @@ import re
 
 from Controllers.base_controller import BaseController
 from Utilities.enums import Authority, MoveType
-from Utilities.exceptions import DuplicateMoveError, InvalidMoveName
+from Utilities.exceptions import DuplicateMoveError, InvalidMoveName, MoveNotFound
 
 from Managers.load_data_manager import LoadDataManager
 from Managers.write_data_manager import WriteDataManager
@@ -27,22 +27,120 @@ class MoveController(BaseController):
         self.view.show_view(self.get_model_data())
 
     # ============================== CRUD ============================== #
-    def add_new_move(self):
+    def add_new_move(self) -> None:
         """
         This method add new move to the model
         """
+        # Used by the view
         try:
             self.model.add_move("k0", MoveType.T, False, 0)
             self.show_view()
         except DuplicateMoveError:
             return
 
+    def get_all_moves_names_without_blinkers(self) -> list[str]:
+        """
+        This method return all the moves names without the blinkers
+        :return: List of all moves names without the blinkers
+        """
+        # Used by Matrix Controller
+        return self.model.get_all_moves_names_without_blinkers()
+
+    def get_all_moves_names(self) -> list[str]:
+        """
+        This method return all the moves names
+        """
+        # Used by (SK, Detector, Image, Phue) Controller
+        return self.model.get_all_moves_names()
+
+    def update_type(self, move_name,  new_type) -> None:
+        """
+        This method set a type to move
+        """
+        # Used by the view
+        self.model.set_type(move_name,  new_type)
+
+        # If it's blinker fix the matrix and min green time
+        if new_type == MoveType.B or new_type == MoveType.BC:
+            self.remove_move_from_matrix_method(move_name)
+            self.model.set_min_green(move_name, 0)
+
+    def update_min_green(self, move, value) -> None:
+        """
+        This method set the new min green time to the move
+        """
+        # Used by the view
+        if not value.isdigit():
+            self.view.show_error(str("הערך יכול להכיל מספרים בלבד"))
+            self.show_view()
+        else:
+            try:
+                self.model.set_min_green(move, int(value))
+            except MoveNotFound as e:
+                self.view.show_error(str(e))
+
+
+    def update_main(self, move_name, new_state) -> None:
+        """
+        This method set the new state to the move
+        """
+        # Used by the view
+        try:
+            self.model.set_main(move_name, new_state)
+        except MoveNotFound as e:
+            self.view.show_error(str(e))
+
+    def remove_move(self, move_name) -> None:
+        """
+        This method removes the move from all the models
+        """
+        if self.model.remove_move(move_name):
+            self.global_remove_move(move_name)
+            self.show_view()
+
+    # ============================== Logic ============================== #
+    def rename_move(self, old_name, new_name) -> None:
+        """
+        This method rename a move
+        """
+        # Used By Main Controller
+        if old_name == new_name:
+            return
+
+        try:
+            self.model.set_name(old_name, new_name)
+            self.show_view()
+
+        except (InvalidMoveName, DuplicateMoveError) as e:
+            self.view.show_error(str(e))
+            self.show_view()
+            raise e
+
     # ============================== Debug ============================== #
-    def add_move_debug(self, move_name: str, move_type: MoveType, is_main: bool, min_green: int):
+    def add_move_debug(self, move_name: str, move_type: MoveType, is_main: bool, min_green: int) -> None:
+        """
+        This method add new move to the model.
+        Used just for debugging.
+        """
         try:
             self.model.add_move(move_name, move_type, is_main, min_green)
-        except DuplicateMoveError:
-            return
+        except DuplicateMoveError as e:
+            print(str(e))
+
+    # ================================================================= #
+    # ============================== END ============================== #
+    # ================================================================= #
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -76,91 +174,27 @@ class MoveController(BaseController):
 
 
     # ============================== CRUD ============================== #
+    # def get_move_type(self, move_name):
+    #     # Used by Matrix Controller
+    #     """
+    #     This method return the type of the move
+    #     """
+    #     return self.model.get_move_type(move_name)
 
-    def get_move_type(self, move_name):
-        # Used by Matrix Controller
-        """
-        This method return the type of the move
-        """
-        return self.model.get_move_type(move_name)
 
-    def get_all_moves_names_without_blinkers(self):
-        return self.model.get_all_moves_names_without_blinkers()
 
-    def get_all_moves_names(self):
-        # Used also in Main Controller
-        """
-        This method return all the moves names
-        """
-        return self.model.get_all_moves_names()
 
-    def rename_move(self, old_name, new_name):
-        # Used By Main Controller
-        """
-        This method rename a move
-        """
-        if old_name == new_name:
-            return
 
-        # Check if start with k/p/B
-        if not (new_name.startswith("k") or new_name.startswith("p") or new_name.startswith("B")):
-            error_str = "מופע חייב להתחיל עם k/p/B"
-            self.view.show_error(error_str)
-            self.show_view()
-            raise InvalidMoveName(error_str)
 
-        # Check if new name contain just words and numbers
-        if not re.fullmatch(r"[A-Za-z0-9]+", new_name):
-            error_str = "השם יכול להכיל רק אותיות, מספרים"
-            self.view.show_error(error_str)
-            self.show_view()
-            raise InvalidMoveName(error_str)
 
-        # Update model
-        try:
-            self.model.update_name(old_name, new_name)
-        except DuplicateMoveError as e:
-            self.view.show_error(str(e))
-            self.show_view()
-            raise e
 
-        # If it's blinker fix the matrix and min green time
-        if new_name.startswith("B"):
-            self.remove_move_from_matrix_method(new_name)
-            self.model.set_min_green(new_name, 0)
 
-        # Refresh view
-        self.show_view()
 
-    def update_type(self, move_name,  new_type):
-        """
-        This method set a type to move
-        """
-        self.model.set_type(move_name,  new_type)
 
-    def update_main(self, move_name, new_state):
-        """
-        This method set the new state to the move
-        """
-        self.model.set_main(move_name, new_state)
 
-    def update_min_green(self, move, value):
-        """
-        This method set the new min green time to the move
-        """
-        if not value.isdigit():
-            self.view.show_error(str("הערך יכול להכיל מספרים בלבד"))
-            self.show_view()
-        else:
-            self.model.set_min_green(move, int(value))
 
-    def remove_move(self, move_name):
-        """
-        This method removes the move from all the models
-        """
-        if self.model.remove_move(move_name):
-            self.global_remove_move(move_name)
-            self.show_view()
+
+
 
 
 

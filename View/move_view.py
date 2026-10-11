@@ -149,8 +149,8 @@ class MoveView(BaseView):
             all_types = [t.value for t in MoveType]
 
             # callbacks
-            callback_remove_btn     = lambda _     , m=move["name"]: self.handle_remove_btn(m)
-            callback_rename_move    = lambda value , m=move["name"]: self.handle_rename(value, m)
+            callback_remove_btn     = lambda _     , m=move["name"]: self.remove_move_method(m)
+            callback_rename_move    = lambda value , m=move["name"]: self.rename_move_method(m, value)
             callback_update_type    = lambda text  , m=move["name"]: self.update_type_method(m, text)
             callback_update_main    = lambda state , m=move["name"]: self.update_main_method(m, state)
             callback_min_green      = lambda value , m=move["name"]: self.update_min_green_method(m, value)
@@ -172,23 +172,7 @@ class MoveView(BaseView):
 
         self.show()
 
-    # ============================== Create ============================== #
-
-
     # ============================== Handler ============================== #
-    def handle_add_move(self, state):
-        self.add_move_method()
-        # self.add_documentation_method("new move added")
-
-    def handle_remove_btn(self, move_name):
-        self.remove_move_method(move_name)
-        # self.add_documentation_method(f"{move_name} removed.")
-
-    def handle_rename(self, value, move_name):
-        error = self.rename_move_method(move_name, value)
-        if error:
-            self.show_error(error)
-
     def _create_root_layout(self):
         headers = ["מחיקה", "שם מופע", "סוג", "מופע ראשי", "מינימום ירוק"]
         self.tbl = self.create_table(row_count=0, column_count=5, parent=self, horizontal_header=headers, vertical_header=False)
@@ -201,6 +185,8 @@ class MoveView(BaseView):
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.Fixed)            # set fixed width to column 0
         for col in range(1, self.tbl.columnCount()):
             header.setSectionResizeMode(col, QHeaderView.ResizeMode.Stretch)    # set each column to stretch
-        add_move_btn    = self.create_button(text="הוסף מופע", callback_clicked=self.handle_add_move, object_name="add_button")
+
+        add_callback    = lambda _: self.add_move_method()
+        add_move_btn    = self.create_button(text="הוסף מופע", callback_clicked=add_callback, object_name="add_button")
         root_layout     = self.create_v_layout([self.tbl, add_move_btn])
         return root_layout

@@ -1,6 +1,6 @@
 from Models.base_model import BaseModel
 from Utilities.enums import MoveType
-from Utilities.exceptions import DuplicateMoveError
+from Utilities.exceptions import DuplicateMoveError, InvalidMoveName, MoveNotFound
 
 
 class _Move:
@@ -10,117 +10,104 @@ class _Move:
         self.is_main    = is_main
         self.min_green  = min_green
 
-
 class MoveModel(BaseModel):
     def __init__(self):
         super().__init__()
         self.all_moves = []
 
     # ============================== CRUD ============================== #
-    def add_move(self, name: str, move_type: MoveType, is_main: bool, min_green: int = 0):
+    def add_move(self, name: str, move_type: MoveType, is_main: bool, min_green: int = 0) -> None:
         """
         This method add new move to the model
         """
-        # Check if the move already exist
-        if self._is_move_exist(name):
-            raise DuplicateMoveError("המופע כבר קיים במערכת")
-
-        # Create move
+        self._is_move_exist(name)
         new_move  = _Move(name, move_type, is_main, min_green)
         self.all_moves.append(new_move)
         self._sort_moves()
 
-    def get_move_type(self, move_name):
-        """
-        This method return the type of the move
-        """
-        for move in self.all_moves:
-            if move.name == move_name:
-                return move.type
-        return None
-
-    def remove_move(self, move_name):
-        """
-        This method removes the move from the model
-        """
-        for move in self.all_moves:
-            if move.name == move_name:
-                self.all_moves.remove(move)
-                return True
-        return False
-
-    def set_min_green(self, move_name, min_green):
-        """
-        This method set a new value of the minimum green of the move
-        """
-        for move in self.all_moves:
-            if move.name == move_name:
-                move.min_green = min_green
-                return
-
-    def set_main(self, move_name, new_state):
-        """
-        This method set new state for the move
-        """
-        for move in self.all_moves:
-            if move.name == move_name:
-                move.is_main = new_state
-                return
-
-    def get_all_moves_names(self):
+    def get_all_moves_names(self) -> list[str]:
         """
         This method return all the names of the moves in the model
         """
         return [m.name for m in self.all_moves]
 
-    def get_all_moves_names_without_blinkers(self):
+    def get_all_moves_names_without_blinkers(self) -> list[str]:
         """
         This method return all the names of the moves in the model
         """
         return [m.name for m in self.all_moves if not m.name.startswith("B")]
 
-    def update_name(self, old_name, new_name):
+    def _get_move_by_name(self, name) -> _Move:
+        """
+        This method search for move by move name
+        """
+        for move in self.all_moves:
+            if move.name == name:
+                return move
+        raise MoveNotFound("המופע לא נמצא במודל")
+
+    def set_name(self, old_name, new_name) -> None:
         """
         This method change the name of the move
         """
-        # Check if move name already exist
-        if self._is_move_exist(new_name):
-            raise DuplicateMoveError("המופע כבר קיים במערכת")
+        self._validate_move_prefix(new_name)
+        self._is_move_exist(new_name)
 
-        for move in self.all_moves:
-            if move.name == old_name:
-                move.name = new_name
+        move = self._get_move_by_name(old_name)
+        move.name = new_name
 
-                # Update type depend on the name
-                if move.name.startswith("k") and (move.type != MoveType.T and move.type != MoveType.TF):
-                    self.set_type(move.name, MoveType.T)
-                if move.name.startswith("p") and move.type != MoveType.P:
-                    self.set_type(move.name, MoveType.P)
-                if move.name.startswith("B") and (move.type != MoveType.BC and move.type != MoveType.B):
-                    self.set_type(move.name, MoveType.B)
+        # # Update type depend on the name
+        # if move.name.startswith("k") and (move.type != MoveType.T and move.type != MoveType.TF):
+        #     self.set_type(move.name, MoveType.T)
+        # if move.name.startswith("p") and move.type != MoveType.P:
+        #     self.set_type(move.name, MoveType.P)
+        # if move.name.startswith("B") and (move.type != MoveType.BC and move.type != MoveType.B):
+        #     self.set_type(move.name, MoveType.B)
 
-                # Sort the moves
-                self._sort_moves()
+        # Sort the moves
+        self._sort_moves()
 
-    def set_type(self, move_name,  new_type):
+    def set_min_green(self, move_name, min_green) -> None:
+        """
+        This method set a new value of the minimum green of the move
+        """
+        move = self._get_move_by_name(move_name)
+        move.min_green = min_green
+
+    def set_main(self, move_name, new_state) -> None:
+        """
+        This method set new state for the move
+        """
+        move = self._get_move_by_name(move_name)
+        move.is_main = new_state
+
+    def set_type(self, move_name,  new_type) -> None:
         """
         This method change set new type for the move
         """
-        for move in self.all_moves:
-            if move.name == move_name:
-                move.type = new_type
-                return
+        move = self._get_move_by_name(move_name)
+        move.type = new_type
+
+    def remove_move(self, move_name)  -> bool:
+        """
+        This method removes the move from the model
+        """
+        move = self._get_move_by_name(move_name)
+        if move is None:
+            return False
+        self.all_moves.remove(move)
+        return True
 
     # ============================== Logic ============================== #
-    def reset_model(self):
+    def reset_model(self) -> None:
         """
         This method reset the data of the model
         """
         self.all_moves.clear()
 
-    def _sort_moves(self):
+    def _sort_moves(self) -> None:
         """
-        This method sort the moves in the model
+        This method sort the moves in the model so first all be the traffic move, then pedestrian, then blinker.
         """
         traffic_list    = [m for m in self.all_moves if m.name.startswith("k")]
         pedestrian_list = [m for m in self.all_moves if m.name.startswith("p")]
@@ -131,24 +118,6 @@ class MoveModel(BaseModel):
         blinker_list    = sorted(blinker_list,    key=lambda m: m.name)
 
         self.all_moves = traffic_list + pedestrian_list + blinker_list
-
-    def _is_move_exist(self, move_name):
-        """
-        This method check if the move already exist in the model
-        """
-        for move in self.all_moves:
-            if move.name == move_name:
-                return True
-        return False
-
-    def is_empty(self):
-        """
-        This method check if the model has value
-        :return: True if empty, False otherwise
-        """
-        if not self.all_moves:
-            return True
-        return False
 
     def get_data(self) -> list[dict]:
         """
@@ -166,3 +135,77 @@ class MoveModel(BaseModel):
             formatted_data.append(img_dict)
 
         return formatted_data
+
+    # ============================== Validation ============================== #
+    def _is_move_exist(self, move_name):
+        """
+        This method check if the move already exist in the model
+        """
+        for move in self.all_moves:
+            if move.name == move_name:
+                raise DuplicateMoveError("המופע כבר קיים במערכת")
+
+    def _validate_move_prefix(self, new_name):
+        # Check if start with k/p/B
+        if not (new_name.startswith("k") or new_name.startswith("p") or new_name.startswith("B")):
+            error_str = "מופע חייב להתחיל עם k/p/B"
+            raise InvalidMoveName(error_str)
+
+    # ============================== Debug ============================== #
+    def is_empty(self) -> bool:
+        """
+        This method check if the model has value
+        :return: True if empty, False otherwise
+        """
+        if not self.all_moves:
+            return True
+        return False
+
+    # ================================================================= #
+    # ============================== END ============================== #
+    # ================================================================= #
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    # def get_move_type(self, move_name):
+    #     """
+    #     This method return the type of the move
+    #     """
+    #     for move in self.all_moves:
+    #         if move.name == move_name:
+    #             return move.type
+    #     return None
+
+
+
+
+
+
+
+
+    # ============================== Logic ============================== #
+
+
+
+
+
+
+

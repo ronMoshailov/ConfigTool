@@ -3,7 +3,7 @@ from PyQt6.QtWidgets import QMessageBox, QMainWindow
 from Controllers.base_controller import BaseController
 from Managers.setup_manager import SetupManager
 from Managers.display_manager import DisplayManager
-from Managers.path_manager import PathManager
+# from Managers.path_manager import PathManager
 from Utilities.debug import Debug
 from Utilities.enums import *
 from Utilities.exceptions import InvalidMoveName, DuplicateMoveError, ValidationException
@@ -14,14 +14,98 @@ from Utilities.variables import Var
 class MainController(BaseController):
     def __init__(self):
         super().__init__()
+        # Fields
         self.models             = SetupManager.build_models()
         self.views              = SetupManager.build_views()
         self.controllers        = SetupManager.build_controllers(self.models, self.views)
+
         self.shared_methods     = self._create_method_dict()
         self.display_manager    = DisplayManager(self.controllers)
 
         self._set_methods()
         self._create_main_window()
+
+    # ============================== CRUD ============================== #
+    def rename_move(self, old_name, new_name) -> None:
+        """
+        This method rename the move's name from all the relevant controllers.
+        controllers["move"] must be the first to be changed.
+
+        :param old_name: The old name of the move
+        :param new_name: The new name of the move
+
+        :return: None
+        """
+        try:
+            ordered_controllers = [self.controllers["move"]] + [c for k, c in self.controllers.items() if k != "move"]
+            for controller in ordered_controllers:
+                controller.rename_move(old_name, new_name)
+        except (InvalidMoveName, DuplicateMoveError):
+            return
+
+    def global_remove_move(self, move_name):
+        """
+        This method removes the move from all the relevant controllers
+
+        :param move_name: The name of the move
+        """
+        keys = self.controllers.keys()
+        for key in keys:
+            if key != "move":
+                self.controllers[key].remove_move(move_name)
+
+    # ============================== Logic ============================== #
+    def make_sure(self) -> bool:
+        """
+        This method asks the user if they are sure they want to proceed.
+        :return: True if the user clicks Yes, False otherwise.
+        """
+        #                           |       view       |  title |    message     |                             options                           |            default           |
+        reply = QMessageBox.question(self.views["main"], "אישור", "האם אתה בטוח?", QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No)
+        if reply == QMessageBox.StandardButton.No:
+            return False
+        return True
+
+    def _reset_models(self) -> None:
+        """
+        This method resets all the models in the app
+        """
+        for controller in self.controllers.values():
+            controller.reset()
+
+    # ============================== Debug ============================== #
+
+    # ================================================================= #
+    # ============================== END ============================== #
+    # ================================================================= #
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
     def show_view(self, act):
@@ -67,34 +151,9 @@ class MainController(BaseController):
             self.views["main"].show_error("מסך לא קיים")
 
     # ============================== CRUD ============================== #
-    def rename_move(self, old_name, new_name):
-        """
-        This method rename the move's name from all the relevant controllers.
-        controllers["move"] must be the first to be changed.
 
-        :param old_name: The old name of the move
-        :param new_name: The new name of the move
 
-        :return: None
-        """
-        try:
-            ordered_controllers = [self.controllers["move"]] + [c for k, c in self.controllers.items() if k != "move"]
-            for controller in ordered_controllers:
-                controller.rename_move(old_name, new_name)
-        except (InvalidMoveName, DuplicateMoveError):
-            return
 
-    def global_remove_move(self, move_name):
-        """
-        This method removes the move from all the relevant controllers
-
-        :param move_name: The name of the move
-
-        :return: None
-        """
-        for controller in self.controllers.values():
-            controller.remove_move(move_name)
-        pass
 
     # ============================== Logic ============================== #
     def start_new_project(self):
@@ -128,17 +187,16 @@ class MainController(BaseController):
         self.display_manager.show("settings")
         QMessageBox.information(self.views["main"],"פרויקט חדש","הופעל פרויקט חדש")
 
-    def close_project(self):
+    def close_project(self) -> None:
         """
         This method close the application (not exit)
-        :return:
         """
         if not self.make_sure():
             return
 
         self.show_view("")
         self._reset_models()
-        PathManager.reset()
+        # PathManager.reset()
         # self.path_manager.path_project          = None
         # self.views["schedule"].is_copy_sunday       = True
         self.views["navigator"].authority_combo.setDisabled(False)
@@ -195,13 +253,6 @@ class MainController(BaseController):
         #     self.views["main"].show_error(str(e))
         #     return False
 
-    def _reset_models(self):
-        """
-        This method resets all the models in the app
-        :return: None
-        """
-        for controller in self.controllers.values():
-            controller.reset()
 
     # def _init_models(self):
     #     for controller in self.controllers.values():
@@ -219,10 +270,9 @@ class MainController(BaseController):
     #
     #     return True
 
-    def _set_methods(self):
+    def _set_methods(self) -> None:
         """
         This method set all the methods between the controllers and main controller
-        :return: None
         """
         SetupManager.connect_controllers_methods(self.controllers, self.views, self.shared_methods)
 
@@ -246,12 +296,3 @@ class MainController(BaseController):
             "print_all":            lambda: Debug.print_all(self.models, self.root),
         }
 
-    def make_sure(self):
-        reply = QMessageBox.question(self.views["main"], "אישור", "האם אתה בטוח?",
-                                     QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                                     QMessageBox.StandardButton.No  # default
-                                     )
-
-        if reply == QMessageBox.StandardButton.No:
-            return False
-        return True

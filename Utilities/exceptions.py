@@ -1,3 +1,16 @@
+# Moves
+class MoveNotFound(Exception):
+    pass
+
+
+
+
+
+
+
+
+
+############ END #######
 class DuplicateMoveError(Exception):
     pass
 

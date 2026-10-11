@@ -25,10 +25,10 @@ class DetectorController(BaseController):
         self.view.update_ext_unit_method = self.update_ext_unit
 
         # Controller Methods
-        self.get_all_moves_names = None
+        self.get_all_moves_names_method = None
 
     def show_view(self) -> None:
-        self.view.show_view(self.get_model_data(), self.model.get_all_types(), self.get_all_moves_names())
+        self.view.show_view(self.get_model_data(), self.model.get_all_types(), self.get_all_moves_names_method())
 
     def is_valid(self) -> bool:
         try:
