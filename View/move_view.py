@@ -1,6 +1,4 @@
-from PyQt6.QtWidgets import QTableWidget, QHeaderView
-
-# from Utilities.style import move_panel_style
+from PyQt6.QtWidgets import QHeaderView
 
 from Utilities.enums import MoveType
 from Utilities.style import move_panel_style
@@ -9,114 +7,6 @@ from View.base_view import BaseView
 
 class MoveView(BaseView):
     def __init__(self):
-        move_panel_style1 = """
-        /* פאנל ראשי */
-        QWidget {
-            background-color: #1e1e2e;
-            color: #cdd6f4;
-            font-family: 'Segoe UI', Arial, sans-serif;
-            font-size: 13px;
-        }
-
-        /* טבלה ראשית */
-        QTableWidget#RootTable {
-            background-color: #181825;
-            alternate-background-color: #1e1e2e;
-            gridline-color: #313244;
-            border: 1px solid #313244;
-            border-radius: 8px;
-            selection-background-color: #45475a;
-            selection-color: #cdd6f4;
-        }
-
-        /* כותרות הטבלה */
-        QHeaderView::section {
-            background-color: #313244;
-            color: #cdd6f4;
-            padding: 10px;
-            border: none;
-            border-bottom: 2px solid #45475a;
-            font-weight: bold;
-            font-size: 13px;
-        }
-        QTableCornerButton::section {
-            background-color: #313244;
-            border: none;
-            border-top-left-radius: 8px;
-        }
-
-        /* כפתור הוספת מופע (ראשי) */
-        QPushButton#add_button {
-            background-color: #89b4fa;
-            color: #11111b;
-            font-weight: bold;
-            border-radius: 6px;
-            padding: 10px 20px;
-            margin-top: 10px;
-        }
-        QPushButton#add_button:hover {
-            background-color: #b4befe;
-        }
-        QPushButton#add_button:pressed {
-            background-color: #74c7ec;
-        }
-
-        /* כפתור מחיקה (אדום עדין) */
-        QPushButton#remove_button {
-            background-color: #f38ba8;
-            color: #11111b;
-            font-weight: bold;
-            border-radius: 4px;
-            padding: 4px 8px;
-        }
-        QPushButton#remove_button:hover {
-            background-color: #eba0ac;
-        }
-        QPushButton#remove_button:pressed {
-            background-color: #e38c9f;
-        }
-
-        /* תיבות טקסט ותפריטים נפתחים בתוך התאים */
-        QTableWidget#RootTable QLineEdit, 
-        QTableWidget#RootTable QComboBox {
-            background-color: #313244;
-            color: #cdd6f4;
-            border: 1px solid #45475a;
-            border-radius: 4px;
-            padding: 4px 8px;
-        }
-        QTableWidget#RootTable QLineEdit:focus, 
-        QTableWidget#RootTable QComboBox:focus {
-            border: 1px solid #89b4fa;
-        }
-        QTableWidget#RootTable QComboBox::drop-down {
-            border: none;
-            width: 20px;
-        }
-        QTableWidget#RootTable QComboBox QAbstractItemView {
-            background-color: #313244;
-            color: #cdd6f4;
-            selection-background-color: #45475a;
-            selection-color: #cdd6f4;
-            border: 1px solid #45475a;
-        }
-
-        /* תיבת סימון (Checkbox) בתוך הטבלה */
-        QTableWidget#RootTable QCheckBox {
-            spacing: 5px;
-        }
-        QTableWidget#RootTable QCheckBox::indicator {
-            width: 18px;
-            height: 18px;
-            border-radius: 4px;
-            border: 1px solid #45475a;
-            background-color: #313244;
-        }
-        QTableWidget#RootTable QCheckBox::indicator:checked {
-            background-color: #a6e3a1;
-            border: 1px solid #a6e3a1;
-        }
-        """
         super().__init__()
         # Fields
         self.tbl    = None
@@ -134,8 +24,7 @@ class MoveView(BaseView):
 
         # Self
         self.setLayout(root_layout)
-        # self.setObjectName("RootWidget")
-        # self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        self.setObjectName("RootWidget")
         self.setStyleSheet(move_panel_style)
         self.hide()
 
@@ -145,8 +34,6 @@ class MoveView(BaseView):
         # Fill Table
         for idx, move in enumerate(moves_data):
             self.add_row_to_table(self.tbl)
-
-            all_types = [t.value for t in MoveType]
 
             # callbacks
             callback_remove_btn     = lambda _     , m=move["name"]: self.remove_move_method(m)
@@ -158,7 +45,7 @@ class MoveView(BaseView):
             # items
             remove_btn          = self.create_button (text="X", callback_clicked=callback_remove_btn, object_name="remove_button")
             move_name_textbox   = self.create_textbox(text=move["name"], callback_text_edited=callback_rename_move)
-            move_type_combo     = self.create_combo  (data=all_types, callback_text_changed=callback_update_type, disable_wheel_event=True)
+            move_type_combo     = self.create_combo  (data=MoveType.get_values(), callback_text_changed=callback_update_type, disable_wheel_event=True)
             checkbox            = self.create_checkbox(is_checked=move["main"], callback_clicked=callback_update_main)
             container_checkbox  = self.create_widget()
             self.create_h_layout([checkbox], center=True, parent=container_checkbox, remove_margin=True)

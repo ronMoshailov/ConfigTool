@@ -21,6 +21,10 @@ class MoveType(Enum):
     B  = "Blinker"
     BC = "Blinker_Conditional"
 
+    @classmethod
+    def get_values(cls):
+        return [t.value for t in cls]
+
 class Day(Enum):
     SUNDAY = "sunday"
     MONDAY = "monday"
