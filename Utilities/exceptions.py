@@ -2,23 +2,27 @@
 class MoveNotFound(Exception):
     pass
 
+class InvalidMoveName(Exception):
+    pass
 
-
-
-
-
-
-
-
-############ END #######
 class DuplicateMoveError(Exception):
     pass
+
+# Matrix
+
+############ END #######
+
+
+
+# class CellNotFound(Exception):
+#     pass
+
+
+
 
 class DuplicatePhueError(Exception):
     pass
 
-class InvalidMoveName(Exception):
-    pass
 
 class InvalidValue(Exception):
     pass

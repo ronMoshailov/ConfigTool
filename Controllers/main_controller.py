@@ -6,7 +6,7 @@ from Managers.display_manager import DisplayManager
 # from Managers.path_manager import PathManager
 from Utilities.debug import Debug
 from Utilities.enums import *
-from Utilities.exceptions import InvalidMoveName, DuplicateMoveError, ValidationException
+from Utilities.exceptions import InvalidMoveName, DuplicateMoveError, ValidationException, MoveNotFound
 from Utilities.style import main_window_style
 from Utilities.variables import Var
 
@@ -33,17 +33,15 @@ class MainController(BaseController):
 
         :param old_name: The old name of the move
         :param new_name: The new name of the move
-
-        :return: None
         """
         try:
             ordered_controllers = [self.controllers["move"]] + [c for k, c in self.controllers.items() if k != "move"]
             for controller in ordered_controllers:
                 controller.rename_move(old_name, new_name)
-        except (InvalidMoveName, DuplicateMoveError):
+        except (InvalidMoveName, DuplicateMoveError, MoveNotFound):
             return
 
-    def global_remove_move(self, move_name):
+    def global_remove_move(self, move_name) -> None:
         """
         This method removes the move from all the relevant controllers
 
@@ -58,6 +56,7 @@ class MainController(BaseController):
     def make_sure(self) -> bool:
         """
         This method asks the user if they are sure they want to proceed.
+
         :return: True if the user clicks Yes, False otherwise.
         """
         #                           |       view       |  title |    message     |                             options                           |            default           |
@@ -144,8 +143,8 @@ class MainController(BaseController):
             self.display_manager.show(act)
         elif act == "phue":
             self.display_manager.show(act)
-        elif act == "parameters_ta":
-            self.display_manager.show(act, self.models["image"].all_images)
+        # elif act == "parameters_ta":
+        #     self.display_manager.show(act, self.models["image"].all_images)
         else:
             self.display_manager.hide_all()
             self.views["main"].show_error("מסך לא קיים")
@@ -162,12 +161,18 @@ class MainController(BaseController):
 
         :return: None
         """
+        #
         if not self.make_sure():
             return
+
+        #
+
 
         # self.path_manager.path_project              = True
         # self.views["schedule"].is_copy_sunday       = True
         self.views["navigator"].authority_combo.setDisabled(True)
+
+        #
         if self.views["navigator"].authority_combo.currentData() == Authority.TEL_AVIV:
             Var.PROJECT_NUMBER = "ta000"
             Var.AUTHORITY = Authority.TEL_AVIV
@@ -178,8 +183,10 @@ class MainController(BaseController):
             Var.PROJECT_NUMBER = "m0000"
             Var.AUTHORITY = Authority.NETIVEI_ISRAEL_FALCON
 
+        #
         self._reset_models()
         self.show_view("settings")
+
         Debug.add_samples(self.controllers)
         Var.IS_INITIALIZED = True
 

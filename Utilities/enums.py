@@ -25,6 +25,13 @@ class MoveType(Enum):
     def get_values(cls):
         return [t.value for t in cls]
 
+    @classmethod
+    def get_key_by_value(cls, value: str):
+        try:
+            return cls(value)
+        except ValueError:
+            return None
+
 class Day(Enum):
     SUNDAY = "sunday"
     MONDAY = "monday"

@@ -12,6 +12,7 @@ from Utilities.variables import Var
 class MoveController(BaseController):
     def __init__(self, view, model):
         super().__init__(view, model)
+
         # Set View Methods
         self.view.add_move_method               = self.add_new_move
         self.view.remove_move_method            = self.remove_move
@@ -58,12 +59,21 @@ class MoveController(BaseController):
         This method set a type to move
         """
         # Used by the view
-        self.model.set_type(move_name,  new_type)
+        enum_type = MoveType.get_key_by_value(new_type)
+        if enum_type is None:
+            self.view.show_error("סוג מופע לא קיים")
+            self.show_view()
+            return
+
+        # Update
+        self.model.set_type(move_name,  enum_type)
 
         # If it's blinker fix the matrix and min green time
         if new_type == MoveType.B or new_type == MoveType.BC:
             self.remove_move_from_matrix_method(move_name)
             self.model.set_min_green(move_name, 0)
+
+        self.show_view()
 
     def update_min_green(self, move, value) -> None:
         """
@@ -111,10 +121,13 @@ class MoveController(BaseController):
             self.model.set_name(old_name, new_name)
             self.show_view()
 
-        except (InvalidMoveName, DuplicateMoveError) as e:
+        except (InvalidMoveName, DuplicateMoveError, MoveNotFound) as e:
             self.view.show_error(str(e))
             self.show_view()
             raise e
+
+    # ============================== Validation ============================== #
+    # TODO: Add validation for moves data
 
     # ============================== Debug ============================== #
     def add_move_debug(self, move_name: str, move_type: MoveType, is_main: bool, min_green: int) -> None:

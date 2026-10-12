@@ -9,16 +9,69 @@ from Utilities.variables import Var
 class MatrixController(BaseController):
     def __init__(self, view, model):
         super().__init__(view, model)
-        # Fields
+
         # Set View Methods
         self.view.update_wait_time_method   = self.update_wait_time
-        self.view.remove_cell_method        = self.remove_cell
 
         # Controller Methods
         self.get_all_moves_without_blinkers = None
 
     def show_view(self) -> None:
         self.view.show_view(self.get_all_moves_without_blinkers(), self.get_model_data())
+
+    # ============================== CRUD ============================== #
+    def update_wait_time(self, out_name:str, in_name:str, val:str) -> None:
+        """
+        This method update the cell
+        """
+        if val == "":
+            self.model.remove_cell(out_name, in_name)
+            self.show_view()
+            return
+
+        if not val.isdigit():
+            self.view.show_error("הערך במטריצה חייב להיות מספר")
+        else:
+            self.model.set_wait_time(out_name, in_name, int(val))
+        self.show_view()
+
+    # ============================== Logic ============================== #
+
+    # ============================== Validation ============================== #
+
+    # ============================== Debug ============================== #
+
+    # ================================================================= #
+    # ============================== END ============================== #
+    # ================================================================= #
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     def is_valid(self) -> bool:
         # Used by Main Controller
@@ -67,20 +120,8 @@ class MatrixController(BaseController):
 
 
     # ============================== CRUD ============================== #
-    def update_wait_time(self, out_name:str, in_name:str, val:str):
-        """
-        This method update the cell
-        """
-        if not val.isdigit():
-            self.view.show_error("הערך במטריצה חייב להיות מספר")
-            self.show_view()
-        else:
-            self.model.set_wait_time(out_name, in_name, val)
 
 
-    def remove_cell(self, out_name, in_name):
-        self.model.remove_cell(out_name, in_name)
-        self.show_view()
 
     # ============================== Write To File ============================== #
     # def write_matrix_to_file(self, path_init_tk1):

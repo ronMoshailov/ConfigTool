@@ -137,7 +137,7 @@ class MoveModel(BaseModel):
         return formatted_data
 
     # ============================== Validation ============================== #
-    def _is_move_exist(self, move_name):
+    def _is_move_exist(self, move_name) -> None:
         """
         This method check if the move already exist in the model
         """
@@ -145,7 +145,7 @@ class MoveModel(BaseModel):
             if move.name == move_name:
                 raise DuplicateMoveError("המופע כבר קיים במערכת")
 
-    def _validate_move_prefix(self, new_name):
+    def _validate_move_prefix(self, new_name) -> None:
         # Check if start with k/p/B
         if not (new_name.startswith("k") or new_name.startswith("p") or new_name.startswith("B")):
             error_str = "מופע חייב להתחיל עם k/p/B"

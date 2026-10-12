@@ -1,3 +1,5 @@
+from typing import Any
+
 from Models.base_model import BaseModel
 from Utilities.exceptions import ValidationException
 
@@ -9,34 +11,87 @@ class _MatrixCell:
         self.wait_time = wait_time
 
 
-class MatrixModel:
+class MatrixModel(BaseModel):
     def __init__(self):
-        # super().__init__()
+        super().__init__()
         self.all_cells = []
 
     # ============================== CRUD ============================== #
-    def new_cell(self, move_out, move_in, wait_time):
+    def new_cell(self, move_out: str, move_in: str, wait_time: int):
         """
         This method create new cell to the model
         """
         cell = _MatrixCell(move_out, move_in, wait_time)
         self.all_cells.append(cell)
+        self._sort_cells()
 
-        # sort
+    def set_wait_time(self, out_name:str, in_name:str, val:int) -> None:
+        """
+        This method set new value to cell
+        """
+        cell = self._get_cell(out_name, in_name)
+        if cell is None:
+            self.new_cell(out_name, in_name, val)
+        else:
+            cell.wait_time = val
+
+    # ============================== Logic ============================== #
+    def _get_cell(self, move_out: str, move_in: str) -> _MatrixCell | None:
+        """
+        This method search for the cell that have move_out and move_in.
+
+        :param move_out: move out of the cell
+        :param move_in: move in of the cell
+        """
+        for cell in self.all_cells:
+            if cell.move_out == move_out and cell.move_in == move_in:
+                return cell
+        return None
+
+    def _sort_cells(self) -> None:
+        """
+        This method sorts the cells in-place primarily by move_out, and secondarily by move_in.
+        """
         self.all_cells.sort(key=lambda c: (c.move_out, c.move_in))
+
+    def reset_model(self):
+        """
+        This method clear all the data in the model
+        """
+        self.all_cells.clear()
+
+    # ============================== Validation ============================== #
+
+    # ============================== Debug ============================== #
+
+    # ================================================================= #
+    # ============================== END ============================== #
+    # ================================================================= #
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     def _get_tuples_list(self):
         return [(cell.move_out, cell.move_in) for cell in self.all_cells]
 
-    def set_wait_time(self, out_name, in_name, val):
-        """
-        This method set new value to cell
-        """
-        for cell in self.all_cells:
-            if cell.move_out == out_name and cell.move_in == in_name:
-                cell.wait_time = val
-                return
-        self.new_cell(out_name, in_name, val)
 
     def rename_move(self, old_name, new_name):
         """
@@ -72,12 +127,6 @@ class MatrixModel:
         self.all_cells = [cell for cell in self.all_cells if not (cell.move_out.startswith("B") or cell.move_in.startswith("B"))]
 
     # ============================== Logic ============================== #
-    def reset_model(self):
-        """
-        This method clear all the data in the model
-        """
-        self.all_cells.clear()
-
     def is_empty(self):
         """
         This method check if the model has value
