@@ -50,7 +50,7 @@ class SkController(BaseController):
         :return:
         """
         try:
-            self.model.update_name(card_number, row_num, text)
+            self.model.update_name(card_number, row_num + 1, text)
         except SkCardNotFound as e:
             self.view.show_error(str(e))
         self.show_view()

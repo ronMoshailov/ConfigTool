@@ -93,17 +93,17 @@ class SkView(BaseView):
 
         was_tbl = tbl.blockSignals(True)  # block signals
         for r in range(24):
-            self._create_col_0(tbl, r)
-            self._create_col_1(tbl, r, all_moves, card_number) # Col 1 (combo)
-            self._create_col_2(tbl, r) # Col 2 (color)
-            self._create_col_3(tbl, r, card_number) # Col 3 (check box)
+            self._create_col_0(tbl, r)                          # channel number
+            self._create_col_1(tbl, r, card_number, all_moves)  # Col 1 (combo)
+            self._create_col_2(tbl, r)                          # Col 2 (color)
+            self._create_col_3(tbl, r, card_number)             # Col 3 (check box)
         tbl.blockSignals(was_tbl)  # release signals
 
     def _create_col_0(self, tbl: QTableWidget, row_num: int):
         col_0 = self.create_table_item(text=str(row_num + 1), center=True, editable=False, background=ConstantColor.gray_brush)
         tbl.setItem(row_num, 0, col_0)
 
-    def _create_col_1(self, tbl: QTableWidget, row_num: int, moves: list[str], card_number):
+    def _create_col_1(self, tbl: QTableWidget, row_num: int, card_number, moves: list[str]):
         callback = lambda text: self.update_name_method(card_number, row_num, text)
         combo = self.create_combo(moves, callback_text_changed=callback, disable_wheel_event=True, add_dash=True)
         tbl.setCellWidget(row_num, 1, combo)

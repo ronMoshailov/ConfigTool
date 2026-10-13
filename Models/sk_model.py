@@ -32,7 +32,10 @@ class _SkCard:
             self.all_channels.append(channel)
 
     def get_channel(self, channel_num: int):
-        return self.all_channels[channel_num]
+        for channel in self.all_channels:
+            if channel.channel == channel_num:
+                return channel
+        return None
 
     def set_channel(self, name: str, color: TrafficColor, channel_number: int, is_comment: bool):
         """
@@ -77,7 +80,7 @@ class SkModel:
 
         self.sk_list.remove(sk_to_remove)
 
-    def update_name(self, card_number: int, row_num: int, text: str) -> None:
+    def update_name(self, card_number: int, channel_num: int, text: str) -> None:
         """
         This method update the name of the channel and fix the color if needed.
 
@@ -86,20 +89,21 @@ class SkModel:
         :param text: new value for the channel
         """
         card = self.get_sk_card(card_number)
-        all_channels = card.get_all_channels()
 
         if text == "-":
-            card.clear_channel(row_num)
+            card.clear_channel(channel_num)
             return
 
+        channel = card.get_channel(channel_num)
+
         # name
-        all_channels[row_num].name = text
+        channel.name = text
 
         # fix color
         if text.startswith("k") or text.startswith("p"):
-            all_channels[row_num].color = TrafficColor.RED
+            channel.color = TrafficColor.RED
         elif text.startswith("B"):
-            all_channels[row_num].color = TrafficColor.YELLOW
+            channel.color = TrafficColor.YELLOW
 
     def update_color(self, card_number: int, channel_num: int) -> None:
         card = self.get_sk_card(card_number)
