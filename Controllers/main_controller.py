@@ -72,6 +72,36 @@ class MainController(BaseController):
         for controller in self.controllers.values():
             controller.reset()
 
+    def _set_methods(self) -> None:
+        """
+        This method set all the methods between the controllers and main controller
+        """
+        SetupManager.connect_controllers_methods(self.controllers, self.views, self.shared_methods)
+
+    def _create_method_dict(self):
+        return {
+            "rename_move":          self.rename_move,
+            "remove_move":          self.global_remove_move,
+            "write":                self._write_to_code,
+            "show_view":            self.show_view,
+            "start_new_project":    self.start_new_project,
+            "close_project":        self.close_project,
+            "print_all":            lambda: Debug.print_all(self.models, self.root),
+        }
+
+    # ============================== Validation ============================== #
+    def _is_app_valid(self):
+        """
+        This method checks if the data in all the application is valid.
+        :return: True if the data is valid, False otherwise.
+        """
+        # try:
+        for key, controller in self.controllers.items():
+            if not controller.is_valid():
+                self.show_view(key)
+                return False
+        return True
+
     # ============================== Debug ============================== #
 
     # ================================================================= #
@@ -245,17 +275,6 @@ class MainController(BaseController):
         pass
 
     # ============================== Inner methods ============================== #
-    def _is_app_valid(self):
-        """
-        This method checks if the data in all the application is valid.
-        :return: True if the data is valid, False otherwise.
-        """
-        # try:
-        for key, controller in self.controllers.items():
-            if not controller.is_valid():
-                self.show_view(key)
-                return False
-        return True
         # except ValidationException as e:
         #     self.views["main"].show_error(str(e))
         #     return False
@@ -277,11 +296,6 @@ class MainController(BaseController):
     #
     #     return True
 
-    def _set_methods(self) -> None:
-        """
-        This method set all the methods between the controllers and main controller
-        """
-        SetupManager.connect_controllers_methods(self.controllers, self.views, self.shared_methods)
 
 
     def _create_main_window(self):
@@ -292,14 +306,4 @@ class MainController(BaseController):
         self.root.show()
         self.root.showMaximized()  # show in full-screen
 
-    def _create_method_dict(self):
-        return {
-            "rename_move":          self.rename_move,
-            "remove_move":          self.global_remove_move,
-            "write":                self._write_to_code,
-            "show_view":            self.show_view,
-            "start_new_project":    self.start_new_project,
-            "close_project":        self.close_project,
-            "print_all":            lambda: Debug.print_all(self.models, self.root),
-        }
 

@@ -2,7 +2,7 @@ from Controllers.base_controller import BaseController
 from Managers.load_data_manager import LoadDataManager
 from Managers.write_data_manager import WriteDataManager
 from Utilities.enums import Authority
-from Utilities.exceptions import ValidationException
+from Utilities.exceptions import MissingMatrixCell
 from Utilities.variables import Var
 
 
@@ -38,6 +38,20 @@ class MatrixController(BaseController):
     # ============================== Logic ============================== #
 
     # ============================== Validation ============================== #
+    def is_valid(self) -> bool:
+        """
+        This method check if the matrix has valid logic
+        * if (x,y) has value so the method check if (y,x) has also value
+
+        Used by Main Controller before writing to project
+        """
+        # Used by Main Controller
+        try:
+            self.model.is_valid()
+            return True
+        except MissingMatrixCell as e:
+            self.view.show_error(str(e))
+            return False
 
     # ============================== Debug ============================== #
 
@@ -73,20 +87,6 @@ class MatrixController(BaseController):
 
 
 
-    def is_valid(self) -> bool:
-        # Used by Main Controller
-        """
-        This method check if the matrix has valid logic
-        * if (x,y) has value so the method check if (y,x) has also value
-
-        Used by Main Controller before writing to project
-        """
-        try:
-            self.model.is_valid()
-            return True
-        except ValidationException as e:
-            self.view.show_error(str(e))
-            return False
 
     # ============================== Logic ============================== #
 

@@ -1,7 +1,7 @@
 from typing import Any
 
 from Models.base_model import BaseModel
-from Utilities.exceptions import ValidationException
+from Utilities.exceptions import MissingMatrixCell
 
 
 class _MatrixCell:
@@ -25,17 +25,6 @@ class MatrixModel(BaseModel):
         self.all_cells.append(cell)
         self._sort_cells()
 
-    def set_wait_time(self, out_name:str, in_name:str, val:int) -> None:
-        """
-        This method set new value to cell
-        """
-        cell = self._get_cell(out_name, in_name)
-        if cell is None:
-            self.new_cell(out_name, in_name, val)
-        else:
-            cell.wait_time = val
-
-    # ============================== Logic ============================== #
     def _get_cell(self, move_out: str, move_in: str) -> _MatrixCell | None:
         """
         This method search for the cell that have move_out and move_in.
@@ -48,6 +37,23 @@ class MatrixModel(BaseModel):
                 return cell
         return None
 
+    def set_wait_time(self, out_name:str, in_name:str, val:int) -> None:
+        """
+        This method set new value to cell
+        """
+        cell = self._get_cell(out_name, in_name)
+        if cell is None:
+            self.new_cell(out_name, in_name, val)
+        else:
+            cell.wait_time = val
+
+    def remove_cell(self, out_name, in_name):
+        """
+        This method removed the cell and the opposite cell
+        """
+        self.all_cells = [cell for cell in self.all_cells if not ((cell.move_out == out_name and cell.move_in == in_name) or (cell.move_out == in_name and cell.move_in == out_name))]
+
+    # ============================== Logic ============================== #
     def _sort_cells(self) -> None:
         """
         This method sorts the cells in-place primarily by move_out, and secondarily by move_in.
@@ -59,39 +65,6 @@ class MatrixModel(BaseModel):
         This method clear all the data in the model
         """
         self.all_cells.clear()
-
-    # ============================== Validation ============================== #
-
-    # ============================== Debug ============================== #
-
-    # ================================================================= #
-    # ============================== END ============================== #
-    # ================================================================= #
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    def _get_tuples_list(self):
-        return [(cell.move_out, cell.move_in) for cell in self.all_cells]
-
 
     def rename_move(self, old_name, new_name):
         """
@@ -105,19 +78,6 @@ class MatrixModel(BaseModel):
         if new_name.startswith('p') or new_name.startswith('B'):
             self._clear_cells()
 
-    def remove_move(self, move_name):
-        """
-        This method remove all cells that related to the move
-        """
-        # O(n)
-        self.all_cells = [cell for cell in self.all_cells if cell.move_out != move_name and cell.move_in != move_name]
-
-    def remove_cell(self, out_name, in_name):
-        """
-        This method removed the cell and the opposite cell
-        """
-        self.all_cells = [cell for cell in self.all_cells if not ((cell.move_out == out_name and cell.move_in == in_name) or (cell.move_out == in_name and cell.move_in == out_name))]
-
     def _clear_cells(self):
         """
         This method clear all values from pedestrian and blinkers
@@ -126,23 +86,18 @@ class MatrixModel(BaseModel):
         self.all_cells = [cell for cell in self.all_cells if not (cell.move_out.startswith("p") and cell.move_in.startswith("p"))]
         self.all_cells = [cell for cell in self.all_cells if not (cell.move_out.startswith("B") or cell.move_in.startswith("B"))]
 
-    # ============================== Logic ============================== #
-    def is_empty(self):
+    def _get_tuples_list(self) -> list[tuple]:
         """
-        This method check if the model has value
-        :return: True if empty, False otherwise
+        This method create a list of tuples (move out, move in)
         """
-        if not self.all_cells:
-            return True
-        return False
+        return [(cell.move_out, cell.move_in) for cell in self.all_cells]
 
-    def is_valid(self):
-        pairs = self._get_tuples_list()
-
-        # Check if the cells valid
-        for move_out, move_in in pairs:
-            if (move_in, move_out) not in pairs:
-                raise ValidationException(f"חסר תא במטריצה ב-[{move_in}, {move_out}]")
+    def remove_move(self, move_name):
+        """
+        This method remove all cells that related to the move
+        """
+        # O(n)
+        self.all_cells = [cell for cell in self.all_cells if cell.move_out != move_name and cell.move_in != move_name]
 
     def get_data(self):
         formatted_data = []
@@ -157,3 +112,25 @@ class MatrixModel(BaseModel):
 
         return formatted_data
 
+    # ============================== Validation ============================== #
+    def is_valid(self):
+        pairs = self._get_tuples_list()
+
+        # Check if the cells valid
+        for move_out, move_in in pairs:
+            if (move_in, move_out) not in pairs:
+                raise MissingMatrixCell(f"חסר תא במטריצה ב-[{move_in}, {move_out}]")
+
+    # ============================== Debug ============================== #
+    def is_empty(self):
+        """
+        This method check if the model has value
+        :return: True if empty, False otherwise
+        """
+        if not self.all_cells:
+            return True
+        return False
+
+    # ================================================================= #
+    # ============================== END ============================== #
+    # ================================================================= #

@@ -9,6 +9,8 @@ class DuplicateMoveError(Exception):
     pass
 
 # Matrix
+class MissingMatrixCell(Exception):
+    pass
 
 ############ END #######
 
@@ -33,8 +35,6 @@ class InvalidImagesSP(Exception):
 class ControllerNotInitialized(Exception):
     pass
 
-class ValidationException(Exception):
-    pass
 
 class SkCountNameException(Exception):
     pass

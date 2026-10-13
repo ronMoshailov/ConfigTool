@@ -35,30 +35,12 @@ class MoveView(BaseView):
         for idx, move in enumerate(moves_data):
             self.add_row_to_table(self.tbl)
 
-            # button (remove)
-            callback_remove_btn     = lambda _, m=move["name"]: self.remove_move_method(m)
-            remove_btn              = self.create_button (text="X", callback_clicked=callback_remove_btn, object_name="remove_button")
+            remove_btn          = self._create_col_0(move["name"])                      # button (remove)
+            move_name_textbox   = self._create_col_1(move["name"])                      # Editline (move name)
+            move_type_combo     = self._create_col_2(move["name"], move["type"].value)  # combo (move type)
+            container_checkbox  = self._create_col_3(move["name"], move["main"])        # checkbox (move main)
+            min_green_textbox   = self._create_col_4(move["name"], move["min_green"])   # Editline (min green)
 
-            # Editline (move name)
-            move_name_textbox   = self.create_textbox(text=move["name"])
-            callback            = lambda el=move_name_textbox, m=move["name"]: self.rename_move_method(m, el.text())
-            move_name_textbox.editingFinished.connect(callback)
-
-            # combo (move type)
-            callback                = lambda text, m=move["name"]: self.update_type_method(m, text)
-            move_type_combo         = self.create_combo  (data=MoveType.get_values(), callback_text_changed=callback, disable_wheel_event=True, set_value=move["type"].value)
-
-            # checkbox (move main)
-            callback            = lambda state , m=move["name"]: self.update_main_method(m, state)
-            checkbox            = self.create_checkbox(is_checked=move["main"], callback_clicked=callback)
-            container_checkbox  = self.create_widget()
-            self.create_h_layout([checkbox], center=True, parent=container_checkbox, remove_margin=True)
-
-            # Editline (min green)
-            callback            = lambda value , m=move["name"]: self.update_min_green_method(m, value)
-            min_green_textbox   = self.create_textbox(text=str(move["min_green"]), callback_text_edited=callback)
-
-            #
             self.tbl.setCellWidget(idx, 0, remove_btn)
             self.tbl.setCellWidget(idx, 1, move_name_textbox)
             self.tbl.setCellWidget(idx, 2, move_type_combo)
@@ -67,7 +49,7 @@ class MoveView(BaseView):
 
         self.show()
 
-    # ============================== Handler ============================== #
+    # ============================== Layout ============================== #
     def _create_root_layout(self):
         # create table
         headers = ["מחיקה", "שם מופע", "סוג", "מופע ראשי", "מינימום ירוק"]
@@ -88,4 +70,40 @@ class MoveView(BaseView):
 
         # Create layout
         root_layout     = self.create_v_layout([self.tbl, add_move_btn])
+        
         return root_layout
+
+    def _create_col_0(self, move_name):
+        callback    = lambda _: self.remove_move_method(move_name)
+        btn         = self.create_button(text="X", callback_clicked=callback, object_name="remove_button")
+
+        return btn
+
+    def _create_col_1(self, move_name):
+        textbox     = self.create_textbox(text=move_name)
+        callback    = lambda el=textbox: self.rename_move_method(move_name, el.text())
+
+        textbox.editingFinished.connect(callback)
+
+        return textbox
+
+    def _create_col_2(self, move_name, move_type):
+        callback    = lambda text: self.update_type_method(move_name, text)
+        combo       = self.create_combo(data=MoveType.get_values(), callback_text_changed=callback, disable_wheel_event=True, set_value=move_type)
+
+        return combo
+
+    def _create_col_3(self, move_name, main_state):
+        callback    = lambda state: self.update_main_method(move_name, state)
+        checkbox    = self.create_checkbox(is_checked=main_state, callback_clicked=callback)
+        container   = self.create_widget()
+
+        self.create_h_layout([checkbox], center=True, parent=container, remove_margin=True)
+
+        return container
+
+    def _create_col_4(self, move_name, min_green_time):
+        callback            = lambda value: self.update_min_green_method(move_name, value)
+        min_green_textbox   = self.create_textbox(text=str(min_green_time), callback_text_edited=callback)
+
+        return min_green_textbox
