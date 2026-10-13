@@ -3,27 +3,14 @@ class BaseController:
         self.view = view
         self.model = model
 
-    def hide_view(self) -> None:
+    # ============================== CRUD ============================== #
+    def get_model_data(self) -> list[dict]:
         """
-        Hides the associated view.
+        Retrieves the data from the model.
 
-        :return: None
-        :raises NotImplementedError: If the view has not been assigned yet.
+        :return: A list of dictionaries containing the model data.
         """
-        if self.view is None:
-            raise NotImplementedError(f"{self.__class__.__name__} view is not assigned!")
-        self.view.hide_view()
-
-    def reset(self) -> None:
-        """
-        Resets the associated model.
-
-        :return: None
-        :raises NotImplementedError: If the model has not been assigned yet.
-        """
-        if self.model is None:
-            raise NotImplementedError(f"{self.__class__.__name__} view is not assigned!")
-        self.model.reset_model()
+        return self.model.get_data()
 
     def rename_move(self, old_name:str, new_name:str) -> None:
         """
@@ -47,6 +34,30 @@ class BaseController:
         # Used By Main Controller
         self.model.remove_move(move_name)
 
+    # ============================== Logic ============================== #
+    def hide_view(self) -> None:
+        """
+        Hides the associated view.
+
+        :return: None
+        :raises NotImplementedError: If the view has not been assigned yet.
+        """
+        if self.view is None:
+            raise NotImplementedError(f"{self.__class__.__name__} view is not assigned!")
+        self.view.hide_view()
+
+    def reset(self) -> None:
+        """
+        Resets the associated model.
+
+        :return: None
+        :raises NotImplementedError: If the model has not been assigned yet.
+        """
+        if self.model is None:
+            raise NotImplementedError(f"{self.__class__.__name__} view is not assigned!")
+        self.model.reset_model()
+
+    # ============================== Validation ============================== #
     def is_valid(self) -> bool:
         """
         Validates the data of the model.
@@ -58,10 +69,8 @@ class BaseController:
         """
         return True
 
-    def get_model_data(self) -> list[dict]:
-        """
-        Retrieves the data from the model.
+    # ============================== Debug ============================== #
 
-        :return: A list of dictionaries containing the model data.
-        """
-        return self.model.get_data()
+    # ================================================================= #
+    # ============================== END ============================== #
+    # ================================================================= #

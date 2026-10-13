@@ -40,3 +40,10 @@ class Day(Enum):
     THURSDAY = "thursday"
     FRIDAY = "friday"
     SATURDAY = "saturday"
+
+class TrafficColor(Enum):
+    RED = "hwRed200"
+    YELLOW = "hwAmber200"
+    GREEN = "hwGreen200"
+    NONE = ""
+    ERROR = "erro1r"

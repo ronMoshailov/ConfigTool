@@ -12,6 +12,16 @@ class DuplicateMoveError(Exception):
 class MissingMatrixCell(Exception):
     pass
 
+# SK
+class SkCardNotFound(Exception):
+    pass
+
+class SkCountNameException(Exception):
+    pass
+
+class SkCountColorException(Exception):
+    pass
+
 ############ END #######
 
 
@@ -36,8 +46,6 @@ class ControllerNotInitialized(Exception):
     pass
 
 
-class SkCountNameException(Exception):
-    pass
 
 class EmptyScheduleException(Exception):
     pass

@@ -1,6 +1,6 @@
 from PyQt6.QtWidgets import QTextEdit, QDialog, QVBoxLayout
 
-from Utilities.enums import MoveType, DetectorType
+from Utilities.enums import MoveType, DetectorType, TrafficColor
 from Utilities.variables import Var
 
 
@@ -168,24 +168,23 @@ class Debug:
             controllers_dict["matrix"].update_wait_time("pa", "k3" , "2")
             controllers_dict["matrix"].update_wait_time("pb", "k2" , "3")
 
-            controllers_dict["sk"].add_sk_card()
-            controllers_dict["sk"].add_sk_card()
+            controllers_dict["sk"].add_sk_card_debug()
+            controllers_dict["sk"].add_sk_card_debug()
 
-            controllers_dict["sk"].set_channel(1, "k1" , "hwRed200"    , 1, False)
-            controllers_dict["sk"].set_channel(1, "k1" , "hwAmber200"  , 2, False)
-            controllers_dict["sk"].set_channel(1, "k1" , "hwGreen200"  , 3, False)
-            controllers_dict["sk"].set_channel(1, "k2" , "hwRed200"    , 4, True)
-            controllers_dict["sk"].set_channel(1, "k2" , "hwAmber200"  , 5, True)
-            controllers_dict["sk"].set_channel(1, "k2" , "hwGreen200"  , 6, True)
-            controllers_dict["sk"].set_channel(1, "k3" , "hwRed200"    , 7, False)
-            controllers_dict["sk"].set_channel(1, "k3" , "hwAmber200"  , 8, False)
-            controllers_dict["sk"].set_channel(1, "k3" , "hwGreen200"  , 9, False)
-            controllers_dict["sk"].set_channel(1, "pa" , "hwRed200"    ,10, False)
-            controllers_dict["sk"].set_channel(1, "pa" , "hwGreen200"  ,11, False)
-            controllers_dict["sk"].set_channel(1, "Bc" , "hwAmber200"  ,12, False)
-
-            controllers_dict["sk"].set_channel(2, "pb" , "hwRed200"    , 1, False)
-            controllers_dict["sk"].set_channel(2, "pb" , "hwGreen200"  , 2, False)
+            controllers_dict["sk"].set_channel_debug(1,  1, "k1" , TrafficColor.RED    , False)
+            controllers_dict["sk"].set_channel_debug(1,  2, "k1" , TrafficColor.YELLOW , False)
+            controllers_dict["sk"].set_channel_debug(1,  3, "k1" , TrafficColor.GREEN  , False)
+            controllers_dict["sk"].set_channel_debug(1,  4, "k2" , TrafficColor.RED    , True)
+            controllers_dict["sk"].set_channel_debug(1,  5, "k2" , TrafficColor.YELLOW , True)
+            controllers_dict["sk"].set_channel_debug(1,  6, "k2" , TrafficColor.GREEN  , True)
+            controllers_dict["sk"].set_channel_debug(1,  7, "k3" , TrafficColor.RED    , False)
+            controllers_dict["sk"].set_channel_debug(1,  8, "k3" , TrafficColor.YELLOW , False)
+            controllers_dict["sk"].set_channel_debug(1,  9, "k3" , TrafficColor.GREEN  , False)
+            controllers_dict["sk"].set_channel_debug(1, 10, "pa" , TrafficColor.RED    , False)
+            controllers_dict["sk"].set_channel_debug(1, 11, "pa" , TrafficColor.GREEN  , False)
+            controllers_dict["sk"].set_channel_debug(1, 12, "Bc" , TrafficColor.YELLOW , False)
+            controllers_dict["sk"].set_channel_debug(2,  1, "pb" , TrafficColor.RED    , False)
+            controllers_dict["sk"].set_channel_debug(2,  2, "pb" , TrafficColor.GREEN  , False)
 
             controllers_dict["detector"].add_detector_debug("d_1" , DetectorType.D , "D1" , "k1", 0)
             controllers_dict["detector"].add_detector_debug("e_1" , DetectorType.E , "E1" , "k1", 1)

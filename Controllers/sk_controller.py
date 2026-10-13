@@ -1,7 +1,8 @@
 from Controllers.base_controller import BaseController
 from Managers.load_data_manager import LoadDataManager
 from Managers.write_data_manager import WriteDataManager
-from Utilities.exceptions import SkCountNameException
+from Utilities.enums import TrafficColor
+from Utilities.exceptions import SkCountNameException, SkCardNotFound, SkCountColorException
 from Utilities.variables import Var
 
 
@@ -11,11 +12,10 @@ class SkController(BaseController):
 
         # Set View Methods
         self.view.add_sk_card_method = self.add_sk_card
-        self.view.remove_sk_method = self.remove_sk_card_card
-        self.view.set_channel_method = self.set_channel
-        self.view.change_color_method = self.change_color
-        self.view.update_comment_method = self.update_comment
+        self.view.remove_sk_method = self.remove_sk
         self.view.update_name_method = self.update_name
+        self.view.update_color_method = self.update_color
+        self.view.update_comment_method = self.update_comment
 
         # Controller Methods
         self.get_all_moves_name_method = None
@@ -23,128 +23,90 @@ class SkController(BaseController):
     def show_view(self) -> None:
         self.view.show_view(self.get_model_data(), self.get_all_moves_name_method())
 
-    def is_valid(self) -> bool:
-        try:
-            return self.model.is_valid()
-        except SkCountNameException as e:
-            self.view.show_error(str(e))
-            return False
-
-    # ============================== Logic ============================== #
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     # ============================== CRUD ============================== #
-    def add_sk_card(self):
+    def add_sk_card(self) -> None:
         """
         This method add new sk card to the model
         """
         self.model.add_sk_card()
-        if Var.IS_INITIALIZED:
-            self.show_view()
+        self.show_view()
 
-    def set_channel(self, card_number, move_name, color, channel, is_commented):
-        self.model.set_channel(card_number, move_name, color, channel, is_commented)
-
-    def remove_sk_card_card(self, card_num):
+    def remove_sk(self, card_num: int) -> None:
         """
         This method remove sk card from the model
+
+        :param card_num: number card to remove
         """
         self.model.remove_sk(card_num)
-        print("sk removed")
         self.show_view()
 
-    # ============================== Logic ============================== #
-    def update_comment(self, card_number, row_num):
+    def update_name(self, card_number, row_num, text):
         """
-        This method manages the change of the color of the channel
-        """
-        card = self.model.get_sk_card(card_number)
-        all_channels = card.get_all_channels()
+        This method manages the change of the name of the channel
 
-        all_channels[row_num].is_comment = not all_channels[row_num].is_comment
+        :param card_number:
+        :param row_num:
+        :param text:
+        :return:
+        """
+        try:
+            self.model.update_name(card_number, row_num, text)
+        except SkCardNotFound as e:
+            self.view.show_error(str(e))
         self.show_view()
 
-    def change_color(self, card_number, row_num, col_num):
+    def update_color(self, card_number: int, row_num: int, col_num: int) -> None:
         """
         This method manages the change of the color of the channel
         """
         if col_num != 2:
             return
-
-        card = self.model.get_sk_card(card_number)
-        all_channels = card.get_all_channels()
-
-        move_name = all_channels[row_num].name
-        color_txt = all_channels[row_num].color
-
-        if move_name == "":
-            return
-
-        nxt_color = "error"
-        if move_name.startswith("k"):
-            nxt_color = {"hwRed200": "hwAmber200", "hwAmber200": "hwGreen200", "hwGreen200": "hwRed200",
-                         "": "hwRed200"}.get(color_txt, "hwRed200")
-        elif move_name.startswith("p"):
-            nxt_color = {"hwRed200": "hwGreen200", "hwGreen200": "hwRed200", "": "hwRed200"}.get(color_txt,
-                                                                                                 "hwRed200")
-        elif move_name.startswith("B"):
-            nxt_color = "hwAmber200"
-
-        all_channels[row_num].color = nxt_color
-
+        try:
+            self.model.update_color(card_number, row_num)
+        except SkCardNotFound as e:
+            self.view.show_error(str(e))
         self.show_view()
 
-    def update_name(self, card_number, row_num, text):
-        card = self.model.get_sk_card(card_number)
-        all_channels = card.get_all_channels()
-
-        if text == "-":
-            all_channels[row_num].name = ""
-            all_channels[row_num].color = ""
-            all_channels[row_num].is_comment = False
-        else:
-            # name
-            all_channels[row_num].name = text
-            # color
-            if text.startswith("k") or text.startswith("p"):
-                all_channels[row_num].color = "hwRed200"
-            elif text.startswith("B"):
-                all_channels[row_num].color = "hwAmber200"
-            else:
-                raise Exception("Invalid color")
-
-
+    def update_comment(self, card_number: int, row_num: int) -> None:
+        """
+        This method manages the change of the color of the channel
+        """
+        try:
+            self.model.update_comment(card_number, row_num)
+        except SkCardNotFound as e:
+            self.view.show_error(str(e))
         self.show_view()
 
+    # ============================== Logic ============================== #
 
+    # ============================== Validation ============================== #
+    def is_valid(self) -> bool:
+        try:
+            return self.model.is_valid()
+        except (SkCountNameException, SkCountColorException) as e:
+            self.view.show_error(str(e))
+            return False
 
+    # ============================== Debug ============================== #
+    def add_sk_card_debug(self):
+        self.model.add_sk_card()
 
+    def set_channel_debug(self, card_number: int, channel: int, move_name: str, color: TrafficColor, is_commented: bool) -> None:
+        """
+        This method sets values directly to the model.
+        Used for debugging.
 
+        :param card_number: Card number
+        :param channel: channel number
+        :param move_name: Move name
+        :param color: color of the channel
+        :param is_commented: comment state
+        """
+        self.model.set_channel_debug(card_number, channel, move_name, color, is_commented)
 
-
-
-
-
-
-
-
-
-
+    # ================================================================= #
+    # ============================== END ============================== #
+    # ================================================================= #
 
 
 
@@ -161,64 +123,3 @@ class SkController(BaseController):
 
             #
         # return self.model._is_names_valid() and self._is_color_valid()
-
-    # def _is_names_valid(self):
-    #     """
-    #     This method check if names has exactly the count instances he needs.
-    #     """
-    #     dict_count = {}
-    #
-    #     for sk_card in self.model.sk_list:
-    #         all_channels = sk_card.get_all_channels()
-    #         for channel in all_channels:
-    #             move_name = channel.name
-    #             if move_name != "":
-    #                 if move_name in dict_count:
-    #                     dict_count[move_name] += 1
-    #                 else:
-    #                     dict_count[move_name] = 1
-    #
-    #     for key, val in dict_count.items():
-    #         if key.startswith("k"):
-    #             if val != 3:
-    #                 self.view.show_error(f"המופע {key} מופיע {val} פעמים")
-    #                 return False
-    #         elif key.startswith("p"):
-    #             if val != 2:
-    #                 self.view.show_error(f"המופע {key} מופיע {val} פעמים")
-    #                 return False
-    #         elif key.startswith("B"):
-    #             if val != 1:
-    #                 self.view.show_error(f"המופע {key} מופיע {val} פעמים")
-    #                 return False
-    #     return True
-
-    # def _is_color_valid(self):
-    #     """
-    #     This method check if color has exactly the count instances he needs (Traffics - 3, Pedestrians-2, Blinkers - 1).
-    #     """
-    #     dict_count = {}
-    #
-    #     for sk_card in self.model.sk_list:
-    #         all_channels = sk_card.get_all_channels()
-    #         for channel in all_channels:
-    #             move_name = channel.name
-    #             move_color = channel.color
-    #
-    #             if move_name != "":
-    #                 if move_name in dict_count:
-    #                     if move_color in dict_count[move_name]:
-    #                         self.view.show_error(f"המופע {move_name} בעל מספר שגוי של הצבע ה-{self._color_name_to_icon(move_color)}")
-    #                         return False
-    #                     dict_count[move_name].append(move_color)
-    #                 else:
-    #                     dict_count[move_name] = []
-    #                     dict_count[move_name].append(move_color)
-    #     return True
-
-
-    # ============================== Write To File ============================== #
-    # def write_to_file(self, path):
-    #     code = WriteDataManager.create_sk_init_code(path, self.model.sk_list)
-    #     WriteDataManager.write_code(path, code)
-

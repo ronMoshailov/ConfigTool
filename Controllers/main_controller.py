@@ -6,7 +6,7 @@ from Managers.display_manager import DisplayManager
 # from Managers.path_manager import PathManager
 from Utilities.debug import Debug
 from Utilities.enums import *
-from Utilities.exceptions import InvalidMoveName, DuplicateMoveError, ValidationException, MoveNotFound
+from Utilities.exceptions import InvalidMoveName, DuplicateMoveError, MoveNotFound
 from Utilities.style import main_window_style
 from Utilities.variables import Var
 
