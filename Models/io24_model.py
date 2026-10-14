@@ -2,14 +2,12 @@ class _IoChannel:
     def __init__(self, name: str = "", channel: int = None, is_comment: bool = False):
         self.name           = name
         self.channel        = channel
-        self.is_comment     = is_comment
 
     def set(self, name, is_comment):
         """
         This method sets the values of the channel
         """
         self.name           = name
-        self.is_comment     = is_comment
 
 class _IoCard:
     def __init__(self, card_number):
@@ -40,9 +38,6 @@ class Io24Model:
         io_card = _IoCard(len(self.io_list) + 1)
         self.io_list.append(io_card)
 
-    def get_io_list(self):
-        return self.io_list
-
     def remove_io(self, card_num):
         """
         This method removes sk card from the model
@@ -71,8 +66,13 @@ class Io24Model:
                         return
 
     def rename_move(self, old_name:str, new_name:str):
-        # TODO: Implement rename move for io24 model
-        pass
+        for io_card in self.io_list:
+            for channel in io_card.all_channels:
+                if channel.name == old_name:
+                    channel.name.replace(old_name, new_name)
+        # text = "abc hello abc world abc"
+        # new_text = text.replace("abc", "xyz")
+        # pass
 
     def remove_move(self, new_move_name):
         # TODO: Implement rename move for io24 model
@@ -96,6 +96,7 @@ class Io24Model:
     #         for channel in sk.all_channels:
     #             if channel.name == move_name:
     #                 channel.is_comment = True
+
 
     # ============================== Logic ============================== #
     def set_channel(self, var_name, card_number, channel, is_commented):
@@ -127,12 +128,26 @@ class Io24Model:
                 io_dict["channels"].append({
                     "name": channel.name,
                     "channel": channel.channel,
-                    "is_comment": channel.is_comment
                 })
 
             formatted_data.append(io_dict)
 
         return formatted_data
+
+    def get_installed_channels(self):
+        """
+        This method convert the data from the model to dictionary.
+        """
+        # Used by main controller
+        installed_channels = []
+
+        for io in self.io_list:
+            for channel in io.all_channels:
+                if channel.name == "":
+                    continue
+                installed_channels.append(channel.name)
+
+        return installed_channels
 
     def print_data(self):
         for io in self.io_list:

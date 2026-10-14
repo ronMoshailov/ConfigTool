@@ -57,8 +57,25 @@ class BaseController:
             raise NotImplementedError(f"{self.__class__.__name__} view is not assigned!")
         self.model.reset_model()
 
+    def show_view(self) -> None:
+        """
+        Show associated view.
+
+        :return: None
+        """
+        raise NotImplementedError(f"{self.__class__.__name__} show_view method is not assigned!")
+
+    def show_error(self, msg) -> None:
+        """
+        Show error message in the associated view and open the view.
+
+        :return: None
+        """
+        self.view.show_error(msg)
+        self.show_view()
+
     # ============================== Validation ============================== #
-    def is_valid(self) -> bool:
+    def is_locally_valid(self) -> bool:
         """
         Validates the data of the model.
 

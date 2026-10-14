@@ -71,16 +71,17 @@ class SkController(BaseController):
         """
         This method manages the change of the color of the channel
         """
-        try:
-            self.model.update_comment(card_number, row_num)
-        except SkCardNotFound as e:
-            self.view.show_error(str(e))
-        self.show_view()
+        # try:
+        #     self.model.update_comment(card_number, row_num)
+        # except SkCardNotFound as e:
+        #     self.view.show_error(str(e))
+        # self.show_view()
+        pass
 
     # ============================== Logic ============================== #
 
     # ============================== Validation ============================== #
-    def is_valid(self) -> bool:
+    def is_locally_valid(self) -> bool:
         try:
             return self.model.is_valid()
         except (SkCountNameException, SkCountColorException) as e:

@@ -76,7 +76,7 @@ class SkView(BaseView):
         # components
         container       = self.create_widget(object_name="wrap")
         title           = self.create_label(f"SK_{card_number}", object_name="title", center=True)
-        tbl             = self.create_table(focus=False, row_count=24, even_row_color=True, column_count=4, parent=container, choosing=False, stretch_vertical_header=True, callback_cell_clicked=tbl_callback, horizontal_header=["channel", "move", "color", "comment"])
+        tbl             = self.create_table(focus=False, row_count=24, even_row_color=True, column_count=3, parent=container, choosing=False, stretch_vertical_header=True, callback_cell_clicked=tbl_callback, horizontal_header=["channel", "move", "color"])
         btn_remove      = self.create_button(text="מחק SK", callback_clicked=remove_btn_callback , object_name="remove_button")
 
         # Set Layout
@@ -96,7 +96,7 @@ class SkView(BaseView):
             self._create_col_0(tbl, r)                          # channel number
             self._create_col_1(tbl, r, card_number, all_moves)  # Col 1 (combo)
             self._create_col_2(tbl, r)                          # Col 2 (color)
-            self._create_col_3(tbl, r, card_number)             # Col 3 (check box)
+            # self._create_col_3(tbl, r, card_number)             # Col 3 (check box)
         tbl.blockSignals(was_tbl)  # release signals
 
     def _create_col_0(self, tbl: QTableWidget, row_num: int):
@@ -126,10 +126,10 @@ class SkView(BaseView):
         for ch in channels:
             row_num = ch["channel"] - 1
 
-            self._fill_col_3(tbl, row_num, ch["is_comment"])                # col 3 (check box)
+            # self._fill_col_3(tbl, row_num, ch["is_comment"])                # col 3 (check box)
             self._fill_col_2(tbl, row_num, ch["is_comment"], ch["color"])   # col 2 (color)
             self._fill_col_1(tbl, row_num, ch["is_comment"], ch["name"])    # col 1 (combo)
-            self._fill_col_0(tbl, row_num, ch["is_comment"])                # col 0 (display)
+            # self._fill_col_0(tbl, row_num, ch["is_comment"])                # col 0 (display)
 
     def _fill_col_0(self, tbl: QTableWidget, row_num: int, state: bool):
         if state:
@@ -143,16 +143,16 @@ class SkView(BaseView):
             combo.setCurrentIndex(0)
         else:
             combo.setCurrentIndex(combo.findText(name))
-            if state:
-                combo.setStyleSheet(f"background-color: {ConstantColor.light_green_color.name()};")
+            # if state:
+            #     combo.setStyleSheet(f"background-color: {ConstantColor.light_green_color.name()};")
         combo.blockSignals(False)
 
     def _fill_col_2(self, tbl: QTableWidget, row_num: int, state: bool, color_name: str):
         # it2 = tbl.cellWidget(row, 2)
         it2 = tbl.item(row_num, 2)
         it2.setText(self._color_name_to_icon(color_name))
-        if state:
-            it2.setBackground(ConstantColor.light_green_brush)
+        # if state:
+        #     it2.setBackground(ConstantColor.light_green_brush)
 
     def _fill_col_3(self, tbl: QTableWidget, row_num: int, state: bool):
         it3 = tbl.cellWidget(row_num, 3)
@@ -164,12 +164,17 @@ class SkView(BaseView):
 
     def _set_table_size(self, tbl):
         tbl.verticalHeader().setVisible(False)
-        tbl.setFixedWidth(282)
+        col_0_width = 60
+        col_1_width = 80
+        col_2_width = 50
+        col_3_width = 90
 
-        tbl.setColumnWidth(0, 60)
-        tbl.setColumnWidth(1, 80)
-        tbl.setColumnWidth(2, 50)
-        tbl.setColumnWidth(3, 90)
+        tbl.setFixedWidth(col_0_width + col_1_width + col_2_width + 2)
+
+        tbl.setColumnWidth(0, col_0_width)
+        tbl.setColumnWidth(1, col_1_width)
+        tbl.setColumnWidth(2, col_2_width)
+        # tbl.setColumnWidth(3, col_3_width)
 
     def _color_name_to_icon(self, color_name):
         return "🔴" if color_name == TrafficColor.RED else "🟢" if color_name == TrafficColor.GREEN else "🟡" if color_name == TrafficColor.YELLOW else TrafficColor.RED.NONE.value if color_name == TrafficColor.RED.NONE else TrafficColor.RED.ERROR.value

@@ -1,6 +1,7 @@
+from collections import Counter
+
 from PyQt6.QtWidgets import QMessageBox, QMainWindow
 
-from Controllers.base_controller import BaseController
 from Managers.setup_manager import SetupManager
 from Managers.display_manager import DisplayManager
 # from Managers.path_manager import PathManager
@@ -11,7 +12,7 @@ from Utilities.style import main_window_style
 from Utilities.variables import Var
 
 
-class MainController(BaseController):
+class MainController:
     def __init__(self):
         super().__init__()
         # Fields
@@ -90,16 +91,85 @@ class MainController(BaseController):
         }
 
     # ============================== Validation ============================== #
-    def _is_app_valid(self):
+    def _is_app_valid(self) -> bool:
         """
         This method checks if the data in all the application is valid.
+
         :return: True if the data is valid, False otherwise.
         """
-        # try:
+        local_valid = self._valid_local_data()
+        if not local_valid:
+            return False
+
+        cross_valid = self._valid_cross_data()
+        if not cross_valid:
+            return False
+
+        return True
+
+    def _valid_local_data(self) -> bool:
+        """
+        Each controller validate his own data
+
+        :return: True if the data is valid, False otherwise.
+        """
         for key, controller in self.controllers.items():
-            if not controller.is_valid():
+            if not controller.is_locally_valid():
                 self.show_view(key)
                 return False
+        return True
+
+    def _valid_cross_data(self):
+        """
+        Validate data from multiply controllers
+
+        :return: True if the data is valid, False otherwise.
+        """
+        if not self._valid_io_data():
+            return False
+
+        return True
+
+    def _valid_io_data(self):
+        """
+        Validate the data of both IO24 and IO64
+        """
+
+        # Counter - act like a dict, holds the object as a key and the number of existence as a value
+        # Set     - act like a list, don't hold duplicate of values
+
+        possible_channels   = self.controllers["io24"].get_moves_channels() + self.controllers["io24"].get_detectors_channels()
+
+        io24_channels           = self.controllers["io24"].get_installed_channels()
+        io64_channels           = self.controllers["io64"].get_installed_channels()
+        installed_channels      = io24_channels + io64_channels
+
+        installed_counter   = Counter(installed_channels)
+        possible_counter    = Counter(possible_channels)
+
+        duplicates = [channel for channel, count in installed_counter.items() if count > possible_counter.get(channel, 0)]
+        missing     = set(possible_counter.keys()) - set(installed_counter.keys())
+        extra       = set(installed_counter.keys()) - set(possible_counter.keys())
+
+        if duplicates or missing or extra:
+            if duplicates:
+                msg = f"{duplicates} מופיע יותר מדי פעמים"
+                self.controllers["io24"].show_error(msg)
+                self.show_view("io24")
+                return False
+
+            if missing:
+                msg = f"{missing} לא מופיעים בכלל"
+                self.controllers["io24"].show_error(msg)
+                self.show_view("io24")
+                return False
+
+            if extra:
+                msg = f"{extra} מופיעים יותר מפעם אחת"
+                self.controllers["io24"].show_error(msg)
+                self.show_view("io24")
+                return False
+
         return True
 
     # ============================== Debug ============================== #

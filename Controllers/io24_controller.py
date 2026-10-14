@@ -6,9 +6,10 @@ class Io24Controller(BaseController):
 
     def __init__(self, view, model):
         super().__init__(view, model)
+
         # Set View Methods
-        self.view.add_io_method     = self.add_io
-        self.view.remove_io_method  = self.remove_io
+        self.view.add_io_method         = self.add_io_card
+        self.view.remove_io_method      = self.remove_io_card
         self.view.update_channel_method = self.update_channel
 
         # Controller Methods
@@ -16,17 +17,123 @@ class Io24Controller(BaseController):
         self.get_detectors_data_method = None
 
     def show_view(self) -> None:
-        moves_data = self.get_moves_channels() + self.get_detectors_channels()
-        self.view.show_view(self.model.get_data(), moves_data)
+        possible_channels = self.get_moves_channels() + self.get_detectors_channels()
+        self.view.show_view(self.model.get_data(), possible_channels)
+
+    # ============================== CRUD ============================== #
+    def add_io_card(self) -> None:
+        """
+        Add new io24 card to the model
+        """
+        self.model.add_io_card()
+        self.show_view()
+
+    def get_installed_channels(self):
+        return self.model.get_installed_channels()
+
+    def remove_io_card(self, card_number: int) -> None:
+        """
+        Remove io24 card from the model
+
+        :param card_number: number of the io24 card to remove
+        """
+        self.model.remove_io(card_number)
+        self.show_view()
 
     # ============================== Logic ============================== #
+    def get_moves_channels(self) -> list[str]:
+        """
+        return list of string that holds the channels that should be for the moves
+        """
+        moves_data = self.get_moves_data_method()
 
+        traffic_list = []
+        pedestrian_list = []
 
+        for move in moves_data:
+            if move["type"] == MoveType.T or move["type"] == MoveType.TF:
+                name = "RM_Gr" + move["name"][1:]
+                traffic_list.append(name)
+            if move["type"] == MoveType.P:
+                name = "RM_Gr" + move["name"][1:]
+                pedestrian_list.append(name)
+            if move["type"] == MoveType.B or move["type"] == MoveType.BC:
+                continue
 
+        return traffic_list + pedestrian_list
 
+    def get_detectors_channels(self) -> list[str]:
+        """
+        return list of string that holds the channels that should be for the detectors
+        """
+        detectors_data = self.get_detectors_data_method()
 
+        channels = []
 
+        for detector in detectors_data:
+            if detector["class_name"] == DetectorType.D or detector["class_name"] == DetectorType.E or detector["class_name"] == DetectorType.DE:
+                name = "DSY" + detector["var_name"]
+                channels.append(name)
+            if detector["class_name"] == DetectorType.TP:
+                dsy = "DSY" + detector["var_name"]
+                skp = "SKP" + detector["var_name"][3:]
+                channels.append(dsy)
+                channels.append(skp)
+                channels.append(detector["var_name"])
+            if detector["class_name"] == DetectorType.Q:
+                continue
 
+        return channels
+
+    def update_channel(self, card_num, idx, value) -> None:
+        """
+        Update the value of the channel
+
+        :param card_num: number of the IO24 card
+        :param idx: index of the channel from the view
+        :param value: new value of the channel
+        """
+        self.model.update_channel(card_num, idx+1, value)
+
+    # def rename_move(self, old_name:str, new_name:str) -> None:
+    #     """
+    #     Renames an existing move name in the model or set in comment if needed.
+    #     Used by the main controller.
+    #
+    #     :param old_name: The current name of the move.
+    #     :param new_name: The new name to assign to the move.
+    #     :return: None
+    #     """
+    #     if old_name.startswith("k"):
+    #     self.model.rename_move(old_name, new_name)
+
+    # ============================== Validation ============================== #
+    # def is_locally_valid(self) -> bool:
+    #     """
+    #     Check if the data in the model is valid
+    #
+    #     Used by Main Controller before writing to project
+    #     """
+    #     # Used by Main Controller
+    #     try:
+    #         possible_channels = self.get_moves_channels() + self.get_detectors_channels()
+    #         self.model.is_valid(possible_channels)
+    #         return True
+    #     except MissingMatrixCell as e:
+    #         self.view.show_error(str(e))
+    #         return False
+
+    # ============================== Debug ============================== #
+    def add_io_card_debug(self) -> None:
+        """
+        Add new io card to the model
+        Used for debugging
+        """
+        self.model.add_io_card()
+
+    # ================================================================= #
+    # ============================== END ============================== #
+    # ================================================================= #
 
 
 
@@ -47,79 +154,13 @@ class Io24Controller(BaseController):
 
 
     # ============================== CRUD ============================== #
-    def add_io(self):
-        print("Adding new IO24 card")
-        self.model.add_io_card()
-        self.show_view()
-
-    def remove_io(self, card_number):
-        self.model.remove_io(card_number)
-        self.show_view()
-
-    def _get_input_options(self, move_data, detector_data) -> list:
-        data_list = []
-
-        for move in move_data:
-            continue
-
-        for detector in detector_data:
-            continue
-
-        return data_list
-
-    def _get_output_options(self, move_data, detector_data) -> list:
-        data_list = []
-
-        for move in move_data:
-            continue
-
-        for detector in detector_data:
-            continue
-
-        return data_list
 
 
-    def get_moves_channels(self):
-        moves_data = self.get_moves_data_method()
-
-        traffic_list = []
-        pedestrian_list = []
-
-        for move in moves_data:
-            if move["type"] == MoveType.T or move["type"] == MoveType.TF:
-                name = "RM_Gr" + move["name"][1:]
-                traffic_list.append(name)
-            if move["type"] == MoveType.P:
-                name = "RM_Gr" + move["name"][1:]
-                pedestrian_list.append(name)
-            if move["type"] == MoveType.B or move["type"] == MoveType.BC:
-                continue
-
-        return traffic_list + pedestrian_list
-
-    def update_channel(self, card_num, idx, value):
-        self.model.update_channel(card_num, idx+1, value)
 
 
-    def get_detectors_channels(self):
-        detectors_data = self.get_detectors_data_method()
 
-        channels = []
 
-        for detector in detectors_data:
-            if detector["class_name"] == DetectorType.D or detector["class_name"] == DetectorType.E or detector["class_name"] == DetectorType.DE:
-                name = "DSY" + detector["var_name"]
-                channels.append(name)
-            if detector["class_name"] == DetectorType.TP:
-                dsy = "DSY" + detector["var_name"]
-                skp = "SKP" + detector["var_name"][3:]
-                channels.append(dsy)
-                channels.append(skp)
-                channels.append(detector["var_name"])
-            if detector["class_name"] == DetectorType.Q:
-                continue
 
-        return channels
 
     # ============================== Write To File ============================== #
     # def write_io24_to_project(self, path_init_tk1):

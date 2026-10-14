@@ -212,10 +212,10 @@ class Debug:
             controllers_dict["phue"].model.add_transition_debug("C", "A", "k2")
             controllers_dict["phue"].model.add_transition_debug("C", "A", "pa")
 
-            controllers_dict["io24"].add_io()
+            controllers_dict["io24"].add_io_card_debug()
 
             controllers_dict["io64"].update_channel(1, "RM_Gr1")
-            controllers_dict["io64"].update_channel(2, "RM_Gr55")
+            controllers_dict["io64"].update_channel(2, "RM_Gr2")
 
             print("End debugging")
             Var.IS_DEBUGGING = False

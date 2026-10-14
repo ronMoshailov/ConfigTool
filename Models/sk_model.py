@@ -7,20 +7,25 @@ class _SkChannel:
         self.name           = name
         self.color          = color
         self.channel        = channel
-        self.is_comment     = is_comment
+        # self.is_comment     = is_comment
 
-    def set(self, name: str, color: TrafficColor, is_comment: bool):
+    # ============================== CRUD ============================== #
+    def set(self, name: str, color: TrafficColor, is_comment: bool) -> None:
         """
-        This method sets the values of the channel
+        Sets the values to the channel
         """
         self.name           = name
         self.color          = color
-        self.is_comment     = is_comment
+        # self.is_comment     = is_comment
 
-    def clear(self):
+    def clear(self) -> None:
+        """
+        Clear all the data of this channel
+        Fill with empty values
+        """
         self.name = ""
         self.color = TrafficColor.NONE
-        self.is_comment = False
+        # self.is_comment = False
 
 class _SkCard:
     def __init__(self, card_number: int):
@@ -31,25 +36,39 @@ class _SkCard:
             channel = _SkChannel(channel=i+1)
             self.all_channels.append(channel)
 
-    def get_channel(self, channel_num: int):
+    # ============================== CRUD ============================== #
+    def get_channel(self, channel_num: int) -> _SkChannel | None:
+        """
+        Search for channel that fit the channel number
+
+        :param channel_num: number of the channel
+        """
         for channel in self.all_channels:
             if channel.channel == channel_num:
                 return channel
         return None
 
-    def set_channel(self, name: str, color: TrafficColor, channel_number: int, is_comment: bool):
+    def get_all_channels(self) -> list[_SkChannel]:
         """
-        This method sets the values of the channel
+        Get all channels of the card
+        """
+        return self.all_channels
+
+    def clear_channel(self, channel_num) -> None:
+        """
+        Clear all the data of this channel
+
+        :param channel_num: Number of channel of clear
+        """
+        channel = self.get_channel(channel_num)
+        channel.clear()
+
+    def set_channel(self, name: str, color: TrafficColor, channel_number: int, is_comment: bool = None):
+        """
+        Sets the values to the channel
         """
         channel = self.get_channel(channel_number)
         channel.set(name, color, is_comment)
-
-    def get_all_channels(self):
-        return self.all_channels
-
-    def clear_channel(self, channel_num):
-        channel = self.get_channel(channel_num)
-        channel.clear()
 
 class SkModel:
     def __init__(self):
@@ -58,36 +77,31 @@ class SkModel:
     # ============================== CRUD ============================== #
     def add_sk_card(self) -> None:
         """
-        This method add new sk card to the model
+        Add new sk card to the model
         """
+        # Used by controller
         sk_card = _SkCard(len(self.sk_list) + 1)
         self.sk_list.append(sk_card)
 
-    def remove_sk(self, card_num: int) -> None:
+    def get_sk_card(self, sk_number: int) -> _SkCard:
         """
-        This method removes sk card from the model
+        Get the sk card that match with the sk_number
         """
-        is_removed = False
-        sk_to_remove = None
-
         for sk in self.sk_list:
-            if sk.card_number == card_num and is_removed is False:
-                sk_to_remove = sk
-                is_removed = True
-                continue
-            if is_removed:
-                sk.card_number = sk.card_number - 1
-
-        self.sk_list.remove(sk_to_remove)
+            if sk.card_number == sk_number:
+                return sk
+        raise SkCardNotFound(f"כרטיס sk{sk_number} לא נמצא במודל")
 
     def update_name(self, card_number: int, channel_num: int, text: str) -> None:
         """
-        This method update the name of the channel and fix the color if needed.
+        Update the name of the channel.
+        Fix the color if needed depend of the name.
 
         :param card_number: Number of the sk card
-        :param row_num: Number of the channel
+        :param channel_num: Number of the channel
         :param text: new value for the channel
         """
+        # Used by controller
         card = self.get_sk_card(card_number)
 
         if text == "-":
@@ -106,6 +120,13 @@ class SkModel:
             channel.color = TrafficColor.YELLOW
 
     def update_color(self, card_number: int, channel_num: int) -> None:
+        """
+        Update the color to the next color depend on the name of the move
+
+        :param card_number: number of the sk card
+        :param channel_num: number of the channel
+        """
+        # Used by controller
         card = self.get_sk_card(card_number)
         all_channels = card.get_all_channels()
 
@@ -126,41 +147,66 @@ class SkModel:
         all_channels[channel_num].color = nxt_color
 
     def update_comment(self, card_number: int, row_num: int) -> None:
-        """
-        This method swap the state in the comment field.
+        # """
+        # Swap the state in the comment field.
+        #
+        # :param card_number: Number of the sk card
+        # :param row_num: number of the channel
+        # """
+        # card = self.get_sk_card(card_number)
+        # all_channels = card.get_all_channels()
+        # all_channels[row_num].is_comment = not all_channels[row_num].is_comment
+        pass
 
-        :param card_number: Number of the sk card
-        :param row_num: number of the channel
+    def remove_sk(self, card_num: int) -> None:
         """
-        card = self.get_sk_card(card_number)
-        all_channels = card.get_all_channels()
+        Removes sk card from the model
 
-        all_channels[row_num].is_comment = not all_channels[row_num].is_comment
+        :param card_num: number of the sk card
+        """
+        is_removed = False
+        sk_to_remove = None
+
+        for sk in self.sk_list:
+            if sk.card_number == card_num and is_removed is False:
+                sk_to_remove = sk
+                is_removed = True
+                continue
+            if is_removed:
+                sk.card_number = sk.card_number - 1
+
+        self.sk_list.remove(sk_to_remove)
 
     # ============================== Logic ============================== #
     def _next_color_traffic(self, color: TrafficColor) -> TrafficColor:
+        """
+        Get the next color of traffic move
+
+        :param color: Current color of the move
+        """
         nxt_color = {TrafficColor.RED: TrafficColor.YELLOW, TrafficColor.YELLOW: TrafficColor.GREEN, TrafficColor.GREEN: TrafficColor.RED, TrafficColor.NONE: TrafficColor.RED}.get(color, TrafficColor.RED)
         return nxt_color
 
     def _next_color_pedestrian(self, color: TrafficColor) -> TrafficColor:
+        """
+        Get the next color of pedestrian move
+
+        :param color: Current color of the move
+        """
         nxt_color = {TrafficColor.RED: TrafficColor.GREEN, TrafficColor.GREEN: TrafficColor.RED, TrafficColor.NONE: TrafficColor.RED}.get(color, TrafficColor.RED)
         return nxt_color
 
     def _next_color_blinker(self, color: TrafficColor) -> TrafficColor:
+        """
+        Get the next color of a blinker move
+
+        :param color: Current color of the move
+        """
         return TrafficColor.YELLOW
 
-    def get_sk_card(self, sk_number: int):
+    def rename_move(self, old_name, new_name) -> None:
         """
-        This method return the sk card that match with the sk_number
-        """
-        for sk in self.sk_list:
-            if sk.card_number == sk_number:
-                return sk
-        raise SkCardNotFound(f"כרטיס sk{sk_number} לא נמצא במודל")
-
-    def rename_move(self, old_name, new_name):
-        """
-        This method rename a move from all the sk cards in the model
+        Rename a move from all the sk cards in the model
         """
         for sk in self.sk_list:
             all_channels = sk.all_channels
@@ -168,23 +214,30 @@ class SkModel:
                 if channel.name == old_name:
                     channel.name = new_name
 
-    def remove_move(self, move_name):
+    def remove_move(self, move_name) -> None:
         """
         This method set a removed move as comment
         """
+        # Used by Main Controller
         for sk in self.sk_list:
             for channel in sk.all_channels:
                 if channel.name == move_name:
-                    # channel.name = ""
-                    channel.is_comment = True
+                    channel.name = ""
+                    channel.color = TrafficColor.NONE
+                    # channel.is_comment = True
 
-    def reset_model(self):
+    def reset_model(self) -> None:
         """
         This method removes all the data in the model
         """
+        # Used by Main Controller
         self.sk_list.clear()
 
-    def get_data(self):
+    def get_data(self) -> list[dict]:
+        """
+        Return the data of the model in the dictionary
+        """
+        # Used by Controller
         formatted_data = []
 
         for card in self.sk_list:
@@ -197,25 +250,33 @@ class SkModel:
                     "channel": ch.channel,
                     "name": ch.name,
                     "color": ch.color,
-                    "is_comment": ch.is_comment
+                    "is_comment": None # ch.is_comment
                 })
             formatted_data.append(card_dict)
 
         return formatted_data
 
-    def _color_name_to_icon(self, color_name):
-        return "🔴" if color_name == TrafficColor.RED else "🟢" if color_name == TrafficColor.GREEN else "🟡" if color_name == TrafficColor.YELLOW else ""
+    def _color_name_to_icon(self, color: TrafficColor) -> str:
+        """
+        Return the icon of the color
+
+        :param color: object that present the color
+        """
+        return "🔴" if color == TrafficColor.RED else "🟢" if color == TrafficColor.GREEN else "🟡" if color == TrafficColor.YELLOW else ""
 
     # ============================== Validation ============================== #
-    def is_valid(self):
+    def is_valid(self) -> bool:
+        """
+        Check if the data in the model is valid
+        """
+        # Used by Controller
         if self._is_names_valid() and self._is_color_valid():
             return True
         return False
 
-    def _is_names_valid(self):
+    def _is_names_valid(self) -> bool:
         """
-        This method check if every name exist exactly like he should (T, TF is 3, P is 2, B, BF is 1)
-        :return: True if names exist, Exception otherwise
+        Check if every name exist exactly like he should (T, TF is 3, P is 2, B, BF is 1)
         """
         dict_count = {}
 
@@ -242,7 +303,10 @@ class SkModel:
 
         return True
 
-    def _is_color_valid(self):
+    def _is_color_valid(self) -> bool:
+        """
+        Check if each move has exactly the colors he should have
+        """
         dict_count = {}
 
         for card in self.sk_list:
@@ -259,16 +323,16 @@ class SkModel:
         return True
 
     # ============================== Debug ============================== #
-    def set_channel_debug(self, card_number: int, channel: int, move_name: str, color: TrafficColor, is_commented: bool) -> None:
+    def set_channel_debug(self, card_number: int, channel: int, move_name: str, color: TrafficColor, is_commented: bool=None) -> None:
         """
-        This method set directly the values.
+        Set directly the values to the model.
         Used for debugging.
 
-        :param card_number: card number
-        :param channel: channel number
-        :param move_name: move name
-        :param color: color type
-        :param is_commented: state if in comment
+        :param card_number: number of the card
+        :param channel: number of the channel
+        :param move_name: name of the move
+        :param color: object that present the color
+        :param is_commented: state if in comment (in comment so not needed)
         """
         card = self.sk_list[card_number-1]
         channels = card.all_channels
@@ -276,12 +340,11 @@ class SkModel:
 
         channel.name = move_name
         channel.color = color
-        channel.is_comment = is_commented
+        # channel.is_comment = is_commented
 
-    def is_empty(self):
+    def is_empty(self) -> bool:
         """
         This method check if the model has value
-        :return: True if empty, False otherwise
         """
         if not self.sk_list:
             return True

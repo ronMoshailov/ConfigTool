@@ -21,7 +21,7 @@ class ScheduleController(BaseController):
     def show_view(self) -> None:
         self.view.show_view(self.get_model_data(), self.is_copy_sunday)
 
-    def is_valid(self) -> bool:
+    def is_locally_valid(self) -> bool:
         try:
             self.model.is_valid()
             return True

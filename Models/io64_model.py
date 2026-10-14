@@ -1,15 +1,13 @@
 class _IoChannel:
-    def __init__(self, name: str = "", channel: int = None, is_comment: bool = False):
+    def __init__(self, name: str = "", channel: int = None):
         self.name           = name
         self.channel        = channel
-        self.is_comment     = is_comment
 
-    def set(self, name, is_comment):
+    def set(self, name):
         """
         This method sets the values of the channel
         """
         self.name           = name
-        self.is_comment     = is_comment
 
 class Io64Model:
     def __init__(self):
@@ -40,6 +38,19 @@ class Io64Model:
     def get_all_channels(self):
         return self.all_channels
 
+    def get_installed_channels(self):
+        """
+        This method convert the data from the model to dictionary.
+        """
+        installed_channels = []
+
+        for channel in self.all_channels:
+            if channel.name == "":
+                continue
+            installed_channels.append(channel.name)
+
+        return installed_channels
+
     def print_data(self):
         channels = self.all_channels
 
@@ -59,7 +70,6 @@ class Io64Model:
             io_dict = {
                 "channel": io.channel,
                 "name": io.name,
-                "is_comment": io.is_comment,
             }
 
             formatted_data.append(io_dict)

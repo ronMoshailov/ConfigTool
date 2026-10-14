@@ -30,7 +30,7 @@ class DetectorController(BaseController):
     def show_view(self) -> None:
         self.view.show_view(self.get_model_data(), self.model.get_all_types(), self.get_all_moves_names_method())
 
-    def is_valid(self) -> bool:
+    def is_locally_valid(self) -> bool:
         try:
             self.model.is_data_valid()
             return True

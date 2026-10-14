@@ -38,7 +38,7 @@ class MatrixController(BaseController):
     # ============================== Logic ============================== #
 
     # ============================== Validation ============================== #
-    def is_valid(self) -> bool:
+    def is_locally_valid(self) -> bool:
         """
         This method check if the matrix has valid logic
         * if (x,y) has value so the method check if (y,x) has also value

@@ -46,6 +46,8 @@ class Io64Controller(BaseController):
     #             continue
     #         self.model.set_channel(var_name, channel, comment, is_commented)
 
+    def get_installed_channels(self):
+        return self.model.get_installed_channels()
 
 
     def get_moves_channels(self):
