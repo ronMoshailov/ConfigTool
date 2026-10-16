@@ -67,9 +67,8 @@ class Io24View(BaseView):
         return root_layout
 
     def _create_add_btn(self):
-        btn = self.create_button("הוסף", callback_clicked= lambda _: self.add_io_method())
+        btn = self.create_button("הוסף", callback_clicked= lambda _: self.add_io_method(), min_width=100, max_width=300)
         # btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-        btn.setFixedWidth(400)
 
         return btn
 

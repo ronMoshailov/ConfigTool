@@ -171,8 +171,10 @@ class BaseLayoutView(QWidget):
 
         :return: Configured QPushButton instance.
         """
+        btn = QPushButton()
+
         if text is not None:
-            btn = QPushButton(text)
+            btn.setText(text)
 
         if callback_pressed is not None:
             btn.pressed.connect(callback_pressed)
@@ -185,6 +187,15 @@ class BaseLayoutView(QWidget):
 
         if callback_toggled is not None:
             btn.toggled.connect(callback_toggled)
+
+        if width is not None:
+            btn.setFixedWidth(width)
+
+        if min_width is not None:
+            btn.setMinimumWidth(min_width)
+
+        if max_width is not None:
+            btn.setMaximumWidth(max_width)
 
         if object_name is not None:
             btn.setObjectName(object_name)
