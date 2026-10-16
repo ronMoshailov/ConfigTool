@@ -141,7 +141,10 @@ class BaseLayoutView(QWidget):
         return check_box
 
     @staticmethod
-    def create_button(text=None, callback_pressed=None, callback_released=None, callback_clicked=None, callback_toggled=None, checkable=False, object_name=None, property_name=None):
+    def create_button(text=None,
+                      callback_pressed=None, callback_released=None, callback_clicked=None, callback_toggled=None,
+                      width=None,            min_width=None,        max_width=None,
+                      checkable=False,       object_name=None,       property_name=None):
         """
         This method creates a QPushButton object.
 

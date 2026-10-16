@@ -7,27 +7,44 @@ class Io24View(BaseView):
 
     def __init__(self):
         super().__init__()
+        # Fields
+        self.table_dict = {}
 
-        # Set Controller Methods
+        # Controller Methods
         self.add_io_method = None  #
         self.remove_io_method = None  #
         self.update_channel_method = None #
 
-        # Data
-        self.table_dict = {}
-
-        # Create Root
+        # Root
         root_layout = self._create_root()
 
-        # =============== Self =============== #
+        # Self
         self.setLayout(root_layout)
         # self.setStyleSheet(Utilities.style.image_panel_style)
         self.hide()
 
     def show_view(self, io24_data, possible_channels):
-        self._clear_view()  # clear view
-        for i in range(len(io24_data)):
-            self._create_io_column(io24_data[i], possible_channels)
+        # clear view
+        self._clear_view()
+
+        # data
+        length = len(io24_data)
+
+        for i in range(length):
+            # data
+            card = io24_data[i]
+
+            card_number = card["card_number"]
+            channels    = card["channels"]
+
+            # create
+            tbl = self._init_table(possible_channels, card_number)
+            self._create_io_column(tbl, card_number)
+
+            # fill
+            self._fill_table(tbl, channels)
+
+        #
         self.scroll_layout.addStretch(1)
         self.show()  # show panel
 
@@ -52,29 +69,39 @@ class Io24View(BaseView):
     def _create_add_btn(self):
         btn = self.create_button("הוסף", callback_clicked= lambda _: self.add_io_method())
         # btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-        # btn.setFixedWidth(400)
+        btn.setFixedWidth(400)
 
         return btn
 
+    def _init_table(self, possible_channels, card_number):
+        """
+        Create table and config the table.
 
+        :return: QTableWidget
+        """
+        tbl = self.create_table(row_count=0, column_count=2, even_row_color=True, vertical_header=False, stretch_horizontal_header=True, choosing=False, focus=False, horizontal_header=["מספר", "חיווט"])
+        tbl.setObjectName("tbl")
+        tbl.setColumnWidth(0, self.MOVE_NAME_WIDTH)
+        tbl.setColumnWidth(1, self.CHECKBOX_WIDTH)
+        tbl.verticalHeader().setMinimumSectionSize(40)  # Set minimum size
 
+        # build move rows in table
+        for row_num in range (24):
+            self.add_row_to_table(tbl)
 
+            # col 0 (label)
+            font = self.create_font(family="Arial", size=16)
+            label = self.create_label(str(row_num+1), center=True, font=font)
+            tbl.setCellWidget(row_num, 0, label)
 
+            # col 1 (combo)
+            callback = lambda value, idx=row_num: self.update_channel_method(card_number, idx, value)
+            combo = self.create_combo(data=possible_channels, callback_text_changed=callback, add_dash=True, disable_wheel_event=True)
+            tbl.setCellWidget(row_num, 1, combo)
 
+        self.table_dict[card_number] = tbl
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+        return tbl
 
     def _create_remove_btn(self, card_number):
         callback = lambda _: self.remove_io_method(card_number)
@@ -88,73 +115,33 @@ class Io24View(BaseView):
 
         return wrap
 
-
-    def _clear_view(self):
-        self.clear_widget_from_layout([self.scroll_layout])
-        self.table_dict.clear()
-
-    def _create_io_column(self, io24_data, possible_channels):
+    def _create_io_column(self, table, card_number):
         """
 
-        :param io24_data:
-        :param move_data:
-        :param detector_data:
+        :param table:
+        :param card_number:
         :return:
         """
         # Data
-        card_number = io24_data["card_number"]
-        channels    = io24_data["channels"]
+        # card_number = io24_data["card_number"]
+        # channels    = io24_data["channels"]
 
         #
         container = self._create_container()
         title = self.create_label(f"IO_0{card_number}", object_name="title", center=True)
-        table = self._init_table(possible_channels, card_number)
+        # table = self._init_table(possible_channels, card_number)
         remove_button = self._create_remove_btn(card_number)
 
         container_layout = self.create_v_layout([title, table, remove_button])
         container.setLayout(container_layout)
 
-        #
-        self._fill_table(table, channels)
-        self.table_dict[card_number] = table
         self.scroll_layout.addWidget(container)
 
-    def _create_table(self):
-        tbl = self.create_table(row_count=0, column_count=2, even_row_color=True, vertical_header=False, stretch_horizontal_header=True, choosing=False, focus=False, horizontal_header=["מספר", "חיווט"])
-        tbl.setObjectName("tbl")
-        tbl.setColumnWidth(0, self.MOVE_NAME_WIDTH)
-        tbl.setColumnWidth(1, self.CHECKBOX_WIDTH)
-        tbl.verticalHeader().setMinimumSectionSize(40)  # Set minimum size
-        return tbl
+    # ============================== Logic ============================== #
+    def _clear_view(self):
+        self.clear_widget_from_layout([self.scroll_layout])
+        self.table_dict.clear()
 
-    def _init_table(self, possible_channels, card_number):
-        """
-        Create table and config the table.
-
-        :return: QTableWidget
-        """
-        tbl = self._create_table()
-
-        # build move rows in table
-        for row_num in range (24):
-            self.add_row_to_table(tbl)
-
-            # col 0 (label)
-            font = self.create_font(family="Arial", size=16)
-            label = self.create_label(str(row_num+1), center=True, font=font)
-            tbl.setCellWidget(row_num, 0, label)
-
-            # col 1 (checkbox)
-            callback = lambda value, idx=row_num, card_num = card_number: self.update_channel_method(card_num, idx, value)
-            combo = self.create_combo(data=possible_channels, callback_text_changed=callback, add_dash=True, disable_wheel_event=True)
-            # container = self.create_widget()
-            # self.create_h_layout(["s", check_box, "s"], parent=container, remove_margin=True)
-            # tbl.setCellWidget(row_num, 1, container)
-            tbl.setCellWidget(row_num, 1, combo)
-
-        return tbl
-
-    # # ============================== Logic ============================== #
     def _fill_table(self, table, channels):
         """
         This method fill the table with all moves and values.
@@ -172,5 +159,7 @@ class Io24View(BaseView):
             row_num = channel["channel"] - 1
             combo = table.cellWidget(row_num, 1)
             combo.setCurrentText(channel["name"])
+
+
 
 
