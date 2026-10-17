@@ -12,9 +12,6 @@ class DetectorController(BaseController):
 
         # Set View Methods
         self.view.add_detector_method = self.add_detector
-
-
-
         self.view.remove_detector_method = self.remove_detector
         self.view.update_variable_name_method = self.update_variable_name
         self.view.update_detector_type_method = self.update_detector_type
@@ -39,7 +36,7 @@ class DetectorController(BaseController):
     # ============================== CRUD ============================== #
     def add_detector(self, var_name:str, class_name:DetectorType, detector_name:str, move_name:str, ext_unit:int):
         """
-        This method add new move to the model
+        Add new move to the model
         """
         try:
             self.model.new_detector(var_name=var_name, class_name=class_name, detector_name=detector_name, move_name=move_name, ext_unit=ext_unit)
@@ -49,10 +46,13 @@ class DetectorController(BaseController):
 
         self.show_view()
 
+    # ============================== Logic ============================== #
+
     # ============================== Debug ============================== #
     def add_detector_debug(self, var_name:str, class_name:DetectorType, detector_name:str, move_name:str, ext_unit:int):
         """
-        This method add new move to the model
+        Add new move to the model
+        Used for debugging
         """
         try:
             self.model.new_detector(var_name=var_name, class_name=class_name, detector_name=detector_name, move_name=move_name, ext_unit=ext_unit)
