@@ -138,47 +138,4 @@ class Io24Model:
 
         return installed_channels
 
-
-    # def remove_move(self, new_move_name):
-    #     # TODO: Implement rename move for io24 model
-    #     pass
-
-    # def rename_move(self, old_name, new_name):
-    #     """
-    #     This method rename a move from all the sk cards in the model
-    #     """
-    #     for sk in self.sk_list:
-    #         all_channels = sk.all_channels
-    #         for channel in all_channels:
-    #             if channel.name == old_name:
-    #                 channel.name = new_name
-
-    # def remove_move(self, move_name):
-    #     """
-    #     This method set a removed move as comment
-    #     """
-    #     for sk in self.sk_list:
-    #         for channel in sk.all_channels:
-    #             if channel.name == move_name:
-    #                 channel.is_comment = True
-
-
     # ============================== Logic ============================== #
-    # def set_channel(self, var_name, card_number, channel):
-    #     """
-    #     This method set channel of a sk card
-    #     """
-    #     for io_card in self.io_list:
-    #         if io_card.card_number == card_number:
-    #             io_card.set_channel(var_name, channel)
-
-    # def print_data(self):
-    #     for io in self.io_list:
-    #         card_num = io.card_number
-    #         channels = io.all_channels
-    #
-    #         print(f"==== {card_num} ====")
-    #         for channel in channels:
-    #             if channel.name == "":
-    #                 continue
-    #             print(f"name: {channel.name:<30}, channel: {channel.channel:<10}")

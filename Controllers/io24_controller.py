@@ -1,5 +1,6 @@
 from Controllers.base_controller import BaseController
 from Utilities.enums import MoveType, DetectorType
+from Utilities.exceptions import IO24CardNotFound
 
 
 class Io24Controller(BaseController):
@@ -37,7 +38,10 @@ class Io24Controller(BaseController):
 
         :param card_number: number of the io24 card to remove
         """
-        self.model.remove_io(card_number)
+        try:
+            self.model.remove_io(card_number)
+        except IO24CardNotFound as e:
+            self.show_error(str(e))
         self.show_view()
 
     # ============================== Logic ============================== #
@@ -95,33 +99,7 @@ class Io24Controller(BaseController):
         """
         self.model.update_channel(card_num, idx+1, value)
 
-    # def rename_move(self, old_name:str, new_name:str) -> None:
-    #     """
-    #     Renames an existing move name in the model or set in comment if needed.
-    #     Used by the main controller.
-    #
-    #     :param old_name: The current name of the move.
-    #     :param new_name: The new name to assign to the move.
-    #     :return: None
-    #     """
-    #     if old_name.startswith("k"):
-    #     self.model.rename_move(old_name, new_name)
-
     # ============================== Validation ============================== #
-    # def is_locally_valid(self) -> bool:
-    #     """
-    #     Check if the data in the model is valid
-    #
-    #     Used by Main Controller before writing to project
-    #     """
-    #     # Used by Main Controller
-    #     try:
-    #         possible_channels = self.get_moves_channels() + self.get_detectors_channels()
-    #         self.model.is_valid(possible_channels)
-    #         return True
-    #     except MissingMatrixCell as e:
-    #         self.view.show_error(str(e))
-    #         return False
 
     # ============================== Debug ============================== #
     def add_io_card_debug(self) -> None:

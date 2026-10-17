@@ -4,39 +4,32 @@ from View.base_view import BaseView
 class Io64View(BaseView):
     def __init__(self):
         super().__init__()
-        # Set Controller Methods
+        # Field
+        self.input_table = None
+        self.output_table = None
+
+        # Controller Methods
         self.update_channel_method = None
         self.set_comment_method = None
 
-        # Create Root
-        root_layout = self._create_root()
-        style = """
-        QCheckBox#checkbox_comment{
-            margin-left:auto;
-            margin-right:auto;
-        }
-        """
-        # =============== Self =============== #
-        self.setLayout(root_layout)
-        self.setStyleSheet(style)
+        # Self
+        self.setLayout(self._create_root())
         self.hide()
 
     def show_view(self, io64_data, possible_channels):
-        self._clear_view()  # clear view
+        self._clear_view()
 
-        self.init_col_1()
-        self.init_col_2(possible_channels)
-        # self.init_col_3()
+        self.init_col_0()
+        self.init_col_1(possible_channels)
 
-        self.fill_col_2(io64_data)
-        # self.fill_col_3(io64_data)
+        self.fill_col_1(io64_data)
 
-        self.show()  # show panel
+        self.show()
 
     # ============================== Layout ============================== #
     def _create_root(self):
         """
-        This method creates the root widget.
+        Creates the root layout
         """
         self.input_table    = self._create_input_table()
         self.output_table   = self._create_output_table()
@@ -44,6 +37,9 @@ class Io64View(BaseView):
         return self.create_h_layout([self.input_table, self.output_table])
 
     def _create_input_table(self):
+        """
+        Creates and config the input table
+        """
         tbl = self.create_table(row_count=32, column_count=3, even_row_color=True, vertical_header=False,
                                 stretch_horizontal_header=True, choosing=False, focus=False,
                                 horizontal_header=["מספר", "חיווט", "הערה"])
@@ -52,6 +48,9 @@ class Io64View(BaseView):
         return tbl
 
     def _create_output_table(self):
+        """
+        Creates and config the output table
+        """
         tbl = self.create_table(row_count=32, column_count=3, even_row_color=True, vertical_header=False,
                                 stretch_horizontal_header=True, choosing=False, focus=False,
                                 horizontal_header=["מספר", "חיווט", "הערה"])
@@ -60,14 +59,21 @@ class Io64View(BaseView):
         return tbl
 
     # ============================== Logic ============================== #
-    def _clear_view(self):
+    def _clear_view(self) -> None:
+        """
+        Clear the input and output tables
+        """
         self.input_table.clearContents()
         self.output_table.clearContents()
 
-    def init_col_1(self):
+    def init_col_0(self) -> None:
+        """
+        Initializes the first column of input and output tables
+        This column initialize the label of the row (number row)
+        """
         for row_num in range(1, 33):
-            # col 0 (label)
             font = self.create_font(family="Arial", size=16)
+
             label = self.create_label(str(row_num), center=True, font=font)
             self.input_table.setCellWidget(row_num-1, 0, label)
 
@@ -75,7 +81,11 @@ class Io64View(BaseView):
             self.output_table.setCellWidget(row_num-1, 0, label)
 
 
-    def init_col_2(self, possible_channels):
+    def init_col_1(self, possible_channels) -> None:
+        """
+        Initializes the second column of input and output tables
+        This column initialize the combo of the row (the value of the channel)
+        """
         for row_num in range(32):
             callback = lambda value, channel_num=row_num: self.update_channel_method(channel_num, value)
             combo = self.create_combo(data=possible_channels, callback_text_changed=callback, add_dash=True, disable_wheel_event=True)
@@ -85,23 +95,16 @@ class Io64View(BaseView):
             combo = self.create_combo(data=possible_channels, callback_text_changed=callback, add_dash=True, disable_wheel_event=True)
             self.output_table.setCellWidget(row_num, 1, combo)
 
-    # def init_col_3(self):
-    #     for row_num in range(32):
-    #         callback = lambda state ,r=row_num: self.set_comment_method(state, r)
-    #         checkbox = self.create_checkbox(is_checked=False, object_name="checkbox_comment", callback_clicked=callback)
-    #         self.input_table.setCellWidget(row_num, 2, checkbox)
-    #
-    #         callback = lambda state ,r=row_num+32: self.set_comment_method(state, r)
-    #         checkbox = self.create_checkbox(is_checked=False, object_name="checkbox_comment", callback_clicked=callback)
-    #         self.output_table.setCellWidget(row_num, 2, checkbox)
+    def fill_col_1(self, io64_data: list[dict]) -> None:
+        """
+        Fill the second column of input and output tables with the values from the model
 
-    def fill_col_2(self, io64_data):
+        :param io64_data:
+        """
         for channel in io64_data:
-            # skip
             if channel["name"] == "":
                 continue
 
-            #
             row_num = channel["channel"] - 1
             if row_num < 32:
                 combo = self.input_table.cellWidget(row_num, 1)
@@ -109,15 +112,4 @@ class Io64View(BaseView):
                 combo = self.output_table.cellWidget(row_num-32, 1)
 
             combo.setCurrentText(channel["name"])
-
-    # def fill_col_3(self, io64_data):
-    #     for channel in io64_data:
-    #         row_num = channel["channel"] - 1
-    #         if row_num < 32:
-    #             checkbox = self.input_table.cellWidget(row_num, 2)
-    #         else:
-    #             checkbox = self.output_table.cellWidget(row_num - 32, 2)
-    #
-    #         checkbox.setChecked(channel["is_comment"])
-
 

@@ -9,8 +9,6 @@ from Utilities.variables import Var
 class DetectorController(BaseController):
     def __init__(self, view, model):
         super().__init__(view, model)
-        # Fields
-        self.all_moves_names = None
 
         # Set View Methods
         self.view.add_detector_method = self.add_detector

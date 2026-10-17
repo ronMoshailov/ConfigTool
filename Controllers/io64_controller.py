@@ -10,7 +10,6 @@ class Io64Controller(BaseController):
         super().__init__(view, model)
         # Set View Methods
         self.view.update_channel_method = self.update_channel
-        self.view.set_comment_method    = self.set_comment
 
         # Controller Methods
         self.get_moves_data_method = None
@@ -20,8 +19,66 @@ class Io64Controller(BaseController):
         possible_channels = self.get_moves_channels() + self.get_detectors_channels()
         self.view.show_view(self.get_model_data(), possible_channels)
 
-    # ============================== Logic ============================== #
+    # ============================== CRUD ============================== #
+    def get_installed_channels(self):
+        return self.model.get_installed_channels()
 
+    def update_channel(self, channel, value):
+        """
+        Update the value of the channel
+
+        :param channel: number of channel to update
+        :param value: new value of the channel
+        """
+        if value == "-":
+            value = ""
+
+        self.model.update_channel(channel, value)
+
+    # ============================== Logic ============================== #
+    def get_moves_channels(self):
+        """
+        return list of string that holds the channels that should be for the moves
+        """
+        moves_data = self.get_moves_data_method()
+
+        traffic_list = []
+        pedestrian_list = []
+
+        for move in moves_data:
+            if move["type"] == MoveType.T or move["type"] == MoveType.TF:
+                name = "RM_Gr" + move["name"][1:]
+                traffic_list.append(name)
+            if move["type"] == MoveType.P:
+                name = "RM_Gr" + move["name"][1:]
+                pedestrian_list.append(name)
+            if move["type"] == MoveType.B or move["type"] == MoveType.BC:
+                continue
+
+        return traffic_list + pedestrian_list
+
+    def get_detectors_channels(self):
+        """
+        return list of string that holds the channels that should be for the detectors
+        """
+        detectors_data = self.get_detectors_data_method()
+
+        channels = []
+
+        for detector in detectors_data:
+            if detector["class_name"] == DetectorType.D or detector["class_name"] == DetectorType.E or detector["class_name"] == DetectorType.DE:
+                name = "DSY" + detector["var_name"]
+                channels.append(name)
+            if detector["class_name"] == DetectorType.TP:
+                dsy = "DSY" + detector["var_name"]
+                skp = "SKP" + detector["var_name"][3:]
+                channels.append(dsy)
+                channels.append(skp)
+                channels.append(detector["var_name"])
+            if detector["class_name"] == DetectorType.Q:
+                continue
+
+        return channels
 
 
 
@@ -46,56 +103,12 @@ class Io64Controller(BaseController):
     #             continue
     #         self.model.set_channel(var_name, channel, comment, is_commented)
 
-    def get_installed_channels(self):
-        return self.model.get_installed_channels()
 
 
-    def get_moves_channels(self):
-        moves_data = self.get_moves_data_method()
 
-        traffic_list = []
-        pedestrian_list = []
 
-        for move in moves_data:
-            if move["type"] == MoveType.T or move["type"] == MoveType.TF:
-                name = "RM_Gr" + move["name"][1:]
-                traffic_list.append(name)
-            if move["type"] == MoveType.P:
-                name = "RM_Gr" + move["name"][1:]
-                pedestrian_list.append(name)
-            if move["type"] == MoveType.B or move["type"] == MoveType.BC:
-                continue
-
-        return traffic_list + pedestrian_list
-
-    def get_detectors_channels(self):
-        detectors_data = self.get_detectors_data_method()
-
-        channels = []
-
-        for detector in detectors_data:
-            if detector["class_name"] == DetectorType.D or detector["class_name"] == DetectorType.E or detector["class_name"] == DetectorType.DE:
-                name = "DSY" + detector["var_name"]
-                channels.append(name)
-            if detector["class_name"] == DetectorType.TP:
-                dsy = "DSY" + detector["var_name"]
-                skp = "SKP" + detector["var_name"][3:]
-                channels.append(dsy)
-                channels.append(skp)
-                channels.append(detector["var_name"])
-            if detector["class_name"] == DetectorType.Q:
-                continue
-
-        return channels
-
-    def update_channel(self, channel, value):
-        if value == "-":
-            value = ""
-
-        self.model.update_channel(channel, value)
-
-    def set_comment(self, state, channel):
-        self.model.update_comment(state, channel)
+    # def set_comment(self, state, channel):
+    #     self.model.update_comment(state, channel)
 
     # ============================== Write To File ============================== #
     # def write_io24_to_project(self, path_init_tk1):
