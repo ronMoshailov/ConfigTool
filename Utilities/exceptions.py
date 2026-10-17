@@ -22,6 +22,10 @@ class SkCountNameException(Exception):
 class SkCountColorException(Exception):
     pass
 
+# IO24
+class IO24CardNotFound(Exception):
+    pass
+
 ############ END #######
 
 

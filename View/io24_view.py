@@ -15,25 +15,20 @@ class Io24View(BaseView):
         self.remove_io_method = None  #
         self.update_channel_method = None #
 
-        # Root
-        root_layout = self._create_root()
-
         # Self
-        self.setLayout(root_layout)
-        # self.setStyleSheet(Utilities.style.image_panel_style)
+        self.setLayout(self._create_root())
         self.hide()
 
-    def show_view(self, io24_data, possible_channels):
-        # clear view
+    def show_view(self, io24_data: list[dict], possible_channels: list) -> None:
+        """
+        Builds and displays the IO24 view based on the provided card data
+
+        :param io24_data: List of dictionaries that each dictionary represents data of IO24 card
+        :param possible_channels:
+        """
         self._clear_view()
 
-        # data
-        length = len(io24_data)
-
-        for i in range(length):
-            # data
-            card = io24_data[i]
-
+        for card in io24_data:
             card_number = card["card_number"]
             channels    = card["channels"]
 
@@ -46,7 +41,7 @@ class Io24View(BaseView):
 
         #
         self.scroll_layout.addStretch(1)
-        self.show()  # show panel
+        self.show()
 
     # ============================== Layout ============================== #
     def _create_root(self):
@@ -59,22 +54,15 @@ class Io24View(BaseView):
         self.scroll_area = self.init_scroll(self.scroll_layout)  # QScrollArea
 
         # Down
-        self.btn_add = self._create_add_btn()  # Add Button
+        callback = lambda _: self.add_io_method()
+        self.btn_add = self.create_button("הוסף", callback_clicked= callback)
 
         # Root Layout
-        root_layout = self.create_v_layout([self.scroll_area, self.btn_add])
-
-        return root_layout
-
-    def _create_add_btn(self):
-        btn = self.create_button("הוסף", callback_clicked= lambda _: self.add_io_method(), min_width=100, max_width=300)
-        # btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-
-        return btn
+        return self.create_v_layout([self.scroll_area, self.btn_add])
 
     def _init_table(self, possible_channels, card_number):
         """
-        Create table and config the table.
+        Create table without values and config the table.
 
         :return: QTableWidget
         """
@@ -84,12 +72,13 @@ class Io24View(BaseView):
         tbl.setColumnWidth(1, self.CHECKBOX_WIDTH)
         tbl.verticalHeader().setMinimumSectionSize(40)  # Set minimum size
 
+        font = self.create_font(family="Arial", size=16)
+
         # build move rows in table
         for row_num in range (24):
             self.add_row_to_table(tbl)
 
             # col 0 (label)
-            font = self.create_font(family="Arial", size=16)
             label = self.create_label(str(row_num+1), center=True, font=font)
             tbl.setCellWidget(row_num, 0, label)
 
@@ -101,6 +90,26 @@ class Io24View(BaseView):
         self.table_dict[card_number] = tbl
 
         return tbl
+
+    def _create_io_column(self, table, card_number):
+        """
+        Create QWidget with all the components of the card (title, table, button) and order it as vertical layout
+
+        :param table: The table of the card
+        :param card_number: Number of the card
+        :return:
+        """
+        # QWidgets
+        container       = self._create_container()
+        title           = self.create_label(f"IO_0{card_number}", object_name="title", center=True)
+        remove_button   = self._create_remove_btn(card_number)
+
+        # Layout
+        container_layout = self.create_v_layout([title, table, remove_button])
+        container.setLayout(container_layout)
+
+        #
+        self.scroll_layout.addWidget(container)
 
     def _create_remove_btn(self, card_number):
         callback = lambda _: self.remove_io_method(card_number)
@@ -114,28 +123,6 @@ class Io24View(BaseView):
 
         return wrap
 
-    def _create_io_column(self, table, card_number):
-        """
-
-        :param table:
-        :param card_number:
-        :return:
-        """
-        # Data
-        # card_number = io24_data["card_number"]
-        # channels    = io24_data["channels"]
-
-        #
-        container = self._create_container()
-        title = self.create_label(f"IO_0{card_number}", object_name="title", center=True)
-        # table = self._init_table(possible_channels, card_number)
-        remove_button = self._create_remove_btn(card_number)
-
-        container_layout = self.create_v_layout([title, table, remove_button])
-        container.setLayout(container_layout)
-
-        self.scroll_layout.addWidget(container)
-
     # ============================== Logic ============================== #
     def _clear_view(self):
         self.clear_widget_from_layout([self.scroll_layout])
@@ -143,22 +130,15 @@ class Io24View(BaseView):
 
     def _fill_table(self, table, channels):
         """
-        This method fill the table with all moves and values.
+        Fill the table with values.
 
         :param table: The table to be filled
-        :param all_moves: All moves that belong to the image(table)
-        :return: None
+        :param channels: All moves that belong to the image(table)
         """
         for channel in channels:
-            # skip
             if channel["name"] == "":
                 continue
-
-            #
             row_num = channel["channel"] - 1
             combo = table.cellWidget(row_num, 1)
             combo.setCurrentText(channel["name"])
-
-
-
 

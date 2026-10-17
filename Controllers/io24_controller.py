@@ -8,8 +8,8 @@ class Io24Controller(BaseController):
         super().__init__(view, model)
 
         # Set View Methods
-        self.view.add_io_method         = self.add_io_card
-        self.view.remove_io_method      = self.remove_io_card
+        self.view.add_io_method = self.add_io_card
+        self.view.remove_io_method = self.remove_io_card
         self.view.update_channel_method = self.update_channel
 
         # Controller Methods
