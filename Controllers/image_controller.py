@@ -31,14 +31,66 @@ class ImageController(BaseController):
             return False
 
     # ============================== Logic ============================== #
+    def add_image(self, name: str) -> None:
+        """
+        This method add new image to the model
+        """
+        try:
+            self.model.add_new_image(name)
+        except DuplicateImageName as e:
+            self.view.show_error(str(e))
+            return
+        self.show_view()
 
+    def get_all_images_names(self) -> list[str]:
+        """
+        Return all names of the images
+        """
+        return self.model.get_all_images_names()
 
+    def update_stop_point(self, image_name:str, sp:str) -> None:
+        """
+        Updates the stop point of the image
+        """
+        self.model.set_sp(image_name, int(sp))
+        self.show_view()
 
+    def update_skeleton(self, image_name:str, skeleton:str) -> None:
+        """
+        Updates the skeleton number of the image
+        """
+        self.model.set_skeleton(image_name, int(skeleton))
+        self.show_view()
 
+    def update_image_number(self, image_name:str, image_num:str) -> None:
+        """
+        Updates the image number of the image
+        """
+        self.model.set_image_number(image_name, int(image_num))
+        self.show_view()
 
+    def update_move_assignment(self, image_name:str, move_name:str) -> None:
+        """
+        Toggle the assignment of a move to the image
+        """
+        self.model.update_move_assignment(image_name, move_name)
+        self.show_view()
 
+    # ============================== Logic ============================== #
+    def remove_image(self, name:str) -> None:
+        """
+        This method removes image from the model
+        """
+        self.model.remove_image(name)
+        self.show_view()
 
+    # ============================== Validation ============================== #
 
+    # ============================== Debug ============================== #
+
+    # ================================================================= #
+    # ============================== END ============================== #
+    # ================================================================= #
 
 
 
@@ -57,80 +109,36 @@ class ImageController(BaseController):
 
 
     # ============================== CRUD ============================== #
-    def add_image(self, name):
-        """
-        This method add new image to the model
-        """
-        try:
-            self.model.new_image(name)
-        except DuplicateImageName as e:
-            self.view.show_error(str(e))
-            return
-        self.show_view()
 
-    def fetch_images_by_sp(self):
-        # Used By Parameters ta Controller
-        """
-        This method fetch all the images from the model in the order of SP
-        """
-        return self.model.get_images_by_sp()
+    # def fetch_images_by_sp(self):
+    #     # Used By Parameters ta Controller
+    #     """
+    #     This method fetch all the images from the model in the order of SP
+    #     """
+    #     return self.model.get_images_by_sp()
 
-    def get_all_images(self):
-        return self.model.all_images
+    # def get_all_images(self):
+    #     return self.model.all_images
 
-    def get_all_images_names(self):
-        return self.model.get_all_images_names()
 
-    def remove_image(self, name:str):
-        """
-        This method removes image from the model
-        """
-        self.model.remove_image(name)
-        self.show_view()
 
-    def update_skeleton(self, image_name:str, skeleton:str):
-        """
-        This method update the skeleton number of the image
-        """
-        self.model.set_skeleton(image_name, int(skeleton))
-        self.show_view()
 
-    def update_image_number(self, image_name:str, image_num:str):
-        """
-        This method update the image number of the image
-        """
-        self.model.set_image_number(image_name, int(image_num))
-        self.show_view()
+    # def get_sp_by_image(self, image_name:str):
+    #     # Used By Parameters ta Controller
+    #     """
+    #     This method returns a stop point by the image name
+    #     """
+    #     return self.model.get_sp_by_image(image_name)
 
-    def update_move_assignment(self, image_name:str, move_name:str):
-        """
-        This method toggle the assignment of a move to the image
-        """
-        self.model.update_move_assignment(image_name, move_name)
-        self.show_view()
-
-    def get_sp_by_image(self, image_name:str):
-        # Used By Parameters ta Controller
-        """
-        This method returns a stop point by the image name
-        """
-        return self.model.get_sp_by_image(image_name)
-
-    def update_stop_point(self, image_name:str, sp:str):
-        """
-        This method updates the stop point of the image
-        """
-        self.model.set_sp(image_name, int(sp))
-        self.show_view()
 
     # ============================== Logic ============================== #
-    def is_sp_valid(self):
-        try:
-            self.model.is_sp_valid()
-            return True
-        except InvalidImagesSP as e:
-            self.view.show_error(str(e))
-            return False
+    # def is_sp_valid(self):
+    #     try:
+    #         self.model.is_sp_valid()
+    #         return True
+    #     except InvalidImagesSP as e:
+    #         self.view.show_error(str(e))
+    #         return False
 
     # ============================== Validation ============================== #
 

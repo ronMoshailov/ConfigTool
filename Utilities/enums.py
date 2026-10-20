@@ -67,6 +67,7 @@ class Day(Enum):
             Day.SATURDAY: "שבת"
         }
         return heb_mapping.get(self, "לא קיים")
+
 class TrafficColor(Enum):
     RED = "hwRed200"
     YELLOW = "hwAmber200"
