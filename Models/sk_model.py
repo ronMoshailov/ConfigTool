@@ -1,3 +1,4 @@
+from Models.base_model import BaseModel
 from Utilities.enums import TrafficColor
 from Utilities.exceptions import SkCountNameException, SkCardNotFound, SkCountColorException
 
@@ -70,8 +71,9 @@ class _SkCard:
         channel = self.get_channel(channel_number)
         channel.set(name, color, is_comment)
 
-class SkModel:
+class SkModel(BaseModel):
     def __init__(self):
+        super().__init__()
         self.sk_list = []
 
     # ============================== CRUD ============================== #

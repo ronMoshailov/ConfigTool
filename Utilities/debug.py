@@ -1,6 +1,6 @@
 from PyQt6.QtWidgets import QTextEdit, QDialog, QVBoxLayout
 
-from Utilities.enums import MoveType, DetectorType, TrafficColor
+from Utilities.enums import MoveType, DetectorType, TrafficColor, Day
 from Utilities.variables import Var
 
 
@@ -191,9 +191,9 @@ class Debug:
             controllers_dict["detector"].add_detector_debug("de_2", DetectorType.DE, "DE2", "k2", 2)
             controllers_dict["detector"].add_detector_debug("tp_a", DetectorType.TP, "TPa", "pa", 0)
 
-            controllers_dict["schedule"].set_new_cells(0, [( 0,  0, 1), ( 2, 20, 2), ( 4,  0, 3), ( 8, 30, 4), (12,  0, 5), (16, 40, 6), (20,  0, 7), (22,  0, 8)])
-            controllers_dict["schedule"].set_new_cells(5, [( 1, 10, 1), ( 2, 20, 3), ( 3, 30, 5), ( 4, 40, 7), (5, 50, 9)])
-            controllers_dict["schedule"].set_new_cells(6, [(0,  0, 1), (1, 20, 3), (2, 40, 2), (3,  0, 1)])
+            controllers_dict["schedule"].insert_new_cells_debug(Day.SUNDAY   , [( 0,  0, 1), ( 2, 20, 2), ( 4,  0, 3), ( 8, 30, 4), (12,  0, 5), (16, 40, 6), (20,  0, 7), (22,  0, 8)])
+            controllers_dict["schedule"].insert_new_cells_debug(Day.FRIDAY   , [( 1, 10, 1), ( 2, 20, 3), ( 3, 30, 5), ( 4, 40, 7), (5, 50, 9)])
+            controllers_dict["schedule"].insert_new_cells_debug(Day.SATURDAY , [( 0,  0, 1), ( 1, 20, 3), ( 2, 40, 2), ( 3,  0, 1)])
 
             controllers_dict["image"].add_image("A")
             controllers_dict["image"].add_image("B")

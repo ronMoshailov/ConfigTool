@@ -24,11 +24,8 @@ class ImageView(BaseView):
         # Data
         self.table_dict = {}
 
-        # Create Root
-        root_layout = self._create_root()
-
         # =============== Self =============== #
-        self.setLayout(root_layout)
+        self.setLayout(self._create_root())
         self.setStyleSheet(Utilities.style.image_panel_style)
         self.hide()
 

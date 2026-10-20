@@ -1,16 +1,20 @@
+from Models.base_model import BaseModel
+
+
 class _IoChannel:
     def __init__(self, name: str = "", channel: int = None):
-        self.name           = name
-        self.channel        = channel
+        self.name = name
+        self.channel = channel
 
     def set(self, name):
         """
         This method sets the values of the channel
         """
-        self.name           = name
+        self.name = name
 
-class Io64Model:
+class Io64Model(BaseModel):
     def __init__(self):
+        super().__init__()
         self.all_channels   = []
 
         for i in range(64):

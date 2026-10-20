@@ -1,3 +1,4 @@
+from Models.base_model import BaseModel
 from Utilities.exceptions import IO24CardNotFound
 
 
@@ -35,8 +36,9 @@ class _IoCard:
             if sk_channel.channel == channel_number:
                 sk_channel.set(name)
 
-class Io24Model:
+class Io24Model(BaseModel):
     def __init__(self):
+        super().__init__()
         self.io_list = []
 
     # ============================== CRUD ============================== #

@@ -1,5 +1,7 @@
 import copy
 
+from Models.base_model import BaseModel
+from Utilities.enums import Day
 from Utilities.exceptions import EmptyScheduleException, ScheduleContinuousException
 
 
@@ -9,77 +11,77 @@ class _CellScheduleModel:
         self.minute = minute
         self.prog_num = prog_num
 
-    def set_cell_data(self, hour, minute):
-        self.hour = hour
-        self.minute = minute
-
 class _TableScheduleModel:
-    def __init__(self, table_num):
+    def __init__(self, day: Day):
         self.cell_list = []
-        self.table_num = table_num
+        self.day = day
 
-    def add_cell(self, hour, minute, prog_num):
+    def add_cell(self, hour: int, minute: int, prog_num: int) -> None:
         """
-        This method add cell to the table
+        Add cell to the table
         """
         self.cell_list.append(_CellScheduleModel(hour, minute, prog_num))
 
-
-    def get_all_channels(self):
+    def get_all_cells(self) -> list[int]:
         """
-        This method return all cells that belong to this table
+        Return all cells that belong to this table
         """
         return self.cell_list
 
-    # ============================== Validation ============================== #
-    def is_empty(self):
+    def update_time(self, row_num:int, hour: int, minute: int) -> None:
         """
-        This method check if the model has value
-        :return: True if empty, False otherwise
-        """
-        day = {0: "ראשון", 1: "שני", 2: "שלישי", 3: "רביעי", 4: "חמישי", 5: "שישי", 6: "שבת"}.get(self.table_num, "לא קיים")
-        if not self.cell_list:
-            raise EmptyScheduleException(f"הטבלה של יום {day} ריקה")
+        Update the time of the cell
 
-    def is_sequential(self):
+        :param row_num: Number of the row in the cells list
+        :param hour: Number of the hour
+        :param minute: Number of the minute
         """
+        self.cell_list[row_num].hour = hour
+        self.cell_list[row_num].minute = minute
+
+    def update_program(self, row_num:int, program_num: int) -> None:
+        """
+        Update the time of the cell
+
+        :param row_num: Number of the row in the cells list
+        :param program_num: Number of the program
+        """
+        self.cell_list[row_num].prog_num = program_num
+
+    # ============================== Validation ============================== #
+    def is_empty(self) -> None:
+        """
+        Check if the model has value
+        """
+        if not self.cell_list:
+            raise EmptyScheduleException(f"הטבלה של יום {self.day.get_heb_name()} ריקה")
+
+    def is_sequential(self) -> None:
+        """
+        Check if each table has continuous Schedule
         """
         if len(self.cell_list) < 2:
             return
 
         perv = None
         curr = None
-        day = {0: "ראשון", 1: "שני", 2: "שלישי", 3: "רביעי", 4: "חמישי", 5: "שישי", 6: "שבת"}.get(self.table_num, "לא קיים")
 
         for cell_list in self.cell_list:
-            #
             if perv is None:
-                perv = cell_list.hour*60 + cell_list.minute
+                perv = cell_list.hour * 60 + cell_list.minute
                 continue
+            curr = cell_list.hour * 60 + cell_list.minute
 
-            #
-            curr = cell_list.hour*60 + cell_list.minute
-
-            # check
             if curr < perv:
-                raise ScheduleContinuousException(f"השעות של יום {day} לא עיקביות")
-
-            #
+                raise ScheduleContinuousException(f"השעות של יום {self.day.get_heb_name()} לא עיקביות")
             perv = curr
 
-            # prev_cell = self.cell_list[i - 1]
-            # curr_cell = self.cell_list[i]
-            #
-            # # המרה לדקות מתחילת היממה לשם השוואה קלה
-            # prev_total_minutes = prev_cell.hour * 60 + prev_cell.minute
-            # curr_total_minutes = curr_cell.hour * 60 + curr_cell.minute
+    def is_table_equal(self, tbl) -> bool:
+        """
+        Check if two tables have the same schedule
 
-            # אם התא הנוכחי שווה או קודם לתא שלפניו - הזמנים לא עוקבים/תקינים
-            # if curr_total_minutes <= prev_total_minutes:
-            #     return False
-        #
-        # return True
-    def is_table_equal(self, tbl):
+        :param tbl: Table schedule to compare with
+        """
         for cell1, cell2 in zip(self.cell_list, tbl.cell_list):
             if cell1.prog_num != cell2.prog_num:
                 return False
@@ -89,82 +91,177 @@ class _TableScheduleModel:
                 return False
         return True
 
-class ScheduleModel:
+class ScheduleModel(BaseModel):
     def __init__(self):
+        super().__init__()
         self.all_schedule_tables = []
-        for i in range(7):
-            self.all_schedule_tables.append(_TableScheduleModel(i))
+
+        for day in Day:
+            self.all_schedule_tables.append(_TableScheduleModel(day))
 
     # ============================== CRUD ============================== #
-    def create_cell(self, table_num, hour, minute, prog_num):
+    def add_new_cell(self, day: Day) -> None:
         """
-        This method create a cell and append it to the table
+        Add empty cell to the table
+
+        :param day: Enum object that present the day
+        """
+        table = self.get_table_by_day(day)
+        if table is None:
+            return
+        table.add_cell(0, 0, 1)
+
+    def get_table_by_day(self, day: Day) -> _TableScheduleModel | None:
+        """
+        Search and return the table that match the day
+
+        :param day: Enum object that present the day
         """
         for table in self.all_schedule_tables:
-            if table.table_num == table_num:
-                table.add_cell(hour, minute, prog_num)
-                return
+            if table.day == day:
+                return table
+        return None
 
-    def get_all_channels(self, table_num):
+    def update_cell_time(self, day: Day, row_num: int, hour: int, minute: int):
         """
-        This method return all cells that belong to this table
-        """
-        for table in self.all_schedule_tables:
-            if table.table_num == table_num:
-                return table.get_all_channels()
-        return []
+        Update the time of the cell
 
-    def remove_cell_from_table(self, table_number, row):
+        :param day: Enum object that present the day
+        :param row_num: Number of the row in the cells list
+        :param hour: Hour of the cell
+        :param minute: Minute of the cell
         """
-        This method removes a cell from the table
-        """
-        for table in self.all_schedule_tables:
-            if table.table_num == table_number:
-                table.cell_list.pop(row)
+        table = self.get_table_by_day(day)
+        if table is None:
+            return
+        table.update_time(row_num, hour, minute)
 
-    def add_cell_to_table(self, table_num):
-        """
-        This method add empty cell to the table
-        """
-        for table in self.all_schedule_tables:
-            if table.table_num == table_num:
-                table.add_cell(0, 0, 1)
-
-    def set_new_cells(self, idx, data_list):
-        """
-        This method clear the cells in the table and append them back with new data
-        """
-        self.all_schedule_tables[idx].cell_list.clear()
-        for (hour, minute, prog_num) in data_list:
-            self.all_schedule_tables[idx].add_cell(hour, minute, prog_num)
-
-    def update_cell_time(self, table_num, row_num, hour, minute):
-        all_channels = self.get_all_channels(table_num)
-        all_channels[row_num].set_cell_data(hour, minute)
-
-    def set_prog_number(self, idx, row_num, prog_num):
+    def update_cell_program(self, day: Day, row_num: int, prog_num: int):
         """
         This method set program number to a cell of a table
         """
-        channels = self.all_schedule_tables[idx].get_all_channels()
-        channels[row_num].prog_num = prog_num
+        table = self.get_table_by_day(day)
+        if table is None:
+            return
+        table.update_program(row_num, prog_num)
+
+    def remove_cell(self, day: Day, row):
+        """
+        Remove cell from table
+
+        :param day: Enum object that present the day
+        :param row: Number of the row to remove
+        """
+        table = self.get_table_by_day(day)
+        if table is None:
+            return
+        table.cell_list.pop(row)
 
     # ============================== Logic ============================== #
-    def reset_model(self):
+    def reset_model(self) -> None:
         """
-        This method clear all the data in the model
+        Clear all the data in the model
         """
         self.all_schedule_tables.clear()
-        for i in range(7):
-            self.all_schedule_tables.append(_TableScheduleModel(i))
+        for day in Day:
+            self.all_schedule_tables.append(_TableScheduleModel(day))
 
-    def is_valid(self):
-        self.is_empty()
-        self.is_sequential()
+    def copy_sunday(self) -> None:
+        """
+        Copy the data from the table of Sunday to Monday up to Thursday
+        """
+        sunday_table = self.get_table_by_day(Day.SUNDAY)
 
-    def copy_sunday(self):
-        for i in range(1, 5):
-            self.all_schedule_tables[i].cell_list = copy.deepcopy(self.all_schedule_tables[0].cell_list)
+        self.get_table_by_day(Day.MONDAY).cell_list = copy.deepcopy(sunday_table.cell_list)
+        self.get_table_by_day(Day.TUESDAY).cell_list = copy.deepcopy(sunday_table.cell_list)
+        self.get_table_by_day(Day.WEDNESDAY).cell_list = copy.deepcopy(sunday_table.cell_list)
+        self.get_table_by_day(Day.THURSDAY).cell_list = copy.deepcopy(sunday_table.cell_list)
+
+    def get_data(self) -> list[dict]:
+        """
+        Convert the data from the model to dictionary.
+        """
+        formatted_data = []
+
+        for table in self.all_schedule_tables:
+            table_dict = {
+                "day": table.day,
+                "channels": []
+            }
+            for ch in table.cell_list:
+                table_dict["channels"].append({
+                    "hour": ch.hour,
+                    "minute": ch.minute,
+                    "prog_num": ch.prog_num
+                })
+            formatted_data.append(table_dict)
+
+        return formatted_data
+
+    # ============================== Validation ============================== #
+    def is_locally_valid(self) -> None:
+        """
+        Check if the local data in the model is valid
+        """
+        self._is_empty()
+        self._is_sequential()
+
+    def _is_empty(self) -> None:
+        """
+        Validate if the model has value
+        """
+        for table in self.all_schedule_tables:
+            table.is_empty()
+
+    def _is_sequential(self) -> None:
+        """
+        Validate if the time of the table are continuously
+        """
+        for table in self.all_schedule_tables:
+            table.is_sequential()
+
+    # ============================== Debug ============================== #
+    def insert_new_cells_debug(self, day: Day, data_list: list[tuple[int, int, int]]):
+        """
+        Insert new cells fast to the table
+        Used for debugging
+
+        :param day: Enum object that present the day
+        :param data_list: list of tuple (hour, minute, prog_num)
+        """
+        table = self.get_table_by_day(day)
+        if table is None:
+            return
+        table.cell_list.clear()
+        for (hour, minute, prog_num) in data_list:
+            table.add_cell(hour, minute, prog_num)
+
+    # ================================================================= #
+    # ============================== END ============================== #
+    # ================================================================= #
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    # ============================== Logic ============================== #
+
+
         # source_table = self.all_schedule_tables[0]
         #
         # # עוברים על האינדקסים 1 עד 4 כולל
@@ -178,48 +275,17 @@ class ScheduleModel:
         #     for cell in source_table.cell_list:
         #         dest_table.add_cell(cell.hour, cell.minute, cell.prog_num)
 
-    def is_sunday_to_thursday_equal(self):
-        for i in range(1,5):
-            if not self.all_schedule_tables[0].is_table_equal(self.all_schedule_tables[i]):
-                return False
-        return True
 
-    def is_empty(self):
-        """
-        This method check if the model has value
-        :return: True if empty, False otherwise
-        """
-        for table in self.all_schedule_tables:
-            table.is_empty()
+    # def is_sunday_to_thursday_equal(self):
+    #     sunday_table = self.get_table_by_day(Day.SUNDAY)
+    #     monday_table = self.get_table_by_day(Day.SUNDAY)
+    #     tuesday_table = self.get_table_by_day(Day.SUNDAY)
+    #     wednesday_table = self.get_table_by_day(Day.SUNDAY)
+    #     thursday_table = self.get_table_by_day(Day.SUNDAY)
+    #
+    #     if not sunday_table.is_table_equal(monday_table) or not sunday_table.is_table_equal(tuesday_table) or not sunday_table.is_table_equal(wednesday_table) or not sunday_table.is_table_equal(thursday_table):
+    #             return False
+    #     return True
 
-    def is_sequential(self):
-        for table in self.all_schedule_tables:
-            table.is_sequential()
 
-    def get_data(self) -> list[dict]:
-        """
-        This method convert the data from the model to dictionary.
-        """
-        formatted_data = []
-
-        for table in self.all_schedule_tables:
-            table_dict = {
-                "table_num": table.table_num,
-                "channels": []
-            }
-            for ch in table.cell_list:
-                table_dict["channels"].append({
-                    "hour": ch.hour,
-                    "minute": ch.minute,
-                    "prog_num": ch.prog_num
-                })
-            formatted_data.append(table_dict)
-
-        return formatted_data
-
-    def rename_move(self, old_name:str, new_name:str):
-        pass
-
-    def remove_move(self, new_move_name):
-        pass
 

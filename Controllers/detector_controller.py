@@ -11,7 +11,7 @@ class DetectorController(BaseController):
         super().__init__(view, model)
 
         # Set View Methods
-        self.view.add_detector_method = self.add_detector
+        self.view.add_detector_method = self.add_detector #
         self.view.remove_detector_method = self.remove_detector
         self.view.update_variable_name_method = self.update_variable_name
         self.view.update_detector_type_method = self.update_detector_type
@@ -23,7 +23,7 @@ class DetectorController(BaseController):
         self.get_all_moves_names_method = None
 
     def show_view(self) -> None:
-        self.view.show_view(self.get_model_data(), self.model.get_all_types(), self.get_all_moves_names_method())
+        self.view.show_view(self.get_model_data(), self.get_all_moves_names_method())
 
     def is_locally_valid(self) -> bool:
         try:
@@ -34,16 +34,63 @@ class DetectorController(BaseController):
             return False
 
     # ============================== CRUD ============================== #
-    def add_detector(self, var_name:str, class_name:DetectorType, detector_name:str, move_name:str, ext_unit:int):
+    def add_detector(self, var_name: str = "Variable Name", class_name: DetectorType = DetectorType.D, detector_name: str = "Detector Name", move_name: str = "-", ext_unit: int = 0):
         """
-        Add new move to the model
+        Add new move to the model with default values
         """
         try:
-            self.model.new_detector(var_name=var_name, class_name=class_name, detector_name=detector_name, move_name=move_name, ext_unit=ext_unit)
+            self.model.add_new_detector(var_name=var_name, class_name=class_name, detector_name=detector_name, move_name=move_name, ext_unit=ext_unit)
             print("Added new detector to the model")
         except DuplicateMoveError as e:
             self.view.show_error(str(e))
 
+        self.show_view()
+
+    def update_variable_name(self, old_var_name: str, new_var_name: str) -> None:
+        """
+        Update the variable name
+
+        :param old_var_name: Old variable name to replace
+        :param new_var_name: New variable name
+        """
+        self.model.set_variable_name(old_var_name, new_var_name)
+        self.show_view()
+
+    def update_detector_type(self, new_value: str, variable_name: str) -> None:
+        """
+        Update the variable name
+
+        :param new_value:
+        :param variable_name:
+        """
+        new_type = DetectorType.get_key_by_value(new_value)
+        self.model.set_detector_type(new_type, variable_name)
+
+    def update_detector_name(self, variable_name: str, new_value: str) -> None:
+        """
+        Update the name of the detector
+        """
+        self.model.set_detector_name(variable_name, new_value)
+
+    def update_move_name(self, new_value: str, variable_name: str) -> None:
+        """
+        Update the variable name
+        """
+        self.model.set_move_name(new_value, variable_name)
+
+    def update_ext_unit(self, variable_name: str, value: str) -> None:
+        """
+        Update the name of the detector
+        """
+        self.model.set_ext_unit(variable_name, int(value))
+
+    def remove_detector(self, variable_name: str) -> None:
+        """
+        Remove the move with the same variable name from the model
+
+        :param variable_name: The variable name of the detector
+        """
+        self.model.remove_detector(variable_name)
         self.show_view()
 
     # ============================== Logic ============================== #
@@ -55,7 +102,7 @@ class DetectorController(BaseController):
         Used for debugging
         """
         try:
-            self.model.new_detector(var_name=var_name, class_name=class_name, detector_name=detector_name, move_name=move_name, ext_unit=ext_unit)
+            self.model.add_new_detector(var_name=var_name, class_name=class_name, detector_name=detector_name, move_name=move_name, ext_unit=ext_unit)
             print("Added new detector to the model")
         except DuplicateMoveError as e:
             self.view.show_error(str(e))
@@ -104,7 +151,7 @@ class DetectorController(BaseController):
     #
     #     for var_name, class_name, detector_name, move_name in all_detectors:
     #         try:
-    #             self.model.new_detector(var_name=var_name, class_name=class_name, detector_name=detector_name,
+    #             self.model.add_new_detector(var_name=var_name, class_name=class_name, detector_name=detector_name,
     #                                     move_name=move_name, ext_unit=0)
     #         except DuplicateMoveError as e:
     #             self.view.show_error(str(e))
@@ -113,40 +160,7 @@ class DetectorController(BaseController):
 
     # ============================== CRUD ============================== #
 
-    def update_variable_name(self, old_var_name, new_var_name):
-        """
-        This method update the variable name
-        """
-        self.model.set_variable_name(old_var_name, new_var_name)
-        self.show_view()
 
-    def update_detector_type(self, new_value, variable_name):
-        """
-        This method update the variable name
-        """
-        self.model.set_detector_type(new_value, variable_name)
-
-    def update_move_name(self, new_value, variable_name):
-        """
-        This method update the variable name
-        """
-        self.model.set_move_name(new_value, variable_name)
-
-    def update_detector_name(self, variable_name, new_value):
-        """
-        This method update the name of the detector
-        """
-        self.model.set_detector_name(variable_name, new_value)
-
-    def update_ext_unit(self, variable_name, value):
-        """
-        This method update the name of the detector
-        """
-        self.model.set_ext_unit(variable_name, value)
-
-    def remove_detector(self, variable_name):
-        self.model.remove_detector(variable_name)
-        self.show_view()
 
     # ============================== Logic ============================== #
     # def _convert_model_data(self) -> list[dict]:

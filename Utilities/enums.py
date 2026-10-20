@@ -6,6 +6,10 @@ class Authority(Enum):
     # HAIFA = "חיפה"
     # NETIVEI_ISRAEL = "נתיבי ישראל"
     NETIVEI_ISRAEL_FALCON = "נתיבי ישראל - falcon"
+    #
+    # @classmethod
+    # def get_items_as_tuple(cls) -> list[tuple[str, "Authority"]]:
+    #     return [(auth.value, auth) for auth in cls]
 
 class DetectorType(Enum):
     D = "DDetector"
@@ -13,6 +17,17 @@ class DetectorType(Enum):
     DE = "DEDetector"
     TP = "TPDetector"
     Q = "QDetector"
+
+    @classmethod
+    def get_values(cls):
+        return [d.value for d in cls]
+
+    @classmethod
+    def get_key_by_value(cls, value: str):
+        try:
+            return cls(value)
+        except ValueError:
+            return None
 
 class MoveType(Enum):
     T  = "Traffic"
@@ -41,6 +56,17 @@ class Day(Enum):
     FRIDAY = "friday"
     SATURDAY = "saturday"
 
+    def get_heb_name(self) -> str:
+        heb_mapping = {
+            Day.SUNDAY: "ראשון",
+            Day.MONDAY: "שני",
+            Day.TUESDAY: "שלישי",
+            Day.WEDNESDAY: "רביעי",
+            Day.THURSDAY: "חמישי",
+            Day.FRIDAY: "שישי",
+            Day.SATURDAY: "שבת"
+        }
+        return heb_mapping.get(self, "לא קיים")
 class TrafficColor(Enum):
     RED = "hwRed200"
     YELLOW = "hwAmber200"

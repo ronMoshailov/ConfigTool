@@ -82,8 +82,12 @@ class BaseLayoutView(QWidget):
                 data = ["-"] + data
             combo.addItems(data)
 
+        # set value to combo
         if set_value is not None:
-            combo.setCurrentText(set_value)
+            if set_value in data:
+                combo.setCurrentText(set_value)
+            else:
+                combo.setCurrentIndex(0)
 
         if disable_wheel_event:
             combo.wheelEvent = lambda event: None # override the wheel mouse event (disable the wheel mouse)

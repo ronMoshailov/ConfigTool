@@ -75,16 +75,14 @@ class BaseController:
         self.show_view()
 
     # ============================== Validation ============================== #
-    def is_locally_valid(self) -> bool:
+    def is_locally_valid(self) -> None:
         """
         Validates the data of the model.
 
-        By default, returns True. Subclasses or models may override
+        By default, returns None. Subclasses or models may override
         this or perform strict checks that raise exceptions upon failure.
-
-        :return: True if the validation passes.
         """
-        return True
+        return self.model.is_locally_valid()
 
     # ============================== Debug ============================== #
 

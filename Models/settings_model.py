@@ -1,3 +1,4 @@
+from Models.base_model import BaseModel
 from Utilities.enums import Authority
 from Utilities.variables import Var
 
@@ -8,8 +9,9 @@ JUNCTION_NAME_DEFAULT               = "HaShalomn / HaTayasim (Default)"
 VERSION_DEFAULT                     = "G5tf.7 (Default)"
 FIRST_EXT_DEFAULT                   = "0 (Default)"
 
-class SettingsModel:
+class SettingsModel(BaseModel):
     def __init__(self):
+        super().__init__()
         self.junction_num   = JUNCTION_NUM_TA_DEFAULT      # anlagenName
         self.junction_name  = JUNCTION_NAME_DEFAULT     # tk1Name
         self.version        = VERSION_DEFAULT           # version

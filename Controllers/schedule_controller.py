@@ -1,6 +1,11 @@
+
+from PyQt6.QtCore import QTime
+from PyQt6.QtWidgets import QTimeEdit
+
 from Controllers.base_controller import BaseController
 from Managers.load_data_manager import LoadDataManager
 from Managers.write_data_manager import WriteDataManager
+from Utilities.enums import Day
 from Utilities.exceptions import EmptyScheduleException, ScheduleContinuousException
 
 
@@ -8,22 +13,87 @@ class ScheduleController(BaseController):
     def __init__(self, view, model):
         super().__init__(view, model)
         # Fields
-        self.is_copy_sunday     = None
+        self.is_copy_sunday = None
 
         # Set View Methods
-        self.view.remove_row_method             = self.remove_row
-        self.view.add_row_method                = self.add_row
-        self.view.set_prog_number_method        = self.set_prog_number
-        self.view.set_time_method               = self.set_time
-        self.view.copy_sunday_method            = self.copy_sunday
-        # self.view.set_new_cells_method          = self.set_new_cells
+        self.view.add_row_method = self.add_row
+        self.view.update_prog_number_method = self.update_prog_number
+        self.view.update_time_method = self.update_time
+        self.view.remove_row_method = self.remove_row
+        self.view.copy_sunday_method = self.copy_sunday
 
     def show_view(self) -> None:
         self.view.show_view(self.get_model_data(), self.is_copy_sunday)
 
+    # ============================== CRUD ============================== #
+    def add_row(self, day: Day) -> None:
+        """
+        Add new row (time & program number) to the table
+
+        :param day: Enum object that present the day
+        """
+        self.model.add_new_cell(day)
+        self.show_view()
+
+    def update_prog_number(self, day: Day, row_num: int, prog_num: int) -> None:
+        """
+        Update the number of the program to row
+
+        :param day: Enum object that present the day
+        :param row_num: Number of the row
+        :param prog_num: Number of the program
+        """
+        self.model.update_cell_program(day, row_num, prog_num)
+        self.copy_sunday(self.is_copy_sunday)
+        self.show_view()
+
+    def update_time(self, day: Day, row_num: int, qtime: QTime) -> None:
+        """
+        Update the time of the row
+
+        :param day: Enum object that present the day
+        :param row_num: Row number of the table
+        :param qtime: QTime that holds the time
+        :return:
+        """
+        hour   = qtime.hour()
+        minute = qtime.minute()
+        # second = qtime.second()
+
+        self.model.update_cell_time(day, row_num, hour, minute)
+        self.copy_sunday(self.is_copy_sunday)
+        self.show_view()
+
+    def remove_row(self, day: Day, row_index: int) -> None:
+        """
+        Removes a row (time & program number) from the table
+
+        :param day: Enum object that present the day
+        :param row_index: Row number re remove
+        """
+        self.model.remove_cell(day, row_index)
+        self.show_view()
+
+    # ============================== Logic ============================== #
+    def copy_sunday(self, state) -> None:
+        """
+        This method swap the value of the variable "is_copy_sunday"
+        """
+        if not state:
+            self.is_copy_sunday = False
+            return
+        self.model.copy_sunday()
+        self.is_copy_sunday = True
+        self.show_view()
+
+    # ============================== Validate ============================== #
     def is_locally_valid(self) -> bool:
+        """
+        Validate if data in the model
+        :return:
+        """
         try:
-            self.model.is_valid()
+            self.model.is_locally_valid()
             return True
 
         except EmptyScheduleException as e:
@@ -34,11 +104,19 @@ class ScheduleController(BaseController):
             self.view.show_error(str(e))
             return False
 
-    # ============================== Logic ============================== #
+    # ============================== Debug ============================== #
+    def insert_new_cells_debug(self, idx, data_list) -> None:
+        """
+        This method reset and add new cells of program and time
 
+        :param idx: the day
+        :param data_list: [(hours, minutes, num_prog)]
+        """
+        self.model.insert_new_cells_debug(idx, data_list)
 
-
-
+    # ================================================================= #
+    # ============================== END ============================== #
+    # ================================================================= #
 
 
 
@@ -66,56 +144,14 @@ class ScheduleController(BaseController):
 
 
     # ============================== CRUD ============================== #
-    def set_new_cells(self, idx, data_list):
-        """
-        This method reset and add new cells of program and time
 
-        :param idx: the day
-        :param data_list: [(hours, minutes, num_prog)]
-        """
-        self.model.set_new_cells(idx, data_list)
 
-    def remove_row(self, table_number, row_index):
-        """
-        This method removes a row (time & program number) from the table
-        """
-        self.model.remove_cell_from_table(table_number, row_index)
-        self.show_view()
 
-    def add_row(self, table_number):
-        """
-        This method add new row (time & program number) to the table
-        """
-        self.model.add_cell_to_table(table_number)
-        self.show_view()
 
-    def set_prog_number(self, idx, row_num, prog_num):
-        self.model.set_prog_number(idx, row_num, prog_num)
-        self.copy_sunday(self.is_copy_sunday)
-        self.show_view()
-
-    def set_time(self, table_num, row_num, qtime):
-        hour   = qtime.hour()
-        minute = qtime.minute()
-        # second = qtime.second()
-
-        self.model.update_cell_time(table_num, row_num, hour, minute)
-        self.copy_sunday(self.is_copy_sunday)
-        self.show_view()
 
     # ============================== Logic ============================== #
 
 
-    def copy_sunday(self, state):
-        """
-        This method swap the value of the variable "is_copy_sunday"
-        """
-        if not state:
-            self.is_copy_sunday = False
-            return
-        self.model.copy_sunday()
-        self.is_copy_sunday = True
-        self.show_view()
 
 
     # ============================== Write To File ============================== #

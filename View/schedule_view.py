@@ -1,6 +1,7 @@
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QHeaderView
+from PyQt6.QtWidgets import QHeaderView, QTableWidget
 
+from Utilities.enums import Day
 from Utilities.style import schedule_panel_style
 from View.base_view import BaseView
 
@@ -8,51 +9,37 @@ from View.base_view import BaseView
 class ScheduleView(BaseView):
     def __init__(self):
         super().__init__()
+        # Field
+        self.table_list = {}
+        self.add_row_btn_list = {}
 
         # Controller Methods
-        self.remove_row_method          = None # working
-        self.add_row_method             = None # working
-        self.set_prog_number_method     = None # working
-        self.copy_sunday_method         = None
-        self.set_time_method            = None
-
-        # Root
-        self._create_root()
-
-        # Data
-        self.table_list = []
-        self.add_row_btn_list = []
-
-        # Style
-        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
-        self.setStyleSheet(schedule_panel_style)
-        self.setObjectName("RootWidget")
+        self.remove_row_method = None
+        self.add_row_method = None
+        self.update_prog_number_method = None
+        self.copy_sunday_method = None
+        self.update_time_method = None
 
         # Self
-        self.setLayout(self.root_layout)
+        self.setLayout(self._create_root_layout())
+        self.setStyleSheet(schedule_panel_style)
+        self.setObjectName("RootWidget")
         self.hide()
 
     def show_view(self, data: list[dict], is_copy_sunday:bool=False):
-        """
-        This method clear the view and rebuild it with the data
-        :param data: list of dictionaries that hold the data from the controller
-        """
-        # clear the tables
-        self.clear_widget_from_layout([self.all_schedule_layout])
-        self.table_list.clear()
-        self.add_row_btn_list.clear()
+        self._clear_view()
 
-        # Build the tables
-        for idx in range(7):
+        for day in Day:
+            # table
+            tbl = self._create_table()
+            self.table_list[day] = tbl
 
-            tbl = self._create_table()      # create table
-            self.table_list.append(tbl)     # create table
+            # container
+            container = self._create_container(day, tbl)
+            self.all_schedule_layout.addWidget(container)
 
-            container = self._create_container(idx, tbl)    # create container
-            self.all_schedule_layout.addWidget(container)   # add container to layout
-
-        self._fill_table(data)                                      # fill table with values
-
+        # fill table with values
+        self._fill_tables(data)
         if is_copy_sunday:
             self._disable_monday_to_thursday()
             self._disable_add_prog_btn()
@@ -60,30 +47,27 @@ class ScheduleView(BaseView):
         self.show()
 
     # ============================== Layout ============================== #
-    def _create_root(self):
+    def _create_root_layout(self):
         """
-        This method create the root widget of the window
+        Create the root layout of the window
         """
         # Schedule Layout
         self.all_schedule_layout = self.create_h_layout()
 
         # Button Layout
         self.bottom_layout = self.create_h_layout()
-        callback = self.copy_sunday
-        self.check_box = self.create_checkbox(name = "ראשון עד חמישי", callback_clicked=callback, object_name="check_box")
+        self.check_box = self.create_checkbox(name = "ראשון עד חמישי", callback_clicked=self.copy_sunday, object_name="check_box")
         self.bottom_layout.addWidget(self.check_box, alignment=Qt.AlignmentFlag.AlignCenter)
         bottom_widget = self.create_widget(layout=self.bottom_layout, object_name="bottom_widget")
 
         # Root Layout
-        self.root_layout = self.create_v_layout()
-        self.root_layout.addLayout(self.all_schedule_layout)
-        self.root_layout.addWidget(bottom_widget)
+        layout = self.create_v_layout([self.all_schedule_layout, bottom_widget])
+
+        return layout
 
     def _create_table(self):
         """
         Create the table with no values
-
-        :return: Table QTableWidget
         """
         tbl = self.create_table(row_count=0, column_count=3, vertical_header=False)
         tbl.setObjectName("tbl")                                                # Set object name
@@ -93,17 +77,17 @@ class ScheduleView(BaseView):
         tbl.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
         return tbl
 
-    def _create_container(self, table_num: int, tbl):
+    def _create_container(self, day: Day, tbl: QTableWidget):
         """
-        This method initialize column that contain the elements (no values of the elements).
+        Initialize column that contain the elements (no values of the elements).
 
-        :param table_num: number of the table
-        :return: column widget, table widget
+        :param day: Enum object that present the day
+        :param tbl: The table itself
         """
         #
-        title = self._create_title(table_num)
-        btn_add = self._create_add_prog_btn(table_num)
-        self.add_row_btn_list.append(btn_add)
+        title = self._create_title(day)
+        btn_add = self._create_add_prog_btn(day)
+        self.add_row_btn_list[day] = btn_add
 
         # container
         container = self.create_widget(object_name="column_wrap")
@@ -113,69 +97,125 @@ class ScheduleView(BaseView):
 
         return container
 
-    def _fill_table(self, data: list[dict]):
+    def _fill_tables(self, data: list[dict]) -> None:
         """
-        This method fill the table with all the schedules of this day
+        Fill the tables with values
 
-        :param table_num: number of the table
-        :param table: Table QTableWidget
-        :return: None
+        :param data: The data from the model
         """
         for sample in data:
-            table_num = sample["table_num"]
-            table = self.table_list[table_num]
+            day = sample["day"]
             channels = sample["channels"]
+            table = self.table_list[day]
 
             for row, ch in enumerate (channels):
                 self.add_row_to_table(table)
 
-                btn_remove      = self._create_remove_prog_btn(table_num, row)
-                time_edit       = self._create_time_edit_prog(table_num, row, ch["hour"], ch["minute"])
-                combo_num_prog  = self._create_combo_prog_number(table_num, row, str(ch["prog_num"]))
+                btn_remove      = self._create_remove_prog_btn(day, row)
+                time_edit       = self._create_time_edit_prog(day, row, ch["hour"], ch["minute"])
+                combo_num_prog  = self._create_combo_prog_number(day, row, str(ch["prog_num"]))
 
                 table.setCellWidget(row, 0, btn_remove)
                 table.setCellWidget(row, 1, time_edit)
                 table.setCellWidget(row, 2, combo_num_prog)
 
-    def _create_title(self, table_num):
-        day = {0: "ראשון", 1: "שני", 2: "שלישי", 3: "רביעי", 4: "חמישי", 5: "שישי", 6: "שבת"}.get(table_num, "לא קיים")
-        title = self.create_label(f"{day}", object_name="title", center=True) # title
+    def _create_title(self, day: Day):
+        """
+        Create a QLabel with the name of the day in the week
+
+        :param day: Enum object that present the day
+        """
+        day_name = day.get_heb_name()
+        title = self.create_label(f"{day_name}", object_name="title", center=True) # title
 
         return title
 
-    def _create_add_prog_btn(self, table_num):
-        callback = lambda _, tbl_num=table_num: self.add_row_method(tbl_num)
+    def _create_add_prog_btn(self, day: Day):
+        """
+        Create a QPushButton that adds a row to the table
+
+        :param day: Enum object that present the day
+        """
+        callback = lambda _: self.add_row_method(day)
         btn_add = self.create_button(text = "הוסף שורה", callback_clicked=callback, object_name="add_row_button")
+
         return btn_add
 
-    def _create_remove_prog_btn(self, table_num, row_num):
-        callback = lambda tbl_num=table_num, r=row_num: self.remove_row_method(tbl_num, r)
+    def _create_remove_prog_btn(self, day: Day, row_num: int):
+        """
+        Create a QPushButton that removes a row from the table
+
+        :param day: Enum object that present the day
+        :param row_num: Number row of the table
+        """
+        callback = lambda: self.remove_row_method(day, row_num)
         btn_remove = self.create_button("x", callback, object_name="remove_button")
 
         return btn_remove
 
-    def _create_time_edit_prog(self, table_num, row, hour, minute):
-        callback = lambda qtime, t=table_num, r=row: self.set_time_method(t, r, qtime)
+    def _create_time_edit_prog(self, day: Day, row: int, hour: int, minute: int):
+        """
+        Create QTimeEdit with values that present the hour
+
+        :param day: Enum object that present the day
+        :param row: Number row of the table
+        :param hour: Number hour for the QTimeEdit
+        :param minute: Number minute for the QTimeEdit
+        """
+        callback = lambda qtime: self.update_time_method(day, row, qtime)
         time_edit = self.create_time_edit(hour, minute, callback_item_clicked=callback, object_name="edit_time", disable_wheel_event=True, hide_button=True, display_format="HH:mm")
 
         return time_edit
 
-    def _create_combo_prog_number(self, table_num, row_num, prog_mum):
-        callback = lambda value, tbl_num=table_num, r=row_num: self.set_prog_number_method(tbl_num, r, value)
+    def _create_combo_prog_number(self, day: Day, row_num: int, prog_mum: str):
+        """
+        Create QComboBox with values that present the number of the program
+
+        :param day: Enum object that present the day
+        :param row_num: Number row of the table
+        :param prog_mum: Number of the program
+        """
+        callback = lambda value: self.update_prog_number_method(day, row_num, value)
         combo_num_prog = self.create_combo(data=[str(i) for i in range(1, 33)], callback_text_changed=callback, set_value=prog_mum, disable_wheel_event=True, object_name="combo_num_prog")
 
         return combo_num_prog
     # ============================== Logic ============================== #
-    def copy_sunday(self, state):
+    def _clear_view(self) -> None:
+        """
+        Clear all the components in the view
+        """
+        self.clear_widget_from_layout([self.all_schedule_layout])
+        self.table_list.clear()
+        self.add_row_btn_list.clear()
+
+    def copy_sunday(self, state) -> None:
+        """
+        Manage the flow of the coping the table of Sunday to Monday up to thursday
+
+        :param state: State of the checkbox that present if Monday to thursday should be copied by Sunday
+        """
         self.copy_sunday_method(state)
         self._disable_monday_to_thursday()
         self._disable_add_prog_btn()
 
-    def _disable_monday_to_thursday(self):
-        for table in self.table_list[1:5]:
-            table.setDisabled(self.check_box.isChecked())
+    def _disable_monday_to_thursday(self) -> None:
+        """
+        Disable/Enable all the tables from Monday to Thursday
+        """
+        self.table_list[Day.MONDAY].setDisabled(self.check_box.isChecked())
+        self.table_list[Day.TUESDAY].setDisabled(self.check_box.isChecked())
+        self.table_list[Day.WEDNESDAY].setDisabled(self.check_box.isChecked())
+        self.table_list[Day.THURSDAY].setDisabled(self.check_box.isChecked())
 
-    def _disable_add_prog_btn(self):
-        for btn in self.add_row_btn_list[1:5]:
-            btn.setDisabled(self.check_box.isChecked())
+    def _disable_add_prog_btn(self) -> None:
+        """
+        Disable/Enable all the buttons that add programs to the table from Monday to Thursday
+        """
+        self.add_row_btn_list[Day.MONDAY].setDisabled(self.check_box.isChecked())
+        self.add_row_btn_list[Day.TUESDAY].setDisabled(self.check_box.isChecked())
+        self.add_row_btn_list[Day.WEDNESDAY].setDisabled(self.check_box.isChecked())
+        self.add_row_btn_list[Day.THURSDAY].setDisabled(self.check_box.isChecked())
+
+        # for btn in self.add_row_btn_list[1:5]:
+        #     btn.setDisabled(self.check_box.isChecked())
 
