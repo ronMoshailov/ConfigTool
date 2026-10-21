@@ -101,13 +101,8 @@ class DetectorController(BaseController):
         Add new move to the model
         Used for debugging
         """
-        try:
-            self.model.add_new_detector(var_name=var_name, class_name=class_name, detector_name=detector_name, move_name=move_name, ext_unit=ext_unit)
-            print("Added new detector to the model")
-        except DuplicateMoveError as e:
-            self.view.show_error(str(e))
-
-        self.show_view()
+        self.model.add_new_detector(var_name=var_name, class_name=class_name, detector_name=detector_name, move_name=move_name, ext_unit=ext_unit)
+        print(f"Detector added: var_name={var_name}, class_name={class_name}, detector_name={detector_name}, move_name={move_name}, ext_unit={ext_unit}")
 
 
 

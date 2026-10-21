@@ -87,6 +87,12 @@ class ImageController(BaseController):
     # ============================== Validation ============================== #
 
     # ============================== Debug ============================== #
+    def add_image_debug(self, name: str) -> None:
+        """
+        Add new image to the model
+        """
+        self.model.add_new_image(name)
+        print(f"The image {name} has been added to the model successfully")
 
     # ================================================================= #
     # ============================== END ============================== #

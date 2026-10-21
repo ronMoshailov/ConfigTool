@@ -1,4 +1,6 @@
+import json
 from collections import Counter
+from tkinter import filedialog
 
 from PyQt6.QtWidgets import QMessageBox, QMainWindow
 
@@ -86,9 +88,34 @@ class MainController:
             "write":                self._write_to_code,
             "show_view":            self.show_view,
             "start_new_project":    self.start_new_project,
+            "read_json":            self.read_json,
             "close_project":        self.close_project,
             "print_all":            lambda: Debug.print_all(self.models, self.root),
         }
+
+    def _create_main_window(self):
+        self.root = QMainWindow()
+        self.root.setWindowTitle("Config Tool")
+        self.root.setCentralWidget(self.views["main"])
+        self.root.setStyleSheet(main_window_style)
+        self.root.show()
+        self.root.showMaximized()  # show in full-screen
+
+    def read_json(self):
+        file_path = filedialog.askopenfilename(
+            title="Select JSON file",
+            filetypes=[("JSON files", "*.json")]
+        )
+
+        if not file_path:
+            return
+
+        with open(file_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+
+        print(json.dumps(data, indent=4, ensure_ascii=False))
+
+        return data
 
     # ============================== Validation ============================== #
     def _is_app_valid(self) -> bool:
@@ -368,12 +395,5 @@ class MainController:
 
 
 
-    def _create_main_window(self):
-        self.root = QMainWindow()
-        self.root.setWindowTitle("Config Tool")
-        self.root.setCentralWidget(self.views["main"])
-        self.root.setStyleSheet(main_window_style)
-        self.root.show()
-        self.root.showMaximized()  # show in full-screen
 
 

@@ -2,7 +2,7 @@ from PyQt6.QtCore import Qt, QTime
 from PyQt6.QtGui import QFont, QIntValidator
 from PyQt6.QtWidgets import QWidget, QLabel, QComboBox, QPushButton, QLineEdit, QCheckBox, QListWidget, QHBoxLayout, \
     QLayout, QVBoxLayout, QListWidgetItem, QTableWidget, QHeaderView, QTableWidgetItem, QAbstractItemView, QScrollArea, \
-    QTimeEdit, QAbstractSpinBox
+    QTimeEdit, QAbstractSpinBox, QFrame
 
 
 class BaseLayoutView(QWidget):
@@ -697,11 +697,11 @@ class BaseLayoutView(QWidget):
     @staticmethod
     def clear_widget_from_layout(layout_list):
         """
-            This method clears the layout from all his widgets.
+        This method clears the layout from all his widgets.
 
-            :param layout_list: List of layouts to clear.
-            :return: None
-            """
+        :param layout_list: List of layouts to clear.
+        :return: None
+        """
         for row in layout_list:
             # Warning: 'row.takeAt(0)' remove from first item in the 'row' list, I added just widgets, so I just remove them, it someone will add in the future any layout they will be removed from 'row' but still exist in Qt and because it belongs to Qt the garbage collector will not remove them
             while row.count():  # return how many 'QLayoutItem' exist in the list of 'QLayoutItem'
@@ -711,20 +711,18 @@ class BaseLayoutView(QWidget):
                     widget.deleteLater()  # remove widget (when widget remove -> all his layouts and children removed also), safer not remove now so he will be removed safely later by Qt
 
     @staticmethod
-    def clear_widget_from_layout(layout_list):
+    def create_horizontal_line(height:int = 1):
         """
-            This method clears the layout from all his widgets.
+        Create Qframe as a line
 
-            :param layout_list: List of layouts to clear.
-            :return: None
-            """
-        for row in layout_list:
-            # Warning: 'row.takeAt(0)' remove from first item in the 'row' list, I added just widgets, so I just remove them, it someone will add in the future any layout they will be removed from 'row' but still exist in Qt and because it belongs to Qt the garbage collector will not remove them
-            while row.count():  # return how many 'QLayoutItem' exist in the list of 'QLayoutItem'
-                item = row.takeAt(0)  # get the first QLayoutItem of the layout 'row' and remove him from the list of the 'QLayoutItem'
-                widget = item.widget()  # get the widget
-                if widget:
-                    widget.deleteLater()  # remove widget (when widget remove -> all his layouts and children removed also), safer not remove now so he will be removed safely later by Qt
+        :param height: The height (thickness) of the line
+        :return: QFrame
+        """
+        line = QFrame()                                     # QFrame
+        line.setFrameShape(QFrame.Shape.HLine)              # Horizontal Line
+        line.setStyleSheet("background-color: black;")      # Set Style
+        line.setFixedHeight(height)                         # Thickness
+        return line
 
     @staticmethod
     def create_font(family=None, size=None):

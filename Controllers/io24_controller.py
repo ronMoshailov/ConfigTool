@@ -108,6 +108,7 @@ class Io24Controller(BaseController):
         Used for debugging
         """
         self.model.add_io_card()
+        print("Adding new io24 card successfully")
 
     # ================================================================= #
     # ============================== END ============================== #

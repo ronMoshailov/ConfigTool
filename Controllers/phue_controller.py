@@ -30,9 +30,96 @@ class PhueController(BaseController):
     def show_view(self) -> None:
         self.view.show_view(self.get_model_data(), self.get_all_image_names_method(), self.get_all_moves_names_method())
 
+    # ============================== CRUD ============================== #
+
+    # ======== Phue ======== #
+    def add_phue(self, img_out, img_in):
+        """
+        Add new phue to the model
+        """
+        if img_out == "-" or img_in == "-":
+            return
+        try:
+            self.model.create_new_phue(img_out, img_in)
+        except DuplicatePhueError as e:
+            self.view.show_error(str(e))
+
+    def update_phue_len(self, img_out, img_in, new_len):
+        """
+        Set a new value to the phue length
+        """
+        self.model.update_phue_len(img_out, img_in, int(new_len))
+
+    def remove_phue(self, img_out, img_in):
+        """
+        Remove phue from the model
+        """
+        self.model.remove_phue(img_out, img_in)
+        self.show_view()
+
+    # ===== Transition ===== #
+    def add_transition(self, img_out, img_in):
+        """
+        This method add new transition to the phue
+        """
+        self.model.add_new_transition(img_out, img_in)
+        self.show_view()
+
+    def update_transition_move(self, image_out, image_in, old_name, new_name):
+        """
+        This method update the transition move
+        """
+        try:
+            self.model.update_transition_move(image_out, image_in, old_name, new_name)
+        except DuplicateMoveError as e:
+            self.view.show_error(str(e))
+        self.show_view()
+
+    def update_color(self, img_out, img_in, move_name):
+        """
+        Swap the color for the transition
+        """
+        self.model.update_color(img_out, img_in, move_name)
+        self.show_view()
+
+    def update_duration(self, img_out, img_in, move_name, duration):
+        """
+        Update a new value for the duration
+        """
+        value = int(duration)
+        self.model.set_duration(img_out, img_in, move_name, value)
+        self.show_view()
+
+    def remove_transition(self, img_out, img_in, move_name):
+        """
+        Removes transition from a phue
+        """
+        self.model.remove_transition(img_out, img_in, move_name)
+        self.show_view()
+
     # ============================== Logic ============================== #
 
+    # ============================== Validation ============================== #
 
+    # ============================== Debug ============================== #
+    def add_phue_debug(self, img_out, img_in):
+        """
+        Add new phue to the model
+        Used for debugging
+        """
+        self.model.create_new_phue(img_out, img_in)
+        print(f"The phue: {img_out} -> {img_in} added successfully to the model")
+
+    def add_transition_debug(self, img_out, img_in, move_name):
+        """
+        This method add new transition to the phue
+        """
+        self.model.add_transition_debug(img_out, img_in, move_name)
+        print(f"New transition added to {img_out} -> {img_in} ({move_name}) successfully")
+
+    # ================================================================= #
+    # ============================== END ============================== #
+    # ================================================================= #
 
 
 
@@ -69,84 +156,11 @@ class PhueController(BaseController):
 
 
     # ============================== CRUD ============================== #
-    def add_phue(self, img_out, img_in):
-        """
-        This method add new phue to the model
-        """
-        if img_out == "-" or img_in == "-":
-            return
-
-        try:
-            self.model.create_new_phue(img_out, img_in, 0, [])
-            print(f"new phue: {img_out} -> {img_in}")
-            # refresh the view
-            if not Var.IS_DEBUGGING:
-                self.show_view()
-
-        except DuplicatePhueError as e:
-            self.view.show_error(str(e))
-
-    def add_transition(self, img_out, img_in):
-        """
-        This method add new transition to the phue
-        """
-        self.model.add_transition(img_out, img_in)
-        print(f"new transition: {img_out} -> {img_in}")
-        if not Var.IS_DEBUGGING:
-            self.show_view()
-
-    def remove_phue(self, img_out, img_in):
-        """
-        This method remove phue from the model
-        """
-        self.model.remove_phue(img_out, img_in)
-        self.show_view()
-
-    def remove_transition(self, img_out, img_in, move_name):
-        """
-        This method removes transition from a phue
-        """
-        self.model.remove_transition(img_out, img_in, move_name)
-        self.show_view()
-
-    def update_transition_move(self, image_out, image_in, old_name, new_name):
-        """
-        This method update the transition move
-        """
-        try:
-            self.model.set_transition_move(image_out, image_in, old_name, new_name)
-        except DuplicateMoveError as e:
-            self.view.show_error(str(e))
-        self.show_view()
-
-    def update_color(self, img_out, img_in, move_name):
-        """
-        This method swap the value for the color
-        """
-        self.model.swap_move_color(img_out, img_in, move_name)
-        self.show_view()
-
-    def update_duration(self, img_out, img_in, move_name, duration):
-        """
-        This method set a new value for the duration
-        """
-        # if '-' in duration:
-        #     first, second = duration.split("-")
-        #     first = int(first)
-        #     second = int(second)
-        #     value = first - second
-        # else:
-        #     value = int(duration)
-        value = int(duration)
-        self.model.set_duration(img_out, img_in, move_name, value)
-        self.show_view()
 
 
-    def update_phue_len(self, img_out, img_in, new_len):
-        """
-        This method set a new value for the phue length
-        """
-        self.model.set_phue_len(img_out, img_in, int(new_len))
+
+
+
 
     # ============================== Logic ============================== #
     # def is_names_valid(self):

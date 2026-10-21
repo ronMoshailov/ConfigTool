@@ -143,6 +143,7 @@ class SetupManager:
         views["navigator"].write_to_code_method        = main_methods["write"]
         views["navigator"].show_view_method            = main_methods["show_view"]
         views["navigator"].start_new_project_method    = main_methods["start_new_project"]
+        views["navigator"].read_json_method            = main_methods["read_json"]
         views["navigator"].close_project_method        = main_methods["close_project"]
         views["navigator"].print_all_method            = main_methods["print_all"]
 

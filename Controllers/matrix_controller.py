@@ -54,6 +54,12 @@ class MatrixController(BaseController):
             return False
 
     # ============================== Debug ============================== #
+    def add_cell_debug(self, out_name:str, in_name:str, val:int) -> None:
+        """
+        This method update the cell
+        """
+        self.model.set_wait_time(out_name, in_name, val)
+        print(f"The move cell {out_name} -> {in_name} with value {val} has been added successfully")
 
     # ================================================================= #
     # ============================== END ============================== #

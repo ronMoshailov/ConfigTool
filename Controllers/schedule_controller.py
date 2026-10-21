@@ -105,14 +105,15 @@ class ScheduleController(BaseController):
             return False
 
     # ============================== Debug ============================== #
-    def insert_new_cells_debug(self, idx, data_list) -> None:
+    def insert_new_cells_debug(self, day, data_list) -> None:
         """
         This method reset and add new cells of program and time
 
-        :param idx: the day
+        :param day: the day
         :param data_list: [(hours, minutes, num_prog)]
         """
-        self.model.insert_new_cells_debug(idx, data_list)
+        self.model.insert_new_cells_debug(day, data_list)
+        print(f"Day '{day}' added to schedule with cells")
 
     # ================================================================= #
     # ============================== END ============================== #

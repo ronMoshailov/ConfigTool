@@ -74,3 +74,7 @@ class TrafficColor(Enum):
     GREEN = "hwGreen200"
     NONE = ""
     ERROR = "erro1r"
+
+class TransitionState(Enum):
+    ON = True
+    OFF = False

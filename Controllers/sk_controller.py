@@ -91,6 +91,7 @@ class SkController(BaseController):
     # ============================== Debug ============================== #
     def add_sk_card_debug(self):
         self.model.add_sk_card()
+        print("New sk card is added")
 
     def set_channel_debug(self, card_number: int, channel: int, move_name: str, color: TrafficColor, is_commented: bool) -> None:
         """
@@ -104,6 +105,7 @@ class SkController(BaseController):
         :param is_commented: comment state
         """
         self.model.set_channel_debug(card_number, channel, move_name, color, is_commented)
+        print(f"New sk cell was update. card: {card_number} in channel {channel} for the move {move_name} with the color {color.name}")
 
     # ================================================================= #
     # ============================== END ============================== #

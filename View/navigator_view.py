@@ -14,6 +14,7 @@ class NavigatorView(BaseView):
         self.show_view_method           = None
         self.write_to_code_method       = None
         self.start_new_project_method   = None
+        self.read_json_method           = None
         self.close_project_method       = None
         self.print_all_method           = None
 
@@ -22,6 +23,7 @@ class NavigatorView(BaseView):
 
         save_btn            = self.create_button(text="💾 עדכן קוד 💾"   , callback_clicked=lambda: self.write_to_code_method()     , property_name="navigator_button")                  # 13
         new_project_btn     = self.create_button(text="🗽 פרויקט חדש 🗽" , callback_clicked=lambda: self.start_new_project_method() , property_name="navigator_button")     # 13
+        read_json_btn       = self.create_button(text="🗽 קיראה מ-JSON 🗽" , callback_clicked=lambda: self.read_json_method() , property_name="navigator_button")     # 13
         close_project_btn   = self.create_button(text="🔐 סגור פרויקט 🔐", callback_clicked=lambda: self.close_project_method()     , property_name="navigator_button")     # 13
 
         # =============== Authority Combo =============== #
@@ -44,6 +46,7 @@ class NavigatorView(BaseView):
         # buttons_layout.addStretch()
         buttons_layout.addWidget(self.documentation_list)
         buttons_layout.addWidget(close_project_btn)
+        buttons_layout.addWidget(read_json_btn)
         buttons_layout.addWidget(new_project_btn)
         buttons_layout.addWidget(save_btn)
 

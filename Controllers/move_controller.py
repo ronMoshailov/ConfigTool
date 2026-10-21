@@ -137,6 +137,7 @@ class MoveController(BaseController):
         """
         try:
             self.model.add_move(move_name, move_type, is_main, min_green)
+            print(f"The move {move_name} has been added successfully")
         except DuplicateMoveError as e:
             print(str(e))
 
