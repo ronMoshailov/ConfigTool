@@ -1,0 +1,129 @@
+{
+  "authority": "Tel-Aviv",
+  "phases": [
+    {"name": "1",  "type": "T",  "min_green": 6},
+    {"name": "14", "type": "T",  "min_green": 6},
+    {"name": "3",  "type": "T",  "min_green": 6},
+    {"name": "4",  "type": "T",  "min_green": 6},
+    {"name": "a",  "type": "P",  "min_green": 9},
+    {"name": "b",  "type": "P",  "min_green": 6},
+    {"name": "c",  "type": "P",  "min_green": 9},
+    {"name": "d",  "type": "P",  "min_green": 9},
+    {"name": "Bb", "type": "BC"}
+  ],
+  "intergreen_matrix": [
+    ["1", "14", 5],
+    ["1", "4", 7],
+    ["1", "a", 5],
+    ["1", "c", 7],
+    ["1", "d", 7],
+    ["14", "1", 6],
+    ["14", "3", 5],
+    ["14", "4", 7],
+    ["14", "a", 7],
+    ["14", "b", 5],
+    ["14", "c", 8],
+    ["14", "d", 7],
+    ["3", "14", 7],
+    ["3", "a", 7],
+    ["3", "c", 5],
+    ["4", "1", 6],
+    ["4", "14", 6],
+    ["4", "c", 5],
+    ["4", "d", 8],
+    ["a", "1", 13],
+    ["a", "14", 12],
+    ["a", "3", 11],
+    ["b", "14", 8],
+    ["c", "1", 11],
+    ["c", "14", 12],
+    ["c", "3", 13],
+    ["c", "4", 13],
+    ["d", "1", 13],
+    ["d", "14", 12],
+    ["d", "4", 13]
+  ],
+  "stages": [
+    { "name": "A",   "phases": ["1", "3", "b", "Bb"],      "length": 3 },
+    { "name": "eqA", "phases": ["1", "3", "b", "Bb"],      "length": 3 },
+    { "name": "B",   "phases": ["a", "b", "c", "d"],       "length": 9 },
+    { "name": "C",   "phases": ["14"],                     "length": 6 },
+    { "name": "D",   "phases": ["3", "4", "b", "Bb"],      "length": 6 }
+  ],
+  "transitions": [
+    { "from": "eqA", "to": "B", "length": 7, "phase_events": [
+      { "phase": "1",  "action": "off", "time": 0 },
+      { "phase": "3",  "action": "off", "time": 0 },
+      { "phase": "Bb", "action": "off", "time": 5 },
+      { "phase": "a",  "action": "on",  "time": 7 },
+      { "phase": "c",  "action": "on",  "time": 7 },
+      { "phase": "d",  "action": "on",  "time": 7 }
+    ]},
+    { "from": "B", "to": "C", "length": 12, "phase_events": [
+      { "phase": "a",  "action": "off", "time": 0 },
+      { "phase": "c",  "action": "off", "time": 0 },
+      { "phase": "d",  "action": "off", "time": 0 },
+      { "phase": "b",  "action": "off", "time": 4 },
+      { "phase": "14", "action": "on",  "time": 12 }
+    ]},
+    { "from": "B", "to": "D", "length": 13, "phase_events": [
+      { "phase": "c",  "action": "off", "time": 0 },
+      { "phase": "d",  "action": "off", "time": 0 },
+      { "phase": "a",  "action": "off", "time": 2 },
+      { "phase": "3",  "action": "on",  "time": 13 },
+      { "phase": "4",  "action": "on",  "time": 13 },
+      { "phase": "Bb", "action": "on",  "time": 10 }
+    ]},
+    { "from": "C", "to": "D", "length": 8, "phase_events": [
+      { "phase": "14", "action": "off", "time": 0 },
+      { "phase": "3",  "action": "on",  "time": 8 },
+      { "phase": "4",  "action": "on",  "time": 8 },
+      { "phase": "b",  "action": "on",  "time": 5 },
+      { "phase": "Bb", "action": "on",  "time": 5 }
+    ]},
+    { "from": "D", "to": "A", "length": 6, "phase_events": [
+      { "phase": "4",  "action": "off", "time": 0 },
+      { "phase": "1",  "action": "on",  "time": 6 }
+    ]}
+  ],
+  "plans": [
+    {"number": 41, "cycle": 90},
+    {"number": 1,  "cycle": 90},
+    {"number": 2,  "cycle": 100},
+    {"number": 3,  "cycle": 80},
+    {"number": 4,  "cycle": 90},
+    {"number": 5,  "cycle": 90},
+    {"number": 6,  "cycle": 100},
+    {"number": 7,  "cycle": 100},
+    {"number": 8,  "cycle": 110},
+    {"number": 9,  "cycle": 110}
+  ],
+  "schedule": {
+    "tables": {
+      "1": [
+        { "from": "00:00", "plan": 3 },
+        { "from": "06:00", "plan": 1 },
+        { "from": "10:00", "plan": 2 },
+        { "from": "20:00", "plan": 3 }
+      ],
+      "2": [
+        { "from": "00:00", "plan": 3 },
+        { "from": "06:00", "plan": 1 },
+        { "from": "10:00", "plan": 2 },
+        { "from": "17:00", "plan": 3 }
+      ],
+      "3": [
+        { "from": "00:00", "plan": 3 }
+      ]
+    },
+    "days": {
+      "sunday": "1",
+      "monday": "1",
+      "tuesday": "1",
+      "wednesday": "1",
+      "thursday": "1",
+      "friday": "2",
+      "saturday": "3"
+    }
+  }
+}

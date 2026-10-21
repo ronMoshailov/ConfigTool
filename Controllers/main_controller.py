@@ -260,14 +260,20 @@ class MainController:
         )
 
         if not file_path:
-            return
+            return None
 
         with open(file_path, "r", encoding="utf-8") as f:
             data = json.load(f)
 
-        print(json.dumps(data, indent=4, ensure_ascii=False))
+        #
+        autority = data["authority"]
+        intergreen_matrix = data["intergreen_matrix"]
+        images = data["stages"]
+        phues = data["transitions"]
+        schedule = data["schedule"]
 
-        return data
+        # print(json.dumps(data, indent=4, ensure_ascii=False))
+        print(phues)
 
 
 
