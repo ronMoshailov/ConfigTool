@@ -36,6 +36,8 @@ class DisplayManager:
         controller = self.views.get(name)
         if controller:
             controller.show_view(*args)
+            return
+        self.views["main"].show_error("מסך לא קיים")
 
     def hide_all(self):
         """

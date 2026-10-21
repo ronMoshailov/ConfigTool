@@ -1,5 +1,7 @@
 import os
 
+from Utilities.enums import Authority
+
 
 class Var:
     """
@@ -12,7 +14,20 @@ class Var:
     # IS_NEW_PROJECT  = None      #
 
     IS_INITIALIZED = False
-    IS_PRODUCTION = False
+    IS_PRODUCTION = True
     IS_DEBUGGING = False
     BASE_DIR = os.path.dirname(__file__)  # path of the file
     PROJECT_DIR = os.path.dirname(BASE_DIR)  # path of the project file
+
+    @staticmethod
+    def set_default_values(authority):
+        if authority == Authority.TEL_AVIV:
+            Var.PROJECT_NUMBER = "ta000"
+            Var.AUTHORITY = Authority.TEL_AVIV
+        elif authority == Authority.JERUSALEM:
+            Var.PROJECT_NUMBER = "j0000"
+            Var.AUTHORITY = Authority.JERUSALEM
+        elif authority == Authority.NETIVEI_ISRAEL_FALCON:
+            Var.PROJECT_NUMBER = "m0000"
+            Var.AUTHORITY = Authority.NETIVEI_ISRAEL_FALCON
+
