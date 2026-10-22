@@ -42,6 +42,14 @@ class ImageController(BaseController):
             return
         self.show_view()
 
+    def add_json_data(self, data: list[dict]) -> None:
+        """
+        Add data to the model from data that came from JSON
+        """
+        for image in data:
+            self.add_image(image["name"])
+            self.model.set_skeleton(image["name"], image["length"])
+
     def get_all_images_names(self) -> list[str]:
         """
         Return all names of the images

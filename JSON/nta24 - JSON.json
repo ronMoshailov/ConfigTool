@@ -1,0 +1,120 @@
+{
+    "junction": {
+        "authority": "Tel-Aviv",
+        "planning": "03.12.2025",
+        "update": "03.12.2025"
+    },
+    "intergreen_matrix": [
+        ["1", "7", 6 ],
+        ["1", "a", 5 ],
+        ["1", "b", 6 ],
+        ["1", "c", 7 ],
+        ["7", "1", 7 ],
+        ["7", "b", 7 ],
+        ["7", "c", 7 ],
+        ["7", "d", 5 ],
+        ["a", "1", 17],
+        ["b", "1", 7 ],
+        ["b", "7", 5 ],
+        ["c", "1", 12],
+        ["c", "7", 13],
+        ["d", "7", 4 ]
+    ],
+    "phases": [
+        {"name": "1", "type": "T", "min_green": 6},
+        {"name": "7", "type": "T", "min_green": 6},
+        {"name": "a", "type": "P", "min_green": 11},
+        {"name": "b", "type": "P", "min_green": 6},
+        {"name": "c", "type": "P", "min_green": 9},
+        {"name": "d", "type": "P", "min_green": 6}
+    ],
+    "plans": [
+        {"number": 41, "cycle": 80},
+        {"number": 3 , "cycle": 80},
+        {"number": 4 , "cycle": 80},
+        {"number": 5 , "cycle": 90},
+        {"number": 6 , "cycle": 80},
+        {"number": 7 , "cycle": 80},
+        {"number": 8 , "cycle": 100},
+        {"number": 9 , "cycle": 100},
+        {"number": 10, "cycle": 80},
+        {"number": 11, "cycle": 90},
+        {"number": 12, "cycle": 70}
+    ],
+    "schedule": {
+        "days": {
+            "sunday": "1",
+            "monday": "1",
+            "tuesday": "1",
+            "wednesday": "1",
+            "thursday": "1",
+            "friday": "2",
+            "saturday": "3"
+        },
+        "tables": {
+            "1": [
+                {"from": "00:00", "plan": 7},
+                {"from": "06:20", "plan": 3},
+                {"from": "09:00", "plan": 4},
+                {"from": "10:00", "plan": 6},
+                {"from": "14:40", "plan": 5},
+                {"from": "22:00", "plan": 7}
+            ],
+            "2": [
+                {"from": "00:00", "plan": 7},
+                {"from": "06:30", "plan": 3},
+                {"from": "09:00", "plan": 4},
+                {"from": "10:00", "plan": 6},
+                {"from": "19:00", "plan": 4}
+            ],
+            "3": [
+                {"from": "00:00", "plan": 4},
+                {"from": "02:30", "plan": 6},
+                {"from": "08:30", "plan": 4}
+            ]
+        }
+    },
+    "stages": [
+        {"name": "A", "length": 3, "phases": ["1", "d"]},
+        {"name": "eqA", "length": 3, "phases": ["1", "d"]},
+        {"name": "B", "length": 9, "phases": ["a", "b", "c", "d"]},
+        {"name": "C", "length": 1, "phases": ["7", "a"]}
+    ],
+    "transitions": [
+        {
+            "from": "eqA",
+            "to": "B",
+            "length": 7,
+            "phases_off": [{"phase": "1", "time": 0}],
+            "phases_on": [
+                {"phase": "a", "time": 5},
+                {"phase": "b", "time": 6},
+                {"phase": "c", "time": 7}
+            ]
+        },
+        {
+            "from": "B",
+            "to": "C",
+            "length": 13,
+            "phases_off": [
+                {"phase": "b", "time": 8},
+                {"phase": "c", "time": 0},
+                {"phase": "d", "time": 9}
+            ],
+            "phases_on": [{"phase": "7", "time": 13}]
+        },
+        {
+            "from": "C",
+            "to": "A",
+            "length": 17,
+            "phases_off": [
+                {"phase": "7", "time": 10},
+                {"phase": "a", "time": 0}
+            ],
+            "phases_on": [
+                {"phase": "1", "time": 17},
+                {"phase": "d", "time": 15}
+            ]
+        }
+    ]
+}

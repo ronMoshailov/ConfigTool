@@ -4,6 +4,7 @@ from tkinter import filedialog
 
 from PyQt6.QtWidgets import QMessageBox, QMainWindow
 
+from Managers.load_json_manager import JsonMananger
 from Managers.setup_manager import SetupManager
 from Managers.display_manager import DisplayManager
 from Utilities.debug import Debug
@@ -254,30 +255,14 @@ class MainController:
 
 
     def read_json(self):
-        file_path = filedialog.askopenfilename(
-            title="Select JSON file",
-            filetypes=[("JSON files", "*.json")]
-        )
+        JsonMananger.load_json()
 
-        if not file_path:
-            return None
-
-        with open(file_path, "r", encoding="utf-8") as f:
-            data = json.load(f)
-
-        #
-        autority = data["authority"]
-        intergreen_matrix = data["intergreen_matrix"]
-        images = data["stages"]
-        phues = data["transitions"]
-        schedule = data["schedule"]
-
-        # print(json.dumps(data, indent=4, ensure_ascii=False))
-        print(phues)
+        self.controllers["move"].add_move_json(JsonMananger.get_moves_data())
+        self.controllers["matrix"].add_cells_json(JsonMananger.get_matrix_data())
+        self.controllers["image"].add_json_data(JsonMananger.get_image_data())
 
 
-
-
+        Var.IS_INITIALIZED = True
 
     # ============================== Logic ============================== #
 

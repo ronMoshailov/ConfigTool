@@ -20,7 +20,14 @@ class MatrixController(BaseController):
         self.view.show_view(self.get_all_moves_without_blinkers(), self.get_model_data())
 
     # ============================== CRUD ============================== #
-    def update_wait_time(self, out_name:str, in_name:str, val:str) -> None:
+    def add_cells_json(self, data: list[list]) -> None:
+        for triple in data:
+            move_out = triple[0]
+            move_in = triple[1]
+            time = triple[2]
+            self.update_wait_time(move_out, move_in, time)
+
+    def update_wait_time(self, out_name:str, in_name:str, val:str|int) -> None:
         """
         This method update the cell
         """
@@ -29,7 +36,7 @@ class MatrixController(BaseController):
             self.show_view()
             return
 
-        if not val.isdigit():
+        if isinstance(val, str) and not val.isdigit():
             self.view.show_error("הערך במטריצה חייב להיות מספר")
         else:
             self.model.set_wait_time(out_name, in_name, int(val))

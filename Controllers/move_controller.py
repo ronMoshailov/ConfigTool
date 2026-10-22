@@ -39,6 +39,20 @@ class MoveController(BaseController):
         except DuplicateMoveError:
             return
 
+    def add_move_json(self, data: list[dict]) -> None:
+        """
+        Add new move to the model
+        """
+        # Move name
+        for move in data:
+            name = move["name"]
+
+            try:
+                self.model.add_move(name, move["type"], False, move["min_green"])
+            except DuplicateMoveError:
+                print(f"Duplicate move: {name}")
+                continue
+
     def get_all_moves_names_without_blinkers(self) -> list[str]:
         """
         This method return all the moves names without the blinkers
