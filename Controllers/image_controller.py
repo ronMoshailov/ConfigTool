@@ -47,8 +47,10 @@ class ImageController(BaseController):
         Add data to the model from data that came from JSON
         """
         for image in data:
-            self.add_image(image["name"])
+            self.model.add_new_image(image["name"])
             self.model.set_skeleton(image["name"], image["length"])
+            for move in image["phases"]:
+                self.model.update_move_assignment(image["name"], move)
 
     def get_all_images_names(self) -> list[str]:
         """

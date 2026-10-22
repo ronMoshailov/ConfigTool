@@ -20,6 +20,7 @@ class JsonMananger:
 
         JsonMananger._fix_moves()
         JsonMananger._fix_matrix()
+        JsonMananger._fix_images()
 
     # ============================== Fixing method ============================== #
     @staticmethod
@@ -39,6 +40,14 @@ class JsonMananger:
             triple[0] =JsonMananger._fix_move_name(triple[0])
             triple[1] =JsonMananger._fix_move_name(triple[1])
 
+    @staticmethod
+    def _fix_images():
+        data = JsonMananger.json_data["stages"]
+
+        for image in data:
+            for i, _ in enumerate(image["phases"]):
+                image["phases"][i] = JsonMananger._fix_move_name(image["phases"][i])
+
     # ============================== Get method ============================== #
     @staticmethod
     def get_moves_data():
@@ -51,6 +60,10 @@ class JsonMananger:
     @staticmethod
     def get_image_data():
         return JsonMananger.json_data["stages"]
+
+    @staticmethod
+    def get_schedule_data():
+        return JsonMananger.json_data["schedule"]
 
     # ============================== Utilities method ============================== #
     @staticmethod

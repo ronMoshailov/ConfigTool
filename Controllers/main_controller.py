@@ -260,6 +260,7 @@ class MainController:
         self.controllers["move"].add_move_json(JsonMananger.get_moves_data())
         self.controllers["matrix"].add_cells_json(JsonMananger.get_matrix_data())
         self.controllers["image"].add_json_data(JsonMananger.get_image_data())
+        self.controllers["schedule"].add_json_data(JsonMananger.get_schedule_data())
 
 
         Var.IS_INITIALIZED = True

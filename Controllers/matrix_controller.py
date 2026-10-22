@@ -25,7 +25,7 @@ class MatrixController(BaseController):
             move_out = triple[0]
             move_in = triple[1]
             time = triple[2]
-            self.update_wait_time(move_out, move_in, time)
+            self.model.set_wait_time(move_out, move_in, time)
 
     def update_wait_time(self, out_name:str, in_name:str, val:str|int) -> None:
         """

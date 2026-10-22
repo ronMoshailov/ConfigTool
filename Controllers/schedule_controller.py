@@ -35,6 +35,16 @@ class ScheduleController(BaseController):
         self.model.add_new_cell(day)
         self.show_view()
 
+    def add_json_data(self, data):
+        tables = data["tables"]
+        days = data["days"]
+
+        if days["sunday"] == days["monday"] == days["tuesday"] == days["wednesday"] == days["thursday"]:
+
+            for image in data:
+                for i, _ in enumerate(image["phases"]):
+                    image["phases"][i] = JsonMananger._fix_move_name(image["phases"][i])
+
     def update_prog_number(self, day: Day, row_num: int, prog_num: int) -> None:
         """
         Update the number of the program to row
