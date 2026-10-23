@@ -36,14 +36,25 @@ class ScheduleController(BaseController):
         self.show_view()
 
     def add_json_data(self, data):
-        tables = data["tables"]
-        days = data["days"]
+        for day, triple in data.items():
+            if not isinstance(day, Day):
+                continue
 
-        if days["sunday"] == days["monday"] == days["tuesday"] == days["wednesday"] == days["thursday"]:
+            row_num = 0
+            for hour, minute, program in triple:
+                self.model.add_new_cell(day)
+                self.model.update_cell_program(day, row_num, program)
+                self.model.update_cell_time(day, row_num, int(hour), int(minute))
+                row_num = row_num + 1
 
-            for image in data:
-                for i, _ in enumerate(image["phases"]):
-                    image["phases"][i] = JsonMananger._fix_move_name(image["phases"][i])
+        self.model.copy_sunday()
+        self.is_copy_sunday = data["copy_sunday"]
+
+        # if days["sunday"] == days["monday"] == days["tuesday"] == days["wednesday"] == days["thursday"]:
+        #
+        #     for image in data:
+        #         for i, _ in enumerate(image["phases"]):
+        #             image["phases"][i] = JsonMananger._fix_move_name(image["phases"][i])
 
     def update_prog_number(self, day: Day, row_num: int, prog_num: int) -> None:
         """
