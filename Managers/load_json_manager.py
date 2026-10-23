@@ -1,7 +1,7 @@
 import json
 from tkinter import filedialog
 
-from Utilities.enums import MoveType
+from Utilities.enums import MoveType, Day
 
 
 class JsonMananger:
@@ -21,6 +21,7 @@ class JsonMananger:
         JsonMananger._fix_moves()
         JsonMananger._fix_matrix()
         JsonMananger._fix_images()
+        JsonMananger._fix_schedule()
 
     # ============================== Fixing method ============================== #
     @staticmethod
@@ -47,6 +48,84 @@ class JsonMananger:
         for image in data:
             for i, _ in enumerate(image["phases"]):
                 image["phases"][i] = JsonMananger._fix_move_name(image["phases"][i])
+
+    @staticmethod
+    def _fix_schedule():
+        data = JsonMananger.json_data["schedule"]
+        days = data["days"]
+        tables = data["tables"]
+
+        controller_data = {}
+
+        # Sunday
+        controller_data[Day.get_key_by_value("sunday")] = []
+        table = tables[days["sunday"]]
+
+        for item in table:
+            hours, minutes = item["from"].split(":")
+            program = item["plan"]
+            controller_data[Day.get_key_by_value("sunday")].append((hours, minutes, program))
+
+        if days["sunday"] == days["monday"] == days["tuesday"] == days["wednesday"] == days["thursday"]:
+            controller_data["copy_sunday"] = True
+        else:
+            controller_data["copy_sunday"] = False
+
+            # monday
+            controller_data[Day.get_key_by_value("monday")] = []
+            table = tables[days["monday"]]
+
+            for item in table:
+                hours, minutes = item["from"].split(":")
+                program = item["plan"]
+                controller_data[Day.get_key_by_value("monday")].append((hours, minutes, program))
+
+            # tuesday
+            controller_data[Day.get_key_by_value("tuesday")] = []
+            table = tables[days["tuesday"]]
+
+            for item in table:
+                hours, minutes = item["from"].split(":")
+                program = item["plan"]
+                controller_data[Day.get_key_by_value("tuesday")].append((hours, minutes, program))
+
+            # wednesday
+            controller_data[Day.get_key_by_value("wednesday")] = []
+            table = tables[days["wednesday"]]
+
+            for item in table:
+                hours, minutes = item["from"].split(":")
+                program = item["plan"]
+                controller_data[Day.get_key_by_value("wednesday")].append((hours, minutes, program))
+
+            # thursday
+            controller_data[Day.get_key_by_value("thursday")] = []
+            table = tables[days["thursday"]]
+
+            for item in table:
+                hours, minutes = item["from"].split(":")
+                program = item["plan"]
+                controller_data[Day.get_key_by_value("thursday")].append((hours, minutes, program))
+
+        # friday
+        controller_data[Day.get_key_by_value("friday")] = []
+        table = tables[days["friday"]]
+
+        for item in table:
+            hours, minutes = item["from"].split(":")
+            program = item["plan"]
+            controller_data[Day.get_key_by_value("friday")].append((hours, minutes, program))
+
+        # saturday
+        controller_data[Day.get_key_by_value("saturday")] = []
+        table = tables[days["saturday"]]
+
+        for item in table:
+            hours, minutes = item["from"].split(":")
+            program = item["plan"]
+            controller_data[Day.get_key_by_value("saturday")].append((hours, minutes, program))
+
+        JsonMananger.json_data["schedule"] = controller_data
 
     # ============================== Get method ============================== #
     @staticmethod

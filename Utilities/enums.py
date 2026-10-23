@@ -68,6 +68,13 @@ class Day(Enum):
         }
         return heb_mapping.get(self, "לא קיים")
 
+    @classmethod
+    def get_key_by_value(cls, value: str):
+        try:
+            return cls(value)
+        except ValueError:
+            return None
+
 class TrafficColor(Enum):
     RED = "hwRed200"
     YELLOW = "hwAmber200"
