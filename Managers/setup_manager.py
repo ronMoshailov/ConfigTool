@@ -116,6 +116,7 @@ class SetupManager:
         controllers["detector"].get_all_moves_names_method  = controllers["move"].get_all_moves_names
 
         controllers["image"].get_all_moves_names_method      = controllers["move"].get_all_moves_names
+        controllers["image"].update_move_main_method      = controllers["move"].update_main
 
         controllers["phue"].get_all_moves_names_method       = controllers["move"].get_all_moves_names
 

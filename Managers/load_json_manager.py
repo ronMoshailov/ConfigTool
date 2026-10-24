@@ -22,7 +22,9 @@ class JsonMananger:
         JsonMananger._fix_matrix()
         JsonMananger._fix_images()
         JsonMananger._fix_schedule()
+        JsonMananger._fix_phue()
 
+        print()
     # ============================== Fixing method ============================== #
     @staticmethod
     def _fix_moves():
@@ -127,6 +129,24 @@ class JsonMananger:
 
         JsonMananger.json_data["schedule"] = controller_data
 
+    @staticmethod
+    def _fix_phue():
+        data = JsonMananger.json_data["transitions"]
+
+        my_data = []
+
+        for d in data:
+            # my_dict = {}
+            # my_dict["from"] = d["from"]
+            # my_dict["to"] = d["to"]
+            # my_dict["length"] = d["length"]
+
+            for item in d["phases_off"]:
+                item["phase"] = JsonMananger._fix_move_name(item["phase"])
+
+            for item in d["phases_on"]:
+                item["phase"] = JsonMananger._fix_move_name(item["phase"])
+
     # ============================== Get method ============================== #
     @staticmethod
     def get_moves_data():
@@ -143,6 +163,10 @@ class JsonMananger:
     @staticmethod
     def get_schedule_data():
         return JsonMananger.json_data["schedule"]
+
+    @staticmethod
+    def get_phue_data():
+        return JsonMananger.json_data["transitions"]
 
     # ============================== Utilities method ============================== #
     @staticmethod

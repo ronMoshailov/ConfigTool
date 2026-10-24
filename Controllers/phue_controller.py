@@ -1,4 +1,5 @@
 from Controllers.base_controller import BaseController
+from Utilities.enums import TransitionState
 from Utilities.exceptions import DuplicateMoveError, DuplicatePhueError
 from Managers.load_data_manager import LoadDataManager
 from Managers.write_data_manager import WriteDataManager
@@ -31,6 +32,22 @@ class PhueController(BaseController):
         self.view.show_view(self.get_model_data(), self.get_all_image_names_method(), self.get_all_moves_names_method())
 
     # ============================== CRUD ============================== #
+    def add_json_data(self, data: list[dict]):
+        for t in data:
+            self.model.create_new_phue(t["from"], t["to"])
+            self.model.update_phue_len(t["from"], t["to"], t["length"])\
+
+            for t2 in t["phases_off"]:
+                self.model.add_new_transition(t["from"], t["to"])
+                self.model.update_transition_move(t["from"], t["to"], "-", t2["phase"])
+                self.model.set_color(t["from"], t["to"], t2["phase"], TransitionState.OFF)
+                self.model.update_duration(t["from"], t["to"], t2["phase"], t2["time"])
+
+            for t2 in t["phases_on"]:
+                self.model.add_new_transition(t["from"], t["to"])
+                self.model.update_transition_move(t["from"], t["to"], "-", t2["phase"])
+                self.model.set_color(t["from"], t["to"], t2["phase"], TransitionState.ON)
+                self.model.update_duration(t["from"], t["to"], t2["phase"], t2["time"])
 
     # ======== Phue ======== #
     def add_phue(self, img_out, img_in):
@@ -79,7 +96,7 @@ class PhueController(BaseController):
         """
         Swap the color for the transition
         """
-        self.model.update_color(img_out, img_in, move_name)
+        self.model.swap_color(img_out, img_in, move_name)
         self.show_view()
 
     def update_duration(self, img_out, img_in, move_name, duration):
@@ -87,7 +104,7 @@ class PhueController(BaseController):
         Update a new value for the duration
         """
         value = int(duration)
-        self.model.set_duration(img_out, img_in, move_name, value)
+        self.model.update_duration(img_out, img_in, move_name, value)
         self.show_view()
 
     def remove_transition(self, img_out, img_in, move_name):

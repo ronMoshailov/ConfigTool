@@ -1,0 +1,12 @@
+Free GC:
+    QTimer.singleShot(3000, gc.collect)
+
+Disable/Enable:
+    gc.disable()
+    try:
+        traceback.print_stack()
+    finally:
+        gc.enable()
+
+print track of crash:
+    traceback.print_stack()

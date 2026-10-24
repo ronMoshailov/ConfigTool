@@ -1,6 +1,7 @@
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QFrame
 
+from Utilities.enums import TransitionState
 from Utilities.style import inter_stage_panel_style
 from View.base_view import BaseView
 
@@ -150,7 +151,7 @@ class PhueView(BaseView):
         """
         Create the button of second column (color)
         """
-        color = "🔴" if current_state == "TurnOff" else "🟢"
+        color = "🔴" if current_state == TransitionState.OFF else "🟢"
         callback = lambda _: self.update_color_method(img_out, img_in, move_name)
         color_btn = self.create_button(text=color, callback_clicked=callback)
         tbl.setCellWidget(row, 1, color_btn)
@@ -200,7 +201,7 @@ class PhueView(BaseView):
 
         for row, transition in enumerate(transitions):
             self._create_col_0(img_out, img_in, tbl, row, transition["move"], all_moves_names)
-            self._create_col_1(img_out, img_in, tbl, row, transition["move"], str(transition["state"]))
+            self._create_col_1(img_out, img_in, tbl, row, transition["move"], transition["state"])
             self._create_col_2(img_out, img_in, tbl, row, transition["move"], str(transition["duration"]))
             self._create_col_3(img_out, img_in, tbl, row, transition["move"])
         return tbl

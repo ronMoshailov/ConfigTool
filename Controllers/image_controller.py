@@ -17,6 +17,7 @@ class ImageController(BaseController):
 
         # Controller Methods
         self.get_all_moves_names_method = None
+        self.update_move_main_method = None
 
     def show_view(self) -> None:
         self.view.show_view(self.get_model_data(), self.get_all_moves_names_method())

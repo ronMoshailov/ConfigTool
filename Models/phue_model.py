@@ -63,7 +63,7 @@ class _Phue:
                 return True
         return False
 
-    def swap_state(self, move_name):
+    def swap_color(self, move_name):
         """
         Swap the state of the transition (ON <---> OFF)
         """
@@ -71,10 +71,16 @@ class _Phue:
         if t is None:
             return
 
-        if t.state == TransitionState.ON:
-            t.state = TransitionState.OFF
-        else:
+        if t.state == TransitionState.OFF:
             t.state = TransitionState.ON
+        else:
+            t.state = TransitionState.OFF
+
+    def set_color(self, move_name, state):
+        t = self._get_transition(move_name)
+        if t is None:
+            return
+        t.state = state
 
 class PhueModel:
     def __init__(self):
@@ -154,14 +160,23 @@ class PhueModel:
             return
         phue.update_duration(move_name, duration)
 
-    def update_color(self, image_out, image_in, move_name):
+    def swap_color(self, image_out, image_in, move_name):
         """
         Swap the value for the color
         """
         phue = self.get_phue(image_out, image_in)
         if phue is None:
             return
-        phue.swap_state(move_name)
+        phue.swap_color(move_name)
+
+    def set_color(self, image_out: str, image_in: str, move_name: str, state: TransitionState):
+        """
+        Swap the value for the color
+        """
+        phue = self.get_phue(image_out, image_in)
+        if phue is None:
+            return
+        phue.set_color(move_name, state)
 
     def remove_transition(self, img_out, img_in, move_name):
         """

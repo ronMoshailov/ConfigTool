@@ -257,10 +257,14 @@ class MainController:
     def read_json(self):
         JsonMananger.load_json()
 
+        if JsonMananger.json_data is None:
+            return
+
         self.controllers["move"].add_move_json(JsonMananger.get_moves_data())
         self.controllers["matrix"].add_cells_json(JsonMananger.get_matrix_data())
         self.controllers["image"].add_json_data(JsonMananger.get_image_data())
         self.controllers["schedule"].add_json_data(JsonMananger.get_schedule_data())
+        self.controllers["phue"].add_json_data(JsonMananger.get_phue_data())
 
 
         Var.IS_INITIALIZED = True

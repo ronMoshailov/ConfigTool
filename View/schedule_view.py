@@ -1,6 +1,9 @@
+import gc
+
+from PyQt6 import sip
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QHeaderView, QTableWidget
-
+import traceback
 from Utilities.enums import Day
 from Utilities.style import schedule_panel_style
 from View.base_view import BaseView
@@ -26,6 +29,11 @@ class ScheduleView(BaseView):
         self.setObjectName("RootWidget")
         self.hide()
 
+        # w = self
+        # while w is not None:
+        #     print(type(w).__name__, repr(w.objectName()), "py-owned:", sip.ispyowned(w))
+        #     w = w.parent()
+
     def show_view(self, data: list[dict], is_copy_sunday:bool=False):
         self._clear_view()
 
@@ -40,11 +48,15 @@ class ScheduleView(BaseView):
 
         # fill table with values
         self._fill_tables(data)
+        print(f"is_copy_sunday: {is_copy_sunday}")
         if is_copy_sunday:
+            self.check_box.setChecked(is_copy_sunday)
             self._disable_monday_to_thursday()
             self._disable_add_prog_btn()
 
         self.show()
+        # finally:
+        #     gc.enable()
 
     # ============================== Layout ============================== #
     def _create_root_layout(self):

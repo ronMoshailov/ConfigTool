@@ -48,7 +48,7 @@ class MoveController(BaseController):
             name = move["name"]
 
             try:
-                self.model.add_move(name, move["type"], False, move["min_green"])
+                self.model.add_move(name, move["type"], move["main"], move["min_green"])
             except DuplicateMoveError:
                 print(f"Duplicate move: {name}")
                 continue
