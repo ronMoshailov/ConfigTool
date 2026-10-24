@@ -5,14 +5,14 @@
         "update": "28.01.2026"
     },
     "phases": [
-        {"name": "1", "type": "T", "min_green": 6},
-        {"name": "3", "type": "T", "min_green": 6},
-        {"name": "8", "type": "T", "min_green": 6},
-        {"name": "a", "type": "P", "min_green": 6},
-        {"name": "b", "type": "P", "min_green": 6},
-        {"name": "d", "type": "P", "min_green": 6},
-        {"name": "e", "type": "P", "min_green": 6},
-        {"name": "Be", "type": "BC", "min_green": -1}
+        {"name": "1", "type": "T", "min_green": 6, "main": true},
+        {"name": "3", "type": "T", "min_green": 6, "main": true},
+        {"name": "8", "type": "T", "min_green": 6, "main": false},
+        {"name": "a", "type": "P", "min_green": 6, "main": false},
+        {"name": "b", "type": "P", "min_green": 6, "main": false},
+        {"name": "d", "type": "P", "min_green": 6, "main": true},
+        {"name": "e", "type": "P", "min_green": 6, "main": true},
+        {"name": "Be", "type": "BC", "min_green": -1, "main": false}
     ],
     "intergreen_matrix": [
         ["1", "8", 7],
@@ -39,22 +39,37 @@
             "from": "eqA",
             "to": "B",
             "length": 7,
-			"phases_off":[{"phase": "1",  "time": 0}, {"phase": "3",  "time": 0}, {"phase": "Be", "time": 5}],
-			"phases_on":[{"phase": "a",  "time": 5}, {"phase": "b",  "time": 7}]
+            "phases_off": [
+                {"phase": "1", "time": 0},
+                {"phase": "3", "time": 0},
+                {"phase": "Be", "time": 5}
+            ],
+            "phases_on": [{"phase": "a", "time": 5}, {"phase": "b", "time": 7}]
         },
         {
             "from": "B",
             "to": "C",
             "length": 7,
-			"phases_off":[{"phase": "b",  "time": 2}, {"phase": "d",  "time": 0}],
-			"phases_on":[{"phase": "8", "time": 7}]
+            "phases_off": [
+                {"phase": "b", "time": 2},
+                {"phase": "d", "time": 0}
+            ],
+            "phases_on": [{"phase": "8", "time": 7}]
         },
         {
             "from": "C",
             "to": "A",
             "length": 8,
-			"phases_off":[{"phase": "8",  "time": 2}, {"phase": "a",  "time": 0}],
-			"phases_on":[{"phase": "1", "time": 7}, {"phase": "3", "time": 8}, {"phase": "d", "time": 7},{"phase": "Be", "time": 4}]
+            "phases_off": [
+                {"phase": "8", "time": 2},
+                {"phase": "a", "time": 0}
+            ],
+            "phases_on": [
+                {"phase": "1", "time": 7},
+                {"phase": "3", "time": 8},
+                {"phase": "d", "time": 7},
+                {"phase": "Be", "time": 4}
+            ]
         }
     ],
     "plans": [
@@ -97,5 +112,75 @@
             "friday": "2",
             "saturday": "3"
         }
-    }
+    },
+    "decisions": [
+        {
+            "name": "SY",
+            "type": "abs",
+            "values": [
+                {"plan": 41, "time": 6},
+                {"plan": 1, "time": 66},
+                {"plan": 2, "time": 26},
+                {"plan": 3, "time": 16},
+                {"plan": 4, "time": 16},
+                {"plan": 5, "time": 66},
+                {"plan": 6, "time": 16},
+                {"plan": 7, "time": 26},
+                {"plan": 8, "time": 66},
+                {"plan": 9, "time": 42},
+                {"plan": 10, "time": 16}
+            ]
+        },
+        {
+            "name": "ET1",
+            "type": "dur",
+            "values": [
+                {"plan": 41, "duration": 1},
+                {"plan": 1, "duration": 15},
+                {"plan": 2, "duration": 5},
+                {"plan": 3, "duration": 3},
+                {"plan": 4, "duration": 1},
+                {"plan": 5, "duration": 17},
+                {"plan": 6, "duration": 9},
+                {"plan": 7, "duration": 7},
+                {"plan": 8, "duration": 17},
+                {"plan": 9, "duration": 5},
+                {"plan": 10, "duration": 3}
+            ]
+        },
+        {
+            "name": "ET2",
+            "type": "dur",
+            "values": [
+                {"plan": 41, "duration": 0},
+                {"plan": 1, "duration": 10},
+                {"plan": 2, "duration": 10},
+                {"plan": 3, "duration": 10},
+                {"plan": 4, "duration": 10},
+                {"plan": 5, "duration": 10},
+                {"plan": 6, "duration": 10},
+                {"plan": 7, "duration": 10},
+                {"plan": 8, "duration": 10},
+                {"plan": 9, "duration": 10},
+                {"plan": 10, "duration": 10}
+            ]
+        },
+        {
+            "name": "ET3",
+            "type": "dur",
+            "values": [
+                {"plan": 41, "duration": 0},
+                {"plan": 1, "duration": 10},
+                {"plan": 2, "duration": 4},
+                {"plan": 3, "duration": 4},
+                {"plan": 4, "duration": 1},
+                {"plan": 5, "duration": 13},
+                {"plan": 6, "duration": 7},
+                {"plan": 7, "duration": 2},
+                {"plan": 8, "duration": 8},
+                {"plan": 9, "duration": 14},
+                {"plan": 10, "duration": 2}
+            ]
+        }
+    ]
 }

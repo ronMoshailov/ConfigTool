@@ -1,3 +1,5 @@
+from Controllers.parameters_nta_controller import ParametersNTAController
+from Models.parameters_nta_model import ParametersNtaModel
 from View.image_view import ImageView
 from View.io24_view import Io24View
 from View.io64_view import Io64View
@@ -6,6 +8,7 @@ from View.matrix_view import MatrixView
 from View.navigator_view import NavigatorView
 from View.detector_view import DetectorView
 from View.move_view import MoveView
+from View.parameters_nta_view import ParametersNTAView
 from View.parameters_ta_view import ParametersTaView
 from View.phue_view import PhueView
 from View.schedule_view import ScheduleView
@@ -58,6 +61,7 @@ class SetupManager:
                 "schedule": ScheduleModel(),
                 "image": ImageModel(),
                 "phue": PhueModel(),
+                "param_nta": ParametersNtaModel(),
                 # "parameters_ta": ParametersTaModel(),
                 }
 
@@ -76,6 +80,7 @@ class SetupManager:
                  "schedule": ScheduleView(),
                  "image": ImageView(),
                  "phue": PhueView(),
+                 "param_nta": ParametersNTAView(),
                  # "parameters_ta": ParametersTaView(),
                  "navigator": NavigatorView()
                  }
@@ -98,6 +103,7 @@ class SetupManager:
                 "schedule": ScheduleController(views["schedule"], models["schedule"]),
                 "image": ImageController(views["image"], models["image"]),
                 "phue": PhueController(views["phue"], models["phue"]),
+                "param_nta": ParametersNTAController(views["param_nta"], models["param_nta"]),
                 # "parameters_ta": ParametersTaController(views["parameters_ta"], models["parameters_ta"]),
                 }
 

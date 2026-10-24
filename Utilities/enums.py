@@ -85,3 +85,15 @@ class TrafficColor(Enum):
 class TransitionState(Enum):
     ON = True
     OFF = False
+
+class ExtensionType(Enum):
+    ABSOLUTE = "abs"
+    DURATION = "dur"
+    COMPLETION = "comp"
+
+    @classmethod
+    def get_key_by_value(cls, value: str):
+        try:
+            return cls(value)
+        except ValueError:
+            return None

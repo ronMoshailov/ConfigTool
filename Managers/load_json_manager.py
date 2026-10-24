@@ -1,7 +1,7 @@
 import json
 from tkinter import filedialog
 
-from Utilities.enums import MoveType, Day
+from Utilities.enums import MoveType, Day, ExtensionType
 
 
 class JsonMananger:
@@ -23,6 +23,7 @@ class JsonMananger:
         JsonMananger._fix_images()
         JsonMananger._fix_schedule()
         JsonMananger._fix_phue()
+        JsonMananger._fix_parameter_nta()
 
         print()
     # ============================== Fixing method ============================== #
@@ -147,6 +148,13 @@ class JsonMananger:
             for item in d["phases_on"]:
                 item["phase"] = JsonMananger._fix_move_name(item["phase"])
 
+    @staticmethod
+    def _fix_parameter_nta():
+        data = JsonMananger.json_data["decisions"]
+
+        for decision in data:
+            decision["type"] = ExtensionType.get_key_by_value(decision["type"])
+
     # ============================== Get method ============================== #
     @staticmethod
     def get_moves_data():
@@ -167,6 +175,10 @@ class JsonMananger:
     @staticmethod
     def get_phue_data():
         return JsonMananger.json_data["transitions"]
+
+    @staticmethod
+    def get_parameters_nta_data():
+        return JsonMananger.json_data["decisions"]
 
     # ============================== Utilities method ============================== #
     @staticmethod
