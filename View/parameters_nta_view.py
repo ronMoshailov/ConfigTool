@@ -1,3 +1,4 @@
+from Utilities.style import parameters_nta_style
 from View.base_view import BaseView
 
 
@@ -7,43 +8,122 @@ class ParametersNTAView(BaseView):
 
     def __init__(self):
         super().__init__()
-        # Fields
-        self.min_dicts = {}
-        self.max_dicts = {}
-        self.type_dicts = {}
-
         # Controller Methods
-        # self.add_io_method              = None
-        # self.remove_io_method           = None
-        # self.update_channel_method      = None
+        self.add_set_method = None
+        self.remove_set_method = None
+        self.update_param_method = None
 
         # Self
-        # self.setLayout(self._create_root())
+        self.setStyleSheet(parameters_nta_style)
+        self.setLayout(self._create_root())
         self.hide()
 
-    def show_view(self, io24_data: list[dict], possible_channels: list) -> None:
+    def show_view(self, parameters_data) -> None:
         """
         Builds and displays the IO24 view based on the provided card data
 
-        :param io24_data: List of dictionaries that each dictionary represents data of IO24 card
-        :param possible_channels:
+        :param parameters_data: List of dictionaries that each dictionary represents data of IO24 card
         """
-        # self._clear_view()
-        #
-        # for card in io24_data:
-        #     card_number = card["card_number"]
-        #     channels    = card["channels"]
-        #
-        #     # create
-        #     tbl = self._init_table(possible_channels, card_number)
-        #     self._create_io_column(tbl, card_number)
-        #
-        #     # fill
-        #     self._fill_table(tbl, channels)
-        #
-        # #
-        # self.scroll_layout.addStretch(1)
+        self._clear_view()
+
+        min_layout = self._create_group(parameters_data["min"], "min")
+        max_layout = self._create_group(parameters_data["max"], "max")
+        type_layout = self._create_group(parameters_data["type"], "type")
+
+        self.scroll_layout.addLayout(min_layout)
+        self.scroll_layout.addSpacing(100)
+        self.scroll_layout.addLayout(max_layout)
+        self.scroll_layout.addSpacing(100)
+        self.scroll_layout.addLayout(type_layout)
+
         self.show()
+
+    # ============================== Layout ============================== #
+    def _create_root(self):
+        """
+        Set the root objects and return their layout.
+        """
+        # Up
+        self.scroll_layout = self.create_h_layout(remove_margin=True)  # Scroll
+        self.scroll_layout.setSpacing(16)  # Scroll
+        self.scroll_area = self.init_scroll(self.scroll_layout)  # QScrollArea
+
+        # Down
+        callback = lambda _: self.add_set_method()
+        self.btn_add = self.create_button("הוסף", callback_clicked= callback)
+
+        # Root Layout
+        return self.create_v_layout([self.scroll_area, self.btn_add])
+
+
+    def _create_group(self, group_parameters: list, group_name: str):
+        """
+        Create the layout of his group
+
+        :param group_parameters: Data
+        :param group_name: min/max/type
+        :return:
+        """
+        # group
+        group_label = self.create_label(name=group_name, center=True)
+        columns_layout = self.create_h_layout()
+
+        for set_data in group_parameters:
+            # Column
+            col_layout = self.create_v_layout()
+
+            # Column name
+            label = self.create_label(name=str(0))
+            textbox = self.create_textbox(text=set_data["name"])
+            layout = self.create_h_layout([label, 10, "s", textbox])
+            col_layout.addLayout(layout)
+
+            # Column rows
+            idx = 1
+            for key, value in set_data["values"].items():
+                label = self.create_label(name=str(key))
+                callback = lambda v, row=idx, name=set_data["name"]: self.update_param_method(v, group_name, name, row)
+                textbox = self.create_textbox(text=str(value), callback_text_edited=callback)
+                col_layout.addLayout(self.create_h_layout([label, 10, "s", textbox]))
+                idx = idx + 1
+
+            callback = lambda _, name=set_data["name"]: self.remove_set_method(group_name, name)
+            btn = self.create_button(text="מחק", callback_clicked=callback)
+            col_layout.addWidget(btn)
+
+            combo = self.create_combo(data=[str(i) for i in range(1, 33)])
+            col_layout.addWidget(combo)
+
+            columns_layout.addWidget(self.create_widget(layout=col_layout))
+
+        return self.create_v_layout([group_label, columns_layout])
+
+
+    # # ============================== Logic ============================== #
+    def _clear_view(self) -> None:
+        """
+        Clear all the objects in the view
+        """
+        self.clear_widget_from_layout([self.scroll_layout])
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     #
     #
     #
@@ -59,25 +139,8 @@ class ParametersNTAView(BaseView):
     #
     #
     #
-    #
-    # # ============================== Layout ============================== #
-    # def _create_root(self):
-    #     """
-    #     Set the root objects and return their layout.
-    #     """
-    #     # Up
-    #     self.scroll_layout = self.create_h_layout(remove_margin=True)  # Scroll
-    #     self.scroll_layout.setSpacing(16)  # Scroll
-    #     self.scroll_area = self.init_scroll(self.scroll_layout)  # QScrollArea
-    #
-    #     # Down
-    #     # callback = lambda _: self.add_io_method()
-    #     # self.btn_add = self.create_button("הוסף", callback_clicked= callback)
-    #
-    #     # Root Layout
-    #     return self.create_v_layout([self.scroll_area])
-    #     # return self.create_v_layout([self.scroll_area, self.btn_add])
-    #
+    # ============================== Layout ============================== #
+
     # def _init_table(self, possible_channels, card_number):
     #     """
     #     Create table without values and config the table.
@@ -157,15 +220,7 @@ class ParametersNTAView(BaseView):
     #     return wrap
     #
     # # ============================== Logic ============================== #
-    # def _clear_view(self) -> None:
-    #     """
-    #     Clear all the objects in the view
-    #     """
-    #     self.clear_widget_from_layout([self.scroll_layout])
-    #     self.min_dicts.clear()
-    #     self.max_dicts.clear()
-    #     self.type_dicts.clear()
-    #
+
     # def _fill_table(self, table, channels):
     #     """
     #     Fill the table with values.

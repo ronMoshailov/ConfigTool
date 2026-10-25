@@ -1,3 +1,5 @@
+from typing import Any
+
 from Models.base_model import BaseModel
 from Utilities.enums import ExtensionType
 from Utilities.exceptions import IO24CardNotFound
@@ -7,9 +9,9 @@ class _ParamSet:
     def __init__(self, name: str = None, values: dict = None):
         self.name = name
         # self.type = type
-        if values is None:
-            values = {key: 0 for key in range(1, 33)}
-        self.values = values
+        self.values = {key: 0 for key in range(1, 33)}
+        if values is not None:
+            self.values.update(values)
 
     def set_one_value(self, value):
         self.values = {key: value for key in self.values}
@@ -57,7 +59,58 @@ class ParametersNtaModel(BaseModel):
 
             self.type_list.append(type_set)
 
-        print(1)
+
+    def remove_set(self, group_name: str, name: str) -> None:
+        for param_set in self.min_list:
+            if param_set.name == name:
+                self.min_list.remove(param_set)
+                break
+
+        for param_set in self.max_list:
+            if param_set.name == name:
+                self.max_list.remove(param_set)
+                break
+
+        for param_set in self.type_list:
+            if param_set.name == name:
+                self.type_list.remove(param_set)
+                break
+
+    def add_set(self):
+        self.min_list.append(_ParamSet("new"))
+        self.max_list.append(_ParamSet("new"))
+        self.type_list.append(_ParamSet("new"))
+
+    def update_param(self, value: str, group_name:str, name: str, row: int) -> None:
+        my_dict = {}
+
+        if group_name == "min":
+            for param_set in self.min_list:
+                if param_set.name == name:
+                    param_set.values[row] = value
+                    return
+
+        if group_name == "max":
+            for param_set in self.max_list:
+                if param_set.name == name:
+                    param_set.values[row] = value
+                    return
+
+        if group_name == "type":
+            for param_set in self.type_list:
+                if param_set.name == name:
+                    param_set.values[row] = value
+                    return
+
+
+    def reset_model(self):
+        """
+        This method clear all the data in the model
+        """
+        self.min_list.clear()
+        self.max_list.clear()
+        self.type_list.clear()
+
     # def add_io_card(self) -> None:
     #     """
     #     Add new io card to the model
@@ -120,40 +173,26 @@ class ParametersNtaModel(BaseModel):
     #     """
     #     self.io_list.clear()
     #
-    # def get_data(self) -> list[dict]:
-    #     """
-    #     This method convert the data from the model to dictionary.
-    #     """
-    #     formatted_data = []
-    #
-    #     for io in self.io_list:
-    #         io_dict = {
-    #             "card_number": io.card_number,
-    #             "channels": []
-    #         }
-    #         for channel in io.all_channels:
-    #             io_dict["channels"].append({
-    #                 "name": channel.name,
-    #                 "channel": channel.channel,
-    #             })
-    #
-    #         formatted_data.append(io_dict)
-    #
-    #     return formatted_data
-    #
-    # def get_installed_channels(self):
-    #     """
-    #     This method convert the data from the model to dictionary.
-    #     """
-    #     # Used by main controller
-    #     installed_channels = []
-    #
-    #     for io in self.io_list:
-    #         for channel in io.all_channels:
-    #             if channel.name == "":
-    #                 continue
-    #             installed_channels.append(channel.name)
-    #
-    #     return installed_channels
-    #
-    # # ============================== Logic ============================== #
+    def get_data(self) -> dict[Any, Any]:
+        """
+        Convert the data from the model to dictionary.
+        """
+        formatted_data = {}
+
+        formatted_data["min"] = []
+        formatted_data["max"] = []
+        formatted_data["type"] = []
+
+        for set_data in self.min_list:
+            data_dict = {"name": set_data.name, "values": set_data.values.copy()}
+            formatted_data["min"].append(data_dict)
+
+        for set_data in self.max_list:
+            data_dict = {"name": set_data.name, "values": set_data.values.copy()}
+            formatted_data["max"].append(data_dict)
+
+        for set_data in self.type_list:
+            data_dict = {"name": set_data.name, "values": set_data.values.copy()}
+            formatted_data["type"].append(data_dict)
+
+        return formatted_data

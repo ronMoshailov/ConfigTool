@@ -9,9 +9,9 @@ class ParametersNTAController(BaseController):
         super().__init__(view, model)
 
         # Set View Methods
-        # self.view.add_io_method = self.add_io_card
-        # self.view.remove_io_method = self.remove_io_card
-        # self.view.update_channel_method = self.update_channel
+        self.view.add_set_method = self.add_set
+        self.view.remove_set_method = self.remove_set
+        self.view.update_param_method = self.update_param
 
         # Controller Methods
         # self.get_moves_data_method = None
@@ -19,11 +19,25 @@ class ParametersNTAController(BaseController):
 
     def show_view(self) -> None:
         # possible_channels = self.get_moves_channels() + self.get_detectors_channels()
-        # self.view.show_view(self.model.get_data(), possible_channels)
+        self.view.show_view(self.model.get_data())
         pass
     # ============================== CRUD ============================== #
     def add_json_data(self, json_data: list[dict]):
         self.model.add_json_data(json_data)
+
+    def add_set(self):
+        self.model.add_set()
+        self.show_view()
+
+    def remove_set(self, group_name: str, name: str) -> None:
+        self.model.remove_set(group_name, name)
+        self.show_view()
+
+    def update_param (self, value: str, group_name: str, key: str, row: int) -> None:
+        self.model.update_param(value, group_name, key, row)
+        self.show_view()
+
+
     # def add_io_card(self) -> None:
     #     """
     #     Add new io24 card to the model

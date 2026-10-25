@@ -80,13 +80,15 @@ class SettingsView(BaseView):
         programmer_layout           = self.create_h_layout([combo, self.programmer_textbox, label])
 
         # Date
-        btn                         = self.create_button("רשום תאריך", self._on_write_date, property_name="settings_button")
+        btn                         = self.create_button("רשום תאריך", self._on_write_date, property_name="nav_button")
+        btn.setProperty("button_type", "settings")
         self.date_textbox           = self.create_textbox()
         label                       = self.create_label("תאריך", center=True)
         date_layout                 = self.create_h_layout([btn, self.date_textbox, label])
 
         # "Add To List" Button
-        add_btn                     = self.create_button("הוסף", self._add_to_history, property_name="settings_button")
+        add_btn                     = self.create_button("הוסף", self._add_to_history, property_name="nav_button")
+        add_btn.setProperty("button_type", "settings")
 
         return self.create_v_layout([title, self.history_list, programmer_layout, date_layout, add_btn])
 

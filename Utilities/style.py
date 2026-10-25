@@ -1,3 +1,4 @@
+from PyQt6.QtWidgets import QHBoxLayout
 
 config_tool_style = """
     QWidget{
@@ -10,74 +11,16 @@ config_tool_style = """
     }
     
     /* ********************************* Root Background ********************************* */
-    QWidget#root_settings{
-        background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #d7bbff, stop:1 #f1e8ff);
-    }
     
     QWidget#root_navigator{
         background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #7ea1ff, stop:1 #d6c4fd);
-    }
-    
-    /* ********************************* QPushButton ********************************* */
-    QPushButton[class="nav_button"]{
-        color: white;
-        border: 2px solid #2471a3;
-        border-radius: 10px;
-        padding: 0px;
-        font-weight: bold;
-        font-size: 18px;
-        min-width: 150px;
-        min-height: 36px;
-    }
-    
-    QPushButton[class="init_button"] {
-        background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #5dade2, stop:1 #2e86c1);
-    }
-    
-    QPushButton[class="init_button"]:hover {
-        background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #5499c7, stop:1 #21618c);
-        border: 2px solid #1b4f72;
-    }
-    
-    QPushButton[class="init_button"]:disabled {
-        background-color: #d5d8dc;
-        border: 2px solid #a6acaf;
-        color: #7f8c8d;
-    }
-    
-    QPushButton[class="view_button"] {
-        background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #E2925D, stop:1 #C1692E);
-    }
-    
-    QPushButton[class="view_button"]:hover {
-        background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #C78254, stop:1 #8C4C21);
-        border: 2px solid #1b4f72;
-    }
-    
-    QPushButton[class="view_button"]:disabled {
-        background-color: #d5d8dc;
-        border: 2px solid #a6acaf;
-        color: #7f8c8d;
-    }
-    
-    QPushButton[class="end_button"] {
-        background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #FAD4D4, stop:1 #F2A7A7);
-    }
-    
-    QPushButton[class="end_button"]:hover {
-        background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #F5B5B5, stop:1 #E88585);
-        border: 2px solid #1b4f72;
-    }
-    
-    QPushButton[class="end_button"]:disabled {
-        background-color: #d5d8dc;
-        border: 2px solid #a6acaf;
-        color: #7f8c8d;
+        
     }
     
     
     
-                /* ********************************* Button container ********************************* */
+    
+                /* *********************************  ********************************* */
             QWidget#btn_container {
                 background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #7ea1ff, stop:1 #b069f1);
                 border-radius: 20px;
@@ -88,9 +31,113 @@ config_tool_style = """
 
     """
 
+root_layout = """
+"""
+push_button_style = """
+    /* ********************************* QPushButton ********************************* */
+    QPushButton[class="nav_button"]{
+        background-color: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #5dade2, stop:1 #2e86c1);
+        color: white;
+        border: 2px solid #2471a3;
+        border-radius: 10px;
+        padding: 0px;
+        font-weight: bold;
+        font-size: 18px;
+        min-width: 150px;
+        min-height: 36px;
+    }
+    
+    QPushButton[button_type="init_button"] {
+        background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #5DE280, stop:1 #2EC15A);
+        border: 2px solid #3BA324;
+    }
+    
+    QPushButton[button_type="init_button"]:hover {
+        background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #46B363, stop:1 #1E7538);
+        border: 2px solid #2A721B;
+    }
+    
+    QPushButton[button_type="init_button"]:disabled {
+        background-color: #d5d8dc;
+        border: 2px solid #A7AFA6;
+        color: #7f8c8d;
+    }
+    
+    QPushButton[button_type="view_button"] {
+        background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #E2925D, stop:1 #C1692E);
+        border: 2px solid #B55C2F;
+    }
+    
+    QPushButton[button_type="view_button"]:hover {
+        background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #B3744B, stop:1 #82461E);
+        border: 2px solid #7D3E1E;
+    }
+    
+    QPushButton[button_type="view_button"]:disabled {
+        background-color: #d5d8dc;
+        border: 2px solid #a6acaf;
+        color: #7f8c8d;
+    }
+    
+    QPushButton[button_type="end_button"] {
+        background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #FF6B6B, stop:1 #C21717);
+        border: 2px solid #D93D57;
+    }
+    
+    QPushButton[button_type="end_button"]:hover {
+        background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #E65F5F, stop:1 #8C1111);
+        border: 2px solid #8F2738;
+    }
+    
+    QPushButton[button_type="end_button"]:disabled {
+        background-color: #d5d8dc;
+        border: 2px solid #a6acaf;
+        color: #7f8c8d;
+    }
+    
+        QPushButton[button_type="settings"] {
+        background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #ffffff, stop:1 #000000);
+    }
+    
+    QPushButton[button_type="settings"]:hover {
+        background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #F5B5B5, stop:1 #E88585);
+        border: 2px solid #1b4f72;
+    }
+    
+    QPushButton[button_type="settings"]:disabled {
+        background-color: #d5d8dc;
+        border: 2px solid #a6acaf;
+        color: #7f8c8d;
+    }
+"""
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 settings_panel_style = """
+    QWidget#root_settings{
+        background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #d7bbff, stop:1 #f1e8ff);
+    }
 /* ********************************* Title Label ********************************* */
 QLabel#Title {
     background: qlineargradient(x1:0, y1:1, x2:0, y2:0, stop:0 #e9d0fb, stop:1 #b3ecff);
@@ -1229,3 +1276,211 @@ parameters_ta_window_style = """
                 }
 """
 
+parameters_nta_style = """
+/* ********************************* RootWidget ********************************* */
+#RootWidget {
+    border-radius: 12px;
+    border: 1px solid #d0d7de;
+    background: #94cfff;
+}
+
+/* ********************************* Scroll Content ********************************* */
+#ScrollContent {
+    background-color: #ffffff;
+    padding: 10px;
+    border-radius: 12px;
+}
+
+QScrollArea {
+    border-radius: 12px;
+    border: 1px solid #d0d7de;
+}
+
+/* ********************************* Group Title (min / max / type) ********************************* */
+QLabel#group_title {
+    font-size: 20px;
+    font-weight: bold;
+    color: #ffffff;
+    padding: 6px 16px;
+    border-radius: 10px;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #1a98ff,
+                                stop:1 #0077d7);
+    border: 1px solid #0063b4;
+}
+
+/* ********************************* Column Wrap (set) ********************************* */
+#column_wrap {
+    border-radius: 12px;
+    border: 1px solid #0077d7;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #eaf4ff,
+                                stop:1 #ffffff);
+    padding: 8px;
+}
+
+#column_wrap:hover {
+    border: 1px solid #1a98ff;
+}
+
+/* ********************************* Row Label (index) ********************************* */
+QLabel#row_label {
+    font-size: 15px;
+    font-weight: bold;
+    color: #2c3e50;
+    min-width: 24px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: #d6eaff;
+    border: 1px solid #a6c8ff;
+    qproperty-alignment: AlignCenter;
+}
+
+/* ********************************* QLineEdit (values) ********************************* */
+QLineEdit {
+    border: 1px solid #a6c8ff;
+    border-radius: 6px;
+    padding: 4px 8px;
+    background: #ffffff;
+    font-size: 16px;
+    max-width: 70px;
+}
+
+QLineEdit:focus {
+    border: 1px solid #1a98ff;
+    background: #f9fcff;
+}
+
+/* ********************************* QLineEdit (set name) ********************************* */
+QLineEdit#set_name {
+    font-size: 17px;
+    font-weight: bold;
+    color: #2c3e50;
+    border: 1px solid #1a98ff;
+    border-radius: 8px;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #d2e1ff,
+                                stop:1 #f0f8ff);
+}
+
+QLineEdit#set_name:focus {
+    background: #ffffff;
+}
+
+/* ********************************* QComboBox ********************************* */
+QComboBox {
+    border: 1px solid #a6c8ff;
+    border-radius: 6px;
+    padding: 4px 8px;
+    background: #ffffff;
+    font-size: 16px;
+    color: #2c3e50;
+}
+
+QComboBox:hover {
+    border: 1px solid #1a98ff;
+}
+
+QComboBox:focus {
+    border: 1px solid #1a98ff;
+    background: #f9fcff;
+}
+
+QComboBox::drop-down {
+    subcontrol-origin: padding;
+    subcontrol-position: center left;
+    width: 22px;
+    border: none;
+    border-radius: 6px;
+    background: #d6eaff;
+}
+
+QComboBox QAbstractItemView {
+    border: 1px solid #a6c8ff;
+    background: #ffffff;
+    selection-background-color: #1a98ff;
+    selection-color: #ffffff;
+    outline: none;
+}
+
+/* ********************************* buttons -> Add Button ********************************* */
+QPushButton#add_button {
+    background-color: #27ae60;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 6px 14px;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+QPushButton#add_button:hover {
+    background-color: #1e8449;
+}
+
+QPushButton#add_button:pressed {
+    background-color: #196f3d;
+}
+
+/* ********************************* buttons -> Remove Button ********************************* */
+QPushButton#remove_button {
+    background-color: #e74c3c;
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: 4px 8px;
+    font-size: 16px;
+}
+
+QPushButton#remove_button:hover {
+    background-color: #c0392b;
+}
+
+QPushButton#remove_button:pressed {
+    background-color: #a93226;
+}
+
+/* ********************************* Scroll Bars ********************************* */
+QScrollBar:horizontal {
+    height: 12px;
+    background: #eaf4ff;
+    border-radius: 6px;
+    margin: 2px;
+}
+
+QScrollBar::handle:horizontal {
+    background: #a6c8ff;
+    border-radius: 4px;
+    min-width: 30px;
+}
+
+QScrollBar::handle:horizontal:hover {
+    background: #1a98ff;
+}
+
+QScrollBar:vertical {
+    width: 12px;
+    background: #eaf4ff;
+    border-radius: 6px;
+    margin: 2px;
+}
+
+QScrollBar::handle:vertical {
+    background: #a6c8ff;
+    border-radius: 4px;
+    min-height: 30px;
+}
+
+QScrollBar::handle:vertical:hover {
+    background: #1a98ff;
+}
+
+QScrollBar::add-line, QScrollBar::sub-line {
+    width: 0px;
+    height: 0px;
+}
+
+QScrollBar::add-page, QScrollBar::sub-page {
+    background: none;
+}
+"""

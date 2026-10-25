@@ -182,5 +182,6 @@
                 {"plan": 10, "duration": 2}
             ]
         }
-    ]
+    ],
+    "detectors": [{}]
 }
