@@ -84,14 +84,6 @@ config_tool_style = """
             }
 
             /* ********************************* QLineEdit ********************************* */
-            QLineEdit#name_textbox, QLineEdit#log_textbox{
-                background-color: white;
-                border-radius: 10px;
-                min-height: 30px;
-                font-weight: bold;
-                font-size: 18px;
-            }
-
             /* ********************************* QPushButton ********************************* */
 
     """
