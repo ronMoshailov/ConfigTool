@@ -35,7 +35,8 @@ class SettingsView(BaseView):
         root_layout             = self._build_root_layout([history_list_layout, settings_layout])
 
         # ========== Self ========== #
-        self.setObjectName("SettingsPanel")
+        self.setObjectName("root_settings")
+        self.setProperty("class", "background")     # property → קבוצה
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setLayout(root_layout)
         self.setStyleSheet(Utilities.style.settings_panel_style)
