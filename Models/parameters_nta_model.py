@@ -82,8 +82,6 @@ class ParametersNtaModel(BaseModel):
         self.type_list.append(_ParamSet("new"))
 
     def update_param(self, value: str, group_name:str, name: str, row: int) -> None:
-        my_dict = {}
-
         if group_name == "min":
             for param_set in self.min_list:
                 if param_set.name == name:
@@ -102,6 +100,24 @@ class ParametersNtaModel(BaseModel):
                     param_set.values[row] = value
                     return
 
+    def update_set(self, group_name: str, name: str, combo_value: str):
+        if group_name == "min":
+            for param_set in self.min_list:
+                if param_set.name == name:
+                    param_set.set_one_value(int(combo_value))
+                    return
+
+        if group_name == "max":
+            for param_set in self.max_list:
+                if param_set.name == name:
+                    param_set.set_one_value(int(combo_value))
+                    return
+
+        if group_name == "type":
+            for param_set in self.type_list:
+                if param_set.name == name:
+                    param_set.set_one_value(int(combo_value))
+                    return
 
     def reset_model(self):
         """

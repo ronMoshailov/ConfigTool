@@ -12,6 +12,7 @@ class ParametersNTAView(BaseView):
         self.add_set_method = None
         self.remove_set_method = None
         self.update_param_method = None
+        self.update_set_method = None
 
         # Self
         self.setStyleSheet(parameters_nta_style)
@@ -91,7 +92,8 @@ class ParametersNTAView(BaseView):
             btn = self.create_button(text="מחק", callback_clicked=callback)
             col_layout.addWidget(btn)
 
-            combo = self.create_combo(data=[str(i) for i in range(1, 33)])
+            callback = lambda combo_value, name=set_data["name"]: self.update_set_method(group_name, name, combo_value)
+            combo = self.create_combo(data=[str(i) for i in range(1, 33)], callback_text_changed=callback)
             col_layout.addWidget(combo)
 
             columns_layout.addWidget(self.create_widget(layout=col_layout))

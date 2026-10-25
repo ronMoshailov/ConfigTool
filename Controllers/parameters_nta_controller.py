@@ -12,6 +12,7 @@ class ParametersNTAController(BaseController):
         self.view.add_set_method = self.add_set
         self.view.remove_set_method = self.remove_set
         self.view.update_param_method = self.update_param
+        self.view.update_set_method = self.update_set
 
         # Controller Methods
         # self.get_moves_data_method = None
@@ -37,6 +38,9 @@ class ParametersNTAController(BaseController):
         self.model.update_param(value, group_name, key, row)
         self.show_view()
 
+    def update_set(self, group_name: str, name: str, combo_value: str) -> None:
+        self.model.update_set(group_name, name, combo_value)
+        self.show_view()
 
     # def add_io_card(self) -> None:
     #     """
