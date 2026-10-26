@@ -1,0 +1,243 @@
+{
+    "junction": {
+        "authority": "Tel-Aviv",
+        "planning": "16.06.2026",
+        "update": "16.06.2026"
+    },
+    "phases": [
+        {"name": "1", "type": "T", "min_green": 6, "main": true},
+        {"name": "14", "type": "T", "min_green": 6, "main": false},
+        {"name": "3", "type": "T", "min_green": 6, "main": true},
+        {"name": "4", "type": "T", "min_green": 6, "main": false},
+        {"name": "a", "type": "P", "min_green": 9, "main": false},
+        {"name": "b", "type": "P", "min_green": 6, "main": true},
+        {"name": "c", "type": "P", "min_green": 9, "main": false},
+        {"name": "d", "type": "P", "min_green": 9, "main": false},
+        {"name": "Bb", "type": "BC", "min_green": -1, "main": false}
+    ],
+    "intergreen_matrix": [
+        ["1", "14", 5],
+        ["1", "4", 7],
+        ["1", "a", 5],
+        ["1", "c", 7],
+        ["1", "d", 7],
+        ["14", "1", 6],
+        ["14", "3", 5],
+        ["14", "4", 7],
+        ["14", "a", 7],
+        ["14", "b", 5],
+        ["14", "c", 8],
+        ["14", "d", 7],
+        ["3", "14", 7],
+        ["3", "a", 7],
+        ["3", "c", 5],
+        ["4", "1", 6],
+        ["4", "14", 6],
+        ["4", "c", 5],
+        ["4", "d", 8],
+        ["a", "1", 13],
+        ["a", "14", 12],
+        ["a", "3", 11],
+        ["b", "14", 8],
+        ["c", "1", 11],
+        ["c", "14", 12],
+        ["c", "3", 13],
+        ["c", "4", 13],
+        ["d", "1", 13],
+        ["d", "14", 12],
+        ["d", "4", 13]
+    ],
+    "stages": [
+        {"name": "A", "phases": ["1", "3", "b", "Bb"], "length": 3},
+        {"name": "eqA", "phases": ["1", "3", "b", "Bb"], "length": 3},
+        {"name": "B", "phases": ["a", "b", "c", "d"], "length": 9},
+        {"name": "C", "phases": ["14"], "length": 6},
+        {"name": "D", "phases": ["3", "4", "b", "Bb"], "length": 6}
+    ],
+    "transitions": [
+        {
+            "from": "eqA",
+            "to": "B",
+            "length": 7,
+            "phases_off": [
+                {"phase": "1", "time": 0},
+                {"phase": "3", "time": 0},
+                {"phase": "Bb", "time": 5}
+            ],
+            "phases_on": [
+                {"phase": "a", "time": 7},
+                {"phase": "c", "time": 7},
+                {"phase": "d", "time": 7}
+            ]
+        },
+        {
+            "from": "B",
+            "to": "C",
+            "length": 12,
+            "phases_off": [
+                {"phase": "a", "time": 0},
+                {"phase": "b", "time": 4},
+                {"phase": "c", "time": 0},
+                {"phase": "d", "time": 0}
+            ],
+            "phases_on": [{"phase": "14", "time": 12}]
+        },
+        {
+            "from": "B",
+            "to": "D",
+            "length": 13,
+            "phases_off": [
+                {"phase": "a", "time": 0},
+                {"phase": "c", "time": 0},
+                {"phase": "d", "time": 0}
+            ],
+            "phases_on": [
+                {"phase": "3", "time": 13},
+                {"phase": "4", "time": 13},
+                {"phase": "Bb", "time": 10}
+            ]
+        },
+        {
+            "from": "C",
+            "to": "D",
+            "length": 8,
+            "phases_off": [{"phase": "14", "time": 0}],
+            "phases_on": [
+                {"phase": "3", "time": 8},
+                {"phase": "4", "time": 8},
+                {"phase": "b", "time": 5},
+                {"phase": "Bb", "time": 5}
+            ]
+        },
+        {
+            "from": "D",
+            "to": "A",
+            "length": 6,
+            "phases_off": [{"phase": "4", "time": 0}],
+            "phases_on": [{"phase": "1", "time": 6}]
+        }
+    ],
+    "plans": [
+        {"number": 41, "cycle": 90},
+        {"number": 1, "cycle": 90},
+        {"number": 2, "cycle": 100},
+        {"number": 3, "cycle": 80},
+        {"number": 4, "cycle": 90},
+        {"number": 5, "cycle": 90},
+        {"number": 6, "cycle": 100},
+        {"number": 7, "cycle": 100},
+        {"number": 8, "cycle": 110},
+        {"number": 9, "cycle": 110}
+    ],
+    "schedule": {
+        "tables": {
+            "1": [
+                {"from": "00:00", "plan": 3},
+                {"from": "06:00", "plan": 1},
+                {"from": "10:00", "plan": 2},
+                {"from": "20:00", "plan": 3}
+            ],
+            "2": [
+                {"from": "00:00", "plan": 3},
+                {"from": "06:00", "plan": 1},
+                {"from": "10:00", "plan": 2},
+                {"from": "17:00", "plan": 3}
+            ],
+            "3": [{"from": "00:00", "plan": 3}]
+        },
+        "days": {
+            "sunday": "1",
+            "monday": "1",
+            "tuesday": "1",
+            "wednesday": "1",
+            "thursday": "1",
+            "friday": "2",
+            "saturday": "3"
+        }
+    },
+    "decisions": [
+        {
+            "name": "SY",
+            "type": "abs",
+            "values": [
+                {"plan": 41, "time": 6},
+                {"plan": 1, "time": 6},
+                {"plan": 2, "time": 6},
+                {"plan": 3, "time": 6},
+                {"plan": 4, "time": 6},
+                {"plan": 5, "time": 6},
+                {"plan": 6, "time": 6},
+                {"plan": 7, "time": 6},
+                {"plan": 8, "time": 6},
+                {"plan": 9, "time": 6}
+            ]
+        },
+        {
+            "name": "FO1",
+            "type": "abs",
+            "values": [
+                {"plan": 41, "time": 10},
+                {"plan": 1, "time": 10},
+                {"plan": 2, "time": 10},
+                {"plan": 3, "time": 10},
+                {"plan": 4, "time": 10},
+                {"plan": 5, "time": 10},
+                {"plan": 6, "time": 10},
+                {"plan": 7, "time": 10},
+                {"plan": 8, "time": 10},
+                {"plan": 9, "time": 10}
+            ]
+        },
+        {
+            "name": "ET1",
+            "type": "dur",
+            "values": [
+                {"plan": 41, "time": 6},
+                {"plan": 1, "time": 6},
+                {"plan": 2, "time": 6},
+                {"plan": 3, "time": 6},
+                {"plan": 4, "time": 6},
+                {"plan": 5, "time": 6},
+                {"plan": 6, "time": 6},
+                {"plan": 7, "time": 6},
+                {"plan": 8, "time": 6},
+                {"plan": 9, "time": 6}
+            ]
+        },
+        {
+            "name": "ET2",
+            "type": "dur",
+            "values": [
+                {"plan": 41, "time": 0},
+                {"plan": 1, "time": 0},
+                {"plan": 2, "time": 0},
+                {"plan": 3, "time": 0},
+                {"plan": 4, "time": 0},
+                {"plan": 5, "time": 0},
+                {"plan": 6, "time": 0},
+                {"plan": 7, "time": 0},
+                {"plan": 8, "time": 0},
+                {"plan": 9, "time": 0}
+            ]
+        },
+        {
+            "name": "ET3",
+            "type": "dur",
+            "values": [
+                {"plan": 41, "time": 10},
+                {"plan": 1, "time": 10},
+                {"plan": 2, "time": 10},
+                {"plan": 3, "time": 7},
+                {"plan": 4, "time": 15},
+                {"plan": 5, "time": 5},
+                {"plan": 6, "time": 17},
+                {"plan": 7, "time": 5},
+                {"plan": 8, "time": 4},
+                {"plan": 9, "time": 24}
+            ]
+        }
+    ],
+    "detectors": [
+		{ "name": "D14", "type": "d"}
+	]
+}

@@ -125,7 +125,7 @@ class MainController:
         if not self.make_sure():
             return
 
-        self.show_view("")
+        self.display_manager.hide_all()
         self._reset_models()
         self.views["navigator"].authority_combo.setDisabled(False)
         Var.IS_INITIALIZED = False

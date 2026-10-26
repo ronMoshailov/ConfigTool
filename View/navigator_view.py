@@ -22,34 +22,15 @@ class NavigatorView(BaseView):
         view_buttons_layout = self._initialize_buttons()
         close_buttons_layout = self._close_app_buttons()
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        # =============== Authority Combo =============== #
-        # combo_data              = [(a.value, a) for a in Authority]
+        # Authority Combo
         self.authority_combo    = self.create_combo()
         for a in Authority:
             self.authority_combo.addItem(a.value, a)
-        #
-        # # =============== List =============== #
-        # self.documentation_list = self.create_list()
-        # self.documentation_list.addItem("Not used")
+
 
     #     # =============== Grid QWidget =============== #
         self.container = QWidget()
-        self.container.setLayout(self.create_v_layout([init_buttons_layout, view_buttons_layout, self.authority_combo, close_buttons_layout]))
-        self.container.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        self.container.setLayout(self.create_v_layout([init_buttons_layout, self.authority_combo, view_buttons_layout, close_buttons_layout]))
         self.container.setObjectName("btn_container")
     #
     #     # =============== Root Layout =============== #

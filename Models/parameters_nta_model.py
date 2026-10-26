@@ -28,37 +28,36 @@ class ParametersNtaModel(BaseModel):
         """
         Get the data from the json and fill the models with sets of parameters.
         Min, Max, Type, Gap, Cycle
-
-        :param json_data:
         """
         for param_set in json_data:
-            name = param_set["name"]
+            self._add_min_set(param_set["name"])
+            self._add_max_set(param_set["name"], param_set["values"], param_set["type"])
+            self._add_type_set(param_set["name"], param_set["type"])
 
-            # min set
-            zero_set = _ParamSet(name)
-            self.min_list.append(zero_set)
+    def _add_min_set(self, name: str):
+        zero_set = _ParamSet(name)
+        self.min_list.append(zero_set)
 
-            # max set
-            values = {}
-            for key in param_set["values"]:
-                if 1 <= key["plan"] <= 32:
-                    values[key["plan"]] =  key["time"]
+    def _add_max_set(self, name: str, param_values: list, param_type: ExtensionType):
+        values = {}
+        for key in param_values:
+            if 1 <= key["plan"] <= 32:
+                values[key["plan"]] = key["time"]
 
-            max_set = _ParamSet(name, values)
-            self.max_list.append(max_set)
+        max_set = _ParamSet(name, values)
+        self.max_list.append(max_set)
 
-            # type set
-            type_set = _ParamSet(name)
+    def _add_type_set(self, name: str, param_type: ExtensionType):
+        type_set = _ParamSet(name)
 
-            if param_set["type"] == ExtensionType.DURATION:
-                type_set.set_one_value(0)
-            elif param_set["type"] == ExtensionType.ABSOLUTE:
-                type_set.set_one_value(1)
-            elif param_set["type"] == ExtensionType.COMPLETION:
-                type_set.set_one_value(2)
+        if param_type == ExtensionType.DURATION:
+            type_set.set_one_value(0)
+        elif param_type == ExtensionType.ABSOLUTE:
+            type_set.set_one_value(1)
+        elif param_type == ExtensionType.COMPLETION:
+            type_set.set_one_value(2)
 
-            self.type_list.append(type_set)
-
+        self.type_list.append(type_set)
 
     def remove_set(self, group_name: str, name: str) -> None:
         for param_set in self.min_list:

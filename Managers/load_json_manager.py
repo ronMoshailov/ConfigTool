@@ -23,6 +23,7 @@ class JsonMananger:
         JsonMananger._fix_images()
         JsonMananger._fix_schedule()
         JsonMananger._fix_phue()
+        JsonMananger._fix_detectors()
         JsonMananger._fix_parameter_nta()
 
         print()
@@ -149,7 +150,27 @@ class JsonMananger:
                 item["phase"] = JsonMananger._fix_move_name(item["phase"])
 
     @staticmethod
+    def _fix_detectors():
+        data = JsonMananger.json_data["detectors"]
+
+        for detector in data:
+            # my_dict = {}
+            # my_dict["from"] = d["from"]
+            # my_dict["to"] = d["to"]
+            # my_dict["length"] = d["length"]
+
+            for item in d["phases_off"]:
+                item["phase"] = JsonMananger._fix_move_name(item["phase"])
+
+            for item in d["phases_on"]:
+                item["phase"] = JsonMananger._fix_move_name(item["phase"])
+
+    @staticmethod
     def _fix_parameter_nta():
+        if "decisions" not in JsonMananger.json_data:
+            print("no decisions key")
+            return
+
         data = JsonMananger.json_data["decisions"]
 
         for decision in data:
@@ -187,7 +208,7 @@ class JsonMananger:
             return "k" + name
         elif not name.startswith("B"):
             return "p" + name
-        return None
+        return name
 
 
 
