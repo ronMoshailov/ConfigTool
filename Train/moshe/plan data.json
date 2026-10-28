@@ -1,0 +1,3336 @@
+{
+ "junction": "Derech 90 / Shmona HaGdudim – Solad / Yitzhak Sade",
+ "drawing": "R/76/75003",
+ "signal_groups": {
+  "vehicle": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6"
+  ],
+  "pedestrian": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h"
+  ]
+ },
+ "intergreen_matrix": {
+  "convention": "ig[clearing][entering], seconds; absent = no conflict",
+  "values": {
+   "1": {
+    "3": 5,
+    "5": 5,
+    "6": 5,
+    "a": 3,
+    "f": 6
+   },
+   "2": {
+    "3": 5,
+    "4": 6,
+    "6": 5,
+    "a": 3,
+    "d": 7
+   },
+   "3": {
+    "1": 6,
+    "2": 5,
+    "4": 5,
+    "5": 5,
+    "6": 6,
+    "c": 3,
+    "f": 7,
+    "h": 7
+   },
+   "4": {
+    "2": 5,
+    "3": 5,
+    "6": 5,
+    "b": 6,
+    "e": 3
+   },
+   "5": {
+    "1": 6,
+    "3": 5,
+    "6": 5,
+    "e": 3,
+    "h": 7
+   },
+   "6": {
+    "1": 5,
+    "2": 5,
+    "3": 6,
+    "4": 6,
+    "5": 5,
+    "b": 7,
+    "d": 7,
+    "g": 3
+   },
+   "a": {
+    "1": 9,
+    "2": 9
+   },
+   "b": {
+    "4": 7,
+    "6": 6
+   },
+   "c": {
+    "3": 6
+   },
+   "d": {
+    "2": 3,
+    "6": 3
+   },
+   "e": {
+    "4": 9,
+    "5": 9
+   },
+   "f": {
+    "1": 7,
+    "3": 6
+   },
+   "g": {
+    "6": 7
+   },
+   "h": {
+    "3": 3,
+    "5": 4
+   }
+  }
+ },
+ "stages": {
+  "A": [
+   "1",
+   "4",
+   "h",
+   "c",
+   "g",
+   "d"
+  ],
+  "B": [
+   "3",
+   "a",
+   "b",
+   "g",
+   "d",
+   "e"
+  ],
+  "C": [
+   "6",
+   "a",
+   "h",
+   "c",
+   "f",
+   "e"
+  ],
+  "D": [
+   "1",
+   "2",
+   "b",
+   "c",
+   "h",
+   "g",
+   "e"
+  ],
+  "E": [
+   "2",
+   "5",
+   "b",
+   "c",
+   "g",
+   "f"
+  ],
+  "F": [
+   "4",
+   "5",
+   "a",
+   "c",
+   "g",
+   "f",
+   "d"
+  ],
+  "D1": [
+   "1",
+   "2",
+   "b",
+   "c",
+   "h",
+   "g"
+  ],
+  "F1": [
+   "4",
+   "5",
+   "c",
+   "g",
+   "f",
+   "d"
+  ]
+ },
+ "plans": [
+  {
+   "plan": "1",
+   "cycle": 40,
+   "demands": "none",
+   "sequence": [
+    "A",
+    "F",
+    "D"
+   ],
+   "greens": {
+    "1": [
+     {
+      "start": 29,
+      "end": 10,
+      "length": 21
+     }
+    ],
+    "2": [
+     {
+      "start": 29,
+      "end": 36,
+      "length": 7
+     }
+    ],
+    "4": [
+     {
+      "start": 2,
+      "end": 23,
+      "length": 21
+     }
+    ],
+    "5": [
+     {
+      "start": 15,
+      "end": 23,
+      "length": 8
+     }
+    ],
+    "a": [
+     {
+      "start": 13,
+      "end": 20,
+      "length": 7
+     }
+    ],
+    "b": [
+     {
+      "start": 29,
+      "end": 35,
+      "length": 6
+     }
+    ],
+    "c": [
+     {
+      "start": 0,
+      "end": 40,
+      "length": 40
+     }
+    ],
+    "d": [
+     {
+      "start": 3,
+      "end": 26,
+      "length": 23
+     }
+    ],
+    "e": [
+     {
+      "start": 26,
+      "end": 33,
+      "length": 7
+     }
+    ],
+    "f": [
+     {
+      "start": 16,
+      "end": 22,
+      "length": 6
+     }
+    ],
+    "g": [
+     {
+      "start": 0,
+      "end": 40,
+      "length": 40
+     }
+    ],
+    "h": [
+     {
+      "start": 30,
+      "end": 11,
+      "length": 21
+     }
+    ]
+   },
+   "decision_points": [
+    {
+     "detector": "e1",
+     "time": 7
+    },
+    {
+     "detector": "e2",
+     "time": 33
+    },
+    {
+     "detector": "d3",
+     "time": 7
+    },
+    {
+     "detector": "e4",
+     "time": 7
+    },
+    {
+     "detector": "e5",
+     "time": 20
+    },
+    {
+     "detector": "d6",
+     "time": 7
+    }
+   ],
+   "extension_windows": {}
+  },
+  {
+   "plan": "2",
+   "cycle": 42,
+   "demands": "d6",
+   "sequence": [
+    "A",
+    "C",
+    "D"
+   ],
+   "greens": {
+    "1": [
+     {
+      "start": 29,
+      "end": 10,
+      "length": 23
+     }
+    ],
+    "2": [
+     {
+      "start": 29,
+      "end": 38,
+      "length": 9
+     }
+    ],
+    "4": [
+     {
+      "start": 2,
+      "end": 10,
+      "length": 8
+     }
+    ],
+    "6": [
+     {
+      "start": 15,
+      "end": 24,
+      "length": 9
+     }
+    ],
+    "a": [
+     {
+      "start": 13,
+      "end": 20,
+      "length": 7
+     }
+    ],
+    "b": [
+     {
+      "start": 31,
+      "end": 37,
+      "length": 6
+     }
+    ],
+    "c": [
+     {
+      "start": 0,
+      "end": 42,
+      "length": 42
+     }
+    ],
+    "d": [
+     {
+      "start": 3,
+      "end": 12,
+      "length": 9
+     }
+    ],
+    "e": [
+     {
+      "start": 13,
+      "end": 35,
+      "length": 22
+     }
+    ],
+    "f": [
+     {
+      "start": 16,
+      "end": 22,
+      "length": 6
+     }
+    ],
+    "g": [
+     {
+      "start": 27,
+      "end": 8,
+      "length": 23
+     }
+    ],
+    "h": [
+     {
+      "start": 0,
+      "end": 42,
+      "length": 42
+     }
+    ]
+   },
+   "decision_points": [
+    {
+     "detector": "e1",
+     "time": 7
+    },
+    {
+     "detector": "e2",
+     "time": 35
+    },
+    {
+     "detector": "d3",
+     "time": 7
+    },
+    {
+     "detector": "e4",
+     "time": 7
+    },
+    {
+     "detector": "d5",
+     "time": 19
+    },
+    {
+     "detector": "d6",
+     "time": 7
+    },
+    {
+     "detector": "e6",
+     "time": 19
+    }
+   ],
+   "extension_windows": {}
+  },
+  {
+   "plan": "3",
+   "cycle": 41,
+   "demands": "d6 d5",
+   "sequence": [
+    "A",
+    "C",
+    "E"
+   ],
+   "greens": {
+    "1": [
+     {
+      "start": 2,
+      "end": 10,
+      "length": 8
+     }
+    ],
+    "2": [
+     {
+      "start": 28,
+      "end": 37,
+      "length": 9
+     }
+    ],
+    "4": [
+     {
+      "start": 2,
+      "end": 10,
+      "length": 8
+     }
+    ],
+    "5": [
+     {
+      "start": 28,
+      "end": 37,
+      "length": 9
+     }
+    ],
+    "6": [
+     {
+      "start": 15,
+      "end": 23,
+      "length": 8
+     }
+    ],
+    "a": [
+     {
+      "start": 13,
+      "end": 19,
+      "length": 6
+     }
+    ],
+    "b": [
+     {
+      "start": 30,
+      "end": 36,
+      "length": 6
+     }
+    ],
+    "c": [
+     {
+      "start": 0,
+      "end": 41,
+      "length": 41
+     }
+    ],
+    "d": [
+     {
+      "start": 3,
+      "end": 12,
+      "length": 9
+     }
+    ],
+    "e": [
+     {
+      "start": 13,
+      "end": 19,
+      "length": 6
+     }
+    ],
+    "f": [
+     {
+      "start": 16,
+      "end": 36,
+      "length": 20
+     }
+    ],
+    "g": [
+     {
+      "start": 26,
+      "end": 8,
+      "length": 23
+     }
+    ],
+    "h": [
+     {
+      "start": 3,
+      "end": 24,
+      "length": 21
+     }
+    ]
+   },
+   "decision_points": [
+    {
+     "detector": "e1",
+     "time": 7
+    },
+    {
+     "detector": "e2",
+     "time": 34
+    },
+    {
+     "detector": "d3",
+     "time": 7
+    },
+    {
+     "detector": "e4",
+     "time": 7
+    },
+    {
+     "detector": "d5",
+     "time": 19
+    },
+    {
+     "detector": "e5",
+     "time": 34
+    },
+    {
+     "detector": "d6",
+     "time": 7
+    },
+    {
+     "detector": "e6",
+     "time": 19
+    }
+   ],
+   "extension_windows": {}
+  },
+  {
+   "plan": "4",
+   "cycle": 42,
+   "demands": "d6 d5 e5",
+   "sequence": [
+    "A",
+    "C",
+    "E",
+    "F1"
+   ],
+   "greens": {
+    "1": [
+     {
+      "start": 2,
+      "end": 10,
+      "length": 8
+     }
+    ],
+    "2": [
+     {
+      "start": 28,
+      "end": 37,
+      "length": 9
+     }
+    ],
+    "4": [
+     {
+      "start": 1,
+      "end": 10,
+      "length": 9
+     }
+    ],
+    "5": [
+     {
+      "start": 28,
+      "end": 38,
+      "length": 10
+     }
+    ],
+    "6": [
+     {
+      "start": 15,
+      "end": 23,
+      "length": 8
+     }
+    ],
+    "a": [
+     {
+      "start": 13,
+      "end": 19,
+      "length": 6
+     }
+    ],
+    "b": [
+     {
+      "start": 30,
+      "end": 36,
+      "length": 6
+     }
+    ],
+    "c": [
+     {
+      "start": 0,
+      "end": 42,
+      "length": 42
+     }
+    ],
+    "d": [
+     {
+      "start": 2,
+      "end": 12,
+      "length": 10
+     }
+    ],
+    "e": [
+     {
+      "start": 13,
+      "end": 19,
+      "length": 6
+     }
+    ],
+    "f": [
+     {
+      "start": 16,
+      "end": 37,
+      "length": 21
+     }
+    ],
+    "g": [
+     {
+      "start": 26,
+      "end": 8,
+      "length": 24
+     }
+    ],
+    "h": [
+     {
+      "start": 3,
+      "end": 24,
+      "length": 21
+     }
+    ]
+   },
+   "decision_points": [
+    {
+     "detector": "e1",
+     "time": 7
+    },
+    {
+     "detector": "e2",
+     "time": 34
+    },
+    {
+     "detector": "d3",
+     "time": 7
+    },
+    {
+     "detector": "e4",
+     "time": 7
+    },
+    {
+     "detector": "d5",
+     "time": 19
+    },
+    {
+     "detector": "e5",
+     "time": 34
+    },
+    {
+     "detector": "d6",
+     "time": 7
+    },
+    {
+     "detector": "e6",
+     "time": 19
+    }
+   ],
+   "extension_windows": {
+    "e5": [
+     34,
+     35
+    ]
+   }
+  },
+  {
+   "plan": "5",
+   "cycle": 42,
+   "demands": "d6 d5 e2",
+   "sequence": [
+    "A",
+    "C",
+    "E",
+    "D1"
+   ],
+   "greens": {
+    "1": [
+     {
+      "start": 1,
+      "end": 10,
+      "length": 9
+     }
+    ],
+    "2": [
+     {
+      "start": 28,
+      "end": 38,
+      "length": 10
+     }
+    ],
+    "4": [
+     {
+      "start": 2,
+      "end": 10,
+      "length": 8
+     }
+    ],
+    "5": [
+     {
+      "start": 28,
+      "end": 37,
+      "length": 9
+     }
+    ],
+    "6": [
+     {
+      "start": 15,
+      "end": 23,
+      "length": 8
+     }
+    ],
+    "a": [
+     {
+      "start": 13,
+      "end": 19,
+      "length": 6
+     }
+    ],
+    "b": [
+     {
+      "start": 30,
+      "end": 37,
+      "length": 7
+     }
+    ],
+    "c": [
+     {
+      "start": 0,
+      "end": 42,
+      "length": 42
+     }
+    ],
+    "d": [
+     {
+      "start": 3,
+      "end": 12,
+      "length": 9
+     }
+    ],
+    "e": [
+     {
+      "start": 13,
+      "end": 19,
+      "length": 6
+     }
+    ],
+    "f": [
+     {
+      "start": 16,
+      "end": 36,
+      "length": 20
+     }
+    ],
+    "g": [
+     {
+      "start": 26,
+      "end": 8,
+      "length": 24
+     }
+    ],
+    "h": [
+     {
+      "start": 2,
+      "end": 24,
+      "length": 22
+     }
+    ]
+   },
+   "decision_points": [
+    {
+     "detector": "e1",
+     "time": 7
+    },
+    {
+     "detector": "e2",
+     "time": 34
+    },
+    {
+     "detector": "d3",
+     "time": 7
+    },
+    {
+     "detector": "e4",
+     "time": 7
+    },
+    {
+     "detector": "d5",
+     "time": 19
+    },
+    {
+     "detector": "e5",
+     "time": 34
+    },
+    {
+     "detector": "d6",
+     "time": 7
+    },
+    {
+     "detector": "e6",
+     "time": 19
+    }
+   ],
+   "extension_windows": {
+    "e2": [
+     34,
+     35
+    ]
+   }
+  },
+  {
+   "plan": "6",
+   "cycle": 42,
+   "demands": "d3",
+   "sequence": [
+    "A",
+    "B",
+    "F"
+   ],
+   "greens": {
+    "1": [
+     {
+      "start": 2,
+      "end": 10,
+      "length": 8
+     }
+    ],
+    "3": [
+     {
+      "start": 15,
+      "end": 24,
+      "length": 9
+     }
+    ],
+    "4": [
+     {
+      "start": 29,
+      "end": 10,
+      "length": 23
+     }
+    ],
+    "5": [
+     {
+      "start": 29,
+      "end": 38,
+      "length": 9
+     }
+    ],
+    "a": [
+     {
+      "start": 13,
+      "end": 35,
+      "length": 22
+     }
+    ],
+    "b": [
+     {
+      "start": 16,
+      "end": 22,
+      "length": 6
+     }
+    ],
+    "c": [
+     {
+      "start": 27,
+      "end": 9,
+      "length": 24
+     }
+    ],
+    "d": [
+     {
+      "start": 0,
+      "end": 42,
+      "length": 42
+     }
+    ],
+    "e": [
+     {
+      "start": 13,
+      "end": 20,
+      "length": 7
+     }
+    ],
+    "f": [
+     {
+      "start": 31,
+      "end": 37,
+      "length": 6
+     }
+    ],
+    "g": [
+     {
+      "start": 0,
+      "end": 42,
+      "length": 42
+     }
+    ],
+    "h": [
+     {
+      "start": 3,
+      "end": 12,
+      "length": 9
+     }
+    ]
+   },
+   "decision_points": [
+    {
+     "detector": "e1",
+     "time": 7
+    },
+    {
+     "detector": "d2",
+     "time": 19
+    },
+    {
+     "detector": "d3",
+     "time": 7
+    },
+    {
+     "detector": "e3",
+     "time": 19
+    },
+    {
+     "detector": "e4",
+     "time": 7
+    },
+    {
+     "detector": "e5",
+     "time": 35
+    },
+    {
+     "detector": "d6",
+     "time": 19
+    }
+   ],
+   "extension_windows": {}
+  },
+  {
+   "plan": "7",
+   "cycle": 41,
+   "demands": "d3 d2",
+   "sequence": [
+    "A",
+    "B",
+    "E"
+   ],
+   "greens": {
+    "1": [
+     {
+      "start": 2,
+      "end": 10,
+      "length": 8
+     }
+    ],
+    "2": [
+     {
+      "start": 28,
+      "end": 37,
+      "length": 9
+     }
+    ],
+    "3": [
+     {
+      "start": 15,
+      "end": 23,
+      "length": 8
+     }
+    ],
+    "4": [
+     {
+      "start": 2,
+      "end": 10,
+      "length": 8
+     }
+    ],
+    "5": [
+     {
+      "start": 28,
+      "end": 37,
+      "length": 9
+     }
+    ],
+    "a": [
+     {
+      "start": 13,
+      "end": 19,
+      "length": 6
+     }
+    ],
+    "b": [
+     {
+      "start": 16,
+      "end": 36,
+      "length": 20
+     }
+    ],
+    "c": [
+     {
+      "start": 26,
+      "end": 9,
+      "length": 24
+     }
+    ],
+    "d": [
+     {
+      "start": 3,
+      "end": 25,
+      "length": 22
+     }
+    ],
+    "e": [
+     {
+      "start": 13,
+      "end": 19,
+      "length": 6
+     }
+    ],
+    "f": [
+     {
+      "start": 30,
+      "end": 36,
+      "length": 6
+     }
+    ],
+    "g": [
+     {
+      "start": 0,
+      "end": 41,
+      "length": 41
+     }
+    ],
+    "h": [
+     {
+      "start": 3,
+      "end": 12,
+      "length": 9
+     }
+    ]
+   },
+   "decision_points": [
+    {
+     "detector": "e1",
+     "time": 7
+    },
+    {
+     "detector": "d2",
+     "time": 19
+    },
+    {
+     "detector": "e2",
+     "time": 34
+    },
+    {
+     "detector": "d3",
+     "time": 7
+    },
+    {
+     "detector": "e3",
+     "time": 19
+    },
+    {
+     "detector": "e4",
+     "time": 7
+    },
+    {
+     "detector": "e5",
+     "time": 34
+    },
+    {
+     "detector": "d6",
+     "time": 19
+    }
+   ],
+   "extension_windows": {}
+  },
+  {
+   "plan": "8",
+   "cycle": 42,
+   "demands": "d3 d2 e5",
+   "sequence": [
+    "A",
+    "B",
+    "E",
+    "F1"
+   ],
+   "greens": {
+    "1": [
+     {
+      "start": 2,
+      "end": 10,
+      "length": 8
+     }
+    ],
+    "2": [
+     {
+      "start": 28,
+      "end": 37,
+      "length": 9
+     }
+    ],
+    "3": [
+     {
+      "start": 15,
+      "end": 23,
+      "length": 8
+     }
+    ],
+    "4": [
+     {
+      "start": 1,
+      "end": 10,
+      "length": 9
+     }
+    ],
+    "5": [
+     {
+      "start": 28,
+      "end": 38,
+      "length": 10
+     }
+    ],
+    "a": [
+     {
+      "start": 13,
+      "end": 19,
+      "length": 6
+     }
+    ],
+    "b": [
+     {
+      "start": 16,
+      "end": 36,
+      "length": 20
+     }
+    ],
+    "c": [
+     {
+      "start": 26,
+      "end": 9,
+      "length": 25
+     }
+    ],
+    "d": [
+     {
+      "start": 2,
+      "end": 25,
+      "length": 23
+     }
+    ],
+    "e": [
+     {
+      "start": 13,
+      "end": 19,
+      "length": 6
+     }
+    ],
+    "f": [
+     {
+      "start": 30,
+      "end": 37,
+      "length": 7
+     }
+    ],
+    "g": [
+     {
+      "start": 0,
+      "end": 42,
+      "length": 42
+     }
+    ],
+    "h": [
+     {
+      "start": 3,
+      "end": 12,
+      "length": 9
+     }
+    ]
+   },
+   "decision_points": [
+    {
+     "detector": "e1",
+     "time": 7
+    },
+    {
+     "detector": "d2",
+     "time": 19
+    },
+    {
+     "detector": "e2",
+     "time": 34
+    },
+    {
+     "detector": "d3",
+     "time": 7
+    },
+    {
+     "detector": "e3",
+     "time": 19
+    },
+    {
+     "detector": "e4",
+     "time": 7
+    },
+    {
+     "detector": "e5",
+     "time": 34
+    },
+    {
+     "detector": "d6",
+     "time": 19
+    }
+   ],
+   "extension_windows": {
+    "e5": [
+     34,
+     35
+    ]
+   }
+  },
+  {
+   "plan": "9",
+   "cycle": 42,
+   "demands": "d3 d2 e2",
+   "sequence": [
+    "A",
+    "B",
+    "E",
+    "D1"
+   ],
+   "greens": {
+    "1": [
+     {
+      "start": 1,
+      "end": 10,
+      "length": 9
+     }
+    ],
+    "2": [
+     {
+      "start": 28,
+      "end": 38,
+      "length": 10
+     }
+    ],
+    "3": [
+     {
+      "start": 15,
+      "end": 23,
+      "length": 8
+     }
+    ],
+    "4": [
+     {
+      "start": 2,
+      "end": 10,
+      "length": 8
+     }
+    ],
+    "5": [
+     {
+      "start": 28,
+      "end": 37,
+      "length": 9
+     }
+    ],
+    "a": [
+     {
+      "start": 13,
+      "end": 19,
+      "length": 6
+     }
+    ],
+    "b": [
+     {
+      "start": 16,
+      "end": 37,
+      "length": 21
+     }
+    ],
+    "c": [
+     {
+      "start": 26,
+      "end": 9,
+      "length": 25
+     }
+    ],
+    "d": [
+     {
+      "start": 3,
+      "end": 25,
+      "length": 22
+     }
+    ],
+    "e": [
+     {
+      "start": 13,
+      "end": 19,
+      "length": 6
+     }
+    ],
+    "f": [
+     {
+      "start": 30,
+      "end": 36,
+      "length": 6
+     }
+    ],
+    "g": [
+     {
+      "start": 0,
+      "end": 42,
+      "length": 42
+     }
+    ],
+    "h": [
+     {
+      "start": 2,
+      "end": 12,
+      "length": 10
+     }
+    ]
+   },
+   "decision_points": [
+    {
+     "detector": "e1",
+     "time": 7
+    },
+    {
+     "detector": "d2",
+     "time": 19
+    },
+    {
+     "detector": "e2",
+     "time": 34
+    },
+    {
+     "detector": "d3",
+     "time": 7
+    },
+    {
+     "detector": "e3",
+     "time": 19
+    },
+    {
+     "detector": "e4",
+     "time": 7
+    },
+    {
+     "detector": "e5",
+     "time": 34
+    },
+    {
+     "detector": "d6",
+     "time": 19
+    }
+   ],
+   "extension_windows": {
+    "e2": [
+     34,
+     35
+    ]
+   }
+  },
+  {
+   "plan": "10",
+   "cycle": 41,
+   "demands": "d3 d6",
+   "sequence": [
+    "A",
+    "B",
+    "C"
+   ],
+   "greens": {
+    "1": [
+     {
+      "start": 1,
+      "end": 10,
+      "length": 9
+     }
+    ],
+    "3": [
+     {
+      "start": 15,
+      "end": 22,
+      "length": 7
+     }
+    ],
+    "4": [
+     {
+      "start": 2,
+      "end": 10,
+      "length": 8
+     }
+    ],
+    "6": [
+     {
+      "start": 28,
+      "end": 37,
+      "length": 9
+     }
+    ],
+    "a": [
+     {
+      "start": 13,
+      "end": 33,
+      "length": 20
+     }
+    ],
+    "b": [
+     {
+      "start": 16,
+      "end": 22,
+      "length": 6
+     }
+    ],
+    "c": [
+     {
+      "start": 25,
+      "end": 9,
+      "length": 25
+     }
+    ],
+    "d": [
+     {
+      "start": 3,
+      "end": 25,
+      "length": 22
+     }
+    ],
+    "e": [
+     {
+      "start": 13,
+      "end": 34,
+      "length": 21
+     }
+    ],
+    "f": [
+     {
+      "start": 29,
+      "end": 35,
+      "length": 6
+     }
+    ],
+    "g": [
+     {
+      "start": 40,
+      "end": 21,
+      "length": 22
+     }
+    ],
+    "h": [
+     {
+      "start": 29,
+      "end": 12,
+      "length": 24
+     }
+    ]
+   },
+   "decision_points": [
+    {
+     "detector": "e1",
+     "time": 7
+    },
+    {
+     "detector": "d2",
+     "time": 30
+    },
+    {
+     "detector": "d3",
+     "time": 7
+    },
+    {
+     "detector": "e3",
+     "time": 19
+    },
+    {
+     "detector": "e4",
+     "time": 7
+    },
+    {
+     "detector": "d5",
+     "time": 30
+    },
+    {
+     "detector": "d6",
+     "time": 19
+    },
+    {
+     "detector": "e6",
+     "time": 30
+    }
+   ],
+   "extension_windows": {}
+  },
+  {
+   "plan": "11",
+   "cycle": 55,
+   "demands": "d3 d6 d2",
+   "sequence": [
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "greens": {
+    "1": [
+     {
+      "start": 42,
+      "end": 10,
+      "length": 23
+     }
+    ],
+    "2": [
+     {
+      "start": 42,
+      "end": 51,
+      "length": 9
+     }
+    ],
+    "3": [
+     {
+      "start": 15,
+      "end": 22,
+      "length": 7
+     }
+    ],
+    "4": [
+     {
+      "start": 2,
+      "end": 10,
+      "length": 8
+     }
+    ],
+    "6": [
+     {
+      "start": 28,
+      "end": 37,
+      "length": 9
+     }
+    ],
+    "a": [
+     {
+      "start": 13,
+      "end": 33,
+      "length": 20
+     }
+    ],
+    "b": [
+     {
+      "start": 16,
+      "end": 22,
+      "length": 6
+     },
+     {
+      "start": 44,
+      "end": 50,
+      "length": 6
+     }
+    ],
+    "c": [
+     {
+      "start": 25,
+      "end": 9,
+      "length": 39
+     }
+    ],
+    "d": [
+     {
+      "start": 3,
+      "end": 25,
+      "length": 22
+     }
+    ],
+    "e": [
+     {
+      "start": 13,
+      "end": 48,
+      "length": 35
+     }
+    ],
+    "f": [
+     {
+      "start": 29,
+      "end": 35,
+      "length": 6
+     }
+    ],
+    "g": [
+     {
+      "start": 40,
+      "end": 21,
+      "length": 36
+     }
+    ],
+    "h": [
+     {
+      "start": 29,
+      "end": 12,
+      "length": 38
+     }
+    ]
+   },
+   "decision_points": [
+    {
+     "detector": "e1",
+     "time": 7
+    },
+    {
+     "detector": "d2",
+     "time": 30
+    },
+    {
+     "detector": "d3",
+     "time": 7
+    },
+    {
+     "detector": "e3",
+     "time": 19
+    },
+    {
+     "detector": "e4",
+     "time": 7
+    },
+    {
+     "detector": "d5",
+     "time": 30
+    },
+    {
+     "detector": "d6",
+     "time": 19
+    },
+    {
+     "detector": "e6",
+     "time": 30
+    },
+    {
+     "detector": "e2",
+     "time": 48
+    }
+   ],
+   "extension_windows": {}
+  },
+  {
+   "plan": "12",
+   "cycle": 48,
+   "demands": "d3 d6 d5",
+   "sequence": [
+    "A",
+    "B",
+    "C",
+    "F"
+   ],
+   "greens": {
+    "1": [
+     {
+      "start": 2,
+      "end": 10,
+      "length": 8
+     }
+    ],
+    "3": [
+     {
+      "start": 15,
+      "end": 22,
+      "length": 7
+     }
+    ],
+    "4": [
+     {
+      "start": 39,
+      "end": 10,
+      "length": 19
+     }
+    ],
+    "5": [
+     {
+      "start": 39,
+      "end": 44,
+      "length": 5
+     }
+    ],
+    "6": [
+     {
+      "start": 28,
+      "end": 33,
+      "length": 5
+     }
+    ],
+    "a": [
+     {
+      "start": 13,
+      "end": 41,
+      "length": 28
+     }
+    ],
+    "b": [
+     {
+      "start": 16,
+      "end": 22,
+      "length": 6
+     }
+    ],
+    "c": [
+     {
+      "start": 25,
+      "end": 9,
+      "length": 32
+     }
+    ],
+    "d": [
+     {
+      "start": 40,
+      "end": 25,
+      "length": 33
+     }
+    ],
+    "e": [
+     {
+      "start": 13,
+      "end": 30,
+      "length": 17
+     }
+    ],
+    "f": [
+     {
+      "start": 29,
+      "end": 43,
+      "length": 14
+     }
+    ],
+    "g": [
+     {
+      "start": 36,
+      "end": 21,
+      "length": 33
+     }
+    ],
+    "h": [
+     {
+      "start": 3,
+      "end": 12,
+      "length": 9
+     },
+     {
+      "start": 29,
+      "end": 35,
+      "length": 6
+     }
+    ]
+   },
+   "decision_points": [
+    {
+     "detector": "e1",
+     "time": 7
+    },
+    {
+     "detector": "d2",
+     "time": 30
+    },
+    {
+     "detector": "d3",
+     "time": 7
+    },
+    {
+     "detector": "e3",
+     "time": 19
+    },
+    {
+     "detector": "e4",
+     "time": 7
+    },
+    {
+     "detector": "d5",
+     "time": 30
+    },
+    {
+     "detector": "d6",
+     "time": 19
+    },
+    {
+     "detector": "e6",
+     "time": 30
+    },
+    {
+     "detector": "e5",
+     "time": 41
+    }
+   ],
+   "extension_windows": {}
+  },
+  {
+   "plan": "13",
+   "cycle": 52,
+   "demands": "d3 d6 d5 d2",
+   "sequence": [
+    "A",
+    "B",
+    "C",
+    "E"
+   ],
+   "greens": {
+    "1": [
+     {
+      "start": 2,
+      "end": 10,
+      "length": 8
+     }
+    ],
+    "2": [
+     {
+      "start": 39,
+      "end": 48,
+      "length": 9
+     }
+    ],
+    "3": [
+     {
+      "start": 15,
+      "end": 22,
+      "length": 7
+     }
+    ],
+    "4": [
+     {
+      "start": 2,
+      "end": 10,
+      "length": 8
+     }
+    ],
+    "5": [
+     {
+      "start": 39,
+      "end": 48,
+      "length": 9
+     }
+    ],
+    "6": [
+     {
+      "start": 28,
+      "end": 34,
+      "length": 6
+     }
+    ],
+    "a": [
+     {
+      "start": 13,
+      "end": 30,
+      "length": 17
+     }
+    ],
+    "b": [
+     {
+      "start": 16,
+      "end": 22,
+      "length": 6
+     },
+     {
+      "start": 41,
+      "end": 47,
+      "length": 6
+     }
+    ],
+    "c": [
+     {
+      "start": 25,
+      "end": 9,
+      "length": 36
+     }
+    ],
+    "d": [
+     {
+      "start": 3,
+      "end": 25,
+      "length": 22
+     }
+    ],
+    "e": [
+     {
+      "start": 13,
+      "end": 30,
+      "length": 17
+     }
+    ],
+    "f": [
+     {
+      "start": 29,
+      "end": 47,
+      "length": 18
+     }
+    ],
+    "g": [
+     {
+      "start": 37,
+      "end": 21,
+      "length": 36
+     }
+    ],
+    "h": [
+     {
+      "start": 3,
+      "end": 12,
+      "length": 9
+     },
+     {
+      "start": 29,
+      "end": 35,
+      "length": 6
+     }
+    ]
+   },
+   "decision_points": [
+    {
+     "detector": "e1",
+     "time": 7
+    },
+    {
+     "detector": "d2",
+     "time": 30
+    },
+    {
+     "detector": "d3",
+     "time": 7
+    },
+    {
+     "detector": "e3",
+     "time": 19
+    },
+    {
+     "detector": "e4",
+     "time": 7
+    },
+    {
+     "detector": "d5",
+     "time": 30
+    },
+    {
+     "detector": "d6",
+     "time": 19
+    },
+    {
+     "detector": "e6",
+     "time": 30
+    },
+    {
+     "detector": "e2",
+     "time": 45
+    },
+    {
+     "detector": "e5",
+     "time": 45
+    }
+   ],
+   "extension_windows": {}
+  },
+  {
+   "plan": "14",
+   "cycle": 53,
+   "demands": "d3 d6 d5 d2 e5",
+   "sequence": [
+    "A",
+    "B",
+    "C",
+    "E",
+    "F1"
+   ],
+   "greens": {
+    "1": [
+     {
+      "start": 2,
+      "end": 10,
+      "length": 8
+     }
+    ],
+    "2": [
+     {
+      "start": 39,
+      "end": 48,
+      "length": 9
+     }
+    ],
+    "3": [
+     {
+      "start": 15,
+      "end": 22,
+      "length": 7
+     }
+    ],
+    "4": [
+     {
+      "start": 1,
+      "end": 10,
+      "length": 9
+     }
+    ],
+    "5": [
+     {
+      "start": 39,
+      "end": 49,
+      "length": 10
+     }
+    ],
+    "6": [
+     {
+      "start": 28,
+      "end": 34,
+      "length": 6
+     }
+    ],
+    "a": [
+     {
+      "start": 13,
+      "end": 30,
+      "length": 17
+     }
+    ],
+    "b": [
+     {
+      "start": 16,
+      "end": 22,
+      "length": 6
+     },
+     {
+      "start": 41,
+      "end": 47,
+      "length": 6
+     }
+    ],
+    "c": [
+     {
+      "start": 25,
+      "end": 9,
+      "length": 37
+     }
+    ],
+    "d": [
+     {
+      "start": 2,
+      "end": 25,
+      "length": 23
+     }
+    ],
+    "e": [
+     {
+      "start": 13,
+      "end": 30,
+      "length": 17
+     }
+    ],
+    "f": [
+     {
+      "start": 29,
+      "end": 48,
+      "length": 19
+     }
+    ],
+    "g": [
+     {
+      "start": 37,
+      "end": 21,
+      "length": 37
+     }
+    ],
+    "h": [
+     {
+      "start": 3,
+      "end": 12,
+      "length": 9
+     },
+     {
+      "start": 29,
+      "end": 35,
+      "length": 6
+     }
+    ]
+   },
+   "decision_points": [
+    {
+     "detector": "e1",
+     "time": 7
+    },
+    {
+     "detector": "d2",
+     "time": 30
+    },
+    {
+     "detector": "d3",
+     "time": 7
+    },
+    {
+     "detector": "e3",
+     "time": 19
+    },
+    {
+     "detector": "e4",
+     "time": 7
+    },
+    {
+     "detector": "d5",
+     "time": 30
+    },
+    {
+     "detector": "d6",
+     "time": 19
+    },
+    {
+     "detector": "e6",
+     "time": 30
+    },
+    {
+     "detector": "e2",
+     "time": 45
+    },
+    {
+     "detector": "e5",
+     "time": 45
+    }
+   ],
+   "extension_windows": {
+    "e5": [
+     45,
+     46
+    ]
+   }
+  },
+  {
+   "plan": "15",
+   "cycle": 53,
+   "demands": "d3 d6 d5 d2 e2",
+   "sequence": [
+    "A",
+    "B",
+    "C",
+    "E",
+    "D1"
+   ],
+   "greens": {
+    "1": [
+     {
+      "start": 1,
+      "end": 10,
+      "length": 9
+     }
+    ],
+    "2": [
+     {
+      "start": 39,
+      "end": 49,
+      "length": 10
+     }
+    ],
+    "3": [
+     {
+      "start": 15,
+      "end": 22,
+      "length": 7
+     }
+    ],
+    "4": [
+     {
+      "start": 2,
+      "end": 10,
+      "length": 8
+     }
+    ],
+    "5": [
+     {
+      "start": 39,
+      "end": 48,
+      "length": 9
+     }
+    ],
+    "6": [
+     {
+      "start": 28,
+      "end": 34,
+      "length": 6
+     }
+    ],
+    "a": [
+     {
+      "start": 13,
+      "end": 30,
+      "length": 17
+     }
+    ],
+    "b": [
+     {
+      "start": 16,
+      "end": 22,
+      "length": 6
+     },
+     {
+      "start": 41,
+      "end": 48,
+      "length": 7
+     }
+    ],
+    "c": [
+     {
+      "start": 25,
+      "end": 9,
+      "length": 37
+     }
+    ],
+    "d": [
+     {
+      "start": 3,
+      "end": 25,
+      "length": 22
+     }
+    ],
+    "e": [
+     {
+      "start": 13,
+      "end": 30,
+      "length": 17
+     }
+    ],
+    "f": [
+     {
+      "start": 29,
+      "end": 47,
+      "length": 18
+     }
+    ],
+    "g": [
+     {
+      "start": 37,
+      "end": 21,
+      "length": 37
+     }
+    ],
+    "h": [
+     {
+      "start": 2,
+      "end": 12,
+      "length": 10
+     },
+     {
+      "start": 29,
+      "end": 35,
+      "length": 6
+     }
+    ]
+   },
+   "decision_points": [
+    {
+     "detector": "e1",
+     "time": 7
+    },
+    {
+     "detector": "d2",
+     "time": 30
+    },
+    {
+     "detector": "d3",
+     "time": 7
+    },
+    {
+     "detector": "e3",
+     "time": 19
+    },
+    {
+     "detector": "e4",
+     "time": 7
+    },
+    {
+     "detector": "d5",
+     "time": 30
+    },
+    {
+     "detector": "d6",
+     "time": 19
+    },
+    {
+     "detector": "e6",
+     "time": 30
+    },
+    {
+     "detector": "e2",
+     "time": 45
+    },
+    {
+     "detector": "e2",
+     "time": 46
+    },
+    {
+     "detector": "e5",
+     "time": 45
+    }
+   ],
+   "extension_windows": {}
+  },
+  {
+   "plan": "I",
+   "cycle": 90,
+   "demands": "max",
+   "sequence": [
+    "A",
+    "B",
+    "C",
+    "E",
+    "D"
+   ],
+   "greens": {
+    "1": [
+     {
+      "start": 2,
+      "end": 28,
+      "length": 26
+     }
+    ],
+    "2": [
+     {
+      "start": 69,
+      "end": 86,
+      "length": 17
+     }
+    ],
+    "3": [
+     {
+      "start": 33,
+      "end": 48,
+      "length": 15
+     }
+    ],
+    "4": [
+     {
+      "start": 2,
+      "end": 28,
+      "length": 26
+     }
+    ],
+    "5": [
+     {
+      "start": 69,
+      "end": 86,
+      "length": 17
+     }
+    ],
+    "6": [
+     {
+      "start": 54,
+      "end": 64,
+      "length": 10
+     }
+    ],
+    "a": [
+     {
+      "start": 31,
+      "end": 60,
+      "length": 29
+     }
+    ],
+    "b": [
+     {
+      "start": 34,
+      "end": 48,
+      "length": 14
+     },
+     {
+      "start": 71,
+      "end": 85,
+      "length": 14
+     }
+    ],
+    "c": [
+     {
+      "start": 51,
+      "end": 27,
+      "length": 66
+     }
+    ],
+    "d": [
+     {
+      "start": 3,
+      "end": 51,
+      "length": 48
+     }
+    ],
+    "e": [
+     {
+      "start": 31,
+      "end": 60,
+      "length": 29
+     }
+    ],
+    "f": [
+     {
+      "start": 55,
+      "end": 85,
+      "length": 30
+     }
+    ],
+    "g": [
+     {
+      "start": 67,
+      "end": 47,
+      "length": 70
+     }
+    ],
+    "h": [
+     {
+      "start": 3,
+      "end": 30,
+      "length": 27
+     },
+     {
+      "start": 55,
+      "end": 65,
+      "length": 10
+     }
+    ]
+   },
+   "decision_points": [
+    {
+     "detector": "e1",
+     "time": 7
+    },
+    {
+     "detector": "d2",
+     "time": 60
+    },
+    {
+     "detector": "e2",
+     "time": 75
+    },
+    {
+     "detector": "d3",
+     "time": 25
+    },
+    {
+     "detector": "e3",
+     "time": 37
+    },
+    {
+     "detector": "e4",
+     "time": 7
+    },
+    {
+     "detector": "d5",
+     "time": 60
+    },
+    {
+     "detector": "e5",
+     "time": 75
+    },
+    {
+     "detector": "d6",
+     "time": 45
+    },
+    {
+     "detector": "e6",
+     "time": 56
+    }
+   ],
+   "extension_windows": {
+    "e1": [
+     7,
+     25
+    ],
+    "e2": [
+     75,
+     83
+    ],
+    "e3": [
+     37,
+     45
+    ],
+    "e4": [
+     7,
+     25
+    ],
+    "e5": [
+     75,
+     83
+    ],
+    "e6": [
+     56,
+     60
+    ]
+   }
+  },
+  {
+   "plan": "II",
+   "cycle": 80,
+   "demands": "max",
+   "sequence": [
+    "A",
+    "B",
+    "C",
+    "E",
+    "D"
+   ],
+   "greens": {
+    "1": [
+     {
+      "start": 2,
+      "end": 21,
+      "length": 19
+     }
+    ],
+    "2": [
+     {
+      "start": 57,
+      "end": 76,
+      "length": 19
+     }
+    ],
+    "3": [
+     {
+      "start": 26,
+      "end": 38,
+      "length": 12
+     }
+    ],
+    "4": [
+     {
+      "start": 2,
+      "end": 21,
+      "length": 19
+     }
+    ],
+    "5": [
+     {
+      "start": 57,
+      "end": 76,
+      "length": 19
+     }
+    ],
+    "6": [
+     {
+      "start": 44,
+      "end": 52,
+      "length": 8
+     }
+    ],
+    "a": [
+     {
+      "start": 24,
+      "end": 48,
+      "length": 24
+     }
+    ],
+    "b": [
+     {
+      "start": 27,
+      "end": 38,
+      "length": 11
+     },
+     {
+      "start": 59,
+      "end": 75,
+      "length": 16
+     }
+    ],
+    "c": [
+     {
+      "start": 41,
+      "end": 20,
+      "length": 59
+     }
+    ],
+    "d": [
+     {
+      "start": 3,
+      "end": 41,
+      "length": 38
+     }
+    ],
+    "e": [
+     {
+      "start": 24,
+      "end": 48,
+      "length": 24
+     }
+    ],
+    "f": [
+     {
+      "start": 45,
+      "end": 75,
+      "length": 30
+     }
+    ],
+    "g": [
+     {
+      "start": 55,
+      "end": 37,
+      "length": 62
+     }
+    ],
+    "h": [
+     {
+      "start": 3,
+      "end": 23,
+      "length": 20
+     },
+     {
+      "start": 45,
+      "end": 53,
+      "length": 8
+     }
+    ]
+   },
+   "decision_points": [
+    {
+     "detector": "e1",
+     "time": 7
+    },
+    {
+     "detector": "d2",
+     "time": 48
+    },
+    {
+     "detector": "e2",
+     "time": 63
+    },
+    {
+     "detector": "d3",
+     "time": 18
+    },
+    {
+     "detector": "e3",
+     "time": 30
+    },
+    {
+     "detector": "e4",
+     "time": 7
+    },
+    {
+     "detector": "d5",
+     "time": 48
+    },
+    {
+     "detector": "e5",
+     "time": 63
+    },
+    {
+     "detector": "d6",
+     "time": 35
+    },
+    {
+     "detector": "e6",
+     "time": 46
+    }
+   ],
+   "extension_windows": {
+    "e1": [
+     7,
+     18
+    ],
+    "e2": [
+     63,
+     73
+    ],
+    "e3": [
+     30,
+     35
+    ],
+    "e4": [
+     7,
+     18
+    ],
+    "e5": [
+     63,
+     73
+    ],
+    "e6": [
+     46,
+     48
+    ]
+   }
+  },
+  {
+   "plan": "III",
+   "cycle": 90,
+   "demands": "max",
+   "sequence": [
+    "A",
+    "B",
+    "C",
+    "E",
+    "D"
+   ],
+   "greens": {
+    "1": [
+     {
+      "start": 79,
+      "end": 24,
+      "length": 35
+     }
+    ],
+    "2": [
+     {
+      "start": 63,
+      "end": 86,
+      "length": 23
+     }
+    ],
+    "3": [
+     {
+      "start": 29,
+      "end": 44,
+      "length": 15
+     }
+    ],
+    "4": [
+     {
+      "start": 2,
+      "end": 24,
+      "length": 22
+     }
+    ],
+    "5": [
+     {
+      "start": 63,
+      "end": 73,
+      "length": 10
+     }
+    ],
+    "6": [
+     {
+      "start": 50,
+      "end": 58,
+      "length": 8
+     }
+    ],
+    "a": [
+     {
+      "start": 27,
+      "end": 54,
+      "length": 27
+     }
+    ],
+    "b": [
+     {
+      "start": 30,
+      "end": 44,
+      "length": 14
+     },
+     {
+      "start": 65,
+      "end": 85,
+      "length": 20
+     }
+    ],
+    "c": [
+     {
+      "start": 47,
+      "end": 23,
+      "length": 66
+     }
+    ],
+    "d": [
+     {
+      "start": 3,
+      "end": 47,
+      "length": 44
+     }
+    ],
+    "e": [
+     {
+      "start": 27,
+      "end": 54,
+      "length": 27
+     }
+    ],
+    "f": [
+     {
+      "start": 51,
+      "end": 72,
+      "length": 21
+     }
+    ],
+    "g": [
+     {
+      "start": 61,
+      "end": 43,
+      "length": 72
+     }
+    ],
+    "h": [
+     {
+      "start": 51,
+      "end": 59,
+      "length": 8
+     },
+     {
+      "start": 80,
+      "end": 26,
+      "length": 36
+     }
+    ]
+   },
+   "decision_points": [
+    {
+     "detector": "e1",
+     "time": 7
+    },
+    {
+     "detector": "d2",
+     "time": 54
+    },
+    {
+     "detector": "e2",
+     "time": 69
+    },
+    {
+     "detector": "d3",
+     "time": 21
+    },
+    {
+     "detector": "e3",
+     "time": 33
+    },
+    {
+     "detector": "e4",
+     "time": 7
+    },
+    {
+     "detector": "d5",
+     "time": 54
+    },
+    {
+     "detector": "e5",
+     "time": 69
+    },
+    {
+     "detector": "d6",
+     "time": 41
+    },
+    {
+     "detector": "e6",
+     "time": 52
+    }
+   ],
+   "extension_windows": {
+    "e1": [
+     7,
+     21
+    ],
+    "e2": [
+     69,
+     83
+    ],
+    "e3": [
+     33,
+     41
+    ],
+    "e4": [
+     7,
+     21
+    ],
+    "e5": [
+     69,
+     70
+    ],
+    "e6": [
+     52,
+     54
+    ]
+   }
+  },
+  {
+   "plan": "IV",
+   "cycle": 70,
+   "demands": "max",
+   "sequence": [
+    "A",
+    "B",
+    "C",
+    "E",
+    "D"
+   ],
+   "greens": {
+    "1": [
+     {
+      "start": 2,
+      "end": 22,
+      "length": 20
+     }
+    ],
+    "2": [
+     {
+      "start": 56,
+      "end": 66,
+      "length": 10
+     }
+    ],
+    "3": [
+     {
+      "start": 27,
+      "end": 36,
+      "length": 9
+     }
+    ],
+    "4": [
+     {
+      "start": 2,
+      "end": 22,
+      "length": 20
+     }
+    ],
+    "5": [
+     {
+      "start": 56,
+      "end": 66,
+      "length": 10
+     }
+    ],
+    "6": [
+     {
+      "start": 42,
+      "end": 51,
+      "length": 9
+     }
+    ],
+    "a": [
+     {
+      "start": 25,
+      "end": 47,
+      "length": 22
+     }
+    ],
+    "b": [
+     {
+      "start": 28,
+      "end": 36,
+      "length": 8
+     },
+     {
+      "start": 58,
+      "end": 65,
+      "length": 7
+     }
+    ],
+    "c": [
+     {
+      "start": 39,
+      "end": 21,
+      "length": 52
+     }
+    ],
+    "d": [
+     {
+      "start": 3,
+      "end": 39,
+      "length": 36
+     }
+    ],
+    "e": [
+     {
+      "start": 25,
+      "end": 47,
+      "length": 22
+     }
+    ],
+    "f": [
+     {
+      "start": 43,
+      "end": 65,
+      "length": 22
+     }
+    ],
+    "g": [
+     {
+      "start": 54,
+      "end": 35,
+      "length": 51
+     }
+    ],
+    "h": [
+     {
+      "start": 3,
+      "end": 24,
+      "length": 21
+     },
+     {
+      "start": 43,
+      "end": 52,
+      "length": 9
+     }
+    ]
+   },
+   "decision_points": [
+    {
+     "detector": "e1",
+     "time": 7
+    },
+    {
+     "detector": "d2",
+     "time": 47
+    },
+    {
+     "detector": "e2",
+     "time": 62
+    },
+    {
+     "detector": "d3",
+     "time": 19
+    },
+    {
+     "detector": "e3",
+     "time": 31
+    },
+    {
+     "detector": "e4",
+     "time": 7
+    },
+    {
+     "detector": "d5",
+     "time": 47
+    },
+    {
+     "detector": "e5",
+     "time": 62
+    },
+    {
+     "detector": "d6",
+     "time": 33
+    },
+    {
+     "detector": "e6",
+     "time": 44
+    }
+   ],
+   "extension_windows": {
+    "e1": [
+     7,
+     19
+    ],
+    "e2": [
+     62,
+     63
+    ],
+    "e3": [
+     31,
+     33
+    ],
+    "e4": [
+     7,
+     19
+    ],
+    "e5": [
+     62,
+     63
+    ],
+    "e6": [
+     44,
+     47
+    ]
+   }
+  }
+ ],
+ "green_min_max": {
+  "note": "(0)=skippable; extension unit 1 s all groups",
+  "plans": {
+   "I": {
+    "cycle": 90,
+    "1": "8-26",
+    "2": "(0)7-17",
+    "3": "(0)7-15",
+    "4": "8-26",
+    "5": "(0)5-17",
+    "6": "(0)5-10",
+    "a": "6-29",
+    "b": "6-14",
+    "c": "24-66",
+    "d": "9-48",
+    "e": "6-29",
+    "f": "6-30",
+    "g": "22-70",
+    "h": "6-27",
+    "volumes_per_cycle_per_hour": {
+     "1": [
+      5.9,
+      235
+     ],
+     "2": [
+      5.3,
+      210
+     ],
+     "3": [
+      4.3,
+      170
+     ],
+     "4": [
+      9.0,
+      360
+     ],
+     "5": [
+      1.1,
+      45
+     ],
+     "6": [
+      2.1,
+      85
+     ]
+    }
+   },
+   "II": {
+    "cycle": 80,
+    "1": "8-19",
+    "2": "(0)7-19",
+    "3": "(0)7-12",
+    "4": "8-19",
+    "5": "(0)5-19",
+    "6": "(0)5-8",
+    "a": "6-24",
+    "b": "6-16",
+    "c": "24-59",
+    "d": "9-38",
+    "e": "6-24",
+    "f": "6-30",
+    "g": "22-62",
+    "h": "6-20",
+    "volumes_per_cycle_per_hour": {
+     "1": [
+      5.7,
+      255
+     ],
+     "2": [
+      5.8,
+      260
+     ],
+     "3": [
+      3.3,
+      150
+     ],
+     "4": [
+      5.7,
+      255
+     ],
+     "5": [
+      1.0,
+      45
+     ],
+     "6": [
+      1.4,
+      65
+     ]
+    }
+   },
+   "III": {
+    "cycle": 90,
+    "1": "8-35",
+    "2": "(0)7-23",
+    "3": "(0)7-15",
+    "4": "8-22",
+    "5": "(0)5-10",
+    "6": "(0)5-8",
+    "a": "6-27",
+    "b": "6-20",
+    "c": "24-66",
+    "d": "9-44",
+    "e": "6-27",
+    "f": "6-21",
+    "g": "22-72",
+    "h": "6-36",
+    "volumes_per_cycle_per_hour": {
+     "1": [
+      7.5,
+      300
+     ],
+     "2": [
+      6.5,
+      260
+     ],
+     "3": [
+      4.3,
+      170
+     ],
+     "4": [
+      6.0,
+      360
+     ],
+     "5": [
+      1.1,
+      45
+     ],
+     "6": [
+      1.6,
+      65
+     ]
+    }
+   },
+   "IV": {
+    "cycle": 70,
+    "1": "8-20",
+    "2": "(0)7-10",
+    "3": "(0)7-9",
+    "4": "8-20",
+    "5": "(0)5-10",
+    "6": "(0)5-9",
+    "a": "6-22",
+    "b": "6-8",
+    "c": "24-52",
+    "d": "9-36",
+    "e": "6-22",
+    "f": "6-22",
+    "g": "22-51",
+    "h": "6-21"
+   }
+  }
+ },
+ "schedule": {
+  "Sun-Thu": [
+   [
+    "00:00",
+    "05:00",
+    "IV"
+   ],
+   [
+    "05:00",
+    "06:00",
+    "II"
+   ],
+   [
+    "06:00",
+    "12:00",
+    "I"
+   ],
+   [
+    "12:00",
+    "15:00",
+    "II"
+   ],
+   [
+    "15:00",
+    "20:00",
+    "III"
+   ],
+   [
+    "20:00",
+    "23:00",
+    "II"
+   ],
+   [
+    "23:00",
+    "24:00",
+    "IV"
+   ]
+  ],
+  "Fri": [
+   [
+    "00:00",
+    "05:00",
+    "IV"
+   ],
+   [
+    "05:00",
+    "06:00",
+    "II"
+   ],
+   [
+    "06:00",
+    "11:00",
+    "I"
+   ],
+   [
+    "11:00",
+    "19:00",
+    "III"
+   ],
+   [
+    "19:00",
+    "24:00",
+    "II"
+   ]
+  ],
+  "Sat": [
+   [
+    "00:00",
+    "07:00",
+    "IV"
+   ],
+   [
+    "07:00",
+    "23:00",
+    "III"
+   ],
+   [
+    "23:00",
+    "24:00",
+    "IV"
+   ]
+  ]
+ },
+ "uncertain": [
+  "plan 2 g end read as 9, set to 8 (length 23)",
+  "plan 13 g smudged, inferred 37-21",
+  "plans 11/14 f and plan 10 h end smudged, arithmetic-consistent",
+  "schedule boundaries read from faded bold lines"
+ ]
+}

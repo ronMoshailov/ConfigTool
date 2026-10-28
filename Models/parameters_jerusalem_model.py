@@ -16,9 +16,9 @@ class SetParameters:
 class ParametersJerusalemModel(BaseModel):
     def __init__(self):
         super().__init__()
-
         self.parameters = []
         self.programs = None
+
     # ============================== CRUD ============================== #
     def add_json_data(self, json_data: list[dict]):
         """
@@ -192,26 +192,23 @@ class ParametersJerusalemModel(BaseModel):
     #     """
     #     self.io_list.clear()
     #
-    # def get_data(self) -> dict[Any, Any]:
-    #     """
-    #     Convert the data from the model to dictionary.
-    #     """
-    #     formatted_data = {}
-    #
-    #     formatted_data["min"] = []
-    #     formatted_data["max"] = []
-    #     formatted_data["type"] = []
-    #
-    #     for set_data in self.min_list:
-    #         data_dict = {"name": set_data.name, "values": set_data.values.copy()}
-    #         formatted_data["min"].append(data_dict)
-    #
-    #     for set_data in self.max_list:
-    #         data_dict = {"name": set_data.name, "values": set_data.values.copy()}
-    #         formatted_data["max"].append(data_dict)
-    #
-    #     for set_data in self.type_list:
-    #         data_dict = {"name": set_data.name, "values": set_data.values.copy()}
-    #         formatted_data["type"].append(data_dict)
-    #
-    #     return formatted_data
+    def get_data(self) -> dict[Any, Any]:
+        """
+        Convert the data from the model to dictionary.
+        """
+        formatted_data = {}
+
+        for set_data in self.parameters:
+
+            data_dict = {"name": set_data.name, "values": set_data.values.copy()}
+            formatted_data["min"].append(data_dict)
+
+        for set_data in self.max_list:
+            data_dict = {"name": set_data.name, "values": set_data.values.copy()}
+            formatted_data["max"].append(data_dict)
+
+        for set_data in self.type_list:
+            data_dict = {"name": set_data.name, "values": set_data.values.copy()}
+            formatted_data["type"].append(data_dict)
+
+        return formatted_data

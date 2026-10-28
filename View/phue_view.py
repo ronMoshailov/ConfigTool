@@ -33,6 +33,7 @@ class PhueView(BaseView):
     def show_view(self, all_phue, all_images_name_list, all_moves_names):
         self._reset_view()
 
+        self._create_btn_flow()
         self._create_add_phue_layout(all_images_name_list)
         self._create_filter_phue_layout(all_images_name_list)
 
@@ -52,15 +53,18 @@ class PhueView(BaseView):
         Create the root layout of the view
         """
         # Up
-        self.add_phue_layout = self.create_h_layout()
-        self.filter_layout = self.create_h_layout()
+
+        self.add_phue_layout = self.create_v_layout()
+        self.filter_layout = self.create_v_layout()
+
+        self.up_layout = self.create_h_layout(["s", self.add_phue_layout, self.filter_layout])
 
         # Down
         self.tables_layout  = self.create_h_layout()
         self.scroll_area = self.init_scroll(self.tables_layout)
 
         # Root Layout
-        root_layout = self.create_v_layout([self.add_phue_layout, self.create_horizontal_line(), self.filter_layout, self.scroll_area])
+        root_layout = self.create_v_layout([self.up_layout, self.scroll_area])
 
         return root_layout
 
@@ -85,10 +89,16 @@ class PhueView(BaseView):
         btn         = self.create_button("הוסף מעבר", object_name="add_inter_stage_button", callback_clicked=callback)
 
         # Create the layout
-        self.add_phue_layout.addStretch()
-        self.add_phue_layout.addWidget(btn)
-        self.add_phue_layout.addLayout(move_in_layout)
         self.add_phue_layout.addLayout(move_out_layout)
+        self.add_phue_layout.addLayout(move_in_layout)
+        self.add_phue_layout.addWidget(btn)
+
+    def _create_btn_flow(self):
+        callback = lambda: print("show flow")
+
+        btn = self.create_button(text="תרשים זרימה", callback_clicked=callback)
+        self.filter_layout.addWidget(btn)
+
 
     def _create_filter_phue_layout(self, images:list[str]):
         """
@@ -109,9 +119,8 @@ class PhueView(BaseView):
         move_in_layout          = self.create_v_layout([move_in_label, move_in_combo_center])
 
         # Create the layout
-        self.filter_layout.addStretch()
-        self.filter_layout.addLayout(move_in_layout)
         self.filter_layout.addLayout(move_out_layout)
+        self.filter_layout.addLayout(move_in_layout)
 
     def _create_update_phue_len_layout(self, img_out, img_in, length):
         """

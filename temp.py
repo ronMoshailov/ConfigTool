@@ -1,654 +1,220 @@
-import random
-import pygame
+# pip install graphviz   (+ התקנת Graphviz עצמה במחשב)
+from graphviz import Digraph
 
+# ====================================================================
+# 1. הנתונים
+# ====================================================================
+START = "A"     # מצב ההתחלה. כל מעבר חזרה ל-A = סוף ענף
 
-# ============================================================
-# Configuration
-# ============================================================
+# מצבים (עיגולים):  מזהה -> (טקסט, תווית SP)
+STATES = {
+    "A":    ("A",  ""),
+    "B":    ("B",  "SP2"),
+    "B1":   ("B1", "SP3"),
+    "C_a":  ("C",  "SP6"),
+    "C_m":  ("C",  "SP5"),
+    "C_r":  ("C",  "SP5"),
+    "D_a":  ("D",  "SP7"),
+    "D_b":  ("D",  "SP7"),
+    "E_a":  ("E",  "SP4"),
+    "E_m":  ("E",  "SP4"),
+    "E_r":  ("E",  "SP4"),
+}
 
-COLS = 10
-ROWS = 20
-CELL_SIZE = 30
+# נקודות החלטה (מעוינים):  מזהה -> (טקסט, סוג)
+#   P = ירוק,  D = כחול,  E = ורוד (עם לולאה)
+DECISIONS = {
+    "E1": ("E1", "E"), "E2": ("E2", "E"),
+    # עמודה שמאלית
+    "Pa_b": ("Pa_b", "P"), "Pb_e": ("Pb_e", "P"), "D4": ("D4", "D"),
+    "Pb": ("Pb", "P"), "Pf_e": ("Pf_e", "P"), "Pe_f": ("Pe_f", "P"),
+    "D3": ("D3", "D"), "Pe": ("Pe", "P"), "Pa": ("Pa", "P"), "Pf": ("Pf", "P"),
+    "E3_a": ("E3", "E"), "Pa_a": ("Pa", "P"), "Pf_a": ("Pf", "P"),
+    "E3_b": ("E3", "E"),
+    # עמודה אמצעית
+    "Pa_m": ("Pa", "P"), "E4_m": ("E4", "E"), "Pfe_m": ("Pf_e", "P"),
+    "Pf_m": ("Pf", "P"), "D3_m": ("D3", "D"), "E3_m1": ("E3", "E"),
+    "E3_m2": ("E3", "E"),
+    # עמודה ימנית
+    "E4_r": ("E4", "E"), "Pfe_r": ("Pf_e", "P"), "Pf_r": ("Pf", "P"),
+    "D3_r": ("D3", "D"), "E3_r1": ("E3", "E"), "E3_r2": ("E3", "E"),
+}
 
-BOARD_WIDTH = COLS * CELL_SIZE
-BOARD_HEIGHT = ROWS * CELL_SIZE
+# מעברים: (מקור, יעד, סימן)
+#   "+" = יציאה ימינה,  "-" = יציאה למטה,  "" = מעבר ממצב
+#   מעבר ל-A = סוף ענף (המספר מחושב אוטומטית)
+#   מעויין E עם "+" לעצמו = לולאה
+TRANSITIONS = [
+    ("A", "E1", ""),
+    ("E1", "E1", "+"), ("E1", "E2", "-"),
+    ("E2", "E1", "+"), ("E2", "Pa_b", "-"),
 
-SIDE_PANEL_WIDTH = 180
+    # עמודה שמאלית
+    ("Pa_b", "B", "+"),    ("Pa_b", "Pb_e", "-"),
+    ("Pb_e", "B", "+"),    ("Pb_e", "D4", "-"),
+    ("D4", "Pa_m", "+"),   ("D4", "Pb", "-"),
+    ("Pb", "Pa_m", "+"),   ("Pb", "Pf_e", "-"),
+    ("Pf_e", "E_a", "+"),  ("Pf_e", "Pe_f", "-"),
+    ("Pe_f", "E_a", "+"),  ("Pe_f", "D3", "-"),
+    ("D3", "C_a", "+"),    ("D3", "Pe", "-"),
+    ("Pe", "C_a", "+"),    ("Pe", "Pa", "-"),
+    ("Pa", "D_a", "+"),    ("Pa", "Pf", "-"),
+    ("Pf", "D_a", "+"),    ("Pf", "A", "-"),
+    ("D_a", "A", ""),
 
-WINDOW_WIDTH = BOARD_WIDTH + SIDE_PANEL_WIDTH
-WINDOW_HEIGHT = BOARD_HEIGHT
+    ("C_a", "E3_a", ""),
+    ("E3_a", "E3_a", "+"), ("E3_a", "Pa_a", "-"),
+    ("Pa_a", "D_b", "+"),  ("Pa_a", "Pf_a", "-"),
+    ("Pf_a", "D_b", "+"),  ("Pf_a", "A", "-"),
+    ("D_b", "A", ""),
 
-FPS = 60
+    ("E_a", "E3_b", ""),
+    ("E3_b", "E3_b", "+"), ("E3_b", "A", "-"),
 
-# Time between automatic downward movements
-INITIAL_FALL_SPEED = 500  # milliseconds
+    # עמודה אמצעית
+    ("Pa_m", "B", "+"),    ("Pa_m", "B1", "-"),
+    ("B1", "E4_m", ""),
+    ("E4_m", "E4_m", "+"), ("E4_m", "Pfe_m", "-"),
+    ("Pfe_m", "E_m", "+"), ("Pfe_m", "Pf_m", "-"),
+    ("Pf_m", "E_m", "+"),  ("Pf_m", "D3_m", "-"),
+    ("D3_m", "C_m", "+"),  ("D3_m", "A", "-"),
+    ("C_m", "E3_m1", ""),
+    ("E3_m1", "E3_m1", "+"), ("E3_m1", "A", "-"),
+    ("E_m", "E3_m2", ""),
+    ("E3_m2", "E3_m2", "+"), ("E3_m2", "A", "-"),
 
-
-# ============================================================
-# Colors
-# ============================================================
-
-BLACK = (15, 15, 20)
-DARK_GRAY = (30, 30, 35)
-GRAY = (70, 70, 75)
-WHITE = (240, 240, 240)
-
-CYAN = (0, 220, 220)
-YELLOW = (240, 220, 0)
-PURPLE = (160, 70, 220)
-GREEN = (0, 200, 80)
-RED = (220, 50, 50)
-BLUE = (50, 100, 220)
-ORANGE = (240, 140, 20)
-
-
-# ============================================================
-# Tetrominoes
-# ============================================================
-
-SHAPES = [
-    (
-        [
-            [1, 1, 1, 1]
-        ],
-        CYAN
-    ),
-
-    (
-        [
-            [1, 1],
-            [1, 1]
-        ],
-        YELLOW
-    ),
-
-    (
-        [
-            [0, 1, 0],
-            [1, 1, 1]
-        ],
-        PURPLE
-    ),
-
-    (
-        [
-            [1, 0, 0],
-            [1, 1, 1]
-        ],
-        BLUE
-    ),
-
-    (
-        [
-            [0, 0, 1],
-            [1, 1, 1]
-        ],
-        ORANGE
-    ),
-
-    (
-        [
-            [0, 1, 1],
-            [1, 1, 0]
-        ],
-        GREEN
-    ),
-
-    (
-        [
-            [1, 1, 0],
-            [0, 1, 1]
-        ],
-        RED
-    )
+    # עמודה ימנית
+    ("B", "E4_r", ""),
+    ("E4_r", "E4_r", "+"), ("E4_r", "Pfe_r", "-"),
+    ("Pfe_r", "E_r", "+"), ("Pfe_r", "Pf_r", "-"),
+    ("Pf_r", "E_r", "+"),  ("Pf_r", "D3_r", "-"),
+    ("D3_r", "C_r", "+"),  ("D3_r", "A", "-"),
+    ("C_r", "E3_r1", ""),
+    ("E3_r1", "E3_r1", "+"), ("E3_r1", "A", "-"),
+    ("E_r", "E3_r2", ""),
+    ("E3_r2", "E3_r2", "+"), ("E3_r2", "A", "-"),
 ]
 
 
-# ============================================================
-# Piece
-# ============================================================
+# ====================================================================
+# 2. מספור הענפים
+#    סורקים מ-A, בכל צומת קודם "+" ואחר כך "-".
+#    כל חזרה ל-A מקבלת את המספר הבא, לפי סדר הגילוי.
+#    כך ענף 1 הוא הימני ביותר, כמו בתרשים המקורי.
+# ====================================================================
+def number_branches():
+    out = {}
+    for t in TRANSITIONS:
+        out.setdefault(t[0], []).append(t)
+    order = {"+": 0, "": 1, "-": 2}
 
-class Piece:
+    branch_of = {}      # (מקור, סימן) -> מספר ענף
+    visited = set()
+    counter = 0
 
-    def __init__(self):
-        shape, color = random.choice(SHAPES)
-
-        # Copy the matrix so rotations don't modify SHAPES
-        self.shape = [row[:] for row in shape]
-        self.color = color
-
-        self.x = COLS // 2 - len(self.shape[0]) // 2
-        self.y = 0
-
-    def rotate(self):
-        """
-        Rotate the piece 90 degrees clockwise.
-        """
-        self.shape = [
-            list(row)
-            for row in zip(*self.shape[::-1])
-        ]
-
-
-# ============================================================
-# Game
-# ============================================================
-
-class Tetris:
-
-    def __init__(self):
-
-        self.board = [
-            [None for _ in range(COLS)]
-            for _ in range(ROWS)
-        ]
-
-        self.current_piece = Piece()
-        self.next_piece = Piece()
-
-        self.score = 0
-        self.lines = 0
-        self.level = 1
-
-        self.fall_speed = INITIAL_FALL_SPEED
-        self.last_fall_time = pygame.time.get_ticks()
-
-        self.game_over = False
-
-    # --------------------------------------------------------
-    # Collision
-    # --------------------------------------------------------
-
-    def collision(self, piece, dx=0, dy=0):
-
-        for row in range(len(piece.shape)):
-            for col in range(len(piece.shape[row])):
-
-                if piece.shape[row][col] == 0:
-                    continue
-
-                new_x = piece.x + col + dx
-                new_y = piece.y + row + dy
-
-                # Left / right walls
-                if new_x < 0 or new_x >= COLS:
-                    return True
-
-                # Floor
-                if new_y >= ROWS:
-                    return True
-
-                # Existing block
-                if new_y >= 0 and self.board[new_y][new_x] is not None:
-                    return True
-
-        return False
-
-    # --------------------------------------------------------
-    # Move piece
-    # --------------------------------------------------------
-
-    def move(self, dx, dy):
-
-        if not self.collision(self.current_piece, dx, dy):
-
-            self.current_piece.x += dx
-            self.current_piece.y += dy
-
-            return True
-
-        return False
-
-    # --------------------------------------------------------
-    # Rotate piece
-    # --------------------------------------------------------
-
-    def rotate(self):
-
-        old_shape = [row[:] for row in self.current_piece.shape]
-
-        self.current_piece.rotate()
-
-        # If rotation causes collision, undo it
-        if self.collision(self.current_piece):
-
-            self.current_piece.shape = old_shape
-
-    # --------------------------------------------------------
-    # Lock piece
-    # --------------------------------------------------------
-
-    def lock_piece(self):
-
-        piece = self.current_piece
-
-        for row in range(len(piece.shape)):
-            for col in range(len(piece.shape[row])):
-
-                if piece.shape[row][col] == 0:
-                    continue
-
-                board_x = piece.x + col
-                board_y = piece.y + row
-
-                if board_y < 0:
-                    self.game_over = True
-                    return
-
-                self.board[board_y][board_x] = piece.color
-
-        self.clear_lines()
-
-        # Move next piece to current
-        self.current_piece = self.next_piece
-        self.next_piece = Piece()
-
-        # Check whether the new piece immediately collides
-        if self.collision(self.current_piece):
-            self.game_over = True
-
-    # --------------------------------------------------------
-    # Clear completed lines
-    # --------------------------------------------------------
-
-    def clear_lines(self):
-
-        new_board = []
-
-        cleared = 0
-
-        for row in self.board:
-
-            if all(cell is not None for cell in row):
-                cleared += 1
+    def visit(node):
+        nonlocal counter
+        if node in visited:
+            return
+        visited.add(node)
+        for src, dst, sign in sorted(out.get(node, []), key=lambda t: order[t[2]]):
+            if src == dst:                       # לולאה, לא ממשיכים
+                continue
+            if dst == START:                     # חזרה ל-A = סוף ענף
+                counter += 1
+                branch_of[(src, sign)] = counter
             else:
-                new_board.append(row)
-
-        # Add empty rows at the top
-        while len(new_board) < ROWS:
-            new_board.insert(0, [None] * COLS)
-
-        self.board = new_board
-
-        if cleared > 0:
-
-            self.lines += cleared
-
-            # Classic-ish scoring
-            score_table = {
-                1: 100,
-                2: 300,
-                3: 500,
-                4: 800
-            }
-
-            self.score += score_table.get(cleared, 0) * self.level
-
-            # Increase level every 10 lines
-            self.level = self.lines // 10 + 1
-
-            # Make pieces fall faster
-            self.fall_speed = max(
-                80,
-                INITIAL_FALL_SPEED - (self.level - 1) * 40
-            )
-
-    # --------------------------------------------------------
-    # Automatic falling
-    # --------------------------------------------------------
-
-    def update(self):
-
-        current_time = pygame.time.get_ticks()
-
-        if current_time - self.last_fall_time >= self.fall_speed:
-
-            if not self.move(0, 1):
-                self.lock_piece()
-
-            self.last_fall_time = current_time
-
-    # --------------------------------------------------------
-    # Hard drop
-    # --------------------------------------------------------
-
-    def hard_drop(self):
-
-        while self.move(0, 1):
-            pass
-
-        self.lock_piece()
-
-    # --------------------------------------------------------
-    # Reset
-    # --------------------------------------------------------
-
-    def reset(self):
-
-        self.__init__()
-
-
-# ============================================================
-# Drawing
-# ============================================================
-
-def draw_block(screen, x, y, color):
-
-    rect = pygame.Rect(
-        x * CELL_SIZE,
-        y * CELL_SIZE,
-        CELL_SIZE,
-        CELL_SIZE
-    )
-
-    pygame.draw.rect(screen, color, rect)
-
-    # Highlight
-    pygame.draw.rect(
-        screen,
-        WHITE,
-        rect,
-        1
-    )
-
-
-def draw_board(screen, game):
-
-    # Background
-    pygame.draw.rect(
-        screen,
-        BLACK,
-        (0, 0, BOARD_WIDTH, BOARD_HEIGHT)
-    )
-
-    # Grid
-    for row in range(ROWS):
-        for col in range(COLS):
-
-            rect = pygame.Rect(
-                col * CELL_SIZE,
-                row * CELL_SIZE,
-                CELL_SIZE,
-                CELL_SIZE
-            )
-
-            pygame.draw.rect(
-                screen,
-                DARK_GRAY,
-                rect,
-                1
-            )
-
-    # Existing blocks
-    for row in range(ROWS):
-        for col in range(COLS):
-
-            color = game.board[row][col]
-
-            if color is not None:
-                draw_block(screen, col, row, color)
-
-    # Current piece
-    piece = game.current_piece
-
-    for row in range(len(piece.shape)):
-        for col in range(len(piece.shape[row])):
-
-            if piece.shape[row][col]:
-
-                x = piece.x + col
-                y = piece.y + row
-
-                if y >= 0:
-                    draw_block(
-                        screen,
-                        x,
-                        y,
-                        piece.color
-                    )
-
-
-def draw_next_piece(screen, game, font):
-
-    panel_x = BOARD_WIDTH + 20
-
-    text = font.render(
-        "NEXT",
-        True,
-        WHITE
-    )
-
-    screen.blit(
-        text,
-        (panel_x, 30)
-    )
-
-    piece = game.next_piece
-
-    preview_cell = 25
-
-    for row in range(len(piece.shape)):
-        for col in range(len(piece.shape[row])):
-
-            if piece.shape[row][col]:
-
-                rect = pygame.Rect(
-                    panel_x + col * preview_cell,
-                    70 + row * preview_cell,
-                    preview_cell,
-                    preview_cell
-                )
-
-                pygame.draw.rect(
-                    screen,
-                    piece.color,
-                    rect
-                )
-
-                pygame.draw.rect(
-                    screen,
-                    WHITE,
-                    rect,
-                    1
-                )
-
-
-def draw_info(screen, game, font):
-
-    panel_x = BOARD_WIDTH + 20
-
-    score_text = font.render(
-        f"Score: {game.score}",
-        True,
-        WHITE
-    )
-
-    lines_text = font.render(
-        f"Lines: {game.lines}",
-        True,
-        WHITE
-    )
-
-    level_text = font.render(
-        f"Level: {game.level}",
-        True,
-        WHITE
-    )
-
-    screen.blit(score_text, (panel_x, 180))
-    screen.blit(lines_text, (panel_x, 220))
-    screen.blit(level_text, (panel_x, 260))
-
-
-def draw_controls(screen, font):
-
-    panel_x = BOARD_WIDTH + 20
-
-    controls = [
-        "CONTROLS",
-        "",
-        "← →  Move",
-        "↓     Soft drop",
-        "↑     Rotate",
-        "SPACE Hard drop",
-        "",
-        "R     Restart"
-    ]
-
-    y = 330
-
-    for line in controls:
-
-        text = font.render(
-            line,
-            True,
-            WHITE
-        )
-
-        screen.blit(
-            text,
-            (panel_x, y)
-        )
-
-        y += 25
-
-
-def draw_game_over(screen, big_font, font):
-
-    # Dark transparent-ish overlay
-    overlay = pygame.Surface(
-        (BOARD_WIDTH, BOARD_HEIGHT)
-    )
-
-    overlay.set_alpha(190)
-    overlay.fill(BLACK)
-
-    screen.blit(overlay, (0, 0))
-
-    text = big_font.render(
-        "GAME OVER",
-        True,
-        RED
-    )
-
-    restart = font.render(
-        "Press R to restart",
-        True,
-        WHITE
-    )
-
-    screen.blit(
-        text,
-        (
-            BOARD_WIDTH // 2 - text.get_width() // 2,
-            BOARD_HEIGHT // 2 - 40
-        )
-    )
-
-    screen.blit(
-        restart,
-        (
-            BOARD_WIDTH // 2 - restart.get_width() // 2,
-            BOARD_HEIGHT // 2 + 20
-        )
-    )
-
-
-# ============================================================
-# Main
-# ============================================================
-
-def main():
-
-    pygame.init()
-
-    screen = pygame.display.set_mode(
-        (WINDOW_WIDTH, WINDOW_HEIGHT)
-    )
-
-    pygame.display.set_caption("Python Tetris")
-
-    clock = pygame.time.Clock()
-
-    font = pygame.font.SysFont(
-        "Arial",
-        20
-    )
-
-    big_font = pygame.font.SysFont(
-        "Arial",
-        36,
-        bold=True
-    )
-
-    game = Tetris()
-
-    running = True
-
-    while running:
-
-        # ----------------------------------------------------
-        # Events
-        # ----------------------------------------------------
-
-        for event in pygame.event.get():
-
-            if event.type == pygame.QUIT:
-                running = False
-
-            if event.type == pygame.KEYDOWN:
-
-                if event.key == pygame.K_r:
-                    game.reset()
-
-                if not game.game_over:
-
-                    if event.key == pygame.K_LEFT:
-                        game.move(-1, 0)
-
-                    elif event.key == pygame.K_RIGHT:
-                        game.move(1, 0)
-
-                    elif event.key == pygame.K_DOWN:
-                        game.move(0, 1)
-
-                    elif event.key == pygame.K_UP:
-                        game.rotate()
-
-                    elif event.key == pygame.K_SPACE:
-                        game.hard_drop()
-
-        # ----------------------------------------------------
-        # Update
-        # ----------------------------------------------------
-
-        if not game.game_over:
-            game.update()
-
-        # ----------------------------------------------------
-        # Draw
-        # ----------------------------------------------------
-
-        screen.fill(DARK_GRAY)
-
-        draw_board(screen, game)
-        draw_next_piece(screen, game, font)
-        draw_info(screen, game, font)
-        draw_controls(screen, font)
-
-        if game.game_over:
-            draw_game_over(
-                screen,
-                big_font,
-                font
-            )
-
-        pygame.display.flip()
-
-        clock.tick(FPS)
-
-    pygame.quit()
+                visit(dst)
+
+    visit(START)
+    return branch_of
+
+
+# ====================================================================
+# 3. ציור
+# ====================================================================
+GREEN, BLUE, PINK, LOOP = "#2e8b2e", "#1f3fd1", "#e020d8", "#8b0000"
+COLOR = {"P": GREEN, "D": BLUE, "E": PINK}
+
+
+def build_diagram() -> Digraph:
+    branch_of = number_branches()
+    n_branches = len(branch_of)
+
+    g = Digraph("flow")
+    g.attr(rankdir="TB", splines="ortho", nodesep="0.35", ranksep="0.3")
+    g.attr("node", fontname="DejaVu Sans Bold", fontsize="10")
+    g.attr("edge", arrowsize="0.6")
+
+    # ריבוע ההתחלה
+    g.node("start", "התחלה", shape="box", style="filled",
+           fillcolor="#eeeeee", penwidth="1.5")
+    g.edge("start", START, weight="10")
+
+    # מצבים (עיגולים)
+    for sid, (label, sp) in STATES.items():
+        extra = {"xlabel": f'<<font color="{BLUE}" point-size="12">{sp}</font>>'} if sp else {}
+        g.node(sid, label, shape="circle", style="filled", fillcolor="#f0fff0",
+               color=GREEN, penwidth="2", width="0.45", fixedsize="true", **extra)
+
+    # נקודות החלטה (מעוינים)
+    for did, (label, kind) in DECISIONS.items():
+        g.node(did, label, shape="diamond", color=COLOR[kind], fontcolor=COLOR[kind],
+               penwidth="2", width="1", height="0.55", fixedsize="true")
+
+    # ריבועי סיום 1..N
+    for i in range(1, n_branches + 1):
+        g.node(f"end{i}", str(i), shape="box", style="filled", fillcolor="#f7f3d0",
+               color="#8a8a50", fontcolor="#6a6a30", fontname="DejaVu Sans Oblique",
+               width="0.4", height="0.35", fixedsize="true")
+
+    # מעברים
+    for src, dst, sign in TRANSITIONS:
+        if src == dst:                                           # לולאה
+            g.edge(src, dst, xlabel="לולאה", color=LOOP,
+                   fontcolor=LOOP, fontsize="8")
+            continue
+
+        if dst == START:                                         # סוף ענף
+            dst = f"end{branch_of[(src, sign)]}"
+
+        attrs = {}
+        if sign == "+":
+            attrs = dict(tailport="e", taillabel="+", fontcolor=GREEN, fontsize="11")
+            if dst in DECISIONS and DECISIONS[dst][1] == "E":     # "+" שחוזר ל-E קודם (E2 -> E1)
+                # עוברים דרך נקודת עזר מימין, כדי שהקו יעלה בצד ימין כמו במקור
+                bend = f"bend_{src}"
+                g.node(bend, "", shape="point", width="0.01")
+                with g.subgraph() as s:
+                    s.attr(rank="same")
+                    s.node(src)
+                    s.node(bend)
+                g.edge(src, bend, arrowhead="none", taillabel="+",
+                       fontcolor=GREEN, fontsize="11", color=LOOP)
+                g.edge(bend, dst, color=LOOP, constraint="false")
+                continue
+        elif sign == "-":
+            attrs = dict(tailport="s", taillabel="−", fontcolor=GREEN,
+                         fontsize="11", weight="10")
+        else:
+            attrs = dict(weight="10")
+        g.edge(src, dst, **attrs)
+
+    # כל ריבועי הסיום בשורה אחת בתחתית: N..1 משמאל לימין
+    ends = [f"end{i}" for i in range(n_branches, 0, -1)]
+    with g.subgraph() as s:
+        s.attr(rank="sink")
+        for e in ends:
+            s.node(e)
+    for a, b in zip(ends, ends[1:]):
+        g.edge(a, b, style="invis")
+
+    return g
 
 
 if __name__ == "__main__":
-    main()
+    # הדפסת הענפים לבדיקה
+    for (src, sign), num in sorted(number_branches().items(), key=lambda x: x[1]):
+        print(f"ענף {num:2}: יוצא מ-{src} {sign}")
+    path = build_diagram().render("flow", format="png", cleanup=True)
+    print("נוצר:", path)
