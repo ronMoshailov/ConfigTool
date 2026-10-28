@@ -238,7 +238,7 @@
         }
     ],
     "detectors": [
-		{ "name": "D14", "type": "d"}
+		{ "name": "D14", "type": "DDetector"}
 	
 	]
 }

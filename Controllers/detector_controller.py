@@ -46,6 +46,10 @@ class DetectorController(BaseController):
 
         self.show_view()
 
+    def add_json_data(self, json_data: list[dict]) -> None:
+        for detector in json_data:
+            self.model.add_new_detector(var_name=detector["var_name"], class_name=detector["type"], detector_name=detector["name"])
+
     def update_variable_name(self, old_var_name: str, new_var_name: str) -> None:
         """
         Update the variable name

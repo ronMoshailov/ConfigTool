@@ -1,7 +1,7 @@
 import json
 from tkinter import filedialog
 
-from Utilities.enums import MoveType, Day, ExtensionType
+from Utilities.enums import MoveType, Day, ExtensionType, DetectorType
 
 
 class JsonMananger:
@@ -154,16 +154,17 @@ class JsonMananger:
         data = JsonMananger.json_data["detectors"]
 
         for detector in data:
-            # my_dict = {}
-            # my_dict["from"] = d["from"]
-            # my_dict["to"] = d["to"]
-            # my_dict["length"] = d["length"]
+            name = detector["name"]
+            detector["type"] = DetectorType.get_key_by_value(detector["type"])
 
-            for item in d["phases_off"]:
-                item["phase"] = JsonMananger._fix_move_name(item["phase"])
+            words = [c.lower() for c in name if c.isalpha()]
+            numbers = [c for c in name if c.isdigit()]
+            var_name = f"{''.join(words)}_{''.join(numbers)}"
+            detector["var_name"] = var_name
 
-            for item in d["phases_on"]:
-                item["phase"] = JsonMananger._fix_move_name(item["phase"])
+            # move_name
+            # unit_ext = 0
+            # print(f"variable name: {var_name}, type: {type}, name: {name}")
 
     @staticmethod
     def _fix_parameter_nta():
@@ -196,6 +197,14 @@ class JsonMananger:
     @staticmethod
     def get_phue_data():
         return JsonMananger.json_data["transitions"]
+
+    @staticmethod
+    def get_detectors_data():
+        return JsonMananger.json_data["detectors"]
+
+    @staticmethod
+    def get_parameters_jerusalem_data():
+        return JsonMananger.json_data["parameters"]
 
     @staticmethod
     def get_parameters_nta_data():

@@ -18,7 +18,7 @@ class DetectorModel(BaseModel):
         self.all_detectors = []
 
     # ============================== CRUD ============================== #
-    def add_new_detector(self, var_name: str, class_name: DetectorType, detector_name :str, move_name: str, ext_unit:int) -> None:
+    def add_new_detector(self, var_name: str, class_name: DetectorType, detector_name :str, move_name: str = "", ext_unit:int = 0) -> None:
         """
         Add new detector to the model with the given parameters
 

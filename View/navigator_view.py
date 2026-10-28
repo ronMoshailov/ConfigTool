@@ -3,6 +3,7 @@ from PyQt6.QtWidgets import QWidget
 
 from Utilities.special import set_property
 from Utilities.enums import Authority
+from Utilities.variables import Var
 from View.base_view import BaseView
 
 
@@ -135,13 +136,25 @@ class NavigatorView(BaseView):
         buttons_layout.addWidget(display_all_btn)
         display_all_btn.setProperty("button_type", "view_button")
 
-        callback = lambda _: self.show_view_method("param_nta")
-        parameters_panel_btn    = self.create_button("📐פרמטרים📐", callback_clicked=callback, property_name="nav_button")                                      # 13
+        parameters_panel_btn    = self.create_button("📐פרמטרים📐", callback_clicked=self.get_param_argument, property_name="nav_button")                                      # 13
         buttons_layout.addWidget(parameters_panel_btn)
         buttons_layout.addStretch()
         parameters_panel_btn.setProperty("button_type", "view_button")
 
         return buttons_layout
 
+    def get_param_argument(self):
+        if Var.AUTHORITY == Authority.TEL_AVIV:
+            print("TA parameters")
+        elif Var.AUTHORITY == Authority.JERUSALEM:
+            self.show_view_method("param_jerusalem")
+            print("JERUSALEM parameters")
+        elif Var.AUTHORITY == Authority.NTA:
+            self.show_view_method("param_nta")
+            print("NTA parameters")
+        elif Var.AUTHORITY == Authority.NETIVEI_ISRAEL_FALCON:
+            print("MAATZ parameters")
+        else:
+            print("No authority")
     # def add_documentation(self, text):
     #     self.documentation_list.addItem(text)

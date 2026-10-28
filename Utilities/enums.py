@@ -2,9 +2,10 @@ from enum import Enum
 
 class Authority(Enum):
     TEL_AVIV = "תל אביב"
+    NTA = "נת\"ע"
     JERUSALEM = "ירושלים"
     # HAIFA = "חיפה"
-    # NETIVEI_ISRAEL = "נתיבי ישראל"
+    NETIVEI_ISRAEL = "נתיבי ישראל"
     NETIVEI_ISRAEL_FALCON = "נתיבי ישראל - falcon"
     #
     # @classmethod
