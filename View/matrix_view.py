@@ -16,11 +16,14 @@ class MatrixView(BaseView):
                                      stretch_vertical_header=True   , stretch_horizontal_header=True,
                                      min_col_px=80                  , min_row_px=50)
 
+        self.flip_button = self.create_button(text="היפוך" ,callback_clicked=self.flip)
+        self.button_column = self.create_v_layout([self.flip_button, "s"])
+
         # Controller Methods
         self.update_wait_time_method    = None
 
         # Root
-        root_layout = self.create_v_layout([self.tbl])
+        root_layout = self.create_h_layout([self.tbl, self.button_column])
 
         # Self
         self.setLayout(root_layout)
@@ -144,4 +147,8 @@ class MatrixView(BaseView):
             j = col_idx.get(cell["in"])
             self.tbl.item(i, j).setText(str(cell["time"])) # fill the cell
 
-
+    def flip(self):
+        if self.tbl.layoutDirection() == Qt.LayoutDirection.RightToLeft:
+            self.tbl.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
+        else:
+            self.tbl.setLayoutDirection(Qt.LayoutDirection.RightToLeft)

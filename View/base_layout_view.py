@@ -679,7 +679,7 @@ class BaseLayoutView(QWidget):
         return layout
 
     @staticmethod
-    def create_v_layout(data:list=None, parent:QWidget=None):
+    def create_v_layout(data:list=None, parent:QWidget=None, right:bool=False, center:bool=False):
         layout = QVBoxLayout(parent)
 
         if data is not None:
@@ -692,6 +692,15 @@ class BaseLayoutView(QWidget):
 
                 elif isinstance(item, QLayout):
                     layout.addLayout(item)
+
+                elif item == "s":
+                    layout.addStretch()
+        if right:
+            layout.setAlignment(Qt.AlignmentFlag.AlignRight)
+
+        if center:
+            layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
         return layout
 
     @staticmethod
