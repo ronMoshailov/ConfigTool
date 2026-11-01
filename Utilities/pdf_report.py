@@ -118,6 +118,8 @@ def _phases(data):
     if not phases:
         return _section("Phases", _empty("No phases defined."))
 
+    # Create list that each element is a list
+    # Each inner list contain the value of the cell in his row
     rows = [["Phase", "Type", "Min green (s)", "Main"]]
     for p in phases:
         rows.append([
@@ -126,16 +128,23 @@ def _phases(data):
             p.get("min_green", ""),
             "Yes" if p.get("main") else "No",
         ])
-    extra = [("TEXTCOLOR", (3, i), (3, i), GREEN) for i, p in enumerate(phases, 1) if p.get("main")]
+    extra = []
+    for i, p in enumerate(phases, 1):
+        if p.get("main"):
+            extra.append(("TEXTCOLOR", (3, i), (3, i), GREEN)) # Set Color to the tex t of the forth column if it's main
+
     return _section("Phases", _table(rows, [30 * mm, 45 * mm, 35 * mm, 30 * mm], True, extra))
 
 # ============================== Helpers ============================== #
 def _section(title, *flowables):
     """Keep a section title together with the first block under it."""
-    small_title = flowables[:1]
-    object = flowables[1:]
+    small_title = flowables[:1] # tuple of the first object
+    objects = flowables[1:] # tuple of the other objects
 
-    return [KeepTogether([Paragraph(title, H2), *small_title]), *object]
+    title_pargrap = Paragraph(title, H2)
+    full_object = KeepTogether([title_pargrap, *small_title])
+
+    return [full_object, *objects]
 
 
 
