@@ -3,8 +3,7 @@ import os
 from tkinter import filedialog
 
 from Utilities.enums import MoveType, Day, ExtensionType, DetectorType
-from Utilities.pdf_report import build_pdf_report
-from temp import draw_flow
+from Modules.pdf_report import build_pdf_report
 
 
 class JsonMananger:

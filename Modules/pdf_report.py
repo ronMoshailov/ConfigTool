@@ -18,6 +18,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import (KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle)
+from reportlab.platypus.para import paragraphEngine
 
 # ============================== Colors ============================== #
 PRIMARY = colors.HexColor("#1F3A5F") # Dark blue
@@ -269,7 +270,7 @@ def _transition_diagram(tr):
     events = [(e["phase"], "off", e["time"]) for e in tr.get("phases_off", [])]
     events += [(e["phase"], "on", e["time"]) for e in tr.get("phases_on", [])]
 
-    label_w, bar_h, gap, axis_h = 18 * mm, 9, 5, 16
+    label_w, bar_h, gap, axis_h = 0 * mm, 9, 5, 16
     width = CONTENT_W # diagram width
     second_width = (width - label_w - 6) / length # number of points for each second (bar)
     diagram_height = axis_h + len(events) * (bar_h + gap) + 4 # diagram height
@@ -294,16 +295,149 @@ def _transition_diagram(tr):
 
     # time axis
     axis_y = axis_h - 4
-    #         |
-    d.add(Line(label_w, axis_y, label_w + length * second_width, axis_y, strokeColor=MUTED, strokeWidth=0.6))
-    step = 1 if length <= 20 else 2 if length <= 40 else 5
+    #          |   x1  |   y1  |              x2               |  y2    |     color        |     thickness  |
+    line = Line(label_w, axis_y, label_w + length * second_width, axis_y, strokeColor=MUTED, strokeWidth=0.6)
+    d.add(line)
+
+    # Determine the number of steps
+    if length <= 20:
+        step = 1
+    elif length <= 40:
+        step = 2
+    else:
+        step = 5
+
+    #
     for s in range(0, length + 1, step):
         x = label_w + s * second_width
-        d.add(Line(x, axis_y, x, axis_y - 3, strokeColor=MUTED, strokeWidth=0.6))
-        d.add(String(x, axis_y - 11, str(s), fontName="Helvetica", fontSize=7, textAnchor="middle", fillColor=MUTED))
+        #         |x1|  y1  |x2|    y2     |         color    |    thickness    |
+        d.add(Line(x, axis_y, x, axis_y - 3, strokeColor=MUTED, strokeWidth=0.6)) # write ↓ from the line to the number
+        #           |x|     y      | value |      font           |    size  |        center       |       color     |
+        d.add(String(x, axis_y - 11, str(s), fontName="Helvetica", fontSize=7, textAnchor="middle", fillColor=MUTED)) # Write  the number of the axis
         if 0 < s < length:
-            d.add(Line(x, axis_y + 2, x, diagram_height, strokeColor=colors.white, strokeWidth=0.5))
+            #         |x1|    y1    |x2|      y2       |          color          |    thickness    |
+            d.add(Line(x, axis_y + 2, x, diagram_height, strokeColor=colors.white, strokeWidth=0.5)) # write '|' the white columns
     return d
+
+def _plans(data):
+    """
+    Create a small tables for the plans data
+
+    :param data: raw json data
+    """
+    plans = data.get("plans", [])
+    if not plans:
+        return _section("Plans", _empty("No plans defined."))
+
+    # Data
+    out, N = [], 12
+
+    for i in range(0, len(plans), N):
+        # Get the next N elements
+        part = plans[i:i + N]
+
+        # Create the data for the table
+        rows = [["Plan"] + [p["number"] for p in part], # First row
+                ["Cycle (s)"] + [p.get("cycle", "") for p in part]] # Second row
+
+        # Determine the column width
+        column_width = (CONTENT_W - 24 * mm) / len(part)
+        column_width = min(column_width, 14 * mm)
+
+        #                |data|        total column width             |      bold      |
+        out.append(_table(rows, [24 * mm] + [column_width] * len(part), True))
+        out.append(Spacer(1, 4))
+
+    return _section("Plans", *out)
+
+def _schedule(data):
+    # Get data and validate
+    schedule_data = data.get("schedule", {})
+    days_json, tables_json = schedule_data.get("days", {}), schedule_data.get("tables", {})
+    if not days_json or not tables_json:
+        return _section("Weekly Schedule", _empty("No schedule defined."))
+
+    cycles = {p["number"]: p.get("cycle", "") for p in data.get("plans", [])}
+
+    # Which days use each table (in table order of first appearance)
+    by_table = {} # {"number of schedule (table)": "name of the day"}
+    for day in DAYS:
+        if day in days_json:
+            table_number = days_json[day]
+            by_table.setdefault(table_number, []).append(day) #
+
+    #
+    out = []
+    for table_num, days_list in by_table.items():
+        entries = tables_json.get(table_num, []) # Data(list of dicts from the json) of rows (program & hour)
+        rows = [["From", "To", "Plan", "Cycle (s)"]]
+        for i, item in enumerate(entries):
+            # Add values for a row
+            from_value = item["from"]
+            to_value = entries[i + 1]["from"] if i + 1 < len(entries) else "24:00" # 'to' time of the program from 00:00 to 24:00
+            item_value = item["plan"]
+            cycle_value = cycles.get(item["plan"], "-")
+            rows.append([from_value, to_value, item_value, cycle_value])
+
+        # Title
+        schedule_title = f"{_day_ranges(days_list)}  <font color='#6B7A8C' size='8.5'>(table {table_num})</font>"
+        schedule_paragraph = Paragraph(schedule_title, H3)
+
+        # Table
+        schedule_table = _table(rows, [30 * mm, 30 * mm, 25 * mm, 30 * mm])
+
+        # Add to output
+        block = KeepTogether([schedule_paragraph, schedule_table])
+        out.append(block)
+
+    # Return
+    return _section("Weekly Schedule", *out)
+
+def _day_ranges(days_with_same_table:list[str]):
+    """
+    Get the beautiful string of the name of the days
+
+    :param days_with_same_table: list the strings of the name of the days
+    """
+    idx = sorted(DAYS.index(day_name) for day_name in days_with_same_table) # get the indexes of the days in the same table
+    groups = []
+    start = idx[0]
+
+    for curr_today, next_day in zip(idx, idx[1:] + [None]):
+        if next_day != curr_today + 1:
+            start_title = DAYS[start].title()
+            groups.append(start_title if start == curr_today else f"{start_title} – {DAYS[curr_today].title()}")
+            start = next_day
+    return ", ".join(groups)
+
+def _decisions(data):
+    # Get and validate the data
+    decisions = data.get("decisions", [])
+    if not decisions:
+        return _section("Decision Parameters", _empty("No decision parameters defined."))
+
+    # Get plan numbers
+    plan_order = [p["number"] for p in data.get("plans", [])]
+
+
+    for d in decisions:
+        values = d.get("values", [])
+        for v in values:
+            if v["plan"] not in plan_order:
+                plan_order.append(v["plan"])
+
+    rows = [["Name", "Type"] + [str(p) for p in plan_order]]
+    for d in decisions:
+        vals = {v["plan"]: v["time"] for v in d.get("values", [])}
+        rows.append([d.get("name", ""), DECISION_TYPES.get(d.get("type"), d.get("type", ""))]
+                    + [vals.get(p, "") for p in plan_order])
+
+    fixed = 18 * mm + 20 * mm
+    w = (CONTENT_W - fixed) / max(len(plan_order), 1)
+    table = _table(rows, [18 * mm, 20 * mm] + [w] * len(plan_order), True,
+                   [("FONTSIZE", (0, 0), (-1, -1), 8.5)])
+    return _section("Decision Parameters", table, Spacer(1, 3),
+                    _empty("Columns are plan numbers; values in seconds."))
 
 # ============================== Helpers ============================== #
 def _section(title, *flowables):
@@ -339,7 +473,7 @@ def _get_sg_names(data):
 #                 order.append(name)
 #     return order
 
-def _table(rows, col_widths=None, first_col_bold=False, extra_styles=None):
+def _table(rows, col_widths:list[float]=None, first_col_bold=False, extra_styles=None):
     """Standard styled table: dark header row, zebra rows, light grid."""
     t = Table(rows, colWidths=col_widths, repeatRows=1, hAlign="LEFT")
     style = [
@@ -388,83 +522,12 @@ def _empty(text):
 
 
 
-def _plans(data):
-    plans = data.get("plans", [])
-    if not plans:
-        return _section("Plans", _empty("No plans defined."))
-    # Wide layout: plans as columns, two rows (number / cycle), split if many plans
-    out, chunk = [], 12
-    for i in range(0, len(plans), chunk):
-        part = plans[i:i + chunk]
-        rows = [["Plan"] + [p["number"] for p in part],
-                ["Cycle (s)"] + [p.get("cycle", "") for p in part]]
-        w = (CONTENT_W - 24 * mm) / len(part)
-        out.append(_table(rows, [24 * mm] + [min(w, 14 * mm)] * len(part), True))
-        out.append(Spacer(1, 4))
-    return _section("Plans", *out)
 
 
-def _day_ranges(days_with_same_table):
-    """['sunday','monday',...] -> 'Sunday – Thursday' when consecutive."""
-    idx = sorted(DAYS.index(d) for d in days_with_same_table)
-    groups, start = [], idx[0]
-    for a, b in zip(idx, idx[1:] + [None]):
-        if b != a + 1:
-            groups.append(DAYS[start].title() if start == a else f"{DAYS[start].title()} – {DAYS[a].title()}")
-            start = b
-    return ", ".join(groups)
 
 
-def _schedule(data):
-    sched = data.get("schedule", {})
-    days, tables = sched.get("days", {}), sched.get("tables", {})
-    if not days or not tables:
-        return _section("Weekly Schedule", _empty("No schedule defined."))
-
-    cycles = {p["number"]: p.get("cycle", "") for p in data.get("plans", [])}
-
-    # Which days use each table (in table order of first appearance)
-    by_table = {}
-    for day in DAYS:
-        if day in days:
-            by_table.setdefault(days[day], []).append(day)
-
-    out = []
-    for table_id, day_list in by_table.items():
-        entries = tables.get(table_id, [])
-        rows = [["From", "To", "Plan", "Cycle (s)"]]
-        for i, item in enumerate(entries):
-            to = entries[i + 1]["from"] if i + 1 < len(entries) else "24:00"
-            rows.append([item["from"], to, item["plan"], cycles.get(item["plan"], "-")])
-        block = [Paragraph(f"{_day_ranges(day_list)}  <font color='#6B7A8C' size='8.5'>(table {table_id})</font>", H3),
-                 _table(rows, [30 * mm, 30 * mm, 25 * mm, 30 * mm])]
-        out.append(KeepTogether(block))
-    return _section("Weekly Schedule", *out)
 
 
-def _decisions(data):
-    decisions = data.get("decisions", [])
-    if not decisions:
-        return _section("Decision Parameters", _empty("No decision parameters defined."))
-
-    plan_order = [p["number"] for p in data.get("plans", [])]
-    for d in decisions:
-        for v in d.get("values", []):
-            if v["plan"] not in plan_order:
-                plan_order.append(v["plan"])
-
-    rows = [["Name", "Type"] + [str(p) for p in plan_order]]
-    for d in decisions:
-        vals = {v["plan"]: v["time"] for v in d.get("values", [])}
-        rows.append([d.get("name", ""), DECISION_TYPES.get(d.get("type"), d.get("type", ""))]
-                    + [vals.get(p, "") for p in plan_order])
-
-    fixed = 18 * mm + 20 * mm
-    w = (CONTENT_W - fixed) / max(len(plan_order), 1)
-    table = _table(rows, [18 * mm, 20 * mm] + [w] * len(plan_order), True,
-                   [("FONTSIZE", (0, 0), (-1, -1), 8.5)])
-    return _section("Decision Parameters", table, Spacer(1, 3),
-                    _empty("Columns are plan numbers; values in seconds."))
 
 
 def _detectors(data):
