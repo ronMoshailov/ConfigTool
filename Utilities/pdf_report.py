@@ -28,6 +28,8 @@ GRID = colors.HexColor("#C9D3DF")
 MUTED = colors.HexColor("#6B7A8C")
 GREEN = colors.HexColor("#2E9E5B")
 RED = colors.HexColor("#D64545")
+LIGHT_RED = colors.HexColor("#fdefef")
+LIGHT_BLUE = colors.HexColor("#eef5fa")
 
 # ============================== Style ============================== #
 _styles = getSampleStyleSheet()
@@ -38,6 +40,9 @@ BODY = ParagraphStyle("Body", parent=_styles["Normal"], fontSize=9, leading=12)
 NOTE = ParagraphStyle("Note", parent=BODY, textColor=MUTED, fontSize=8.5)
 
 # ============================== Sizes ============================== #
+"""
+Determine sizes of A4 page
+"""
 PAGE_W, PAGE_H = A4
 MARGIN = 18 * mm
 CONTENT_W = PAGE_W - 2 * MARGIN
@@ -50,6 +55,13 @@ DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "satur
 
 # ============================== Public API ============================== #
 def build_pdf_report(json_data, output_path, title="Traffic Signal Controller Report"):
+    """
+    Create the pdf report from the json data and save in the given path.
+
+    :param json_data: The raw data as is came from the AI agent
+    :param output_path: Path to save the pdf report
+    :param title: Main title of the report
+    """
     authority = json_data.get("junction", {}).get("authority", "")
 
     doc = SimpleDocTemplate(
@@ -80,6 +92,11 @@ def build_pdf_report(json_data, output_path, title="Traffic Signal Controller Re
 
 # ============================== Create ============================== #
 def _junction_info(data):
+    """
+    Create table with general information about the junction
+
+    :param data: raw json data
+    """
     j = data.get("junction", {})
 
     authority_value     = j.get("authority", "-")
@@ -114,6 +131,11 @@ def _junction_info(data):
     return t
 
 def _phases(data):
+    """
+    Create table with information about the phases
+
+    :param data: raw json data
+    """
     phases = data.get("phases", [])
     if not phases:
         return _section("Phases", _empty("No phases defined."))
@@ -132,12 +154,166 @@ def _phases(data):
     for i, p in enumerate(phases, 1):
         if p.get("main"):
             extra.append(("TEXTCOLOR", (3, i), (3, i), GREEN)) # Set Color to the tex t of the forth column if it's main
+    tbl = _table(rows, [30 * mm, 45 * mm, 35 * mm, 30 * mm], True, extra)
+    return _section("Phases", tbl)
 
-    return _section("Phases", _table(rows, [30 * mm, 45 * mm, 35 * mm, 30 * mm], True, extra))
+def _intergreen(data):
+    matrix = data.get("intergreen_matrix", [])
+    if not matrix:
+        return _section("Intergreen Matrix", _empty("No intergreen values defined."))
+
+    # data
+    names = _get_sg_names(data)
+    matrix_dict = {(frm, to): val for frm, to, val in matrix}
+    phase_types = {p["name"]: p.get("type") for p in data.get("phases", [])}  # {"1": "T", "a": "P", ...}
+
+    # functions
+    def is_ped_pair(frm, to):
+        """Both phases are pedestrian phases (type "P")."""
+        return phase_types.get(frm) == "P" and phase_types.get(to) == "P"
+
+    # create the data of the table
+    rows_data = [["From \\ To"] + names] # The first row
+    for from_sg in names:
+        row = [from_sg]
+        for to_sg in names:
+            if (from_sg, to_sg) in matrix_dict:
+                row.append(matrix_dict[(from_sg, to_sg)])  # Append the value of the cell
+            elif from_sg != to_sg and is_ped_pair(from_sg, to_sg):
+                row.append("-")                     # Pedestrian -> pedestrian, Append '-'
+            else:
+                row.append("")                      # Empty cell
+        rows_data.append(row)
+
+    # Set general style for the table
+    extra = [
+        ("BACKGROUND", (0, 1), (0, -1), PRIMARY), # Set background for the first column so it will look like vertical header
+        ("TEXTCOLOR", (0, 1), (0, -1), colors.white), # Set text color for the first column (vertical header)
+        ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"), # Set font for the first column (vertical header)
+        ("ROWBACKGROUNDS", (1, 1), (-1, -1), [colors.white]), # Set background color for the cells in the table
+    ]
+
+    # Set style depend on the cell
+    for r, frm in enumerate(names, 1):
+        for c, to in enumerate(names, 1):
+            if frm == to:
+                # Color the diagonal
+                extra.append(("BACKGROUND", (c, r), (c, r), colors.HexColor("#E3E7EC")))
+            elif (frm, to) in matrix_dict:
+                # Color the cell
+                # extra.append(("BACKGROUND", (c, r), (c, r), LIGHT_BLUE))
+                extra.append(("FONTNAME", (c, r), (c, r), "Helvetica-Bold"))
+            elif is_ped_pair(frm, to):
+                # Color pedestrian -> pedestrian cell
+                extra.append(("BACKGROUND", (c, r), (c, r), LIGHT_RED))
+
+    #
+    cell_width = min(16 * mm, (CONTENT_W - 22 * mm) / max(len(names), 1))
+    table = _table(rows_data, [22 * mm] + [cell_width] * len(names), extra_styles=extra)
+    note = _empty("Values in seconds. Rows = phase ending, columns = phase starting.")
+    return _section("Intergreen Matrix", table, Spacer(1, 3), note)
+
+def _stages(data):
+    """
+    Create table with information about the stages
+
+    :param data: raw json data
+    """
+    stages = data.get("stages", [])
+    if not stages:
+        return _section("Stages", _empty("No stages defined."))
+
+    # Create list that each element is a list
+    # Each inner list contain the value of the cell in his row
+    rows = [["Stage", "Length (s)", "Phases"]]
+    for s in stages:
+        rows.append([s.get("name", ""), s.get("length", ""), "  ".join(s.get("phases", []))])
+
+    tbl = _table(rows, [30 * mm, 30 * mm, 80 * mm], True)
+    return _section("Stages", tbl)
+
+def _transitions(data):
+    """
+    Create table with information about the transitions
+
+    :param data: raw json data
+    """
+    transitions = data.get("transitions", [])
+    if not transitions:
+        return _section("Transitions", _empty("No transitions defined."))
+
+    # create the data for the table
+    table_data = [["From", "To", "Length (s)", "Phases off (time)", "Phases on (time)"]]
+    for tr in transitions:
+        table_data.append([
+            tr.get("from", ""),
+            tr.get("to", ""),
+            tr.get("length", ""),
+            ", ".join(f"{e['phase']}({e['time']})" for e in tr.get("phases_off", [])), # b (8), c (0), d (9)
+            ", ".join(f"{e['phase']}({e['time']})" for e in tr.get("phases_on", [])),
+        ])
+
+    out = _section("Transitions",
+                   _table(table_data, [20 * mm, 20 * mm, 22 * mm, 54 * mm, 58 * mm], True),
+                   Spacer(1, 4),
+                   _empty("Diagrams below: <font color='#2E9E5B'><b>green</b></font> = phase on, "
+                          "<font color='#D64545'><b>red</b></font> = phase off, along the transition time (s)."))
+    for tr in transitions:
+        title = f"{tr.get('from', '?')} &rarr; {tr.get('to', '?')}  ({tr.get('length', '?')} s)"
+        out.append(KeepTogether([Paragraph(title, H3), _transition_diagram(tr)]))
+    return out
+
+def _transition_diagram(tr):
+    """Signal-group diagram: one bar per phase, green = on, red = off, along the transition time."""
+    length = max(int(tr.get("length", 0)), 1)
+    events = [(e["phase"], "off", e["time"]) for e in tr.get("phases_off", [])]
+    events += [(e["phase"], "on", e["time"]) for e in tr.get("phases_on", [])]
+
+    label_w, bar_h, gap, axis_h = 18 * mm, 9, 5, 16
+    width = CONTENT_W # diagram width
+    second_width = (width - label_w - 6) / length # number of points for each second (bar)
+    diagram_height = axis_h + len(events) * (bar_h + gap) + 4 # diagram height
+    d = Drawing(width, diagram_height) # create diagram
+
+    #
+    for i, (phase, kind, on_off_time) in enumerate(events):
+        y = diagram_height - (i + 1) * (bar_h + gap) # bottom of this phase's bar
+
+        phase_label = String(label_w - 6, y + 2, f"{phase}", fontName="Helvetica-Bold", fontSize=9, textAnchor="end", fillColor=PRIMARY)
+        d.add(phase_label)
+
+        first, second = (GREEN, RED) if kind == "off" else (RED, GREEN)
+        if on_off_time > 0:
+            #          |   x   | y|           width           |height| color to fill  |  border color   |
+            rect = Rect(label_w, y, on_off_time * second_width, bar_h, fillColor=first, strokeColor=None)
+            d.add(rect)
+        if on_off_time < length:
+            #          |                x                   | y|                width               |height|  color to fill  |  border color     |
+            rect = Rect(label_w + on_off_time * second_width, y, (length - on_off_time) * second_width, bar_h, fillColor=second, strokeColor=None)
+            d.add(rect)
+
+    # time axis
+    axis_y = axis_h - 4
+    #         |
+    d.add(Line(label_w, axis_y, label_w + length * second_width, axis_y, strokeColor=MUTED, strokeWidth=0.6))
+    step = 1 if length <= 20 else 2 if length <= 40 else 5
+    for s in range(0, length + 1, step):
+        x = label_w + s * second_width
+        d.add(Line(x, axis_y, x, axis_y - 3, strokeColor=MUTED, strokeWidth=0.6))
+        d.add(String(x, axis_y - 11, str(s), fontName="Helvetica", fontSize=7, textAnchor="middle", fillColor=MUTED))
+        if 0 < s < length:
+            d.add(Line(x, axis_y + 2, x, diagram_height, strokeColor=colors.white, strokeWidth=0.5))
+    return d
 
 # ============================== Helpers ============================== #
 def _section(title, *flowables):
-    """Keep a section title together with the first block under it."""
+    """
+    Get the components that needed to for the subject.
+    Connect the title with the first component as one component and set all the other components below them
+
+    :param title: Title of the section
+    :param flowables: All the components
+    """
     small_title = flowables[:1] # tuple of the first object
     objects = flowables[1:] # tuple of the other objects
 
@@ -146,59 +322,23 @@ def _section(title, *flowables):
 
     return [full_object, *objects]
 
+def _get_sg_names(data):
+    """
+    Return the list of signal group names.
 
+    :param data: Raw json data
+    """
+    return [p["name"] for p in data.get("phases", [])]
 
+# def _phase_order(data):
+#     """Phase names in the order they appear in 'phases' (+ any extra found in the matrix)."""
+#     order = [p["name"] for p in data.get("phases", [])]
+#     for frm, to, _ in data.get("intergreen_matrix", []):
+#         for name in (frm, to):
+#             if name not in order:
+#                 order.append(name)
+#     return order
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-# ============================== Helpers ============================== #
 def _table(rows, col_widths=None, first_col_bold=False, extra_styles=None):
     """Standard styled table: dark header row, zebra rows, light grid."""
     t = Table(rows, colWidths=col_widths, repeatRows=1, hAlign="LEFT")
@@ -221,127 +361,31 @@ def _table(rows, col_widths=None, first_col_bold=False, extra_styles=None):
     t.setStyle(TableStyle(style))
     return t
 
-
-
-
 def _empty(text):
     return Paragraph(text, NOTE)
 
 
-def _phase_order(data):
-    """Phase names in the order they appear in 'phases' (+ any extra found in the matrix)."""
-    order = [p["name"] for p in data.get("phases", [])]
-    for frm, to, _ in data.get("intergreen_matrix", []):
-        for name in (frm, to):
-            if name not in order:
-                order.append(name)
-    return order
-
-
-# ============================== Sections ============================== #
 
 
 
 
-def _intergreen(data):
-    matrix = data.get("intergreen_matrix", [])
-    if not matrix:
-        return _section("Intergreen Matrix", _empty("No intergreen values defined."))
-
-    names = _phase_order(data)
-    values = {(frm, to): val for frm, to, val in matrix}
-    rows = [["From \\ To"] + names]
-    for frm in names:
-        rows.append([frm] + [values.get((frm, to), "") for to in names])
-
-    extra = [
-        ("BACKGROUND", (0, 1), (0, -1), PRIMARY),
-        ("TEXTCOLOR", (0, 1), (0, -1), colors.white),
-        ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
-        ("ROWBACKGROUNDS", (1, 1), (-1, -1), [colors.white]),
-    ]
-    for r, frm in enumerate(names, 1):
-        for c, to in enumerate(names, 1):
-            if frm == to:
-                extra.append(("BACKGROUND", (c, r), (c, r), colors.HexColor("#E3E7EC")))
-            elif (frm, to) in values:
-                extra.append(("BACKGROUND", (c, r), (c, r), TINT))
-                extra.append(("FONTNAME", (c, r), (c, r), "Helvetica-Bold"))
-
-    cell = min(16 * mm, (CONTENT_W - 22 * mm) / max(len(names), 1))
-    table = _table(rows, [22 * mm] + [cell] * len(names), extra_styles=extra)
-    note = _empty("Values in seconds. Rows = phase ending, columns = phase starting.")
-    return _section("Intergreen Matrix", table, Spacer(1, 3), note)
 
 
-def _stages(data):
-    stages = data.get("stages", [])
-    if not stages:
-        return _section("Stages", _empty("No stages defined."))
-    rows = [["Stage", "Length (s)", "Phases"]]
-    for s in stages:
-        rows.append([s.get("name", ""), s.get("length", ""), "  ".join(s.get("phases", []))])
-    return _section("Stages", _table(rows, [30 * mm, 30 * mm, 80 * mm], True))
 
 
-def _transition_diagram(tr):
-    """Signal-group diagram: one bar per phase, green = on, red = off, along the transition time."""
-    length = max(int(tr.get("length", 0)), 1)
-    events = [(e["phase"], "off", e["time"]) for e in tr.get("phases_off", [])]
-    events += [(e["phase"], "on", e["time"]) for e in tr.get("phases_on", [])]
-
-    label_w, bar_h, gap, axis_h = 18 * mm, 9, 5, 16
-    width = CONTENT_W
-    scale = (width - label_w - 6) / length
-    height = axis_h + len(events) * (bar_h + gap) + 4
-    d = Drawing(width, height)
-
-    for i, (phase, kind, t) in enumerate(events):
-        y = height - (i + 1) * (bar_h + gap)
-        t = max(0, min(t, length))
-        d.add(String(label_w - 6, y + 2, f"{phase}", fontName="Helvetica-Bold",
-                     fontSize=9, textAnchor="end", fillColor=PRIMARY))
-        first, second = (GREEN, RED) if kind == "off" else (RED, GREEN)
-        if t > 0:
-            d.add(Rect(label_w, y, t * scale, bar_h, fillColor=first, strokeColor=None))
-        if t < length:
-            d.add(Rect(label_w + t * scale, y, (length - t) * scale, bar_h,
-                       fillColor=second, strokeColor=None))
-
-    # time axis
-    axis_y = axis_h - 4
-    d.add(Line(label_w, axis_y, label_w + length * scale, axis_y, strokeColor=MUTED, strokeWidth=0.6))
-    step = 1 if length <= 20 else 2 if length <= 40 else 5
-    for s in range(0, length + 1, step):
-        x = label_w + s * scale
-        d.add(Line(x, axis_y, x, axis_y - 3, strokeColor=MUTED, strokeWidth=0.6))
-        d.add(String(x, axis_y - 11, str(s), fontName="Helvetica", fontSize=7, textAnchor="middle", fillColor=MUTED))
-        if 0 < s < length:
-            d.add(Line(x, axis_y + 2, x, height, strokeColor=colors.white, strokeWidth=0.5))
-    return d
 
 
-def _transitions(data):
-    transitions = data.get("transitions", [])
-    if not transitions:
-        return _section("Transitions", _empty("No transitions defined."))
 
-    summary = [["From", "To", "Length (s)", "Phases off (time)", "Phases on (time)"]]
-    for tr in transitions:
-        summary.append([
-            tr.get("from", ""), tr.get("to", ""), tr.get("length", ""),
-            ", ".join(f"{e['phase']} ({e['time']})" for e in tr.get("phases_off", [])),
-            ", ".join(f"{e['phase']} ({e['time']})" for e in tr.get("phases_on", [])),
-        ])
-    out = _section("Transitions",
-                   _table(summary, [20 * mm, 20 * mm, 22 * mm, 54 * mm, 58 * mm], True),
-                   Spacer(1, 4),
-                   _empty("Diagrams below: <font color='#2E9E5B'><b>green</b></font> = phase on, "
-                          "<font color='#D64545'><b>red</b></font> = phase off, along the transition time (s)."))
-    for tr in transitions:
-        title = f"{tr.get('from', '?')} &rarr; {tr.get('to', '?')}  ({tr.get('length', '?')} s)"
-        out.append(KeepTogether([Paragraph(title, H3), _transition_diagram(tr)]))
-    return out
+
+
+
+
+
+
+
+
+
+
 
 
 def _plans(data):
