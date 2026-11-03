@@ -21,16 +21,16 @@ from reportlab.platypus import (KeepTogether, Paragraph, SimpleDocTemplate, Spac
 from reportlab.platypus.para import paragraphEngine
 
 # ============================== Colors ============================== #
-PRIMARY = colors.HexColor("#1F3A5F") # Dark blue
-ACCENT = colors.HexColor("#2E86AB") # Dark blue (less)
+PRIMARY = colors.HexColor("#1F3A5F") # Dark Blue
+ACCENT = colors.HexColor("#2E86AB") # Dark Blue (brighter)
 LIGHT = colors.HexColor("#F2F5F9") # White
-TINT = colors.HexColor("#DCEBF5")
-GRID = colors.HexColor("#C9D3DF")
-MUTED = colors.HexColor("#6B7A8C")
-GREEN = colors.HexColor("#2E9E5B")
-RED = colors.HexColor("#D64545")
-LIGHT_RED = colors.HexColor("#fdefef")
-LIGHT_BLUE = colors.HexColor("#eef5fa")
+TINT = colors.HexColor("#DCEBF5") # Light Cyan
+GRID = colors.HexColor("#C9D3DF") # Dark Cyan
+MUTED = colors.HexColor("#6B7A8C") # Very Dark Cyan
+GREEN = colors.HexColor("#2E9E5B") # Green
+RED = colors.HexColor("#D64545") # Red
+LIGHT_RED = colors.HexColor("#fdefef") # Light Red
+LIGHT_BLUE = colors.HexColor("#eef5fa") # Light Blue
 
 # ============================== Style ============================== #
 _styles = getSampleStyleSheet()
@@ -86,7 +86,7 @@ def build_pdf_report(json_data, output_path, title="Traffic Signal Controller Re
         story.extend(section(json_data))
 
     # create decoration for the header and footer
-    page = _decorate(title + " aaaa", authority)
+    page = _decorate(title + " aabbbaa", authority)
 
     doc.build(story, onFirstPage=page, onLaterPages=page)
     return output_path
@@ -526,40 +526,6 @@ def _table(rows, col_widths:list[float]=None, first_col_bold=False, extra_styles
 def _empty(text):
     return Paragraph(text, NOTE)
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 # ============================== Page decoration ============================== #
 def _decorate(title, subtitle):
     generated = datetime.now().strftime("%d.%m.%Y %H:%M")
@@ -594,6 +560,7 @@ def _decorate(title, subtitle):
         canvas.restoreState()
 
     return on_page
+
 
 
 

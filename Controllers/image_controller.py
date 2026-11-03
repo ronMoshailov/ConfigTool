@@ -50,7 +50,7 @@ class ImageController(BaseController):
         for image in data:
             self.model.add_new_image(image["name"])
             self.model.set_skeleton(image["name"], image["length"])
-            for move in image["phases"]:
+            for move in image["sg"]:
                 self.model.update_move_assignment(image["name"], move)
 
     def get_all_images_names(self) -> list[str]:

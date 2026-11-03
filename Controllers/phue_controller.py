@@ -37,17 +37,17 @@ class PhueController(BaseController):
             self.model.create_new_phue(t["from"], t["to"])
             self.model.update_phue_len(t["from"], t["to"], t["length"])\
 
-            for t2 in t["phases_off"]:
+            for t2 in t["sg_off"]:
                 self.model.add_new_transition(t["from"], t["to"])
-                self.model.update_transition_move(t["from"], t["to"], "-", t2["phase"])
-                self.model.set_color(t["from"], t["to"], t2["phase"], TransitionState.OFF)
-                self.model.update_duration(t["from"], t["to"], t2["phase"], t2["time"])
+                self.model.update_transition_move(t["from"], t["to"], "-", t2["sg"])
+                self.model.set_color(t["from"], t["to"], t2["sg"], TransitionState.OFF)
+                self.model.update_duration(t["from"], t["to"], t2["sg"], t2["time"])
 
-            for t2 in t["phases_on"]:
+            for t2 in t["sg_on"]:
                 self.model.add_new_transition(t["from"], t["to"])
-                self.model.update_transition_move(t["from"], t["to"], "-", t2["phase"])
-                self.model.set_color(t["from"], t["to"], t2["phase"], TransitionState.ON)
-                self.model.update_duration(t["from"], t["to"], t2["phase"], t2["time"])
+                self.model.update_transition_move(t["from"], t["to"], "-", t2["sg"])
+                self.model.set_color(t["from"], t["to"], t2["sg"], TransitionState.ON)
+                self.model.update_duration(t["from"], t["to"], t2["sg"], t2["time"])
 
     # ======== Phue ======== #
     def add_phue(self, img_out, img_in):

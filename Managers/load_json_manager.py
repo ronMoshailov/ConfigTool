@@ -38,7 +38,7 @@ class JsonMananger:
     # ============================== Fixing method ============================== #
     @staticmethod
     def _fix_moves():
-        data = JsonMananger.json_data["phases"]
+        data = JsonMananger.json_data["signal_groups"]
 
         for move in data:
             move["name"] = JsonMananger._fix_move_name(move["name"])
@@ -58,8 +58,8 @@ class JsonMananger:
         data = JsonMananger.json_data["stages"]
 
         for image in data:
-            for i, _ in enumerate(image["phases"]):
-                image["phases"][i] = JsonMananger._fix_move_name(image["phases"][i])
+            for i, _ in enumerate(image["sg"]):
+                image["sg"][i] = JsonMananger._fix_move_name(image["sg"][i])
 
     @staticmethod
     def _fix_schedule():
@@ -151,11 +151,11 @@ class JsonMananger:
             # my_dict["to"] = d["to"]
             # my_dict["length"] = d["length"]
 
-            for item in d["phases_off"]:
-                item["phase"] = JsonMananger._fix_move_name(item["phase"])
+            for item in d["sg_off"]:
+                item["sg"] = JsonMananger._fix_move_name(item["sg"])
 
-            for item in d["phases_on"]:
-                item["phase"] = JsonMananger._fix_move_name(item["phase"])
+            for item in d["sg_on"]:
+                item["sg"] = JsonMananger._fix_move_name(item["sg"])
 
     @staticmethod
     def _fix_detectors():
@@ -188,7 +188,7 @@ class JsonMananger:
     # ============================== Get method ============================== #
     @staticmethod
     def get_moves_data():
-        return JsonMananger.json_data["phases"]
+        return JsonMananger.json_data["signal_groups"]
 
     @staticmethod
     def get_matrix_data():
