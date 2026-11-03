@@ -420,24 +420,52 @@ def _decisions(data):
     plan_order = [p["number"] for p in data.get("plans", [])]
 
 
-    for d in decisions:
-        values = d.get("values", [])
-        for v in values:
-            if v["plan"] not in plan_order:
-                plan_order.append(v["plan"])
+    # for d in decisions:
+    #     values = d.get("values", [])
+    #     for v in values:
+    #         if v["plan"] not in plan_order:
+    #             plan_order.append(v["plan"])
 
+    # Create the data
     rows = [["Name", "Type"] + [str(p) for p in plan_order]]
     for d in decisions:
-        vals = {v["plan"]: v["time"] for v in d.get("values", [])}
-        rows.append([d.get("name", ""), DECISION_TYPES.get(d.get("type"), d.get("type", ""))]
-                    + [vals.get(p, "") for p in plan_order])
+        vals = {}
+        for v in d.get("values", []):
+            plan_number = v["plan"]
+            plan_time = v["time"]
+            vals[plan_number] = plan_time
 
-    fixed = 18 * mm + 20 * mm
-    w = (CONTENT_W - fixed) / max(len(plan_order), 1)
-    table = _table(rows, [18 * mm, 20 * mm] + [w] * len(plan_order), True,
-                   [("FONTSIZE", (0, 0), (-1, -1), 8.5)])
-    return _section("Decision Parameters", table, Spacer(1, 3),
-                    _empty("Columns are plan numbers; values in seconds."))
+        parameter_name = d.get("name", "")
+        parameter_type = d.get("type", "")
+
+        rows.append([parameter_name, DECISION_TYPES.get(parameter_type, "Unknown")] + [vals.get(p, "") for p in plan_order])
+
+    first_col_width = 18 * mm
+    second_col_width = 20 * mm
+    fixed_width = first_col_width + second_col_width
+
+    w = (CONTENT_W - fixed_width) / len(plan_order)
+    width_cols = [first_col_width, second_col_width] + [w] * len(plan_order)
+    style = [("FONTSIZE", (0, 0), (-1, -1), 8.5)]
+    table = _table(rows, width_cols, True, style)
+
+    return _section("Decision Parameters", table, Spacer(1, 3), _empty("Columns are plan numbers; values in seconds."))
+
+def _detectors(data):
+    detectors = data.get("detectors", [])
+    if not detectors:
+        return _section("Detectors", _empty("No detectors defined."))
+
+    keys = []
+    for d in detectors:
+        for k in d.keys():
+            keys.append(k)  # all the keys, including duplicates
+
+    rows = [[k.replace("_", " ").title() for k in keys]]
+    for d in detectors:
+        rows.append([str(d.get(k, "")) for k in keys])
+
+    return _section("Detectors", _table(rows, [CONTENT_W / len(keys)] * len(keys), True))
 
 # ============================== Helpers ============================== #
 def _section(title, *flowables):
@@ -530,15 +558,6 @@ def _empty(text):
 
 
 
-def _detectors(data):
-    detectors = data.get("detectors", [])
-    if not detectors:
-        return _section("Detectors", _empty("No detectors defined."))
-    keys = list(dict.fromkeys(k for d in detectors for k in d.keys()))
-    rows = [[k.replace("_", " ").title() for k in keys]]
-    for d in detectors:
-        rows.append([str(d.get(k, "")) for k in keys])
-    return _section("Detectors", _table(rows, [CONTENT_W / len(keys)] * len(keys), True))
 
 
 # ============================== Page decoration ============================== #
