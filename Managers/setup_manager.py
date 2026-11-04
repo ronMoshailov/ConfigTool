@@ -162,4 +162,20 @@ class SetupManager:
 
         # controllers["parameters_ta"].get_sp_by_image_method = controllers["image"].get_sp_by_image
 
-
+    @staticmethod
+    def get_all_data(controllers):
+        """
+        Build all copy of data from the models and return them as dictionary.
+        """
+        return {"settings": controllers["settings"].get_model_data(),
+                "move": controllers["move"].get_model_data(),
+                "matrix": controllers["matrix"].get_model_data(),
+                "sk": controllers["sk"].get_model_data(),
+                "io24": controllers["io24"].get_model_data(),
+                "io64": controllers["io64"].get_model_data(),
+                "detector": controllers["detector"].get_model_data(),
+                "schedule": controllers["schedule"].get_model_data(),
+                "image": controllers["image"].get_model_data(),
+                "phue": controllers["phue"].get_model_data(),
+                "param": controllers["param_nta"].get_model_data(),
+                }

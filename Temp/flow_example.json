@@ -1,0 +1,86 @@
+{
+    "junction": {
+        "authority": "NTA",
+        "name": "Example - Pedestrian Continuity Flow",
+        "number": "0",
+        "planning_date": "04.11.2026",
+        "last_update": "04.11.2026"
+    },
+    "stages": [
+        {"name": "A", "length": 0, "sg": []},
+        {"name": "eqA", "length": 0, "sg": []},
+        {"name": "B", "length": 0, "sg": []},
+        {"name": "B1", "length": 0, "sg": []},
+        {"name": "C", "length": 0, "sg": []},
+        {"name": "D", "length": 0, "sg": []}
+    ],
+    "transitions": [
+        {"from": "eqA", "to": "B", "length": 0, "sg_off": [], "sg_on": []},
+        {"from": "eqA", "to": "B1", "length": 0, "sg_off": [], "sg_on": []},
+        {"from": "eqA", "to": "C", "length": 0, "sg_off": [], "sg_on": []},
+        {"from": "eqA", "to": "D", "length": 0, "sg_off": [], "sg_on": []},
+        {"from": "B", "to": "A", "length": 0, "sg_off": [], "sg_on": []},
+        {"from": "B1", "to": "A", "length": 0, "sg_off": [], "sg_on": []},
+        {"from": "C", "to": "A", "length": 0, "sg_off": [], "sg_on": []},
+        {"from": "D", "to": "A", "length": 0, "sg_off": [], "sg_on": []}
+    ],
+    "parameters": [
+        {"name": "SY", "type": "abs", "values": [{"plan": 1, "time": 6}]},
+        {"name": "FO1", "type": "abs", "values": [{"plan": 1, "time": 10}]},
+        {"name": "ET1", "type": "dur", "values": [{"plan": 1, "time": 5}]}
+    ],
+    "detectors": [
+        {"name": "Pb_b", "type": "new"},
+        {"name": "Pb_c", "type": "new"},
+        {"name": "Pc_b", "type": "new"},
+        {"name": "Pc_c", "type": "new"}
+    ],
+    "flow": {
+        "start": "A",
+        "exits": {
+            "A": [
+                {"param": "SY"},
+                {"goto": "eqA"}
+            ],
+            "eqA": [
+                {"param": "FO1"},
+                {"if": "Pb_c",
+                 "then": [{"goto": "B"}],
+                 "else": [
+                    {"if": "Pc_b",
+                     "then": [{"goto": "B"}],
+                     "else": [
+                        {"if": "Pb_b",
+                         "then": [
+                            {"if": "Pc_c",
+                             "then": [{"goto": "B1"}],
+                             "else": [{"goto": "C"}]}
+                         ],
+                         "else": [
+                            {"if": "Pc_c",
+                             "then": [{"goto": "D"}],
+                             "else": [{"goto": "A", "branch": 5}]}
+                         ]}
+                     ]}
+                 ]}
+            ],
+            "B": [
+                {"param": "ET1"},
+                {"goto": "A", "branch": 1}
+            ],
+            "B1": [
+                {"param": "ET1"},
+                {"goto": "A", "branch": 2}
+            ],
+            "C": [
+                {"param": "ET1"},
+                {"goto": "A", "branch": 3}
+            ],
+            "D": [
+                {"param": "ET1"},
+                {"goto": "A", "branch": 4}
+            ]
+        }
+    },
+    "comments": []
+}

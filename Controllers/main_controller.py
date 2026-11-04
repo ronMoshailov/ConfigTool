@@ -7,6 +7,7 @@ from PyQt6.QtWidgets import QMessageBox, QMainWindow
 from Managers.load_json_manager import JsonMananger
 from Managers.setup_manager import SetupManager
 from Managers.display_manager import DisplayManager
+from Modules.create_nta_project import create_nta_project
 from Utilities.debug import Debug
 from Utilities.enums import Authority
 from Utilities.exceptions import InvalidMoveName, MoveNotFound, DuplicateMoveError
@@ -132,6 +133,33 @@ class MainController:
         Var.IS_INITIALIZED = False
         QMessageBox.information(self.views["main"],"הודעה","הפרויקט נסגר")
 
+    def read_json(self):
+        JsonMananger.load_json()
+
+        if JsonMananger.json_data is None:
+            return
+
+        if JsonMananger.json_data["junction"]["authority"] == "Jerusalem":
+            Var.AUTHORITY = Authority.JERUSALEM
+            self.controllers["param_jerusalem"].add_json_data(JsonMananger.get_parameters_jerusalem_data())
+        elif JsonMananger.json_data["junction"]["authority"] == "Tel-Aviv":
+            Var.AUTHORITY = Authority.NTA
+            self.controllers["param_nta"].add_json_data(JsonMananger.get_parameters_nta_data())
+        elif JsonMananger.json_data["junction"]["authority"] == "Netivei-Israel":
+            Var.AUTHORITY = Authority.NETIVEI_ISRAEL_FALCON
+            print("no parameters for Netivei Israal")
+            # self.controllers["param_nta"].add_json_data(JsonMananger.get_parameters_nta_data())
+
+        self.controllers["move"].add_move_json(JsonMananger.get_moves_data())
+        self.controllers["matrix"].add_cells_json(JsonMananger.get_matrix_data())
+        self.controllers["image"].add_json_data(JsonMananger.get_image_data())
+        self.controllers["schedule"].add_json_data(JsonMananger.get_schedule_data())
+        self.controllers["phue"].add_json_data(JsonMananger.get_phue_data())
+        self.controllers["detector"].add_json_data(JsonMananger.get_detectors_data())
+
+
+        Var.IS_INITIALIZED = True
+
     # ============================== Validation ============================== #
     def _is_app_valid(self) -> bool:
         """
@@ -216,6 +244,9 @@ class MainController:
         if not self._is_app_valid():
             print("not valid")
             return
+
+        if Var.AUTHORITY == Authority.NTA:
+            create_nta_project(SetupManager.get_all_data(self.controllers))
         print("valid")
 
     # ================================================================= #
@@ -255,32 +286,6 @@ class MainController:
     # ============================== CRUD ============================== #
 
 
-    def read_json(self):
-        JsonMananger.load_json()
-
-        if JsonMananger.json_data is None:
-            return
-
-        if JsonMananger.json_data["junction"]["authority"] == "Jerusalem":
-            Var.AUTHORITY = Authority.JERUSALEM
-            self.controllers["param_jerusalem"].add_json_data(JsonMananger.get_parameters_jerusalem_data())
-        elif JsonMananger.json_data["junction"]["authority"] == "Tel-Aviv":
-            Var.AUTHORITY = Authority.NTA
-            self.controllers["param_nta"].add_json_data(JsonMananger.get_parameters_nta_data())
-        elif JsonMananger.json_data["junction"]["authority"] == "Netivei-Israel":
-            Var.AUTHORITY = Authority.NETIVEI_ISRAEL_FALCON
-            print("no parameters for Netivei Israal")
-            # self.controllers["param_nta"].add_json_data(JsonMananger.get_parameters_nta_data())
-
-        self.controllers["move"].add_move_json(JsonMananger.get_moves_data())
-        self.controllers["matrix"].add_cells_json(JsonMananger.get_matrix_data())
-        self.controllers["image"].add_json_data(JsonMananger.get_image_data())
-        self.controllers["schedule"].add_json_data(JsonMananger.get_schedule_data())
-        self.controllers["phue"].add_json_data(JsonMananger.get_phue_data())
-        self.controllers["detector"].add_json_data(JsonMananger.get_detectors_data())
-
-
-        Var.IS_INITIALIZED = True
 
     # ============================== Logic ============================== #
 

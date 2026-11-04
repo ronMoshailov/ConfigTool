@@ -2,8 +2,9 @@ import json
 import os
 from tkinter import filedialog
 
-from Utilities.enums import MoveType, Day, ExtensionType, DetectorType
-from Modules.pdf_report import build_pdf_report
+from Utilities.enums import MoveType, Day, ExtensionType, DetectorType, Authority
+from Modules import pdf_report
+from Utilities.variables import Var
 
 
 class JsonMananger:
@@ -22,9 +23,12 @@ class JsonMananger:
         with open(json_path, "r", encoding="utf-8") as f:
             JsonMananger.json_data = json.load(f)
 
-        build_pdf_report(JsonMananger.json_data, pdf_path)
+        pdf_report.build_pdf_report(JsonMananger.json_data, pdf_path)
 
         # draw_flow(JsonMananger.json_data["transitions"])
+
+        if JsonMananger.json_data["junction"]["authority"] == "NTA":
+            Var.AUTHORITY = Authority.NTA
 
         JsonMananger._fix_moves()
         JsonMananger._fix_matrix()

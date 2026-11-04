@@ -1,3 +1,4 @@
+from Models.base_model import BaseModel
 from Utilities.enums import TransitionState
 from Utilities.exceptions import DuplicateMoveError, DuplicatePhueError
 
@@ -82,8 +83,9 @@ class _Phue:
             return
         t.state = state
 
-class PhueModel:
+class PhueModel(BaseModel):
     def __init__(self):
+        super().__init__()
         self.all_phue       = []
         # self.phue_paths     = []
 

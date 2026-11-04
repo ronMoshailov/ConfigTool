@@ -12,7 +12,7 @@ Requires: pip install reportlab
 """
 from datetime import datetime
 
-from reportlab.graphics.shapes import Drawing, Line, Rect, String
+from reportlab.graphics.shapes import Drawing, Line, Rect, String, Polygon
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
@@ -82,7 +82,7 @@ def build_pdf_report(json_data, output_path, title="Traffic Signal Controller Re
         Spacer(1, 8),
         _junction_info(json_data),
     ]
-    for section in (_phases, _intergreen, _stages, _transitions, _plans, _schedule, _decisions, _detectors):
+    for section in (_phases, _intergreen, _stages, _transitions, _plans, _schedule, _parameters, _detectors):
         story.extend(section(json_data))
 
     # create decoration for the header and footer
@@ -101,15 +101,15 @@ def _junction_info(data):
     j = data.get("junction", {})
 
     authority_value     = j.get("authority", "-")
-    planning_value      = j.get("planning", "-")
-    number_of_sg        = str(len(data.get("phases", [])))
-    last_update_value   = j.get("update", "-")
+    planning_value      = j.get("planning_date", "-")
+    number_of_sg        = str(len(data.get("signal_groups", [])))
+    last_update_value   = j.get("last_update", "-")
     number_of_stages    = str(len(data.get("stages", [])))
     number_of_plans     = str(len(data.get("plans", [])))
 
     rows = [
         ["Authority", authority_value  , "Planning date", planning_value],
-        ["Phases"   , number_of_sg     , "Last update"  , last_update_value],
+        ["signal_groups"   , number_of_sg     , "Last update"  , last_update_value],
         ["Stages"   , number_of_stages , "Plans"        , number_of_plans],
     ]
     col_width = [30 * mm, CONTENT_W / 2 - 30 * mm] * 2
@@ -137,9 +137,9 @@ def _phases(data):
 
     :param data: raw json data
     """
-    phases = data.get("phases", [])
+    phases = data.get("signal_groups", [])
     if not phases:
-        return _section("Phases", _empty("No phases defined."))
+        return _section("signal_groups", _empty("No phases defined."))
 
     # Create list that each element is a list
     # Each inner list contain the value of the cell in his row
@@ -156,7 +156,7 @@ def _phases(data):
         if p.get("main"):
             extra.append(("TEXTCOLOR", (3, i), (3, i), GREEN)) # Set Color to the tex t of the forth column if it's main
     tbl = _table(rows, [30 * mm, 45 * mm, 35 * mm, 30 * mm], True, extra)
-    return _section("Phases", tbl)
+    return _section("signal_groups", tbl)
 
 def _intergreen(data):
     matrix = data.get("intergreen_matrix", [])
@@ -166,7 +166,7 @@ def _intergreen(data):
     # data
     names = _get_sg_names(data)
     matrix_dict = {(frm, to): val for frm, to, val in matrix}
-    phase_types = {p["name"]: p.get("type") for p in data.get("phases", [])}  # {"1": "T", "a": "P", ...}
+    phase_types = {p["name"]: p.get("type") for p in data.get("signal_groups", [])}  # {"1": "T", "a": "P", ...}
 
     # functions
     def is_ped_pair(frm, to):
@@ -226,9 +226,9 @@ def _stages(data):
 
     # Create list that each element is a list
     # Each inner list contain the value of the cell in his row
-    rows = [["Stage", "Length (s)", "Phases"]]
+    rows = [["Stage", "Length (s)", "Signal Groups"]]
     for s in stages:
-        rows.append([s.get("name", ""), s.get("length", ""), "  ".join(s.get("phases", []))])
+        rows.append([s.get("name", ""), s.get("length", ""), "  ".join(s.get("sg", []))])
 
     tbl = _table(rows, [30 * mm, 30 * mm, 80 * mm], True)
     return _section("Stages", tbl)
@@ -244,14 +244,14 @@ def _transitions(data):
         return _section("Transitions", _empty("No transitions defined."))
 
     # create the data for the table
-    table_data = [["From", "To", "Length (s)", "Phases off (time)", "Phases on (time)"]]
+    table_data = [["From", "To", "Length (s)", "Sg off (time)", "Sg on (time)"]]
     for tr in transitions:
         table_data.append([
             tr.get("from", ""),
             tr.get("to", ""),
             tr.get("length", ""),
-            ", ".join(f"{e['phase']}({e['time']})" for e in tr.get("phases_off", [])), # b (8), c (0), d (9)
-            ", ".join(f"{e['phase']}({e['time']})" for e in tr.get("phases_on", [])),
+            ", ".join(f"{e['sg']}({e['time']})" for e in tr.get("sg_off", [])), # b (8), c (0), d (9)
+            ", ".join(f"{e['sg']}({e['time']})" for e in tr.get("sg_on", [])),
         ])
 
     out = _section("Transitions",
@@ -267,8 +267,8 @@ def _transitions(data):
 def _transition_diagram(tr):
     """Signal-group diagram: one bar per phase, green = on, red = off, along the transition time."""
     length = max(int(tr.get("length", 0)), 1)
-    events = [(e["phase"], "off", e["time"]) for e in tr.get("phases_off", [])]
-    events += [(e["phase"], "on", e["time"]) for e in tr.get("phases_on", [])]
+    events = [(e["sg"], "off", e["time"]) for e in tr.get("sg_off", [])]
+    events += [(e["sg"], "on", e["time"]) for e in tr.get("sg_on", [])]
 
     label_w, bar_h, gap, axis_h = 0 * mm, 9, 5, 16
     width = CONTENT_W # diagram width
@@ -285,14 +285,35 @@ def _transition_diagram(tr):
 
         first, second = (GREEN, RED) if kind == "off" else (RED, GREEN)
         if on_off_time > 0:
+            """
+            Draw bars until the turn on/off
+            """
             #          |   x   | y|           width           |height| color to fill  |  border color   |
             rect = Rect(label_w, y, on_off_time * second_width, bar_h, fillColor=first, strokeColor=None)
             d.add(rect)
         if on_off_time < length:
+            """
+            Draw bars after sg turned on/off
+            """
             #          |                x                   | y|                width               |height|  color to fill  |  border color     |
             rect = Rect(label_w + on_off_time * second_width, y, (length - on_off_time) * second_width, bar_h, fillColor=second, strokeColor=None)
             d.add(rect)
+        if on_off_time == length:
+            """
+            Draw triangle in the end of the row in case the turning on/off was in the end
+            """
+            x_end = label_w + length * second_width  # right edge of the bar
 
+            # thin vertical line in the "next" color at the end of the bar
+            d.add(Line(x_end, y, x_end, y + bar_h, strokeColor=second, strokeWidth=2))
+
+            # small arrow pointing right: "changes in the next second"
+            arrow_w = bar_h * 0.6
+            arrow = Polygon([x_end + 2, y,
+                             x_end + 2, y + bar_h,
+                             x_end + 2 + arrow_w, y + bar_h / 2],
+                            fillColor=second, strokeColor=None)
+            d.add(arrow)
     # time axis
     axis_y = axis_h - 4
     #          |   x1  |   y1  |              x2               |  y2    |     color        |     thickness  |
@@ -410,15 +431,14 @@ def _day_ranges(days_with_same_table:list[str]):
             start = next_day
     return ", ".join(groups)
 
-def _decisions(data):
+def _parameters(data):
     # Get and validate the data
-    decisions = data.get("decisions", [])
+    decisions = data.get("parameters", [])
     if not decisions:
-        return _section("Decision Parameters", _empty("No decision parameters defined."))
+        return _section("NTA Parameters", _empty("No parameters defined."))
 
     # Get plan numbers
     plan_order = [p["number"] for p in data.get("plans", [])]
-
 
     # for d in decisions:
     #     values = d.get("values", [])
@@ -490,11 +510,11 @@ def _get_sg_names(data):
 
     :param data: Raw json data
     """
-    return [p["name"] for p in data.get("phases", [])]
+    return [p["name"] for p in data.get("signal_groups", [])]
 
 # def _phase_order(data):
 #     """Phase names in the order they appear in 'phases' (+ any extra found in the matrix)."""
-#     order = [p["name"] for p in data.get("phases", [])]
+#     order = [p["name"] for p in data.get("signal_groups", [])]
 #     for frm, to, _ in data.get("intergreen_matrix", []):
 #         for name in (frm, to):
 #             if name not in order:
