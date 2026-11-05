@@ -32,13 +32,23 @@ public class InitTk1 extends InitTk {
 
 		//Sg-definition:		partial- | Sg-	|  Sg-						|  min.   | min.| Main 
 		//						node     | name	|  type					    |  green  | red | Sg
-		tk.k1   	=  new Move(     tk  , "_1" , MoveType.Traffic			,	    6 ,   0 , true );
-                                              
-		tk.pa		=  new Move(     tk  , "_a"	,  MoveType.Pedestrian		,	    8 ,   0 , false); 
-		tk.pc		=  new Move(     tk  , "_c"	,  MoveType.Pedestrian		,	    6 ,   0 , false); 
-		tk.pd		=  new Move(     tk  , "_d"	,  MoveType.Pedestrian		,	   12 ,   0 , true ); 
+		tk.k1       =  new Move(     tk  , "_1" , MoveType.Traffic          ,      6  ,   0 , true );
 
-		tk.Bd 		=  new Move(     tk  , "_Bd",  MoveType.Blinker_Conditional,	0 ,   0 , true );
+		tk.k7       =  new Move(     tk  , "_7" , MoveType.Traffic          ,      6  ,   0 , false);
+		tk.pa       =  new Move(     tk  , "_a" , MoveType.Pedestrian       ,      11 ,   0 , false);
+
+		tk.pb       =  new Move(     tk  , "_b" , MoveType.Pedestrian       ,      6  ,   0 , false);
+		tk.pc       =  new Move(     tk  , "_c" , MoveType.Pedestrian       ,      9  ,   0 , false);
+		tk.pd       =  new Move(     tk  , "_d" , MoveType.Pedestrian       ,      6  ,   0 , true );
+
+
+//  	tk.k1   	=  new Move(     tk  , "_1" , MoveType.Traffic          ,       6 ,   0 , true );
+//
+//  	tk.pa		=  new Move(     tk  , "_a"	,  MoveType.Pedestrian		,	    8 ,   0 , false);
+//	    tk.pc		=  new Move(     tk  , "_c"	,  MoveType.Pedestrian		,	    6 ,   0 , false);
+//		tk.pd		=  new Move(     tk  , "_d"	,  MoveType.Pedestrian		,	   12 ,   0 , true );
+
+//		tk.Bd 		=  new Move(     tk  , "_Bd",  MoveType.Blinker_Conditional,	0 ,   0 , true );
 	}
 
 	public void initialisiereZwz()
@@ -50,8 +60,17 @@ public class InitTk1 extends InitTk {
 		//    if in "start": add 3 seconds to it's "opposing conflict time"  
 		tk.zwz = new ZwzMatrix();
 		//                 ending | starting  | ending->starting | starting->ending
-        tk.zwz.setzeZwz( tk.k1    , tk.pa     ,  5  ,   8);
-        tk.zwz.setzeZwz( tk.k1    , tk.pc     ,  7  ,   5);
+		tk.zwz.setzeZwz( tk.k7    , tk.k1     ,  6  ,  7);
+		tk.zwz.setzeZwz( tk.pa    , tk.k1     ,  5  ,  17);
+		tk.zwz.setzeZwz( tk.pb    , tk.k1     ,  6  ,  7);
+		tk.zwz.setzeZwz( tk.pc    , tk.k1     ,  7  ,  12);
+		tk.zwz.setzeZwz( tk.pb    , tk.k7     ,  7  ,  5);
+		tk.zwz.setzeZwz( tk.pc    , tk.k7     ,  7  ,  13);
+		tk.zwz.setzeZwz( tk.pd    , tk.k7     ,  5  ,  4);
+
+
+//      tk.zwz.setzeZwz( tk.k1    , tk.pa     ,  5  ,   8);
+//      tk.zwz.setzeZwz( tk.k1    , tk.pc     ,  7  ,   5);
         
         
 		tk.zwz.endInit();
@@ -97,10 +116,11 @@ public class InitTk1 extends InitTk {
 
 		// detectors
 		//		                    Name   | SG    | Has DSY | is call-all | isSetFromParamsEnabled
-//		tk.d_14	  = new DDetector ("D-14"  , tk.k14,    true ,        true ,                  true );
-//		tk.e_3	  = new EDetector ("E-3"   , tk.k3 ,    true ,        true ,                  true );
+		tk.e_1    = new EDetector  ("E1"    , tk.k1 ,    true ,        true ,                  true );
+//		tk.d_14	  = new DDetector  ("D-14"  , tk.k14,    true ,        true ,                  true );
+//		tk.e_3	  = new EDetector  ("E-3"   , tk.k3 ,    true ,        true ,                  true );
 		
-//		tk.tp_c = new TPDetector ("TP-C"   , tk.pc ,    true ,        true ,                  true );
+//		tk.tp_c   = new TPDetector ("TP-C"   , tk.pc ,    true ,        true ,                  true );
 		
 		// inputs
 		//                  Node | Name | Has DSY | is call-all | isSetFromParamsEnabled

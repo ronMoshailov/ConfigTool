@@ -75,7 +75,7 @@ class BaseController:
         self.show_view()
 
     # ============================== Validation ============================== #
-    def is_locally_valid(self) -> None:
+    def is_locally_valid(self) -> bool:
         """
         Validates the data of the model.
 

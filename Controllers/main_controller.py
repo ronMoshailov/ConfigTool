@@ -8,6 +8,7 @@ from Managers.load_json_manager import JsonMananger
 from Managers.setup_manager import SetupManager
 from Managers.display_manager import DisplayManager
 from Modules.create_nta_project import create_nta_project
+from Modules.flags import PASS_VALIDATION
 from Utilities.debug import Debug
 from Utilities.enums import Authority
 from Utilities.exceptions import InvalidMoveName, MoveNotFound, DuplicateMoveError
@@ -165,6 +166,10 @@ class MainController:
         """
         Checks if the data in all the models are valid
         """
+        if PASS_VALIDATION:
+            print("Validation passed automatically!")
+            return True
+
         local_valid = self._valid_local_data()
         if not local_valid:
             return False

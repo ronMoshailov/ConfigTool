@@ -13,7 +13,7 @@ public class Tk1 extends Node {
 	//signal groups
 	public Move k1 ;	// traffic
 	public Move pa pb pc ;	// pedestrians
-;	// blinkers
+//	public Move Ba, Bb; // blinkers
 
 	//inputs
 //	public DEDetector de_4, de_5;

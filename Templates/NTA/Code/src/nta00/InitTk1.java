@@ -32,13 +32,16 @@ public class InitTk1 extends InitTk {
 
 		//Sg-definition:		partial- | Sg-	|  Sg-						|  min.   | min.| Main 
 		//						node     | name	|  type					    |  green  | red | Sg
-		tk.k1   	=  new Move(     tk  , "_1" , MoveType.Traffic			,	    6 ,   0 , true );
-                                              
-		tk.pa		=  new Move(     tk  , "_a"	,  MoveType.Pedestrian		,	    8 ,   0 , false); 
-		tk.pc		=  new Move(     tk  , "_c"	,  MoveType.Pedestrian		,	    6 ,   0 , false); 
-		tk.pd		=  new Move(     tk  , "_d"	,  MoveType.Pedestrian		,	   12 ,   0 , true ); 
+		// write moves here
 
-		tk.Bd 		=  new Move(     tk  , "_Bd",  MoveType.Blinker_Conditional,	0 ,   0 , true );
+
+//  	tk.k1   	=  new Move(     tk  , "_1" , MoveType.Traffic          ,       6 ,   0 , true );
+//
+//  	tk.pa		=  new Move(     tk  , "_a"	,  MoveType.Pedestrian		,	    8 ,   0 , false);
+//	    tk.pc		=  new Move(     tk  , "_c"	,  MoveType.Pedestrian		,	    6 ,   0 , false);
+//		tk.pd		=  new Move(     tk  , "_d"	,  MoveType.Pedestrian		,	   12 ,   0 , true );
+
+//		tk.Bd 		=  new Move(     tk  , "_Bd",  MoveType.Blinker_Conditional,	0 ,   0 , true );
 	}
 
 	public void initialisiereZwz()
@@ -50,8 +53,11 @@ public class InitTk1 extends InitTk {
 		//    if in "start": add 3 seconds to it's "opposing conflict time"  
 		tk.zwz = new ZwzMatrix();
 		//                 ending | starting  | ending->starting | starting->ending
-        tk.zwz.setzeZwz( tk.k1    , tk.pa     ,  5  ,   8);
-        tk.zwz.setzeZwz( tk.k1    , tk.pc     ,  7  ,   5);
+        // write matrix here
+
+
+//      tk.zwz.setzeZwz( tk.k1    , tk.pa     ,  5  ,   8);
+//      tk.zwz.setzeZwz( tk.k1    , tk.pc     ,  7  ,   5);
         
         
 		tk.zwz.endInit();
@@ -97,10 +103,12 @@ public class InitTk1 extends InitTk {
 
 		// detectors
 		//		                    Name   | SG    | Has DSY | is call-all | isSetFromParamsEnabled
-//		tk.d_14	  = new DDetector ("D-14"  , tk.k14,    true ,        true ,                  true );
-//		tk.e_3	  = new EDetector ("E-3"   , tk.k3 ,    true ,        true ,                  true );
+        // write detectors here
+
+//		tk.d_14	  = new DDetector  ("D-14"  , tk.k14,    true ,        true ,                  true );
+//		tk.e_3	  = new EDetector  ("E-3"   , tk.k3 ,    true ,        true ,                  true );
 		
-//		tk.tp_c = new TPDetector ("TP-C"   , tk.pc ,    true ,        true ,                  true );
+//		tk.tp_c   = new TPDetector ("TP-C"   , tk.pc ,    true ,        true ,                  true );
 		
 		// inputs
 		//                  Node | Name | Has DSY | is call-all | isSetFromParamsEnabled

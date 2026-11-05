@@ -1,13 +1,7 @@
-import subprocess
+st = "abc"
 
-def draw_flow(transitions: list[dict], out_path: str = "flow.png"):
-    lines = ['digraph flow {', '  rankdir=LR;',
-             '  node [shape=circle, color="#1a8a1a", penwidth=2, fontname="Arial Bold"];']
+st = st.ljust(10)
 
-    for t in transitions:
-        lines.append(f'  "{t["from"]}" -> "{t["to"]}" [label="{t["length"]}"];')
+st += "xyz"
 
-    lines.append('}')
-    subprocess.run(["dot", "-Tpng", "-o", out_path], input="\n".join(lines).encode(), check=True)
-
-
+print(st)
