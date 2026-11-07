@@ -3,6 +3,7 @@ import shutil
 from pathlib import Path
 from tkinter import filedialog
 
+from Managers.load_json_manager import JsonMananger
 from Modules.paths import NTA_TEMPLATE_PATH
 
 
@@ -10,7 +11,7 @@ def create_nta_project(controllers):
     """
     Public API
 
-    :param all_data:
+    :controllers all_data:
     :return:
     """
     folder_path = filedialog.askdirectory(title="Select folder")
@@ -25,7 +26,7 @@ def create_nta_project(controllers):
     tk1_path = destination_path / "Code" / "src" / "nta00" / "Tk1.java"
 
     # Prepare data
-    programs_init_tk1_data = programs_init_tk1(controllers)
+    programs_init_tk1_data = programs_init_tk1(JsonMananger.json_data)
 
     # Set paths
     _copy_template(destination_path)
@@ -33,6 +34,7 @@ def create_nta_project(controllers):
     _write_moves_init_tk1(init_tk1_path, controllers["move"])
     _write_matrix(init_tk1_path, controllers["matrix"])
     _write_detectors(init_tk1_path, controllers["detector"])
+    _write_plans_init_tk1(init_tk1_path, programs_init_tk1_data)
 
 def _copy_template(destination_path):
     """
@@ -49,7 +51,7 @@ def programs_init_tk1(data):
     parameters = data["parameters"]
 
     # Fields
-    new_data = []
+    new_data = {}
     sy_values = None
 
     # Get SY values
@@ -60,10 +62,10 @@ def programs_init_tk1(data):
 
     # Create tuple
     for plan in plans:
-        if 1 <= plans['number'] <= 32:
+        if 1 <= int(plan['number']) <= 32:
             for sy in sy_values:
                 if sy['plan'] == plan['number']:
-                    new_data.append((plans['number'], plans['cycle'], sy['time']))
+                    new_data[plan['number']] = (plan['cycle'], sy['time'])
                     break
 
     return new_data
@@ -221,6 +223,55 @@ def _write_detectors(init_tk1_path, data):
 
     with open(init_tk1_path, "w", encoding="utf-8") as file:
         file.writelines(lines)
+
+def _write_plans_init_tk1(init_tk1_path, data):
+
+    def get_plan_data(data:dict, number:int):
+        """
+
+        :param data:
+        :param number:
+        :return:
+        """
+        # data
+        program_number = ""
+        sy = ""
+        cycle = ""
+        comment = ""
+
+        get_plan_data = data.get(number, [])
+        if not get_plan_data:
+            program_number = next(iter(data)) # get first key
+            cycle = data[program_number][0]
+            sy = data[program_number][1]
+            if int(program_number) < 10:
+                comment = f"P0{program_number}"
+            else:
+                comment = f"P{program_number}"
+            return number, sy, cycle, comment
+
+        program_number = number # get first key
+        cycle = data[program_number][0]
+        sy = data[program_number][1]
+        comment = f"ACTIVE"
+        return program_number, sy, cycle, comment
+
+    lines = []
+
+    with open(init_tk1_path, "r", encoding="utf-8") as file:
+        for line in file:
+            if "write plans here" in line:
+                for num in range(1, 33):
+                    program_number, sy, cycle, comment = get_plan_data(data, num)
+
+                    print(f"program_number: {program_number}, sy: {sy}, cycle: {cycle}, comment: {comment}")
+                    # line = "\t\ttk.p"
+                    # if number < 10:
+                    #     line += f"0{number}"
+                    # else:
+                    #     line += f"{number}"
+                    # line +=
+    pass
 
 """
 ===== read all the content =====

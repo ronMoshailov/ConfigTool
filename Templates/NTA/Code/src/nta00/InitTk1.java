@@ -150,6 +150,9 @@ public class InitTk1 extends InitTk {
 		tk.blinkprog 	= new MyBlinkProgramm(tk, "BlinkProg", SpecialProgram.Flash.getProgramNumber(),  5 );
 
 		//                            node         | name    | num. | cycle | syncA | syncB | waitTime | offset
+		// write plans here
+
+
 		tk.p01         = new VAProg(    tk         , "P01"   ,   1  ,    100,      6,      6,      999 ,   0 );// 1 - ACTIVE
 		tk.p02         = new VAProg(    tk         , "P02"   ,   2  ,     90,      6,      6,      999 ,   0 );// 2 - ACTIVE  
 		tk.p03         = new VAProg(    tk         , "P03"   ,   3  ,     85,      6,      6,      999 ,   0 );// 3 - ACTIVE
