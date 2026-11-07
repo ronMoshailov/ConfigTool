@@ -6,7 +6,7 @@ from tkinter import filedialog
 from Modules.paths import NTA_TEMPLATE_PATH
 
 
-def create_nta_project(all_data):
+def create_nta_project(controllers):
     """
     Public API
 
@@ -25,14 +25,14 @@ def create_nta_project(all_data):
     tk1_path = destination_path / "Code" / "src" / "nta00" / "Tk1.java"
 
     # Prepare data
-    programs_init_tk1_data = programs_init_tk1(all_data)
+    programs_init_tk1_data = programs_init_tk1(controllers)
 
     # Set paths
     _copy_template(destination_path)
-    _write_moves_tk1(tk1_path, all_data["move"])
-    _write_moves_init_tk1(init_tk1_path, all_data["move"])
-    _write_matrix(init_tk1_path, all_data["matrix"])
-    _write_detectors(init_tk1_path, all_data["detector"])
+    _write_moves_tk1(tk1_path, controllers["move"])
+    _write_moves_init_tk1(init_tk1_path, controllers["move"])
+    _write_matrix(init_tk1_path, controllers["matrix"])
+    _write_detectors(init_tk1_path, controllers["detector"])
 
 def _copy_template(destination_path):
     """
