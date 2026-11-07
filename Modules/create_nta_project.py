@@ -25,7 +25,7 @@ def create_nta_project(all_data):
     tk1_path = destination_path / "Code" / "src" / "nta00" / "Tk1.java"
 
     # Prepare data
-    programs_data =
+    programs_init_tk1_data = programs_init_tk1(all_data)
 
     # Set paths
     _copy_template(destination_path)
@@ -44,22 +44,29 @@ def _copy_template(destination_path):
 
 # ============================== Prepare Data ============================== #
 def programs_init_tk1(data):
+    # Get JSON data
     plans = data["plans"]
     parameters = data["parameters"]
 
-    new_data = {}
+    # Fields
+    new_data = []
     sy_values = None
 
-    # Get the values of the
+    # Get SY values
     for param_set in parameters:
         if param_set['name'] == "SY":
             sy_values = param_set["values"]
             break
 
-    for i in range(33,1):
-        if plans['number'] > 1 and plans['number'] <= 32:
-            parameters["values"]
-            plans[i] = plans[i-1]
+    # Create tuple
+    for plan in plans:
+        if 1 <= plans['number'] <= 32:
+            for sy in sy_values:
+                if sy['plan'] == plan['number']:
+                    new_data.append((plans['number'], plans['cycle'], sy['time']))
+                    break
+
+    return new_data
 
 # ============================== Write ============================== #
 def _write_moves_tk1(tk1_path, data):
