@@ -248,13 +248,13 @@ def _write_plans_init_tk1(init_tk1_path, data):
                 comment = f"P0{program_number}"
             else:
                 comment = f"P{program_number}"
-            return number, sy, cycle, comment
+            return str(number).zfill(2), sy, cycle, comment
 
         program_number = number # get first key
         cycle = data[program_number][0]
         sy = data[program_number][1]
         comment = f"ACTIVE"
-        return program_number, sy, cycle, comment
+        return str(program_number).zfill(2), sy, cycle, comment
 
     lines = []
 
@@ -265,13 +265,13 @@ def _write_plans_init_tk1(init_tk1_path, data):
                     program_number, sy, cycle, comment = get_plan_data(data, num)
 
                     print(f"program_number: {program_number}, sy: {sy}, cycle: {cycle}, comment: {comment}")
-                    # line = "\t\ttk.p"
-                    # if number < 10:
-                    #     line += f"0{number}"
-                    # else:
-                    #     line += f"{number}"
-                    # line +=
-    pass
+                    line = f"\t\ttk.p{program_number}         = new VAProg(    tk         , \"P{program_number}\"   ,  {str(int(program_number)).rjust(2)}  ,    {str(int(cycle)).rjust(3)},    {str(int(sy)).rjust(3)},    {str(int(sy)).rjust(3)},      999 ,   0 );// {int(program_number)} - {comment}\n"
+                    lines.append(line)
+            else:
+                lines.append(line)
+    with open(init_tk1_path, "w", encoding="utf-8") as file:
+        file.writelines(lines)
+
 
 """
 ===== read all the content =====
