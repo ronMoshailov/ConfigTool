@@ -28,6 +28,9 @@ import special.SpecialInOuts;
 
 public class Init implements enp.Initialisierung {
 
+    // write settings here
+
+    //////////////////////////
 	public static String anlagenName = " NTA Junc. 46 (ta300)";
 	public static String tk1Name     = " Levinski / Chlenov";
 	public static String version     = " V1.4.1e G5tf7 V1";
@@ -179,13 +182,20 @@ public class Init implements enp.Initialisierung {
 		new NkkFusion230V50Hz(); // for new Alpha Backplane without NKK Card
 
 		//switch cards
+		// set number of SK cards here
+
+		///////////////
 		SK24 sk1 = new SK24(cardsIndex++, (HwTeilknoten)Var.hwTk1);
 		SK24 sk2 = new SK24(cardsIndex++, (HwTeilknoten)Var.hwTk1);
 
 		//input/output-cards
-		IO24 io1  = new IO24(cardsIndex++); 
+		// set number of IO24 cards here
+
+		IO24 io1  = new IO24(cardsIndex++);
 //		IO24 io2  = new IO24(cardsIndex++); 
-//		IO24 io3  = new IO24(cardsIndex++); 
+//		IO24 io3  = new IO24(cardsIndex++);
+
+        // init IO64 here
 		IO64 io64 = null;
 		if (Var.controller.isPoliceDoor() || Var.controller.isSynopticMap()) {
 			io64 = new IO64(cardsIndex++);

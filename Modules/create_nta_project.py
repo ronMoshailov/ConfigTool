@@ -28,7 +28,7 @@ def create_nta_project(all_data):
     # Prepare data
     programs_init_tk1_data = programs_init_tk1(JsonMananger.json_data)
 
-    # Set paths
+    # write to files
     _copy_template(destination_path)
     _write_moves_tk1(tk1_path, all_data["move"])
     _write_moves_init_tk1(init_tk1_path, all_data["move"])
@@ -37,6 +37,8 @@ def create_nta_project(all_data):
     _write_plans_init_tk1(init_tk1_path, programs_init_tk1_data)
     _write_stages_here(init_tk1_path, all_data["image"])
     _write_schedule_here(init_tk1_path, all_data["schedule"], all_data["cody_sunday"])
+    # _write_settings(init_path, all_data['settings'])
+    _write_sk_here(init_path, all_data["sk"])
 
 def _copy_template(destination_path):
     """
@@ -372,6 +374,25 @@ def _write_schedule_here(init_tk1_path, data, copy_sunday):
 
     with open(init_tk1_path, "w", encoding="utf-8") as file:
         file.writelines(lines)
+
+# def _write_settings(init_path, data):
+#     lines = []
+#
+#     with open(init_path, "r", encoding="utf-8") as file:
+#         for line in file:
+#             if "write settings here" in line:
+#                 pass
+
+def _write_sk_here(init_path, data):
+    lines = []
+
+    with open(init_path, "r", encoding="utf-8") as file:
+        for line in file:
+            if "set number of SK cards here" in line:
+                for i in range (1, len(data) + 1):
+                    lines.append(f"SK24 sk{i} = new SK24(cardsIndex++, (HwTeilknoten)Var.hwTk1);\n")
+                pass
+            raise Exception("Continue here!!!!!")
 
 
 """
