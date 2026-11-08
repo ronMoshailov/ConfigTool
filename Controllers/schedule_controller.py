@@ -56,6 +56,12 @@ class ScheduleController(BaseController):
         #         for i, _ in enumerate(image["phases"]):
         #             image["phases"][i] = JsonMananger._fix_move_name(image["phases"][i])
 
+    def is_sunday_copied(self):
+        """
+        Return the boolean value that say if sunday was copied
+        """
+        return self.is_copy_sunday
+
     def update_prog_number(self, day: Day, row_num: int, prog_num: int) -> None:
         """
         Update the number of the program to row

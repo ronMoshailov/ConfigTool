@@ -7,7 +7,7 @@ from Managers.load_json_manager import JsonMananger
 from Modules.paths import NTA_TEMPLATE_PATH
 
 
-def create_nta_project(controllers):
+def create_nta_project(all_data):
     """
     Public API
 
@@ -30,11 +30,13 @@ def create_nta_project(controllers):
 
     # Set paths
     _copy_template(destination_path)
-    _write_moves_tk1(tk1_path, controllers["move"])
-    _write_moves_init_tk1(init_tk1_path, controllers["move"])
-    _write_matrix(init_tk1_path, controllers["matrix"])
-    _write_detectors(init_tk1_path, controllers["detector"])
+    _write_moves_tk1(tk1_path, all_data["move"])
+    _write_moves_init_tk1(init_tk1_path, all_data["move"])
+    _write_matrix(init_tk1_path, all_data["matrix"])
+    _write_detectors(init_tk1_path, all_data["detector"])
     _write_plans_init_tk1(init_tk1_path, programs_init_tk1_data)
+    _write_stages_here(init_tk1_path, all_data["image"])
+    _write_schedule_here(init_tk1_path, all_data["schedule"], all_data["cody_sunday"])
 
 def _copy_template(destination_path):
     """
@@ -269,6 +271,105 @@ def _write_plans_init_tk1(init_tk1_path, data):
                     lines.append(line)
             else:
                 lines.append(line)
+    with open(init_tk1_path, "w", encoding="utf-8") as file:
+        file.writelines(lines)
+
+def _write_stages_here(init_tk1_path, data):
+
+    def _saperate_data(data):
+        A_stage = None
+        stage_list = []
+
+        for item in data:
+            if item['name'] == 'A':
+                A_stage = item
+            else:
+                stage_list.append(item)
+
+        return A_stage, stage_list
+
+    lines = []
+    A_stage, stage_list = _saperate_data(data)
+
+    with open(init_tk1_path, "r", encoding="utf-8") as file:
+        for line in file:
+            if "write A stage here" in line:
+                line = f"\t\ttk.MainPhase = tk.PhA = new PhaseA(tk, \"PhaseA\"            ,    {str(A_stage['number']).rjust(2)} , new int[] "
+                line += "{"
+                line += f"{str(A_stage['skeleton']).rjust(2)} "
+                line += "} , new int[] { 0 } , "
+                line += f"{str(A_stage['is_police']).lower().ljust(5)}"
+                line += "      , new Move[] {"
+                for move in A_stage['moves']:
+                    line += f"tk.{move}, "
+                line = line[:-2]
+                line += "});\n"
+                lines.append(line)
+            elif "write stages here" in line:
+                for stage in stage_list:
+                    line = f"\t\ttk.Ph{stage['name'].ljust(9)}= new Phase{stage['name'].ljust(9)}(tk, \"Phase{stage['name']}\""
+                    line = line.ljust(54)
+                    line += f",     {str(stage['number']).rjust(2)} ,   {str(stage['skeleton']).rjust(2)} , {str(stage['sp']).rjust(2)} , {str(stage['is_police']).lower().ljust(5)}"
+                    line += "      , new Move[] {"
+                    for move in stage['moves']:
+                        line += f"tk.{move}, "
+                    line = line[:-2]
+                    line += "});\n"
+                    lines.append(line)
+            else:
+                lines.append(line)
+
+    with open(init_tk1_path, "w", encoding="utf-8") as file:
+        file.writelines(lines)
+
+def _write_schedule_here(init_tk1_path, data, copy_sunday):
+    lines = []
+
+    with open(init_tk1_path, "r", encoding="utf-8") as file:
+        for line in file:
+            if "write schedule here" in line:
+                # if sunday-thursday
+                if copy_sunday:
+                    # write sunday-thursday
+                    sunday_data = data[0]
+                    for idx, channel in enumerate (sunday_data['channels']):
+                        if idx == 0:
+                            line = f"\t\tTagesPlan sun_thur = new TagesPlan(\"Sunday_Thurday\", tk.p{str(channel['prog_num']).zfill(2)});\n"
+                            continue
+                        line += f"\t\tsun_thur.initProgWunsch( {str(channel['hour']).rjust(2)}, {str(channel['minute']).rjust(2)},  tk.p{str(channel['prog_num']).zfill(2)} );\n"
+                    line += "\n"
+
+                    #
+                    for day in data[5:]:
+                        for idx, channel in enumerate(day['channels']):
+                            if idx == 0:
+                                day_name = day['day'].value[:2]
+                                line += f"\t\tTagesPlan {day_name} = new TagesPlan(\"{day_name.capitalize()}\", tk.p{str(channel['prog_num']).zfill(2)});\n"
+                                continue
+                            line += f"\t\t{day_name}.initProgWunsch( {str(channel['hour']).rjust(2)}, {str(channel['minute']).rjust(2)},  tk.p{str(channel['prog_num']).zfill(2)} );\n"
+                        line += "\n"
+                # if not sunday-thursday
+                else:
+                    for day in data:
+                        for idx, channel in enumerate(day['channels']):
+                            if idx == 0:
+                                day_name = day['day'].value[:2]
+                                line += f"\t\tTagesPlan {day_name} = new TagesPlan(\"{day_name.capitalize()}\", tk.p{str(channel['prog_num']).zfill(2)});\n"
+                                continue
+                            line += f"\t\t{day_name}.initProgWunsch( {str(channel['hour']).rjust(2)}, {str(channel['minute']).rjust(2)},  tk.p{str(channel['prog_num']).zfill(2)} );\n"
+                        line += "\n"
+
+                # end
+                lines.append(line)
+
+            elif "write schedule plan here" in line:
+                if copy_sunday:
+                    lines.append("\t\tnew WochenPlan(\"time table\", sun_thur, sun_thur, sun_thur, sun_thur, fr, sa, sun_thur);\n")
+                else:
+                    lines.append("\t\tnew WochenPlan(\"time table\", mo, tu, we, th, fr, sa, su);\n")
+            else:
+                lines.append(line)
+
     with open(init_tk1_path, "w", encoding="utf-8") as file:
         file.writelines(lines)
 

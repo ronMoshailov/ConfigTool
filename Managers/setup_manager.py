@@ -175,6 +175,7 @@ class SetupManager:
                 "io64": controllers["io64"].get_model_data(),
                 "detector": controllers["detector"].get_model_data(),
                 "schedule": controllers["schedule"].get_model_data(),
+                "cody_sunday": controllers["schedule"].is_sunday_copied(),
                 "image": controllers["image"].get_model_data(),
                 "phue": controllers["phue"].get_model_data(),
                 "param": controllers["param_nta"].get_model_data(),

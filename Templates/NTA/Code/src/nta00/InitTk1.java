@@ -273,11 +273,16 @@ public class InitTk1 extends InitTk {
 		// Stages)
 		//   	                         node|     name            |number | skel length     | skel length     | is stop in | moves
 		//                                   |                     |       | start of cycle  | end of cycle    | Police     | list
+		// write A stage here
+
 		tk.MainPhase = tk.PhA = new PhaseA(tk, "PhaseA"            ,    10 , new int[] { 3 } , new int[] { 0 } , false      , new Move[] {tk.k1, tk.pd, tk.Bd});
 		
 //      node| name			| number | skel | sp | is stop in | moves
 		//                                   |				|        | len  | sp | Police     | list
-		tk.PhEQA      = new PhaseEQA      (tk, "PhaseEQA"	,     11 ,    3 ,  1 , true       , new Move[] {tk.k1, tk.pd, tk.Bd});
+		// write stages here
+
+
+		tk.PhEQA      = new PhaseEQA      (tk, "PhaseEQA"   ,     11 ,    3 ,  1 , true       , new Move[] {tk.k1, tk.pd, tk.Bd});
 		tk.PhB        = new PhaseB        (tk, "PhaseB"		,     20 ,    6 ,  2 , true       , new Move[] {tk.pa, tk.pc, tk.pd});
 		// Interstages                 
 		//                             		node| name			|  len | stage out | stage in
@@ -291,7 +296,10 @@ public class InitTk1 extends InitTk {
 
 	public void initialisiereUhr(){
 		//time table
-		
+		// write schedule here
+
+
+        ////////////////////////////////////////////
 		TagesPlan sun_thur = new TagesPlan("Sunday_Thurday", tk.p03);
 		sun_thur.initProgWunsch(  6, 00,  tk.p01 );
 		sun_thur.initProgWunsch( 10, 00,  tk.p02 );
@@ -318,6 +326,9 @@ public class InitTk1 extends InitTk {
 		TagesPlan blink = new TagesPlan("Blink", tk.blinkprog);
 		blink.initProgWunsch( 0 , 01,  tk.blinkprog );
 
+        // write schedule plan here
+
+        /////////////////////////////
 		new WochenPlan("time table", sun_thur, sun_thur, sun_thur, sun_thur, fr, sa, sun_thur);
 
 		//                       Friday | Saturday | Kipur Eve| Kipur    | All Day | Is Kipur | Is Saturday

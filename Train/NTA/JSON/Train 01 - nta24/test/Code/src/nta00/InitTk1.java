@@ -162,38 +162,38 @@ public class InitTk1 extends InitTk {
 		tk.blinkprog 	= new MyBlinkProgramm(tk, "BlinkProg", SpecialProgram.Flash.getProgramNumber(),  5 );
 
 		//                            node         | name    | num. | cycle | syncA | syncB | waitTime | offset
-		tk.p01         = new VAProg(    tk         , "P01"   ,   1  ,     80,      6,      6,      999 ,   0 );// P03
-		tk.p02         = new VAProg(    tk         , "P02"   ,   2  ,     80,      6,      6,      999 ,   0 );// P03
-		tk.p03         = new VAProg(    tk         , "P03"   ,   3  ,     80,      6,      6,      999 ,   0 );// ACTIVE
-		tk.p04         = new VAProg(    tk         , "P04"   ,   4  ,     80,      6,      6,      999 ,   0 );// ACTIVE
-		tk.p05         = new VAProg(    tk         , "P05"   ,   5  ,     90,      6,      6,      999 ,   0 );// ACTIVE
-		tk.p06         = new VAProg(    tk         , "P06"   ,   6  ,     80,      6,      6,      999 ,   0 );// ACTIVE
-		tk.p07         = new VAProg(    tk         , "P07"   ,   7  ,     80,      6,      6,      999 ,   0 );// ACTIVE
-		tk.p08         = new VAProg(    tk         , "P08"   ,   8  ,    100,      6,      6,      999 ,   0 );// ACTIVE
-		tk.p09         = new VAProg(    tk         , "P09"   ,   9  ,    100,      6,      6,      999 ,   0 );// ACTIVE
-		tk.p10         = new VAProg(    tk         , "P10"   ,  10  ,     80,      6,      6,      999 ,   0 );// ACTIVE
-		tk.p11         = new VAProg(    tk         , "P11"   ,  11  ,     90,      6,      6,      999 ,   0 );// ACTIVE
-		tk.p12         = new VAProg(    tk         , "P12"   ,  12  ,     70,      6,      6,      999 ,   0 );// ACTIVE
-		tk.p13         = new VAProg(    tk         , "P13"   ,  13  ,     80,      6,      6,      999 ,   0 );// P03
-		tk.p14         = new VAProg(    tk         , "P14"   ,  14  ,     80,      6,      6,      999 ,   0 );// P03
-		tk.p15         = new VAProg(    tk         , "P15"   ,  15  ,     80,      6,      6,      999 ,   0 );// P03
-		tk.p16         = new VAProg(    tk         , "P16"   ,  16  ,     80,      6,      6,      999 ,   0 );// P03
-		tk.p17         = new VAProg(    tk         , "P17"   ,  17  ,     80,      6,      6,      999 ,   0 );// P03
-		tk.p18         = new VAProg(    tk         , "P18"   ,  18  ,     80,      6,      6,      999 ,   0 );// P03
-		tk.p19         = new VAProg(    tk         , "P19"   ,  19  ,     80,      6,      6,      999 ,   0 );// P03
-		tk.p20         = new VAProg(    tk         , "P20"   ,  20  ,     80,      6,      6,      999 ,   0 );// P03
-		tk.p21         = new VAProg(    tk         , "P21"   ,  21  ,     80,      6,      6,      999 ,   0 );// P03
-		tk.p22         = new VAProg(    tk         , "P22"   ,  22  ,     80,      6,      6,      999 ,   0 );// P03
-		tk.p23         = new VAProg(    tk         , "P23"   ,  23  ,     80,      6,      6,      999 ,   0 );// P03
-		tk.p24         = new VAProg(    tk         , "P24"   ,  24  ,     80,      6,      6,      999 ,   0 );// P03
-		tk.p25         = new VAProg(    tk         , "P25"   ,  25  ,     80,      6,      6,      999 ,   0 );// P03
-		tk.p26         = new VAProg(    tk         , "P26"   ,  26  ,     80,      6,      6,      999 ,   0 );// P03
-		tk.p27         = new VAProg(    tk         , "P27"   ,  27  ,     80,      6,      6,      999 ,   0 );// P03
-		tk.p28         = new VAProg(    tk         , "P28"   ,  28  ,     80,      6,      6,      999 ,   0 );// P03
-		tk.p29         = new VAProg(    tk         , "P29"   ,  29  ,     80,      6,      6,      999 ,   0 );// P03
-		tk.p30         = new VAProg(    tk         , "P30"   ,  30  ,     80,      6,      6,      999 ,   0 );// P03
-		tk.p31         = new VAProg(    tk         , "P31"   ,  31  ,     80,      6,      6,      999 ,   0 );// P03
-		tk.p32         = new VAProg(    tk         , "P32"   ,  32  ,     80,      6,      6,      999 ,   0 );// P03
+		tk.p01         = new VAProg(    tk         , "P01"   ,   1  ,     80,      6,      6,      999 ,   0 );// 1 - P03
+		tk.p02         = new VAProg(    tk         , "P02"   ,   2  ,     80,      6,      6,      999 ,   0 );// 2 - P03
+		tk.p03         = new VAProg(    tk         , "P03"   ,   3  ,     80,      6,      6,      999 ,   0 );// 3 - ACTIVE
+		tk.p04         = new VAProg(    tk         , "P04"   ,   4  ,     80,      6,      6,      999 ,   0 );// 4 - ACTIVE
+		tk.p05         = new VAProg(    tk         , "P05"   ,   5  ,     90,      6,      6,      999 ,   0 );// 5 - ACTIVE
+		tk.p06         = new VAProg(    tk         , "P06"   ,   6  ,     80,      6,      6,      999 ,   0 );// 6 - ACTIVE
+		tk.p07         = new VAProg(    tk         , "P07"   ,   7  ,     80,      6,      6,      999 ,   0 );// 7 - ACTIVE
+		tk.p08         = new VAProg(    tk         , "P08"   ,   8  ,    100,      6,      6,      999 ,   0 );// 8 - ACTIVE
+		tk.p09         = new VAProg(    tk         , "P09"   ,   9  ,    100,      6,      6,      999 ,   0 );// 9 - ACTIVE
+		tk.p10         = new VAProg(    tk         , "P10"   ,  10  ,     80,      6,      6,      999 ,   0 );// 10 - ACTIVE
+		tk.p11         = new VAProg(    tk         , "P11"   ,  11  ,     90,      6,      6,      999 ,   0 );// 11 - ACTIVE
+		tk.p12         = new VAProg(    tk         , "P12"   ,  12  ,     70,      6,      6,      999 ,   0 );// 12 - ACTIVE
+		tk.p13         = new VAProg(    tk         , "P13"   ,  13  ,     80,      6,      6,      999 ,   0 );// 13 - P03
+		tk.p14         = new VAProg(    tk         , "P14"   ,  14  ,     80,      6,      6,      999 ,   0 );// 14 - P03
+		tk.p15         = new VAProg(    tk         , "P15"   ,  15  ,     80,      6,      6,      999 ,   0 );// 15 - P03
+		tk.p16         = new VAProg(    tk         , "P16"   ,  16  ,     80,      6,      6,      999 ,   0 );// 16 - P03
+		tk.p17         = new VAProg(    tk         , "P17"   ,  17  ,     80,      6,      6,      999 ,   0 );// 17 - P03
+		tk.p18         = new VAProg(    tk         , "P18"   ,  18  ,     80,      6,      6,      999 ,   0 );// 18 - P03
+		tk.p19         = new VAProg(    tk         , "P19"   ,  19  ,     80,      6,      6,      999 ,   0 );// 19 - P03
+		tk.p20         = new VAProg(    tk         , "P20"   ,  20  ,     80,      6,      6,      999 ,   0 );// 20 - P03
+		tk.p21         = new VAProg(    tk         , "P21"   ,  21  ,     80,      6,      6,      999 ,   0 );// 21 - P03
+		tk.p22         = new VAProg(    tk         , "P22"   ,  22  ,     80,      6,      6,      999 ,   0 );// 22 - P03
+		tk.p23         = new VAProg(    tk         , "P23"   ,  23  ,     80,      6,      6,      999 ,   0 );// 23 - P03
+		tk.p24         = new VAProg(    tk         , "P24"   ,  24  ,     80,      6,      6,      999 ,   0 );// 24 - P03
+		tk.p25         = new VAProg(    tk         , "P25"   ,  25  ,     80,      6,      6,      999 ,   0 );// 25 - P03
+		tk.p26         = new VAProg(    tk         , "P26"   ,  26  ,     80,      6,      6,      999 ,   0 );// 26 - P03
+		tk.p27         = new VAProg(    tk         , "P27"   ,  27  ,     80,      6,      6,      999 ,   0 );// 27 - P03
+		tk.p28         = new VAProg(    tk         , "P28"   ,  28  ,     80,      6,      6,      999 ,   0 );// 28 - P03
+		tk.p29         = new VAProg(    tk         , "P29"   ,  29  ,     80,      6,      6,      999 ,   0 );// 29 - P03
+		tk.p30         = new VAProg(    tk         , "P30"   ,  30  ,     80,      6,      6,      999 ,   0 );// 30 - P03
+		tk.p31         = new VAProg(    tk         , "P31"   ,  31  ,     80,      6,      6,      999 ,   0 );// 31 - P03
+		tk.p32         = new VAProg(    tk         , "P32"   ,  32  ,     80,      6,      6,      999 ,   0 );// 32 - P03
 
 
 		tk.p01         = new VAProg(    tk         , "P01"   ,   1  ,    100,      6,      6,      999 ,   0 );// 1 - ACTIVE
@@ -316,11 +316,18 @@ public class InitTk1 extends InitTk {
 		// Stages)
 		//   	                         node|     name            |number | skel length     | skel length     | is stop in | moves
 		//                                   |                     |       | start of cycle  | end of cycle    | Police     | list
+		tk.MainPhase = tk.PhA = new PhaseA(tk, "PhaseA"            ,     0 , new int[] { 3 } , new int[] { 0 } , false      , new Move[] {tk.k1, tk.pd});
+
 		tk.MainPhase = tk.PhA = new PhaseA(tk, "PhaseA"            ,    10 , new int[] { 3 } , new int[] { 0 } , false      , new Move[] {tk.k1, tk.pd, tk.Bd});
 		
 //      node| name			| number | skel | sp | is stop in | moves
 		//                                   |				|        | len  | sp | Police     | list
-		tk.PhEQA      = new PhaseEQA      (tk, "PhaseEQA"	,     11 ,    3 ,  1 , true       , new Move[] {tk.k1, tk.pd, tk.Bd});
+		tk.PheqA      = new PhaseeqA      (tk, "PhaseeqA"   ,      0 ,    3 ,  0 , false      , new Move[] {tk.k1, tk.pd});
+		tk.PhB        = new PhaseB        (tk, "PhaseB"     ,      0 ,    9 ,  0 , false      , new Move[] {tk.pa, tk.pb, tk.pc, tk.pd});
+		tk.PhC        = new PhaseC        (tk, "PhaseC"     ,      0 ,    1 ,  0 , false      , new Move[] {tk.k7, tk.pa});
+
+
+		tk.PhEQA      = new PhaseEQA      (tk, "PhaseEQA"   ,     11 ,    3 ,  1 , true       , new Move[] {tk.k1, tk.pd, tk.Bd});
 		tk.PhB        = new PhaseB        (tk, "PhaseB"		,     20 ,    6 ,  2 , true       , new Move[] {tk.pa, tk.pc, tk.pd});
 		// Interstages                 
 		//                             		node| name			|  len | stage out | stage in
@@ -334,7 +341,55 @@ public class InitTk1 extends InitTk {
 
 	public void initialisiereUhr(){
 		//time table
-		
+		// write schedule here
+		TagesPlan su = new TagesPlan("Su", tk.p07);
+		su.initProgWunsch(  6, 20,  tk.p03 );
+		su.initProgWunsch(  9,  0,  tk.p04 );
+		su.initProgWunsch( 10,  0,  tk.p06 );
+		su.initProgWunsch( 14, 40,  tk.p05 );
+		su.initProgWunsch( 22,  0,  tk.p07 );
+
+		TagesPlan mo = new TagesPlan("Mo", tk.p07);
+		mo.initProgWunsch(  6, 20,  tk.p03 );
+		mo.initProgWunsch(  9,  0,  tk.p04 );
+		mo.initProgWunsch( 10,  0,  tk.p06 );
+		mo.initProgWunsch( 14, 40,  tk.p05 );
+		mo.initProgWunsch( 22,  0,  tk.p07 );
+
+		TagesPlan tu = new TagesPlan("Tu", tk.p07);
+		tu.initProgWunsch(  6, 20,  tk.p03 );
+		tu.initProgWunsch(  9,  0,  tk.p04 );
+		tu.initProgWunsch( 10,  0,  tk.p06 );
+		tu.initProgWunsch( 14, 40,  tk.p05 );
+		tu.initProgWunsch( 22,  0,  tk.p07 );
+
+		TagesPlan we = new TagesPlan("We", tk.p07);
+		we.initProgWunsch(  6, 20,  tk.p03 );
+		we.initProgWunsch(  9,  0,  tk.p04 );
+		we.initProgWunsch( 10,  0,  tk.p06 );
+		we.initProgWunsch( 14, 40,  tk.p05 );
+		we.initProgWunsch( 22,  0,  tk.p07 );
+
+		TagesPlan th = new TagesPlan("Th", tk.p07);
+		th.initProgWunsch(  6, 20,  tk.p03 );
+		th.initProgWunsch(  9,  0,  tk.p04 );
+		th.initProgWunsch( 10,  0,  tk.p06 );
+		th.initProgWunsch( 14, 40,  tk.p05 );
+		th.initProgWunsch( 22,  0,  tk.p07 );
+
+		TagesPlan fr = new TagesPlan("Fr", tk.p07);
+		fr.initProgWunsch(  6, 30,  tk.p03 );
+		fr.initProgWunsch(  9,  0,  tk.p04 );
+		fr.initProgWunsch( 10,  0,  tk.p06 );
+		fr.initProgWunsch( 19,  0,  tk.p04 );
+
+		TagesPlan sa = new TagesPlan("Sa", tk.p04);
+		sa.initProgWunsch(  2, 30,  tk.p06 );
+		sa.initProgWunsch(  8, 30,  tk.p04 );
+
+
+
+        ////////////////////////////////////////////
 		TagesPlan sun_thur = new TagesPlan("Sunday_Thurday", tk.p03);
 		sun_thur.initProgWunsch(  6, 00,  tk.p01 );
 		sun_thur.initProgWunsch( 10, 00,  tk.p02 );
@@ -361,6 +416,8 @@ public class InitTk1 extends InitTk {
 		TagesPlan blink = new TagesPlan("Blink", tk.blinkprog);
 		blink.initProgWunsch( 0 , 01,  tk.blinkprog );
 
+		new WochenPlan("time table", mo, tu, we, th, fr, sa, su);
+        /////////////////////////////
 		new WochenPlan("time table", sun_thur, sun_thur, sun_thur, sun_thur, fr, sa, sun_thur);
 
 		//                       Friday | Saturday | Kipur Eve| Kipur    | All Day | Is Kipur | Is Saturday
