@@ -24,6 +24,43 @@ public class ParametersTelAviv extends Dvi35ParametersBase {
 	}
 
 	static final int[] parameters_indexes_stucture_1 = { 51,  52,  53,    66,  67,  68,    81,  82,  83,    96,  97};
+    /* Config Tool Generator - Start */
+	static final int[] parameters_indexes_stucture_1 = { 81, 81, 81,   66, 67, 68,   81, 82, 83,    96,  97};
+
+	static int[]       DVI35_P01                     = {  0,   0,   0,   0,     0,   0,   0,   0,     1,   1,   0,   0,   21,  80}; //  1 - P03
+	static int[]       DVI35_P02                     = {  0,   0,   0,   0,     0,   0,   0,   0,     1,   1,   0,   0,   21,  80}; //  2 - P03
+	static int[]       DVI35_P03                     = {  0,   0,   0,   0,     6,  10,   7,   6,     1,   1,   0,   0,   21,  80}; //  3 - ACTIVE
+	static int[]       DVI35_P04                     = {  0,   0,   0,   0,     6,  10,   2,   5,     1,   1,   0,   0,   21,  80}; //  4 - ACTIVE
+	static int[]       DVI35_P05                     = {  0,   0,   0,   0,     6,  10,   4,  11,     1,   1,   0,   0,   21,  90}; //  5 - ACTIVE
+	static int[]       DVI35_P06                     = {  0,   0,   0,   0,     6,  10,   2,   8,     1,   1,   0,   0,   21,  80}; //  6 - ACTIVE
+	static int[]       DVI35_P07                     = {  0,   0,   0,   0,     6,  10,   2,   3,     1,   1,   0,   0,   21,  80}; //  7 - ACTIVE
+	static int[]       DVI35_P08                     = {  0,   0,   0,   0,     6,  10,   1,   7,     1,   1,   0,   0,   21, 100}; //  8 - ACTIVE
+	static int[]       DVI35_P09                     = {  0,   0,   0,   0,     6,  10,   1,  24,     1,   1,   0,   0,   21, 100}; //  9 - ACTIVE
+	static int[]       DVI35_P10                     = {  0,   0,   0,   0,     6,  10,   4,   8,     1,   1,   0,   0,   21,  80}; // 10 - ACTIVE
+	static int[]       DVI35_P11                     = {  0,   0,   0,   0,     6,  10,   4,   9,     1,   1,   0,   0,   21,  90}; // 11 - ACTIVE
+	static int[]       DVI35_P12                     = {  0,   0,   0,   0,     6,  10,   1,   2,     1,   1,   0,   0,   21,  70}; // 12 - ACTIVE
+	static int[]       DVI35_P13                     = {  0,   0,   0,   0,     0,   0,   0,   0,     1,   1,   0,   0,   21,  80}; // 13 - P03
+	static int[]       DVI35_P14                     = {  0,   0,   0,   0,     0,   0,   0,   0,     1,   1,   0,   0,   21,  80}; // 14 - P03
+	static int[]       DVI35_P15                     = {  0,   0,   0,   0,     0,   0,   0,   0,     1,   1,   0,   0,   21,  80}; // 15 - P03
+	static int[]       DVI35_P16                     = {  0,   0,   0,   0,     0,   0,   0,   0,     1,   1,   0,   0,   21,  80}; // 16 - P03
+	static int[]       DVI35_P17                     = {  0,   0,   0,   0,     0,   0,   0,   0,     1,   1,   0,   0,   21,  80}; // 17 - P03
+	static int[]       DVI35_P18                     = {  0,   0,   0,   0,     0,   0,   0,   0,     1,   1,   0,   0,   21,  80}; // 18 - P03
+	static int[]       DVI35_P19                     = {  0,   0,   0,   0,     0,   0,   0,   0,     1,   1,   0,   0,   21,  80}; // 19 - P03
+	static int[]       DVI35_P20                     = {  0,   0,   0,   0,     0,   0,   0,   0,     1,   1,   0,   0,   21,  80}; // 20 - P03
+	static int[]       DVI35_P21                     = {  0,   0,   0,   0,     0,   0,   0,   0,     1,   1,   0,   0,   21,  80}; // 21 - P03
+	static int[]       DVI35_P22                     = {  0,   0,   0,   0,     0,   0,   0,   0,     1,   1,   0,   0,   21,  80}; // 22 - P03
+	static int[]       DVI35_P23                     = {  0,   0,   0,   0,     0,   0,   0,   0,     1,   1,   0,   0,   21,  80}; // 23 - P03
+	static int[]       DVI35_P24                     = {  0,   0,   0,   0,     0,   0,   0,   0,     1,   1,   0,   0,   21,  80}; // 24 - P03
+	static int[]       DVI35_P25                     = {  0,   0,   0,   0,     0,   0,   0,   0,     1,   1,   0,   0,   21,  80}; // 25 - P03
+	static int[]       DVI35_P26                     = {  0,   0,   0,   0,     0,   0,   0,   0,     1,   1,   0,   0,   21,  80}; // 26 - P03
+	static int[]       DVI35_P27                     = {  0,   0,   0,   0,     0,   0,   0,   0,     1,   1,   0,   0,   21,  80}; // 27 - P03
+	static int[]       DVI35_P28                     = {  0,   0,   0,   0,     0,   0,   0,   0,     1,   1,   0,   0,   21,  80}; // 28 - P03
+	static int[]       DVI35_P29                     = {  0,   0,   0,   0,     0,   0,   0,   0,     1,   1,   0,   0,   21,  80}; // 29 - P03
+	static int[]       DVI35_P30                     = {  0,   0,   0,   0,     0,   0,   0,   0,     1,   1,   0,   0,   21,  80}; // 30 - P03
+	static int[]       DVI35_P31                     = {  0,   0,   0,   0,     0,   0,   0,   0,     1,   1,   0,   0,   21,  80}; // 31 - P03
+	static int[]       DVI35_P32                     = {  0,   0,   0,   0,     0,   0,   0,   0,     1,   1,   0,   0,   21,  80}; // 32 - P03
+    /* Config Tool Generator - End */
+
 //	                                                      MIN             MAX              TYPE            STR CYCLE
 //													      A  EQA    B      A  EQA    B      A  EQA    B                   
 //    													 SY  FO1  ET1     SY  FO1  ET1     SY  FO1  ET1 

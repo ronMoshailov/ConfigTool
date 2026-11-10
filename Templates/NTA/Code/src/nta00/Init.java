@@ -184,27 +184,36 @@ public class Init implements enp.Initialisierung {
 		new NkkFusion230V50Hz(); // for new Alpha Backplane without NKK Card
 
 		//switch cards
-		// set number of SK cards here
+        /* Config Tool Generator - Start */
+        // set number of SK cards here
+        /* Config Tool Generator - End */
 
 		///////////////
 		SK24 sk1 = new SK24(cardsIndex++, (HwTeilknoten)Var.hwTk1);
 		SK24 sk2 = new SK24(cardsIndex++, (HwTeilknoten)Var.hwTk1);
 
 		//input/output-cards
-		// set number of IO24 cards here
+        /* Config Tool Generator - Start */
+        // set number of IO24 cards here
+        /* Config Tool Generator - End */
 
 		IO24 io1  = new IO24(cardsIndex++);
 //		IO24 io2  = new IO24(cardsIndex++); 
 //		IO24 io3  = new IO24(cardsIndex++);
 
+        /* Config Tool Generator - Start */
         // init IO64 here
+        /* Config Tool Generator - End */
+
 		IO64 io64 = null;
 		if (Var.controller.isPoliceDoor() || Var.controller.isSynopticMap()) {
 			io64 = new IO64(cardsIndex++);
 		}
 
 		//switch channels
-		// write sk channels here
+        /* Config Tool Generator - Start */
+        // write sk channels here
+        /* Config Tool Generator - End */
 
 
 
@@ -260,7 +269,9 @@ public class Init implements enp.Initialisierung {
 
 
 
-		// write io64 channels here
+        /* Config Tool Generator - Start */
+        // write io64 channels here
+        /* Config Tool Generator - End */
 
 
 

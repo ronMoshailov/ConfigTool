@@ -28,7 +28,9 @@ import special.SpecialInOuts;
 
 public class Init implements enp.Initialisierung {
 
+    /* Config Tool Generator - Start */
     // write settings here
+    /* Config Tool Generator - End */
 
     //////////////////////////
 	public static String anlagenName = " NTA Junc. 46 (ta300)";
@@ -182,25 +184,32 @@ public class Init implements enp.Initialisierung {
 		new NkkFusion230V50Hz(); // for new Alpha Backplane without NKK Card
 
 		//switch cards
+        /* Config Tool Generator - Start */
+        /* Config Tool Generator - End */
 
 		///////////////
 		SK24 sk1 = new SK24(cardsIndex++, (HwTeilknoten)Var.hwTk1);
 		SK24 sk2 = new SK24(cardsIndex++, (HwTeilknoten)Var.hwTk1);
 
 		//input/output-cards
-		IO24 io1  = new IO24(cardsIndex++);
+        /* Config Tool Generator - Start */
+        /* Config Tool Generator - End */
 
 		IO24 io1  = new IO24(cardsIndex++);
 //		IO24 io2  = new IO24(cardsIndex++); 
 //		IO24 io3  = new IO24(cardsIndex++);
 
-        // init IO64 here
+        /* Config Tool Generator - Start */
+        /* Config Tool Generator - End */
+
 		IO64 io64 = null;
 		if (Var.controller.isPoliceDoor() || Var.controller.isSynopticMap()) {
 			io64 = new IO64(cardsIndex++);
 		}
 
 		//switch channels
+        /* Config Tool Generator - Start */
+        /* Config Tool Generator - End */
 
 
 
@@ -231,10 +240,13 @@ public class Init implements enp.Initialisierung {
 		// 4. Lamps in the junction are LEDS 
 		//if Compact: Input channels: 3, 4, 7, 8, 13 - 16. Output channels: 21 - 24
 
-		//		 I/O24 - Input channels 1-16
 
-		new IoKanal (Var.tk1.RM_Gr1             , io1,  1);
-		new IoKanal (Var.tk1.RM_Gr7             , io1,  4);
+        /* Config Tool Generator - Start */
+        /* Config Tool Generator - End */
+
+
+        // OLD - START //
+		//		 I/O24 - Input channels 1-16
 
 //		new IoKanal (Var.tk1.d_14               , io1,  1);
 //		new IoKanal (Var.tk1.e_3                , io1,  2);
@@ -248,7 +260,16 @@ public class Init implements enp.Initialisierung {
 		//		 I/O24 - Output channels 17-24
 		new IoKanal (Signs.signs_on             , io1 , 23);
 		new IoKanal (SpecialInOuts.reset        , io1 , 24);
-		
+        // OLD - END //
+
+
+
+        /* Config Tool Generator - Start */
+        /* Config Tool Generator - End */
+
+
+
+        // OLD - START //
 		//       I/O64 - Input channels 1-32
 		//		 constant inputs for all applications
 		new IoKanal (PoliceKeyboard.Flash       , io64,  1); // BLINK button
@@ -262,8 +283,8 @@ public class Init implements enp.Initialisierung {
 //      new IoKanal (Var.Spare                  , io64,  9);
 //      new IoKanal (Var.Spare                  , io64, 10);
 //		new IoKanal (Var.tk1.d_14.mapInput      , io64, 11);
-		
-		//       I/O64 - Output channels 33-64
+
+        //       I/O64 - Output channels 33-64
 		//		 constant outputs for all applications
 		new IoKanal (PoliceKeyboard.Led_Flash   , io64, 33); // BLINK led
 		new IoKanal (PoliceKeyboard.Led_Dark    , io64, 34); // DARK led
@@ -282,7 +303,8 @@ public class Init implements enp.Initialisierung {
 		
 		new IoKanal (Var.tk1.pc.rm_gr          	, io64, 50);
 		new IoKanal (Var.tk1.pd.rm_gr          	, io64, 51);
-			
+        // OLD - END //
+
 		System.out.println("java initialization of the device complete!");
 
 		Var.device.startAnlage();

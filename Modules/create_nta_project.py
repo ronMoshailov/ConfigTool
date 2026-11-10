@@ -3,6 +3,8 @@ import shutil
 from pathlib import Path
 from tkinter import filedialog
 
+from contourpy.types import LINETO
+
 from Managers.load_json_manager import JsonMananger
 from Modules.paths import NTA_TEMPLATE_PATH
 from Utilities.enums import TrafficColor
@@ -41,6 +43,8 @@ def create_nta_project(all_data):
     # _write_settings(init_path, all_data['settings'])
     _write_sk_here(init_path, all_data["sk"])
     _write_io24_here(init_path, all_data["io24"])
+    _write_io64_here(init_path, all_data["io64"])
+    _write_nta_parameters_here(parameters_path, all_data["param"], programs_init_tk1_data)
 
 def _copy_template(destination_path):
     """
@@ -417,14 +421,13 @@ def _write_io64_here(init_path, data):
             if "init IO64 here" in line:
                 continue
             elif "write io64 channels here" in line:
-                for card in data:
-                    for channel in card['channels']:
-                        if channel['name'] == "":
-                            continue
+                for channel in data:
+                    if channel['name'] == "":
+                        continue
 
-                        line = f"\t\tnew IoKanal (Var.tk1.{channel['name'].ljust(19)}, io{card['card_number']}, {str(channel['channel']).rjust(2)});\n"
+                    line = f"\t\tnew IoKanal (Var.tk1.{channel['name'].ljust(19)}, io64, {str(channel['channel']).rjust(2)});\n"
 
-                        lines.append(line)
+                    lines.append(line)
             else:
                 lines.append(line)
 
@@ -470,6 +473,74 @@ def _write_sk_here(init_path, data):
                 lines.append(line)
 
     with open(init_path, "w", encoding="utf-8") as file:
+        file.writelines(lines)
+
+def _write_nta_parameters_here(parameters_path, parameters_data, programs_data):
+    def get_idx_str():
+        min_start_idx = 51
+        max_start_idx = 66
+        type_start_idx = 81
+
+        idx_str = "\tstatic final int[] parameters_indexes_stucture_1 = { "
+        for _ in range(len(parameters_data)):
+            idx_str += f"{str(type_start_idx)}, "
+            min_start_idx += 1
+        idx_str += "  "
+
+        for _ in range(len(parameters_data)):
+            idx_str += f"{str(max_start_idx)}, "
+            max_start_idx += 1
+        idx_str += "  "
+
+        for _ in range(len(parameters_data)):
+            idx_str += f"{str(type_start_idx)}, "
+            type_start_idx += 1
+
+        # idx_str = idx_str[:-2]
+        idx_str += "   96,  97};\n\n"
+        return idx_str
+
+    lines = []
+
+    with open(parameters_path, "r", encoding="utf-8") as file:
+        for line in file:
+            if "write nta parameters here" in line:
+                lines.append(get_idx_str())
+
+                for i in range (32):
+                    line = f"\tstatic int[]       DVI35_P{str(i+1).zfill(2)}                     = "
+                    line += "{"
+                    for parameter in parameters_data['min']:
+                        line += f"{str(parameter['values'][i+1]).rjust(3)}, "
+                    line += "  "
+                    for parameter in parameters_data['max']:
+                        line += f"{str(parameter['values'][i+1]).rjust(3)}, "
+                    line += "  "
+                    for parameter in parameters_data['type']:
+                        line += f"{str(parameter['values'][i+1]).rjust(3)}, "
+
+                    if i+1 in programs_data:
+                        cycle, _ = programs_data[i+1]
+                        line += f"  21, {str(cycle).rjust(3)}"
+                        line += "}"
+                        line += f"; // {str(i+1).rjust(2)} - ACTIVE\n"
+                    else:
+                        first_key = next(iter(programs_data))
+                        cycle, _ = programs_data[first_key]
+                        line += f"  21, {str(cycle).rjust(3)}"
+                        line += "}"
+                        line += f"; // {str(i + 1).rjust(2)} - P{str(first_key).zfill(2)}\n"
+                    lines.append(line)
+            else:
+                lines.append(line)
+
+    with open(parameters_path, "w", encoding="utf-8") as file:
+        if parameters_path is None:
+            print("parameters_path is None")
+        if file is None:
+            print("file is None")
+        if lines is None:
+            print("lines is None")
         file.writelines(lines)
 
 
