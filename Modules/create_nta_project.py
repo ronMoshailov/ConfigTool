@@ -5,6 +5,7 @@ from tkinter import filedialog
 
 from Managers.load_json_manager import JsonMananger
 from Modules.paths import NTA_TEMPLATE_PATH
+from Utilities.enums import TrafficColor
 
 
 def create_nta_project(all_data):
@@ -39,6 +40,7 @@ def create_nta_project(all_data):
     _write_schedule_here(init_tk1_path, all_data["schedule"], all_data["cody_sunday"])
     # _write_settings(init_path, all_data['settings'])
     _write_sk_here(init_path, all_data["sk"])
+    _write_io24_here(init_path, all_data["io24"])
 
 def _copy_template(destination_path):
     """
@@ -383,6 +385,52 @@ def _write_schedule_here(init_tk1_path, data, copy_sunday):
 #             if "write settings here" in line:
 #                 pass
 
+def _write_io24_here(init_path, data):
+    lines = []
+
+    with open(init_path, "r", encoding="utf-8") as file:
+        for line in file:
+            if "set number of IO24 cards here" in line:
+                for i in range (1, len(data) + 1):
+                    lines.append(f"\t\tIO24 io{i}  = new IO24(cardsIndex++);\n")
+
+            elif "write io24 channels here" in line:
+                for card in data:
+                    for channel in card['channels']:
+                        if channel['name'] == "":
+                            continue
+
+                        line = f"\t\tnew IoKanal (Var.tk1.{channel['name'].ljust(19)}, io{card['card_number']}, {str(channel['channel']).rjust(2)});\n"
+
+                        lines.append(line)
+            else:
+                lines.append(line)
+
+    with open(init_path, "w", encoding="utf-8") as file:
+        file.writelines(lines)
+
+def _write_io64_here(init_path, data):
+    lines = []
+
+    with open(init_path, "r", encoding="utf-8") as file:
+        for line in file:
+            if "init IO64 here" in line:
+                continue
+            elif "write io64 channels here" in line:
+                for card in data:
+                    for channel in card['channels']:
+                        if channel['name'] == "":
+                            continue
+
+                        line = f"\t\tnew IoKanal (Var.tk1.{channel['name'].ljust(19)}, io{card['card_number']}, {str(channel['channel']).rjust(2)});\n"
+
+                        lines.append(line)
+            else:
+                lines.append(line)
+
+    with open(init_path, "w", encoding="utf-8") as file:
+        file.writelines(lines)
+
 def _write_sk_here(init_path, data):
     lines = []
 
@@ -390,9 +438,39 @@ def _write_sk_here(init_path, data):
         for line in file:
             if "set number of SK cards here" in line:
                 for i in range (1, len(data) + 1):
-                    lines.append(f"SK24 sk{i} = new SK24(cardsIndex++, (HwTeilknoten)Var.hwTk1);\n")
-                pass
-            raise Exception("Continue here!!!!!")
+                    lines.append(f"\t\tSK24 sk{i} = new SK24(cardsIndex++, (HwTeilknoten)Var.hwTk1);\n")
+
+            elif "write sk channels here" in line:
+                for card in data:
+                    for channel in card['channels']:
+                        if channel['name'] == "":
+                            continue
+
+                        line = f"\t\tnew SchaltKanal(Var.tk1.{channel['name'].ljust(4)}   , "
+
+                        if channel['name'].startswith("B"):
+                            line += "Move.lamber_nuge, hwAmber200,"
+                        else:
+                            if channel['color'] == TrafficColor.RED:
+                                line += "Move.lred,   hwRed200  ,"
+                            elif channel['color'] == TrafficColor.YELLOW:
+                                line += "Move.lamber, hwAmber200,"
+                            elif channel['color'] == TrafficColor.GREEN:
+                                line += "Move.lgreen, hwGreen200,"
+                            else:
+                                raise Exception("Color not supported")
+
+                        line += f" Hw.HF, sk{str(card['card_number']).ljust(2)},{str(channel['channel']).rjust(2)}"
+                        if channel['name'].startswith("B"):
+                            line += ", Hw.KK);\n"
+                        else:
+                            line += ", Hw.SK);\n"
+                        lines.append(line)
+            else:
+                lines.append(line)
+
+    with open(init_path, "w", encoding="utf-8") as file:
+        file.writelines(lines)
 
 
 """

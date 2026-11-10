@@ -182,14 +182,13 @@ public class Init implements enp.Initialisierung {
 		new NkkFusion230V50Hz(); // for new Alpha Backplane without NKK Card
 
 		//switch cards
-		// set number of SK cards here
 
 		///////////////
 		SK24 sk1 = new SK24(cardsIndex++, (HwTeilknoten)Var.hwTk1);
 		SK24 sk2 = new SK24(cardsIndex++, (HwTeilknoten)Var.hwTk1);
 
 		//input/output-cards
-		// set number of IO24 cards here
+		IO24 io1  = new IO24(cardsIndex++);
 
 		IO24 io1  = new IO24(cardsIndex++);
 //		IO24 io2  = new IO24(cardsIndex++); 
@@ -202,6 +201,11 @@ public class Init implements enp.Initialisierung {
 		}
 
 		//switch channels
+
+
+
+
+		///////////////
 		new SchaltKanal(Var.tk1.k1     , Move.lred,   hwRed200  , Hw.HF, sk1, 1, Hw.SK);
 		new SchaltKanal(Var.tk1.k1     , Move.lamber, hwAmber200, Hw.HF, sk1, 2, Hw.SK);
 		new SchaltKanal(Var.tk1.k1     , Move.lgreen, hwGreen200, Hw.HF, sk1, 3, Hw.SK);
@@ -228,6 +232,10 @@ public class Init implements enp.Initialisierung {
 		//if Compact: Input channels: 3, 4, 7, 8, 13 - 16. Output channels: 21 - 24
 
 		//		 I/O24 - Input channels 1-16
+
+		new IoKanal (Var.tk1.RM_Gr1             , io1,  1);
+		new IoKanal (Var.tk1.RM_Gr7             , io1,  4);
+
 //		new IoKanal (Var.tk1.d_14               , io1,  1);
 //		new IoKanal (Var.tk1.e_3                , io1,  2);
 //		new IoKanal (Var.tk1.d_6                , io1,  3);

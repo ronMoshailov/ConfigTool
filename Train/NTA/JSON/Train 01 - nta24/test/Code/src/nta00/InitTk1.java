@@ -341,7 +341,23 @@ public class InitTk1 extends InitTk {
 
 	public void initialisiereUhr(){
 		//time table
-		// write schedule here
+		TagesPlan sun_thur = new TagesPlan("Sunday_Thurday", tk.p07);
+		sun_thur.initProgWunsch(  6, 20,  tk.p03 );
+		sun_thur.initProgWunsch(  9,  0,  tk.p04 );
+		sun_thur.initProgWunsch( 10,  0,  tk.p06 );
+		sun_thur.initProgWunsch( 14, 40,  tk.p05 );
+		sun_thur.initProgWunsch( 22,  0,  tk.p07 );
+
+		TagesPlan fr = new TagesPlan("Fr", tk.p07);
+		fr.initProgWunsch(  6, 30,  tk.p03 );
+		fr.initProgWunsch(  9,  0,  tk.p04 );
+		fr.initProgWunsch( 10,  0,  tk.p06 );
+		fr.initProgWunsch( 19,  0,  tk.p04 );
+
+		TagesPlan sa = new TagesPlan("Sa", tk.p04);
+		sa.initProgWunsch(  2, 30,  tk.p06 );
+		sa.initProgWunsch(  8, 30,  tk.p04 );
+
 
 
         ////////////////////////////////////////////
@@ -371,7 +387,7 @@ public class InitTk1 extends InitTk {
 		TagesPlan blink = new TagesPlan("Blink", tk.blinkprog);
 		blink.initProgWunsch( 0 , 01,  tk.blinkprog );
 
-        // write schedule plan here
+		new WochenPlan("time table", sun_thur, sun_thur, sun_thur, sun_thur, fr, sa, sun_thur);
 
         /////////////////////////////
 		new WochenPlan("time table", sun_thur, sun_thur, sun_thur, sun_thur, fr, sa, sun_thur);
