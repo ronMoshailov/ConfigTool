@@ -180,14 +180,14 @@ class JsonMananger:
 
     @staticmethod
     def _fix_parameter_nta():
-        if "decisions" not in JsonMananger.json_data:
+        if "parameters" not in JsonMananger.json_data:
             print("no decisions key")
             return
 
-        data = JsonMananger.json_data["decisions"]
+        data = JsonMananger.json_data["parameters"]
 
-        for decision in data:
-            decision["type"] = ExtensionType.get_key_by_value(decision["type"])
+        for param_set in data:
+            param_set["type"] = ExtensionType.get_key_by_value(param_set["type"])
 
     # ============================== Get method ============================== #
     @staticmethod
@@ -220,7 +220,7 @@ class JsonMananger:
 
     @staticmethod
     def get_parameters_nta_data():
-        return JsonMananger.json_data["decisions"]
+        return JsonMananger.json_data["parameters"]
 
     # ============================== Utilities method ============================== #
     @staticmethod

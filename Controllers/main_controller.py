@@ -157,6 +157,7 @@ class MainController:
         self.controllers["schedule"].add_json_data(JsonMananger.get_schedule_data())
         self.controllers["phue"].add_json_data(JsonMananger.get_phue_data())
         self.controllers["detector"].add_json_data(JsonMananger.get_detectors_data())
+        self.controllers["param_nta"].add_json_data(JsonMananger.get_parameters_nta_data())
 
 
         Var.IS_INITIALIZED = True

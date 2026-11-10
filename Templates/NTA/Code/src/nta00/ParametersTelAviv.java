@@ -24,6 +24,10 @@ public class ParametersTelAviv extends Dvi35ParametersBase {
 	}
 
 	static final int[] parameters_indexes_stucture_1 = { 51,  52,  53,    66,  67,  68,    81,  82,  83,    96,  97};
+    /* Config Tool Generator - Start */
+    // write settings here
+    /* Config Tool Generator - End */
+
 //	                                                      MIN             MAX              TYPE            STR CYCLE
 //													      A  EQA    B      A  EQA    B      A  EQA    B                   
 //    													 SY  FO1  ET1     SY  FO1  ET1     SY  FO1  ET1 
