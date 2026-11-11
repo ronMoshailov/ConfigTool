@@ -135,6 +135,8 @@ class MainController:
         QMessageBox.information(self.views["main"],"הודעה","הפרויקט נסגר")
 
     def read_json(self):
+        self._reset_models()
+
         JsonMananger.load_json()
 
         if JsonMananger.json_data is None:

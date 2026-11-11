@@ -79,7 +79,8 @@ class NavigatorView(BaseView):
 
     def _initialize_buttons(self):
         buttons_layout = self.create_v_layout()
-        buttons_layout.addStretch()
+        # buttons_layout.addStretch()
+        # buttons_layout.addSpacing(20)
 
         callback = lambda _: self.show_view_method("settings")
         settings_btn = self.create_button("⚙️ הגדרות ⚙️", object_name="MainButton", callback_clicked=callback, property_name="nav_button")
@@ -131,15 +132,16 @@ class NavigatorView(BaseView):
         buttons_layout.addWidget(inter_stage_panel_btn)
         inter_stage_panel_btn.setProperty("button_type", "view_button")
 
-        callback = lambda _: self.print_all_method()
-        display_all_btn         = self.create_button("🖨️ הדפס הכל 🖨️", callback_clicked=callback, property_name="nav_button")                                   # 12
-        buttons_layout.addWidget(display_all_btn)
-        display_all_btn.setProperty("button_type", "view_button")
+        # callback = lambda _: self.print_all_method()
+        # display_all_btn         = self.create_button("🖨️ הדפס הכל 🖨️", callback_clicked=callback, property_name="nav_button")                                   # 12
+        # buttons_layout.addWidget(display_all_btn)
+        # display_all_btn.setProperty("button_type", "view_button")
 
         parameters_panel_btn    = self.create_button("📐פרמטרים📐", callback_clicked=self.get_param_argument, property_name="nav_button")                                      # 13
         buttons_layout.addWidget(parameters_panel_btn)
-        buttons_layout.addStretch()
         parameters_panel_btn.setProperty("button_type", "view_button")
+        # buttons_layout.addStretch()
+        # buttons_layout.addSpacing(20)
 
         return buttons_layout
 

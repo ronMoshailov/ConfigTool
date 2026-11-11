@@ -483,7 +483,7 @@ def _write_nta_parameters_here(parameters_path, parameters_data, programs_data):
 
         idx_str = "\tstatic final int[] parameters_indexes_stucture_1 = { "
         for _ in range(len(parameters_data)):
-            idx_str += f"{str(type_start_idx)}, "
+            idx_str += f"{str(min_start_idx)}, "
             min_start_idx += 1
         idx_str += "  "
 

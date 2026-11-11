@@ -25,7 +25,7 @@ public class ParametersTelAviv extends Dvi35ParametersBase {
 
 	static final int[] parameters_indexes_stucture_1 = { 51,  52,  53,    66,  67,  68,    81,  82,  83,    96,  97};
     /* Config Tool Generator - Start */
-	static final int[] parameters_indexes_stucture_1 = { 81, 81, 81,   66, 67, 68,   81, 82, 83,    96,  97};
+	static final int[] parameters_indexes_stucture_1 = { 51, 52, 53,   66, 67, 68,   81, 82, 83,    96,  97};
 
 	static int[]       DVI35_P01                     = {  0,   0,   0,   0,     0,   0,   0,   0,     1,   1,   0,   0,   21,  80}; //  1 - P03
 	static int[]       DVI35_P02                     = {  0,   0,   0,   0,     0,   0,   0,   0,     1,   1,   0,   0,   21,  80}; //  2 - P03

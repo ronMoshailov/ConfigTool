@@ -7,7 +7,7 @@ from Modules import pdf_report
 from Utilities.variables import Var
 
 
-class JsonMananger:
+class JsonManager:
     json_data = None
 
     # ============================== Static method ============================== #
@@ -19,55 +19,54 @@ class JsonMananger:
 
         if not json_path:
             return
-        print("load json")
+
         with open(json_path, "r", encoding="utf-8") as f:
-            JsonMananger.json_data = json.load(f)
+            JsonManager.json_data = json.load(f)
 
-        pdf_report.build_pdf_report(JsonMananger.json_data, pdf_path)
+        pdf_report.build_pdf_report(JsonManager.json_data, pdf_path)
 
-        # draw_flow(JsonMananger.json_data["transitions"])
+        # draw_flow(JsonManager.json_data["transitions"])
 
-        if JsonMananger.json_data["junction"]["authority"] == "NTA":
+        if JsonManager.json_data["junction"]["authority"] == "NTA":
             Var.AUTHORITY = Authority.NTA
 
-        JsonMananger._fix_moves()
-        JsonMananger._fix_matrix()
-        JsonMananger._fix_images()
-        JsonMananger._fix_schedule()
-        JsonMananger._fix_phue()
-        JsonMananger._fix_detectors()
-        JsonMananger._fix_parameter_nta()
+        JsonManager._fix_moves()
+        JsonManager._fix_matrix()
+        JsonManager._fix_images()
+        JsonManager._fix_schedule()
+        JsonManager._fix_phue()
+        JsonManager._fix_detectors()
+        JsonManager._fix_parameter_nta()
 
-        print()
     # ============================== Fixing method ============================== #
     @staticmethod
     def _fix_moves():
-        data = JsonMananger.json_data["signal_groups"]
+        data = JsonManager.json_data["signal_groups"]
 
         for move in data:
-            move["name"] = JsonMananger._fix_move_name(move["name"])
+            move["name"] = JsonManager._fix_move_name(move["name"])
             move["type"] = MoveType[move["type"]]
 
 
     @staticmethod
     def _fix_matrix():
-        data = JsonMananger.json_data["intergreen_matrix"]
+        data = JsonManager.json_data["intergreen_matrix"]
 
         for triple in data:
-            triple[0] =JsonMananger._fix_move_name(triple[0])
-            triple[1] =JsonMananger._fix_move_name(triple[1])
+            triple[0] =JsonManager._fix_move_name(triple[0])
+            triple[1] =JsonManager._fix_move_name(triple[1])
 
     @staticmethod
     def _fix_images():
-        data = JsonMananger.json_data["stages"]
+        data = JsonManager.json_data["stages"]
 
         for image in data:
             for i, _ in enumerate(image["sg"]):
-                image["sg"][i] = JsonMananger._fix_move_name(image["sg"][i])
+                image["sg"][i] = JsonManager._fix_move_name(image["sg"][i])
 
     @staticmethod
     def _fix_schedule():
-        data = JsonMananger.json_data["schedule"]
+        data = JsonManager.json_data["schedule"]
         days = data["days"]
         tables = data["tables"]
 
@@ -141,11 +140,11 @@ class JsonMananger:
             program = item["plan"]
             controller_data[Day.get_key_by_value("saturday")].append((hours, minutes, program))
 
-        JsonMananger.json_data["schedule"] = controller_data
+        JsonManager.json_data["schedule"] = controller_data
 
     @staticmethod
     def _fix_phue():
-        data = JsonMananger.json_data["transitions"]
+        data = JsonManager.json_data["transitions"]
 
         my_data = []
 
@@ -156,14 +155,14 @@ class JsonMananger:
             # my_dict["length"] = d["length"]
 
             for item in d["sg_off"]:
-                item["sg"] = JsonMananger._fix_move_name(item["sg"])
+                item["sg"] = JsonManager._fix_move_name(item["sg"])
 
             for item in d["sg_on"]:
-                item["sg"] = JsonMananger._fix_move_name(item["sg"])
+                item["sg"] = JsonManager._fix_move_name(item["sg"])
 
     @staticmethod
     def _fix_detectors():
-        data = JsonMananger.json_data["detectors"]
+        data = JsonManager.json_data["detectors"]
 
         for detector in data:
             name = detector["name"]
@@ -180,11 +179,11 @@ class JsonMananger:
 
     @staticmethod
     def _fix_parameter_nta():
-        if "parameters" not in JsonMananger.json_data:
+        if "parameters" not in JsonManager.json_data:
             print("no decisions key")
             return
 
-        data = JsonMananger.json_data["parameters"]
+        data = JsonManager.json_data["parameters"]
 
         for param_set in data:
             param_set["type"] = ExtensionType.get_key_by_value(param_set["type"])
@@ -192,35 +191,35 @@ class JsonMananger:
     # ============================== Get method ============================== #
     @staticmethod
     def get_moves_data():
-        return JsonMananger.json_data["signal_groups"]
+        return JsonManager.json_data["signal_groups"]
 
     @staticmethod
     def get_matrix_data():
-        return JsonMananger.json_data["intergreen_matrix"]
+        return JsonManager.json_data["intergreen_matrix"]
 
     @staticmethod
     def get_image_data():
-        return JsonMananger.json_data["stages"]
+        return JsonManager.json_data["stages"]
 
     @staticmethod
     def get_schedule_data():
-        return JsonMananger.json_data["schedule"]
+        return JsonManager.json_data["schedule"]
 
     @staticmethod
     def get_phue_data():
-        return JsonMananger.json_data["transitions"]
+        return JsonManager.json_data["transitions"]
 
     @staticmethod
     def get_detectors_data():
-        return JsonMananger.json_data["detectors"]
+        return JsonManager.json_data["detectors"]
 
     @staticmethod
     def get_parameters_jerusalem_data():
-        return JsonMananger.json_data["parameters"]
+        return JsonManager.json_data["parameters"]
 
     @staticmethod
     def get_parameters_nta_data():
-        return JsonMananger.json_data["parameters"]
+        return JsonManager.json_data["parameters"]
 
     # ============================== Utilities method ============================== #
     @staticmethod
