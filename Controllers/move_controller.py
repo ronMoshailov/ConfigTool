@@ -39,19 +39,15 @@ class MoveController(BaseController):
         except DuplicateMoveError:
             return
 
-    def add_move_json(self, data: list[dict]) -> None:
+    def add_signal_groups_json(self, data: list[dict]) -> None:
         """
-        Add new move to the model
+        Add new signal groups to the model from the given data
         """
-        # Move name
-        for move in data:
-            name = move["name"]
-
+        for signal_group in data:
             try:
-                self.model.add_move(name, move["type"], move["main"], move["min_green"])
+                self.model.add_move(signal_group["name"], signal_group["type"], signal_group["main"], signal_group["min_green"])
             except DuplicateMoveError:
-                print(f"Duplicate move: {name}")
-                continue
+                print(f"Duplicate move: {signal_group['name']}")
 
     def get_all_moves_names_without_blinkers(self) -> list[str]:
         """

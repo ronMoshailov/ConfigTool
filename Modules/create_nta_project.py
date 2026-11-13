@@ -3,19 +3,17 @@ import shutil
 from pathlib import Path
 from tkinter import filedialog
 
-from contourpy.types import LINETO
-
-from Managers.load_json_manager import JsonMananger
+from Managers.load_json_manager import JsonManager
 from Modules.paths import NTA_TEMPLATE_PATH
 from Utilities.enums import TrafficColor
 
 
-def create_nta_project(all_data):
+def create_nta_project(all_data) -> None:
     """
-    Public API
+    Public API for create nta project
 
     :controllers all_data:
-    :return:
+    :return: None
     """
     folder_path = filedialog.askdirectory(title="Select folder")
     if not folder_path:
@@ -29,7 +27,7 @@ def create_nta_project(all_data):
     tk1_path = destination_path / "Code" / "src" / "nta00" / "Tk1.java"
 
     # Prepare data
-    programs_init_tk1_data = programs_init_tk1(JsonMananger.json_data)
+    programs_init_tk1_data = programs_init_tk1(JsonManager.json_data)
 
     # write to files
     _copy_template(destination_path)

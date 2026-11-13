@@ -20,7 +20,7 @@ class SettingsView(BaseView):
     def __init__(self):
         super().__init__()
 
-        # ========== Controller Methods ========== #
+        # Controller Methods
         self.update_junction_number_method  = None
         self.update_junction_name_method    = None
         self.update_version_method          = None
@@ -37,7 +37,6 @@ class SettingsView(BaseView):
         # ========== Self ========== #
         self.setObjectName("root_settings")
         self.setProperty("class", "background")     # property → קבוצה
-        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setLayout(root_layout)
         self.setStyleSheet(Utilities.style.settings_panel_style)
         self.hide()
@@ -47,10 +46,10 @@ class SettingsView(BaseView):
         self.history_list.clear()
 
         # Update data from DB to view
-        self.junc_textbox.setText(data["junction_num"])
+        self.junc_textbox.setText(str(data["junction_num"]))
         self.junction_name_textbox.setText(data["junction_name"])
         self.version_textbox.setText(data["version"])
-        self.first_cycle_ext_textbox.setText(data["first_ext"])
+        self.first_cycle_ext_textbox.setText(str(data["first_ext"]))
 
         # Insert data to the list
         for date, author in data["history"]:

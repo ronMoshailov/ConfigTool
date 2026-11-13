@@ -12,27 +12,36 @@ class JsonManager:
 
     # ============================== Static method ============================== #
     @staticmethod
-    def load_json():
+    def load_json() -> None:
+        """
+        Load JSON file
+        Create PDF file that present all the information Claude understood from the app
+        prepare the data for work.
+
+        :return: None
+        """
+        # Load JSON
         json_path = filedialog.askopenfilename(title="Select JSON file", filetypes=[("JSON files", "*.json")])
-
-        pdf_path = os.path.join(os.path.dirname(json_path), "docs.pdf")
-
         if not json_path:
             return
 
+        # Read Json
         with open(json_path, "r", encoding="utf-8") as f:
             JsonManager.json_data = json.load(f)
 
+        # Create PDF file with the read data
+        pdf_path = os.path.join(os.path.dirname(json_path), "ReadInformation.pdf")
         pdf_report.build_pdf_report(JsonManager.json_data, pdf_path)
 
         # draw_flow(JsonManager.json_data["transitions"])
 
+        # Set data for the app
         if JsonManager.json_data["junction"]["authority"] == "NTA":
             Var.AUTHORITY = Authority.NTA
 
-        JsonManager._fix_moves()
+        JsonManager._fix_signal_groups()
         JsonManager._fix_matrix()
-        JsonManager._fix_images()
+        JsonManager._fix_phases()
         JsonManager._fix_schedule()
         JsonManager._fix_phue()
         JsonManager._fix_detectors()
@@ -40,26 +49,42 @@ class JsonManager:
 
     # ============================== Fixing method ============================== #
     @staticmethod
-    def _fix_moves():
-        data = JsonManager.json_data["signal_groups"]
+    def _fix_signal_groups() -> None:
+        """
+        Change the moves data to be ready for work with the app.
+        Add 'k' or 'p' to signal group name
+        Change the type of the signal group to his enum
 
+        :return: None
+        """
+        data = JsonManager.json_data["signal_groups"]
         for move in data:
             move["name"] = JsonManager._fix_move_name(move["name"])
             move["type"] = MoveType[move["type"]]
 
 
     @staticmethod
-    def _fix_matrix():
-        data = JsonManager.json_data["intergreen_matrix"]
+    def _fix_matrix() -> None:
+        """
+        Change the matrix data to be ready for work with the app.
+        Add 'k' or 'p' to signal group name
 
-        for triple in data:
-            triple[0] =JsonManager._fix_move_name(triple[0])
-            triple[1] =JsonManager._fix_move_name(triple[1])
+        :return: None
+        """
+        data = JsonManager.json_data["intergreen_matrix"]
+        for item in data:
+            item[0] =JsonManager._fix_move_name(item[0])
+            item[1] =JsonManager._fix_move_name(item[1])
 
     @staticmethod
-    def _fix_images():
-        data = JsonManager.json_data["stages"]
+    def _fix_phases() -> None:
+        """
+        Change the phase data to be ready for work with the app.
+        Add 'k' or 'p' to signal group name
 
+        :return: None
+        """
+        data = JsonManager.json_data["stages"]
         for image in data:
             for i, _ in enumerate(image["sg"]):
                 image["sg"][i] = JsonManager._fix_move_name(image["sg"][i])
@@ -223,7 +248,13 @@ class JsonManager:
 
     # ============================== Utilities method ============================== #
     @staticmethod
-    def _fix_move_name(name):
+    def _fix_move_name(name) -> str:
+        """
+        Add 'k' or 'p' to the move name
+
+        :param name: Name of the move that need to be checked
+        :return: Fixed move name
+        """
         if name.isdigit():
             return "k" + name
         elif not name.startswith("B"):
