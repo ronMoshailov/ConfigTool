@@ -2,6 +2,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QListWidgetItem
 
 from Utilities.constants import Constants
+from Utilities.enums import Authority
 from Utilities.variables import Var
 
 import Utilities
@@ -148,12 +149,23 @@ class SettingsView(BaseView):
         root_layout = QVBoxLayout()
 
         # Title
-        title = self.create_label("Tel Aviv Version", object_name="Title", center=True)
+        if Var.AUTHORITY == Authority.TEL_AVIV:
+            title = "Tel Aviv Version"
+        elif Var.AUTHORITY == Authority.NETIVEI_ISRAEL:
+            title = "Maatz Version"
+        elif Var.AUTHORITY == Authority.JERUSALEM:
+            title = "Jerusalem Version"
+        elif Var.AUTHORITY == Authority.NTA:
+            title = "NTA Version"
+        elif Var.AUTHORITY == Authority.NETIVEI_ISRAEL_FALCON:
+            title = "Maatz (FALCON) Version"
+        else:
+            title = "Authority not found"
+
+        title = self.create_label(title, object_name="Title", center=True)
 
         # ========== Content Layout ========== #
-        content_layout      = QHBoxLayout()
-        for layout in layout_list:
-            content_layout.addLayout(layout)
+        content_layout = self.create_h_layout(layout_list)
 
         # Root Layout
         root_layout.addWidget(title)
