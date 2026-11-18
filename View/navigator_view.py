@@ -2,7 +2,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QWidget
 
 from Utilities.special import set_property
-from Utilities.enums import Authority
+from Utilities.enums import Authority, Entity
 from Utilities.variables import Var
 from View.base_view import BaseView
 
@@ -82,52 +82,52 @@ class NavigatorView(BaseView):
         # buttons_layout.addStretch()
         # buttons_layout.addSpacing(20)
 
-        callback = lambda _: self.show_view_method("settings")
+        callback = lambda _: self.show_view_method(Entity.SETTINGS)
         settings_btn = self.create_button("⚙️ הגדרות ⚙️", object_name="MainButton", callback_clicked=callback, property_name="nav_button")
         settings_btn.setProperty("button_type", "view_button")
         buttons_layout.addWidget(settings_btn)
 
-        callback = lambda _: self.show_view_method("move")
+        callback = lambda _: self.show_view_method(Entity.SIGNAL_GROUP)
         move_panel_btn          = self.create_button("🚦 מופעים 🚦", callback_clicked=callback, property_name="nav_button")                                     # 2
         move_panel_btn.setProperty("button_type", "view_button")
         buttons_layout.addWidget(move_panel_btn)
 
-        callback = lambda _: self.show_view_method("matrix")
+        callback = lambda _: self.show_view_method(Entity.MATRIX)
         matrix_panel_btn        = self.create_button("🔢 מטריצה 🔢", callback_clicked=callback, property_name="nav_button")                                     # 4
         buttons_layout.addWidget(matrix_panel_btn)
         matrix_panel_btn.setProperty("button_type", "view_button")
 
-        callback = lambda _: self.show_view_method("sk")
+        callback = lambda _: self.show_view_method(Entity.SK)
         sk24_panel_btn          = self.create_button("🧑‍💻   SK24   👩‍💻", callback_clicked=callback, property_name="nav_button")                                   # 5
         buttons_layout.addWidget(sk24_panel_btn)
         sk24_panel_btn.setProperty("button_type", "view_button")
 
-        callback = lambda _: self.show_view_method("io24")
+        callback = lambda _: self.show_view_method(Entity.IO24)
         io24_panel_btn          = self.create_button("🔌   IO24   🔌", callback_clicked=callback, property_name="nav_button")                                   # 6
         buttons_layout.addWidget(io24_panel_btn)
         io24_panel_btn.setProperty("button_type", "view_button")
 
-        callback = lambda _: self.show_view_method("io64")
+        callback = lambda _: self.show_view_method(Entity.IO64)
         io64_panel_btn          = self.create_button("⚡   IO64   ⚡", callback_clicked=callback, property_name="nav_button")                                     # 6
         buttons_layout.addWidget(io64_panel_btn)
         io64_panel_btn.setProperty("button_type", "view_button")
 
-        callback = lambda _: self.show_view_method("detector")
+        callback = lambda _: self.show_view_method(Entity.DETECTOR)
         detector_panel_btn      = self.create_button("👩🏻‍🔧  גלאים  👨🏻‍🔧", callback_clicked=callback, property_name="nav_button")                                    # 7
         buttons_layout.addWidget(detector_panel_btn)
         detector_panel_btn.setProperty("button_type", "view_button")
 
-        callback = lambda _: self.show_view_method("schedule")
+        callback = lambda _: self.show_view_method(Entity.SCHEDULE)
         schedule_panel_btn      = self.create_button("🕛    לו\"ז    🕛", callback_clicked=callback, property_name="nav_button")                                # 8
         buttons_layout.addWidget(schedule_panel_btn)
         schedule_panel_btn.setProperty("button_type", "view_button")
 
-        callback = lambda _: self.show_view_method("image")
+        callback = lambda _: self.show_view_method(Entity.IMAGE)
         image_panel_btn         = self.create_button("🖼️ תמונות 🖼️", callback_clicked=callback, property_name="nav_button")                                     # 9
         buttons_layout.addWidget(image_panel_btn)
         image_panel_btn.setProperty("button_type", "view_button")
 
-        callback = lambda _: self.show_view_method("phue")
+        callback = lambda _: self.show_view_method(Entity.PHUE)
         inter_stage_panel_btn   = self.create_button("➡️ מעברים ➡️", callback_clicked=callback, property_name="nav_button")                                     # 11
         buttons_layout.addWidget(inter_stage_panel_btn)
         inter_stage_panel_btn.setProperty("button_type", "view_button")
@@ -149,10 +149,10 @@ class NavigatorView(BaseView):
         if Var.AUTHORITY == Authority.TEL_AVIV:
             print("TA parameters")
         elif Var.AUTHORITY == Authority.JERUSALEM:
-            self.show_view_method("param_jerusalem")
+            self.show_view_method(Entity.PARAM_JERUSALEM)
             print("JERUSALEM parameters")
         elif Var.AUTHORITY == Authority.NTA:
-            self.show_view_method("param_nta")
+            self.show_view_method(Entity.PARAM_NTA)
             print("NTA parameters")
         elif Var.AUTHORITY == Authority.NETIVEI_ISRAEL_FALCON:
             print("MAATZ parameters")

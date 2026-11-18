@@ -12,6 +12,21 @@ class Authority(Enum):
     # def get_items_as_tuple(cls) -> list[tuple[str, "Authority"]]:
     #     return [(auth.value, auth) for auth in cls]
 
+class Entity(Enum):
+    SETTINGS = "settings"
+    SIGNAL_GROUP = "move"
+    MATRIX = "matrix"
+    SK = "sk"
+    IO24 = "io24"
+    IO64 = "io64"
+    DETECTOR = "detector"
+    SCHEDULE = "schedule"
+    IMAGE = "image"
+    PHUE = "phue"
+    PARAM_NTA = "param_nta"
+    PARAM_JERUSALEM = "param_jerusalem"
+
+
 class DetectorType(Enum):
     D = "DDetector"
     E = "EDetector"

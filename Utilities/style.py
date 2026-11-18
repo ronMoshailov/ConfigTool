@@ -1,4 +1,103 @@
-from PyQt6.QtWidgets import QHBoxLayout
+
+# Settings View
+settings_panel_style = """
+    QWidget#root_settings{
+        background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #d7bbff, stop:1 #f1e8ff);
+    }
+    /* ********************************* Title Label ********************************* */
+    QLabel#Title {
+        background: qlineargradient(x1:0, y1:1, x2:0, y2:0, stop:0 #e9d0fb, stop:1 #b3ecff);
+        color: black;
+        border: 3px solid #4b0082;
+        border-radius: 20px;
+        padding: 15px 30px;
+        font-size: 28px;
+        font-weight: bold;
+        font-family: "Arial Black", sans-serif;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.4);
+    }
+    
+    /* ********************************* Buttons ********************************* */
+    QPushButton[class="settings_button"] {
+        background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #5dade2, stop:1 #2e86c1);
+        color: white;
+        border: 2px solid #2471a3;
+        border-radius: 10px;
+        padding: 0px;
+        font-weight: bold;
+        font-size: 18px;
+        min-width: 150px;
+        min-height: 36px;
+    }
+    
+    QPushButton[class="settings_button"]:hover {
+        background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #5499c7, stop:1 #21618c);
+        border: 2px solid #1b4f72;
+    }
+    
+    QPushButton[button_type="settings"] {
+        background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #ffffff, stop:1 #000000);
+    }
+    
+    QPushButton[button_type="settings"]:hover {
+        background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #F5B5B5, stop:1 #E88585);
+        border: 2px solid #1b4f72;
+    }
+    
+    QPushButton[button_type="settings"]:disabled {
+        background-color: #d5d8dc;
+        border: 2px solid #a6acaf;
+        color: #7f8c8d;
+    }
+
+    /* ********************************* QLabel ********************************* */
+    QLabel {
+        background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #fdfefe, stop:1 #ebedef);
+        color: #2c3e50;
+        border: 1px solid #d5d8dc;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 24px;
+        font-weight: bold;
+        min-width: 220px;
+        border: 1px solid #8b00a5;
+    }
+    
+    /* ********************************* LineEdit ********************************* */
+    QLineEdit{
+        background-color: white; 
+        border-radius: 10px; 
+        min-height: 50px; 
+        font-weight: bold; 
+        font-size: 18px;
+        border: 1px solid #8b00a5;
+    }
+    
+    /* ********************************* QListWidget ********************************* */
+    QListWidget {
+        font-size: 18px;
+        font-weight: bold;
+        color: #2c3e50;
+        padding: 5px;
+    }
+    
+    QListWidget::item {
+        background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #ffffff, stop:1 #e0d4ff);
+        border: 1px solid #d5b3ff;
+        border-radius: 8px;
+        margin: 3px 0px;
+        padding: 8px 12px;
+    }
+    
+    QListWidget::item:selected {
+        background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #bfa0ff, stop:1 #9b5de5);
+        color: white;
+        border: 1px solid #8b00a5;
+    }
+
+"""
+
+
 
 config_tool_style = """
     QWidget{
@@ -95,20 +194,6 @@ push_button_style = """
         color: #7f8c8d;
     }
     
-        QPushButton[button_type="settings"] {
-        background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #ffffff, stop:1 #000000);
-    }
-    
-    QPushButton[button_type="settings"]:hover {
-        background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #F5B5B5, stop:1 #E88585);
-        border: 2px solid #1b4f72;
-    }
-    
-    QPushButton[button_type="settings"]:disabled {
-        background-color: #d5d8dc;
-        border: 2px solid #a6acaf;
-        color: #7f8c8d;
-    }
 """
 
 
@@ -134,87 +219,7 @@ push_button_style = """
 
 
 
-settings_panel_style = """
-    QWidget#root_settings{
-        background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #d7bbff, stop:1 #f1e8ff);
-    }
-/* ********************************* Title Label ********************************* */
-QLabel#Title {
-    background: qlineargradient(x1:0, y1:1, x2:0, y2:0, stop:0 #e9d0fb, stop:1 #b3ecff);
-    color: black;
-    border: 3px solid #4b0082;
-    border-radius: 20px;
-    padding: 15px 30px;
-    font-size: 28px;
-    font-weight: bold;
-    font-family: "Arial Black", sans-serif;
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.4);
-}
 
-/* ********************************* Buttons ********************************* */
-QPushButton[class="settings_button"] {
-    background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #5dade2, stop:1 #2e86c1);
-    color: white;
-    border: 2px solid #2471a3;
-    border-radius: 10px;
-    padding: 0px;
-    font-weight: bold;
-    font-size: 18px;
-    min-width: 150px;
-    min-height: 36px;
-}
-
-QPushButton[class="settings_button"]:hover {
-    background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #5499c7, stop:1 #21618c);
-    border: 2px solid #1b4f72;
-}
-
-/* ********************************* QLabel ********************************* */
-QLabel {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #fdfefe, stop:1 #ebedef);
-    color: #2c3e50;
-    border: 1px solid #d5d8dc;
-    border-radius: 8px;
-    padding: 8px 12px;
-    font-size: 24px;
-    font-weight: bold;
-    min-width: 220px;
-    border: 1px solid #8b00a5;
-}
-
-/* ********************************* LineEdit ********************************* */
-QLineEdit{
-    background-color: white; 
-    border-radius: 10px; 
-    min-height: 50px; 
-    font-weight: bold; 
-    font-size: 18px;
-    border: 1px solid #8b00a5;
-}
-
-/* ********************************* QListWidget ********************************* */
-QListWidget {
-    font-size: 18px;
-    font-weight: bold;
-    color: #2c3e50;
-    padding: 5px;
-}
-
-QListWidget::item {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #ffffff, stop:1 #e0d4ff);
-    border: 1px solid #d5b3ff;
-    border-radius: 8px;
-    margin: 3px 0px;
-    padding: 8px 12px;
-}
-
-QListWidget::item:selected {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #bfa0ff, stop:1 #9b5de5);
-    color: white;
-    border: 1px solid #8b00a5;
-}
-
-"""
 move_panel_style = """
 /* ********************************* Global Style ********************************* */
 QWidget {

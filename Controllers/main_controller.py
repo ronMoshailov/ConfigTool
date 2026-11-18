@@ -10,7 +10,7 @@ from Managers.display_manager import DisplayManager
 from Modules.create_nta_project import create_nta_project
 from Modules.flags import PASS_VALIDATION
 from Utilities.debug import Debug
-from Utilities.enums import Authority
+from Utilities.enums import Authority, Entity
 from Utilities.exceptions import InvalidMoveName, MoveNotFound, DuplicateMoveError
 from Utilities.style import main_window_style
 from Utilities.variables import Var
@@ -153,13 +153,14 @@ class MainController:
             print("no parameters for Netivei Israal")
             # self.controllers["param_nta"].add_json_data(JsonManager.get_parameters_nta_data())
 
-        self.controllers["move"].add_signal_groups_json(JsonManager.get_moves_data())
-        self.controllers["matrix"].add_cells_json(JsonManager.get_matrix_data())
-        self.controllers["image"].add_json_data(JsonManager.get_image_data())
-        self.controllers["schedule"].add_json_data(JsonManager.get_schedule_data())
-        self.controllers["phue"].add_json_data(JsonManager.get_phue_data())
-        self.controllers["detector"].add_json_data(JsonManager.get_detectors_data())
-        self.controllers["param_nta"].add_json_data(JsonManager.get_parameters_nta_data())
+        self.controllers[Entity.SIGNAL_GROUP].add_signal_groups_json(JsonManager.get_moves_data())
+        self.controllers[Entity.MATRIX].add_cells_json(JsonManager.get_matrix_data())
+        self.controllers[Entity.IMAGE].add_json_data(JsonManager.get_image_data())
+        self.controllers[Entity.SCHEDULE].add_json_data(JsonManager.get_schedule_data())
+        self.controllers[Entity.PHUE].add_json_data(JsonManager.get_phue_data())
+        self.controllers[Entity.DETECTOR].add_json_data(JsonManager.get_detectors_data())
+        self.controllers[Entity.PARAM_NTA].add_json_data(JsonManager.get_parameters_nta_data())
+        self.controllers[Entity.SETTINGS].add_json_data(JsonManager.get_settings_data())
 
 
         Var.IS_INITIALIZED = True

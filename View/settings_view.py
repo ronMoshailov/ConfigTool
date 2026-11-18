@@ -81,14 +81,14 @@ class SettingsView(BaseView):
 
         # Date
         btn                         = self.create_button("רשום תאריך", self._on_write_date, property_name="nav_button")
-        btn.setProperty("button_type", "settings")
+        btn.setProperty("class", "settings_button")
         self.date_textbox           = self.create_textbox()
         label                       = self.create_label("תאריך", center=True)
         date_layout                 = self.create_h_layout([btn, self.date_textbox, label])
 
         # "Add To List" Button
         add_btn                     = self.create_button("הוסף", self._add_to_history, property_name="nav_button")
-        add_btn.setProperty("button_type", "settings")
+        add_btn.setProperty("class", "settings_button")
 
         return self.create_v_layout([title, self.history_list, programmer_layout, date_layout, add_btn])
 
@@ -141,6 +141,27 @@ class SettingsView(BaseView):
         settings_layout.addLayout(layout)
 
         #
+        settings_layout.addSpacing(20)
+
+        label = self.create_label("תאריך תכנון", center=True)
+        self.planning_date_textbox = self.create_textbox(callback_text_edited=self._on_change_first_cycle_ext)
+
+        layout = QHBoxLayout()
+        layout.addWidget(self.planning_date_textbox)
+        layout.addWidget(label)
+
+        settings_layout.addLayout(layout)
+
+        label = self.create_label("תאריך עדכון", center=True)
+        self.update_date_textbox = self.create_textbox(callback_text_edited=self._on_change_first_cycle_ext)
+
+        layout = QHBoxLayout()
+        layout.addWidget(self.update_date_textbox)
+        layout.addWidget(label)
+
+        settings_layout.addLayout(layout)
+
+
         settings_layout.addStretch()
         return settings_layout
 

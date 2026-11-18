@@ -2,7 +2,7 @@ import json
 import os
 from tkinter import filedialog
 
-from Utilities.enums import MoveType, Day, ExtensionType, DetectorType, Authority
+from Utilities.enums import MoveType, Day, ExtensionType, DetectorType, Authority, Entity
 from Modules import pdf_report
 from Utilities.variables import Var
 
@@ -39,6 +39,7 @@ class JsonManager:
         if JsonManager.json_data["junction"]["authority"] == "NTA":
             Var.AUTHORITY = Authority.NTA
 
+        JsonManager._fix_settings()
         JsonManager._fix_signal_groups()
         JsonManager._fix_matrix()
         JsonManager._fix_phases()
@@ -48,6 +49,10 @@ class JsonManager:
         JsonManager._fix_parameter_nta()
 
     # ============================== Fixing method ============================== #
+    @staticmethod
+    def _fix_settings() -> None:
+        pass
+
     @staticmethod
     def _fix_signal_groups() -> None:
         """
@@ -214,6 +219,10 @@ class JsonManager:
             param_set["type"] = ExtensionType.get_key_by_value(param_set["type"])
 
     # ============================== Get method ============================== #
+    @staticmethod
+    def get_settings_data():
+        return JsonManager.json_data['junction']
+
     @staticmethod
     def get_moves_data():
         return JsonManager.json_data["signal_groups"]

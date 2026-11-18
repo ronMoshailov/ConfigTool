@@ -25,6 +25,10 @@ class SettingsController(BaseController):
         self.view.show_view(self.get_model_data())
 
     # ============================== Logic ============================== #
+    def add_json_data(self, json_data: list[dict]) -> None:
+        self.model.set_junction_number(int(json_data['number']))
+        self.model.set_junction_name(json_data['name'])
+
 
 
 
