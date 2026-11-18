@@ -26,6 +26,8 @@ class SettingsView(BaseView):
         self.update_junction_name_method    = None
         self.update_version_method          = None
         self.update_first_cycle_ext_method  = None
+        self.update_planning_date_method  = None
+        self.update_update_date_method  = None
         self.push_to_history_method         = None
         self.remove_from_history_method     = None
         self.get_date_method                = None
@@ -144,7 +146,7 @@ class SettingsView(BaseView):
         settings_layout.addSpacing(20)
 
         label = self.create_label("תאריך תכנון", center=True)
-        self.planning_date_textbox = self.create_textbox(callback_text_edited=self._on_change_first_cycle_ext)
+        self.planning_date_textbox = self.create_textbox(callback_text_edited=self.update_planning_date_method)
 
         layout = QHBoxLayout()
         layout.addWidget(self.planning_date_textbox)
@@ -153,7 +155,7 @@ class SettingsView(BaseView):
         settings_layout.addLayout(layout)
 
         label = self.create_label("תאריך עדכון", center=True)
-        self.update_date_textbox = self.create_textbox(callback_text_edited=self._on_change_first_cycle_ext)
+        self.update_date_textbox = self.create_textbox(callback_text_edited=self.update_update_date_method)
 
         layout = QHBoxLayout()
         layout.addWidget(self.update_date_textbox)

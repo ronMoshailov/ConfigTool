@@ -16,8 +16,8 @@ class SettingsModel(BaseModel):
         self.junction_name  = JUNCTION_NAME_DEFAULT     # tk1Name
         self.version        = VERSION_DEFAULT           # version
         self.first_ext      = FIRST_EXT_DEFAULT         # 2
-        self.planing_date   = datetime.strptime('00.00.1000', '%d.%m.%Y')
-        self.update_date    = datetime.strptime('00.00.1000', '%d.%m.%Y')
+        self.planing_date   = datetime.strptime('01.01.1000', '%d.%m.%Y')
+        self.update_date    = datetime.strptime('01.01.1000', '%d.%m.%Y')
         self.history        = []
 
     # ============================== CRUD ============================== #
