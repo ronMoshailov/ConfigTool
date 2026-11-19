@@ -3,15 +3,17 @@ from Utilities.exceptions import IO24CardNotFound
 
 
 class _IoChannel:
-    def __init__(self, name: str = "", channel: int = None):
+    def __init__(self, name: str = "", channel: int = None, code: str = ""):
         self.name = name
         self.channel = channel
+        self.code = code
 
-    def set(self, name) -> None:
+    def set(self, name, code) -> None:
         """
         Sets the values of the channel
         """
         self.name = name
+        self.code = code
 
 class _IoCard:
     def __init__(self, card_number):
