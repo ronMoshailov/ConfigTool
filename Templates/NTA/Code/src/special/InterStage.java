@@ -1,5 +1,5 @@
 package special;
-import nta46.Var;
+import nta00.Var;
 import vt.*;
 
 abstract public class InterStage extends PhasenUebergang {

@@ -1,6 +1,6 @@
-package nta46;
+package nta00;
 
-import nta46.Preemptiontk1;
+import nta00.Preemptiontk1;
 import hw.tk.HwTeilknoten;
 import special.InterStage;
 import special.MainStage;

@@ -42,6 +42,12 @@ class Io24Model(BaseModel):
         self.io_list = []
 
     # ============================== CRUD ============================== #
+    def init(self):
+        self.add_io_card()
+        self.update_channel(1, 14, "SpecialInOuts.ups_door_open")
+        self.update_channel(1, 15, "SpecialInOuts.ups_failure")
+        self.update_channel(1, 16, "SpecialInOuts.ups_power_off")
+
     def add_io_card(self) -> None:
         """
         Add new io card to the model

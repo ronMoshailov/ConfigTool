@@ -3,7 +3,7 @@
  */
 package special;
 
-import nta46.Var;
+import nta00.Var;
 
 /**
  * @author Ilia Butvinnik

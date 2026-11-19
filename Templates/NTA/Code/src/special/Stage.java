@@ -8,8 +8,8 @@ package special;
  *  Equipmentno.   : h8                                                                     	*
  *                                                                                              *
  ************************************************************************************************/
-import nta46.ParametersTelAviv;
-import nta46.Var;
+import nta00.ParametersTelAviv;
+import nta00.Var;
 import enums.ExtensionType;
 import sg.Zustand;
 import vt.*;

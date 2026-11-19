@@ -8,7 +8,7 @@ package special;
  *  Equipmentno.   : h201                                                                    	*
  *                                                                                              *
  ************************************************************************************************/
-import nta46.Var;
+import nta00.Var;
 import sg.Sg;
 import det.Ausgang;
 import det.Detektor;

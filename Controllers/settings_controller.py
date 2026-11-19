@@ -31,11 +31,23 @@ class SettingsController(BaseController):
         self.model.set_junction_number(int(json_data['number']))
         self.model.set_junction_name(json_data['name'])
 
-    def update_planning_date(self):
-        pass
+    def update_planning_date(self, text):
+        try:
+            date = datetime.strptime(text.strip(), "%d.%m.%Y")
+        except (ValueError, TypeError):
+            # תאריך לא תקין: לא מעדכנים את המודל
+            self.show_view()
+            return
+        self.model.set_planning_date(date)
 
-    def update_update_date(self):
-        pass
+    def update_update_date(self, text):
+        try:
+            date = datetime.strptime(text.strip(), "%d.%m.%Y")
+        except (ValueError, TypeError):
+            # תאריך לא תקין: לא מעדכנים את המודל
+            self.show_view()
+            return
+        self.model.set_update_date(date)
 
     # def init_model(self):
     #     """

@@ -3,8 +3,8 @@
  */
 package special;
 
-import nta46.GreenWave;
-import nta46.Var;
+import nta00.GreenWave;
+import nta00.Var;
 import det.Det;
 import det.Detektor;
 import enums.HaifaParametersIndexes;

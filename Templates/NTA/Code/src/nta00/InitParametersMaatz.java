@@ -1,4 +1,4 @@
-package nta46;
+package nta00;
 
 import pars.*;
 import special.Node;

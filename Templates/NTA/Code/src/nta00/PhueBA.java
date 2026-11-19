@@ -1,4 +1,4 @@
-package nta46;
+package nta00;
 
 import vt.*;
 import special.InterStage;

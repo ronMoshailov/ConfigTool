@@ -8,8 +8,8 @@ package special;
  *  Equipmentno.   : h239                                                                    	*
  *                                                                                              *
  ************************************************************************************************/
-import nta46.ParamSet;
-import nta46.Var;
+import nta00.ParamSet;
+import nta00.Var;
 import det.Det;
 import det.Detektor;
 import sg.Sg;

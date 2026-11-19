@@ -3,10 +3,10 @@
  */
 package special;
 
-import nta46.ParSets;
-import nta46.ParamSet;
-import nta46.ParametersJerusalem;
-import nta46.Var;
+import nta00.ParSets;
+import nta00.ParamSet;
+import nta00.ParametersJerusalem;
+import nta00.Var;
 import enums.AppType;
 import vtvar.VarInt;
 

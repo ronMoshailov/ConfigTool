@@ -1,6 +1,6 @@
 package special;
 
-import nta46.Var;
+import nta00.Var;
 import lmp.LmpBlinkOhneUeb;
 import lmp.LmpBlinkUge;
 import lmp.LmpEinfachUga;

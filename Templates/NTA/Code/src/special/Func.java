@@ -8,10 +8,10 @@ package special;
  *  Equipmentno.   : h8                                                                     	*
  *                                                                                              *
  ************************************************************************************************/
-import nta46.ParSets;
-import nta46.ParametersJerusalem;
-import nta46.ParametersTelAviv;
-import nta46.Var;
+import nta00.ParSets;
+import nta00.ParametersJerusalem;
+import nta00.ParametersTelAviv;
+import nta00.Var;
 import enums.HaifaParametersIndexes;
 import special.Node.SpecialProgram;
 import uhr.Zeit;

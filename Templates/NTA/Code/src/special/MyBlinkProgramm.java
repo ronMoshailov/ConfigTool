@@ -1,5 +1,5 @@
 package special;
-import nta46.Var;
+import nta00.Var;
 import sg.*;
 import special.Node.SpecialProgram;
 import vt.*;

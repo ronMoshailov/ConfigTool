@@ -8,7 +8,7 @@ package special;
  *  Equipmentno.   : h201                                                                    	*
  *                                                                                              *
  ************************************************************************************************/
-import nta46.GreenWave;
+import nta00.GreenWave;
 import special.Node.SpecialProgram;
 import vt.*;
 

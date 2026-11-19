@@ -3,8 +3,8 @@
  */
 package special;
 
-import nta46.ParSets;
-import nta46.Var;
+import nta00.ParSets;
+import nta00.Var;
 import fehlerhandler.FehlerHandler;
 
 /**

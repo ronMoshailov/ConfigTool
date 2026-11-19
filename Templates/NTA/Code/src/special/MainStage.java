@@ -8,11 +8,11 @@ package special;
  *  Equipmentno.   : h8                                                                     	*
  *                                                                                              *
  ************************************************************************************************/
-import nta46.GreenWave;
-import nta46.ParamSet;
-import nta46.ParametersJerusalem;
-import nta46.ParametersTelAviv;
-import nta46.Var;
+import nta00.GreenWave;
+import nta00.ParamSet;
+import nta00.ParametersJerusalem;
+import nta00.ParametersTelAviv;
+import nta00.Var;
 import enums.AppType;
 import special.Node.SpecialProgram;
 import vt.*;

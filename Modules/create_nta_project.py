@@ -5,7 +5,7 @@ from tkinter import filedialog
 
 from Managers.load_json_manager import JsonManager
 from Modules.paths import NTA_TEMPLATE_PATH
-from Utilities.enums import TrafficColor
+from Utilities.enums import TrafficColor, Entity
 
 
 def create_nta_project(all_data) -> None:
@@ -31,18 +31,31 @@ def create_nta_project(all_data) -> None:
 
     # write to files
     _copy_template(destination_path)
-    _write_moves_tk1(tk1_path, all_data["move"])
-    _write_moves_init_tk1(init_tk1_path, all_data["move"])
-    _write_matrix(init_tk1_path, all_data["matrix"])
-    _write_detectors(init_tk1_path, all_data["detector"])
+    _write_settings(init_path, all_data[Entity.SETTINGS])
+    _write_moves_tk1(tk1_path, all_data[Entity.SIGNAL_GROUP])
+    _write_moves_init_tk1(init_tk1_path, all_data[Entity.SIGNAL_GROUP])
+    _write_matrix(init_tk1_path, all_data[Entity.MATRIX])
+    _write_detectors(init_tk1_path, all_data[Entity.DETECTOR])
     _write_plans_init_tk1(init_tk1_path, programs_init_tk1_data)
-    _write_stages_here(init_tk1_path, all_data["image"])
-    _write_schedule_here(init_tk1_path, all_data["schedule"], all_data["cody_sunday"])
+    _write_stages_here(init_tk1_path, all_data[Entity.IMAGE])
+    _write_schedule_here(init_tk1_path, all_data[Entity.SCHEDULE], all_data["cody_sunday"])
     # _write_settings(init_path, all_data['settings'])
-    _write_sk_here(init_path, all_data["sk"])
-    _write_io24_here(init_path, all_data["io24"])
-    _write_io64_here(init_path, all_data["io64"])
+    _write_sk_here(init_path, all_data[Entity.SK])
+    _write_io24_here(init_path, all_data[Entity.IO24])
+    _write_io64_here(init_path, all_data[Entity.IO64])
     _write_nta_parameters_here(parameters_path, all_data["param"], programs_init_tk1_data)
+
+    # Rename files
+    old_package_path = destination_path / "Code" / "src" / "nta00"
+    package_path = destination_path / "Code" / "src" / f"nta{all_data[Entity.SETTINGS]['junction_num']}"
+    old_package_path.rename(package_path)
+
+    # rename nta00 from the files
+    src_path = destination_path / "Code" / "src"
+    for java_file in src_path.rglob("*.java"):
+        content = java_file.read_text(encoding="utf-8")
+        if "nta00" in content:
+            java_file.write_text(content.replace("nta00", "nta24"), encoding="utf-8")
 
 def _copy_template(destination_path):
     """
@@ -79,6 +92,29 @@ def programs_init_tk1(data):
     return new_data
 
 # ============================== Write ============================== #
+def _write_settings(init_path, data):
+    lines = []
+
+    with open(init_path, "r", encoding="utf-8") as file:
+        for line in file:
+            if "write settings here" in line:
+                lines.append(f"\tpublic static String anlagenName = \" NTA Junc. {data['junction_num']}\";\n")
+                lines.append(f"\tpublic static String tk1Name     = \" {data['junction_name']}\";\n")
+                lines.append(f"\tpublic static String version     = \" {data['version']}\";\n")
+                lines.append(f"//\tpublic static String date        = \" 12/12/2022\";\n")
+                lines.append(f"//\tpublic static String editor      = \" Liroy M.\";\n")
+                lines.append("\tpublic static String[] versions = {\n")
+                for item in data["history"]:
+                    lines.append(f"\t\t\"{item[0]} - {item[1]}\",\n")
+                lines.append("\t};\n")
+            elif "write first ext here" in line:
+                lines.append(f"\t\tVar.controller = new Controller(Var.tk1 = new Tk1(tk1Name, Var.hwTk1, false,       {str(int(data['first_ext'])).rjust(2)}));\n")
+            else:
+                lines.append(line)
+
+    _write_data(init_path, lines)
+
+
 def _write_moves_tk1(tk1_path, data):
     lines = []
 
@@ -101,7 +137,8 @@ def _write_moves_tk1(tk1_path, data):
                 if traffic_list:
                     lines.append(f"\tpublic Move ")
                     for sg in traffic_list:
-                        lines.append(f"{sg['name']} ")
+                        lines.append(f"{sg['name']}")
+                        lines.append(f", ")
                     lines = lines[:-1]
                     lines.append(";	// traffic\n")
                 else:
@@ -111,7 +148,8 @@ def _write_moves_tk1(tk1_path, data):
                 if pedestrian_list:
                     lines.append(f"\tpublic Move ")
                     for sg in pedestrian_list:
-                        lines.append(f"{sg['name']} ")
+                        lines.append(f"{sg['name']}")
+                        lines.append(f", ")
                     lines = lines[:-1]
                     lines.append(";	// pedestrians\n")
                 else:
@@ -121,7 +159,8 @@ def _write_moves_tk1(tk1_path, data):
                 if blinkers_list:
                     lines.append(f"\tpublic Move ")
                     for sg in blinkers_list:
-                        lines.append(f"{sg['name']} ")
+                        lines.append(f"{sg['name']}")
+                        lines.append(f", ")
                     lines = lines[:-1]
                     lines.append(";	// blinkers\n")
                 else:
@@ -129,8 +168,7 @@ def _write_moves_tk1(tk1_path, data):
             else:
                 lines.append(line)
 
-    with open(tk1_path, "w", encoding="utf-8") as file:
-        file.writelines(lines)
+    _write_data(tk1_path, lines)
 
 def _write_moves_init_tk1(init_tk1_path, data):
     lines = []
@@ -163,8 +201,7 @@ def _write_moves_init_tk1(init_tk1_path, data):
             else:
                 lines.append(line)
 
-    with open(init_tk1_path, "w", encoding="utf-8") as file:
-        file.writelines(lines)
+    _write_data(init_tk1_path, lines)
 
 def _write_matrix(init_tk1_path, data):
     lines = []
@@ -206,8 +243,8 @@ def _write_matrix(init_tk1_path, data):
             else:
                 lines.append(line)
 
-    with open(init_tk1_path, "w", encoding="utf-8") as file:
-        file.writelines(lines)
+    _write_data(init_tk1_path, lines)
+
 
 def _write_detectors(init_tk1_path, data):
     lines = []
@@ -229,8 +266,7 @@ def _write_detectors(init_tk1_path, data):
             else:
                 lines.append(line)
 
-    with open(init_tk1_path, "w", encoding="utf-8") as file:
-        file.writelines(lines)
+    _write_data(init_tk1_path, lines)
 
 def _write_plans_init_tk1(init_tk1_path, data):
 
@@ -277,8 +313,9 @@ def _write_plans_init_tk1(init_tk1_path, data):
                     lines.append(line)
             else:
                 lines.append(line)
-    with open(init_tk1_path, "w", encoding="utf-8") as file:
-        file.writelines(lines)
+
+    _write_data(init_tk1_path, lines)
+
 
 def _write_stages_here(init_tk1_path, data):
 
@@ -325,8 +362,8 @@ def _write_stages_here(init_tk1_path, data):
             else:
                 lines.append(line)
 
-    with open(init_tk1_path, "w", encoding="utf-8") as file:
-        file.writelines(lines)
+    _write_data(init_tk1_path, lines)
+
 
 def _write_schedule_here(init_tk1_path, data, copy_sunday):
     lines = []
@@ -376,16 +413,8 @@ def _write_schedule_here(init_tk1_path, data, copy_sunday):
             else:
                 lines.append(line)
 
-    with open(init_tk1_path, "w", encoding="utf-8") as file:
-        file.writelines(lines)
+    _write_data(init_tk1_path, lines)
 
-# def _write_settings(init_path, data):
-#     lines = []
-#
-#     with open(init_path, "r", encoding="utf-8") as file:
-#         for line in file:
-#             if "write settings here" in line:
-#                 pass
 
 def _write_io24_here(init_path, data):
     lines = []
@@ -408,8 +437,7 @@ def _write_io24_here(init_path, data):
             else:
                 lines.append(line)
 
-    with open(init_path, "w", encoding="utf-8") as file:
-        file.writelines(lines)
+    _write_data(init_path, lines)
 
 def _write_io64_here(init_path, data):
     lines = []
@@ -429,11 +457,11 @@ def _write_io64_here(init_path, data):
             else:
                 lines.append(line)
 
-    with open(init_path, "w", encoding="utf-8") as file:
-        file.writelines(lines)
+    _write_data(init_path, lines)
 
 def _write_sk_here(init_path, data):
     lines = []
+    blinkers_lines = []
 
     with open(init_path, "r", encoding="utf-8") as file:
         for line in file:
@@ -444,12 +472,14 @@ def _write_sk_here(init_path, data):
             elif "write sk channels here" in line:
                 for card in data:
                     for channel in card['channels']:
+                        is_blinker = False
                         if channel['name'] == "":
                             continue
 
                         line = f"\t\tnew SchaltKanal(Var.tk1.{channel['name'].ljust(4)}   , "
 
                         if channel['name'].startswith("B"):
+                            is_blinker = True
                             line += "Move.lamber_nuge, hwAmber200,"
                         else:
                             if channel['color'] == TrafficColor.RED:
@@ -466,12 +496,24 @@ def _write_sk_here(init_path, data):
                             line += ", Hw.KK);\n"
                         else:
                             line += ", Hw.SK);\n"
-                        lines.append(line)
+
+                        if is_blinker:
+                            blinkers_lines.append(line)
+                        else:
+                            lines.append(line)
+                # add blinkers
+                lines.append("\n")
+                lines.append("\t\t//all blinkers, including conditioned (mutne),\n")
+                lines.append("\t\t//have to be excluded  from current monitoring\n")
+                lines.append("\t\t//therefore the last parameter must be Hw.KK\n")
+                lines.append("\n")
+                lines = lines + blinkers_lines
+
             else:
                 lines.append(line)
 
-    with open(init_path, "w", encoding="utf-8") as file:
-        file.writelines(lines)
+    _write_data(init_path, lines)
+
 
 def _write_nta_parameters_here(parameters_path, parameters_data, programs_data):
     def get_idx_str():
@@ -540,6 +582,10 @@ def _write_nta_parameters_here(parameters_path, parameters_data, programs_data):
         if lines is None:
             print("lines is None")
         file.writelines(lines)
+
+def _write_data(path, data):
+    with open(path, "w", encoding="utf-8") as file:
+        file.writelines(data)
 
 
 """

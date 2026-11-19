@@ -3,7 +3,7 @@
  */
 package enums;
 
-import nta46.Var;
+import nta00.Var;
 
 /**
  * @author ilia

@@ -75,12 +75,13 @@ class NavigatorView(BaseView):
         layout.addWidget(read_json_btn)
         layout.addWidget(set_paths_btn)
         # layout.addStretch(1)
+        layout.addSpacing(10)
 
         return layout
 
     def _initialize_buttons(self):
         buttons_layout = self.create_v_layout()
-        # buttons_layout.addStretch()
+        buttons_layout.addStretch()
         # buttons_layout.addSpacing(20)
 
         callback = lambda _: self.show_view_method(Entity.SETTINGS)
@@ -141,7 +142,7 @@ class NavigatorView(BaseView):
         parameters_panel_btn    = self.create_button("📐פרמטרים📐", callback_clicked=self.get_param_argument, property_name="nav_button")                                      # 13
         buttons_layout.addWidget(parameters_panel_btn)
         parameters_panel_btn.setProperty("button_type", "view_button")
-        # buttons_layout.addStretch()
+        buttons_layout.addStretch()
         # buttons_layout.addSpacing(20)
 
         return buttons_layout

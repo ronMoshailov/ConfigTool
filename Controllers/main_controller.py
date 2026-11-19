@@ -41,7 +41,7 @@ class MainController:
         controllers["move"] must be the first to be changed.
         """
         try:
-            ordered_controllers = [self.controllers["move"]] + [c for k, c in self.controllers.items() if k != "move"]
+            ordered_controllers = [self.controllers[Entity.SIGNAL_GROUP]] + [c for k, c in self.controllers.items() if k != Entity.SIGNAL_GROUP]
             for controller in ordered_controllers:
                 controller.rename_move(old_name, new_name)
         except (InvalidMoveName, DuplicateMoveError, MoveNotFound):
@@ -162,7 +162,7 @@ class MainController:
         self.controllers[Entity.PARAM_NTA].add_json_data(JsonManager.get_parameters_nta_data())
         self.controllers[Entity.SETTINGS].add_json_data(JsonManager.get_settings_data())
 
-
+        self.controllers[Entity.IO24].model.init()
         Var.IS_INITIALIZED = True
 
     # ============================== Validation ============================== #

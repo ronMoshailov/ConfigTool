@@ -1,12 +1,13 @@
 # Navigator View
 navigator_panel_style = """
-    /* *********************************  ********************************* */
+    /* ********************************* QWidget ********************************* */
     QWidget#btn_container {
         background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #7ea1ff, stop:1 #b069f1);
         border-radius: 20px;
     }
     
-        QPushButton[class="nav_button"]{
+    /* ********************************* QPushButton ********************************* */
+    QPushButton[class="nav_button"]{
         background-color: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #5dade2, stop:1 #2e86c1);
         color: white;
         border: 2px solid #2471a3;
@@ -65,7 +66,78 @@ navigator_panel_style = """
         border: 2px solid #a6acaf;
         color: #7f8c8d;
     }
+    
+    /* ********************************* COMBO ********************************* */
+    QComboBox {
+        background-color: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #1a237e, stop:1 #4a148c);
+        color: white;
+        border: 2px solid #311b92;
+        border-radius: 10px;
+        padding: 4px 10px;
+        font-weight: bold;
+        font-size: 16px;
+        min-width: 150px;
+        min-height: 32px;
+    }
 
+    QComboBox:hover {
+        background-color: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #283593, stop:1 #6a1b9a);
+        border: 2px solid #7c4dff;
+    }
+
+    QComboBox:focus {
+        border: 2px solid #9575cd;
+    }
+
+    QComboBox:disabled {
+        background-color: #d5d8dc;
+        border: 2px solid #a6acaf;
+        color: #7f8c8d;
+    }
+
+    QComboBox::drop-down {
+        subcontrol-origin: padding;
+        subcontrol-position: center right;
+        width: 28px;
+        border-left: 1px solid rgba(255, 255, 255, 80);
+    }
+
+    QComboBox::down-arrow {
+        width: 0px;
+        height: 0px;
+        border-left: 6px solid transparent;
+        border-right: 6px solid transparent;
+        border-top: 7px solid white;
+    }
+
+    QComboBox::down-arrow:on {
+        border-top: none;
+        border-bottom: 7px solid white;
+    }
+
+    QComboBox::down-arrow:disabled {
+        border-top-color: #7f8c8d;
+    }
+
+    /* הרשימה שנפתחת */
+    QComboBox QAbstractItemView {
+        background-color: #1c1b3a;
+        color: white;
+        border: 2px solid #4a148c;
+        padding: 4px;
+        outline: none;
+        selection-background-color: #5e35b1;
+        selection-color: white;
+    }
+
+    QComboBox QAbstractItemView::item {
+        min-height: 28px;
+        padding: 4px 8px;
+    }
+
+    QComboBox QAbstractItemView::item:hover {
+        background-color: #3949ab;
+    }
 """
 
 # Settings View

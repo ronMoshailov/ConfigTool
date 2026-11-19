@@ -8,7 +8,7 @@ package special;
  *  Equipmentno.   : h201                                                                    	*
  *                                                                                              *
  ************************************************************************************************/
-import nta46.Var;
+import nta00.Var;
 import vt.*;
 import sg.*;
 import special.Node.SpecialProgram;

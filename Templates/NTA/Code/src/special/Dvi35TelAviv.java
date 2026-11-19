@@ -7,8 +7,8 @@ package special;
  *  Edited By      : Ilia Butvinnik            													*
  *                                                                                              *
  ************************************************************************************************/
-import nta46.GreenWave;
-import nta46.Var;
+import nta00.GreenWave;
+import nta00.Var;
 import sbh.vtbib.dvi35.DVI35Modul;
 import special.Node.SpecialProgram;
 import vt.Phase;

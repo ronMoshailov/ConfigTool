@@ -1,6 +1,6 @@
 package special;
 
-import nta46.Var;
+import nta00.Var;
 import vtvar.VtVar;
 import vtvar.VtVarStrukt;
 import hw.AnlagenZustand;

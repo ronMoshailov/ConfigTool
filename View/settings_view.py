@@ -53,6 +53,8 @@ class SettingsView(BaseView):
         self.junction_name_textbox.setText(data["junction_name"])
         self.version_textbox.setText(data["version"])
         self.first_cycle_ext_textbox.setText(str(data["first_ext"]))
+        self.planning_date_textbox.setText(data["planning_date"].strftime("%d.%m.%Y"))
+        self.update_date_textbox.setText(data["update_date"].strftime("%d.%m.%Y"))
 
         # Insert data to the list
         for date, author in data["history"]:
@@ -146,7 +148,7 @@ class SettingsView(BaseView):
         settings_layout.addSpacing(20)
 
         label = self.create_label("תאריך תכנון", center=True)
-        self.planning_date_textbox = self.create_textbox(callback_text_edited=self.update_planning_date_method)
+        self.planning_date_textbox = self.create_textbox(callback_text_edited=self._on_change_planning_date)
 
         layout = QHBoxLayout()
         layout.addWidget(self.planning_date_textbox)
@@ -155,7 +157,7 @@ class SettingsView(BaseView):
         settings_layout.addLayout(layout)
 
         label = self.create_label("תאריך עדכון", center=True)
-        self.update_date_textbox = self.create_textbox(callback_text_edited=self.update_update_date_method)
+        self.update_date_textbox = self.create_textbox(callback_text_edited=self._on_change_update_date)
 
         layout = QHBoxLayout()
         layout.addWidget(self.update_date_textbox)
@@ -232,3 +234,9 @@ class SettingsView(BaseView):
         value = item.text()
         date, author = value.split(" - ", 1)
         self.remove_from_history_method(date, author)
+
+    def _on_change_planning_date(self, text):
+        self.update_planning_date_method(text)
+
+    def _on_change_update_date(self, text):
+        self.update_update_date_method(text)
