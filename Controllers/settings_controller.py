@@ -20,6 +20,8 @@ class SettingsController(BaseController):
         self.view.push_to_history_method        = self.push_to_history
         self.view.remove_from_history_method    = self.remove_from_history
         self.view.get_date_method               = self.get_date
+        self.view.update_planning_date_method   = self.update_planning_date
+        self.view.update_update_date_method     = self.update_update_date
 
     def show_view(self) -> None:
         self.view.show_view(self.get_model_data())
@@ -29,24 +31,11 @@ class SettingsController(BaseController):
         self.model.set_junction_number(int(json_data['number']))
         self.model.set_junction_name(json_data['name'])
 
+    def update_planning_date(self):
+        pass
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    def update_update_date(self):
+        pass
 
     # def init_model(self):
     #     """

@@ -26,16 +26,16 @@ class SettingsView(BaseView):
         self.update_junction_name_method    = None
         self.update_version_method          = None
         self.update_first_cycle_ext_method  = None
-        self.update_planning_date_method  = None
-        self.update_update_date_method  = None
+        self.update_planning_date_method    = None
+        self.update_update_date_method      = None
         self.push_to_history_method         = None
         self.remove_from_history_method     = None
         self.get_date_method                = None
 
         # ========== Build Layout ========== #
-        history_list_layout     = self._build_history_layout()
-        settings_layout         = self._build_settings_layout()
-        root_layout             = self._build_root_layout([history_list_layout, settings_layout])
+        history_list_layout = self._build_history_layout()
+        settings_layout = self._build_settings_layout()
+        root_layout = self._build_root_layout([history_list_layout, settings_layout])
 
         # ========== Self ========== #
         self.setObjectName("root_settings")

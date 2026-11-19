@@ -3,6 +3,7 @@ from PyQt6.QtWidgets import QWidget
 
 from Utilities.special import set_property
 from Utilities.enums import Authority, Entity
+from Utilities.style import navigator_panel_style
 from Utilities.variables import Var
 from View.base_view import BaseView
 
@@ -44,7 +45,7 @@ class NavigatorView(BaseView):
     #     # =============== Style =============== #
         self.setFixedWidth(300)
         self.setObjectName("root_navigator")
-        # self.setStyleSheet(navigator_panel_style)
+        self.setStyleSheet(navigator_panel_style)
 #
 
     def _close_app_buttons(self):
