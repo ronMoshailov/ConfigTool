@@ -45,7 +45,7 @@ class SettingsController(BaseController):
         """
         Update the first extension
         """
-        self.model.set_first_ext(text)
+        self.model.set_first_ext(int(text))
 
     def push_to_history(self, date, author):
         """

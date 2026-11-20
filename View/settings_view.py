@@ -26,8 +26,10 @@ class SettingsView(BaseView):
         self.update_junction_name_method    = None
         self.update_version_method          = None
         self.update_first_cycle_ext_method  = None
+
         self.update_planning_date_method    = None
         self.update_update_date_method      = None
+
         self.push_to_history_method         = None
         self.remove_from_history_method     = None
 
@@ -82,8 +84,8 @@ class SettingsView(BaseView):
     # ============================== Layout ============================== #
     def _build_history_layout(self):
         """
-        This method build the left side of the view.
-        The left side manages the history.
+        Build the left side of the view.
+        The left si de manages the history.
         """
         # Title
         title = self.create_label("היסטוריה", center=True)
@@ -184,9 +186,6 @@ class SettingsView(BaseView):
 
     def _on_change_junction_number(self, text):
         self.update_junction_number_method(text)
-
-    # def _on_change_full_junction_number(self):
-    #     self.update_junction_number_method(self.junc_textbox.text())
 
     def _on_change_junction_name(self, text):
         self.update_junction_name_method(text)
