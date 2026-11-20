@@ -1,5 +1,5 @@
-from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QHBoxLayout, QVBoxLayout, QListWidgetItem
+from PyQt6.QtWidgets import QListWidgetItem
+from datetime import datetime
 
 from Utilities.constants import Constants
 from Utilities.enums import Authority
@@ -30,7 +30,6 @@ class SettingsView(BaseView):
         self.update_update_date_method      = None
         self.push_to_history_method         = None
         self.remove_from_history_method     = None
-        self.get_date_method                = None
 
         # ========== Build Layout ========== #
         history_list_layout = self._build_history_layout()
@@ -47,6 +46,21 @@ class SettingsView(BaseView):
     def show_view(self, data):
         # Clear
         self.history_list.clear()
+
+        # Title
+        if Var.AUTHORITY == Authority.TEL_AVIV:
+            self.title_label.setText("Tel Aviv Version")
+        elif Var.AUTHORITY == Authority.NETIVEI_ISRAEL:
+            self.title_label.setText("Maatz Version")
+        elif Var.AUTHORITY == Authority.JERUSALEM:
+            self.title_label.setText("Jerusalem Version")
+        elif Var.AUTHORITY == Authority.NTA:
+            self.title_label.setText("NTA Version")
+        elif Var.AUTHORITY == Authority.NETIVEI_ISRAEL_FALCON:
+            self.title_label.setText("Maatz (FALCON) Version")
+        else:
+            self.title_label.setText("Authority not found")
+
 
         # Update data from DB to view
         self.junc_textbox.setText(str(data["junction_num"]))
@@ -72,7 +86,7 @@ class SettingsView(BaseView):
         The left side manages the history.
         """
         # Title
-        title                       = self.create_label("היסטוריה", center=True)
+        title = self.create_label("היסטוריה", center=True)
 
         # List
         self.history_list           = self.create_list(callback_item_double_click=self._remove_item_from_list)
@@ -81,18 +95,18 @@ class SettingsView(BaseView):
         combo                       = self.create_combo(list(Constants.EMPLOYEES.keys()), callback_text_changed=self._on_change_programmer)
         self.programmer_textbox     = self.create_textbox()
         label                       = self.create_label("שם", center=True)
+
         programmer_layout           = self.create_h_layout([combo, self.programmer_textbox, label])
 
         # Date
-        btn                         = self.create_button("רשום תאריך", self._on_write_date, property_name="nav_button")
-        btn.setProperty("class", "settings_button")
+        btn                         = self.create_button("רשום תאריך", self._on_write_date, property_name="settings_button")
         self.date_textbox           = self.create_textbox()
         label                       = self.create_label("תאריך", center=True)
+
         date_layout                 = self.create_h_layout([btn, self.date_textbox, label])
 
         # "Add To List" Button
-        add_btn                     = self.create_button("הוסף", self._add_to_history, property_name="nav_button")
-        add_btn.setProperty("class", "settings_button")
+        add_btn                     = self.create_button("הוסף", self._add_to_history, property_name="settings_button")
 
         return self.create_v_layout([title, self.history_list, programmer_layout, date_layout, add_btn])
 
@@ -102,46 +116,34 @@ class SettingsView(BaseView):
         The right side manages the settings of the app.
         """
         # ========== Settings Layout ========== #
-        settings_layout     = QVBoxLayout()
+        settings_layout = self.create_v_layout()
 
         # Junction Number
         label = self.create_label("מספר צומת", center=True)
         self.junc_textbox = self.create_textbox(callback_text_edited=self._on_change_junction_number)
 
-        layout = QHBoxLayout()
-        layout.addWidget(self.junc_textbox)
-        layout.addWidget(label)
-
+        layout = self.create_h_layout([self.junc_textbox, label])
         settings_layout.addLayout(layout)
 
         # Junction Name
         label = self.create_label("שם צומת", center=True)
         self.junction_name_textbox = self.create_textbox(callback_text_edited=self._on_change_junction_name)
 
-        layout = QHBoxLayout()
-        layout.addWidget(self.junction_name_textbox)
-        layout.addWidget(label)
-
+        layout = self.create_h_layout([self.junction_name_textbox, label])
         settings_layout.addLayout(layout)
 
         # Version
         label = self.create_label("גרסה", center=True)
         self.version_textbox = self.create_textbox(callback_text_edited=self._on_change_version)
 
-        layout = QHBoxLayout()
-        layout.addWidget(self.version_textbox)
-        layout.addWidget(label)
-
+        layout = self.create_h_layout([self.version_textbox, label])
         settings_layout.addLayout(layout)
 
         # First Cycle Extension
         label = self.create_label("הארכה ראשונית", center=True)
         self.first_cycle_ext_textbox = self.create_textbox(callback_text_edited=self._on_change_first_cycle_ext)
 
-        layout = QHBoxLayout()
-        layout.addWidget(self.first_cycle_ext_textbox)
-        layout.addWidget(label)
-
+        layout = self.create_h_layout([self.first_cycle_ext_textbox, label])
         settings_layout.addLayout(layout)
 
         #
@@ -150,19 +152,13 @@ class SettingsView(BaseView):
         label = self.create_label("תאריך תכנון", center=True)
         self.planning_date_textbox = self.create_textbox(callback_text_edited=self._on_change_planning_date)
 
-        layout = QHBoxLayout()
-        layout.addWidget(self.planning_date_textbox)
-        layout.addWidget(label)
-
+        layout = self.create_h_layout([self.planning_date_textbox, label])
         settings_layout.addLayout(layout)
 
         label = self.create_label("תאריך עדכון", center=True)
         self.update_date_textbox = self.create_textbox(callback_text_edited=self._on_change_update_date)
 
-        layout = QHBoxLayout()
-        layout.addWidget(self.update_date_textbox)
-        layout.addWidget(label)
-
+        layout = self.create_h_layout([self.update_date_textbox, label])
         settings_layout.addLayout(layout)
 
 
@@ -171,33 +167,14 @@ class SettingsView(BaseView):
 
     def _build_root_layout(self, layout_list):
         # ========== Root Layout ========== #
-        root_layout = QVBoxLayout()
-
-        # Title
-        if Var.AUTHORITY == Authority.TEL_AVIV:
-            title = "Tel Aviv Version"
-        elif Var.AUTHORITY == Authority.NETIVEI_ISRAEL:
-            title = "Maatz Version"
-        elif Var.AUTHORITY == Authority.JERUSALEM:
-            title = "Jerusalem Version"
-        elif Var.AUTHORITY == Authority.NTA:
-            title = "NTA Version"
-        elif Var.AUTHORITY == Authority.NETIVEI_ISRAEL_FALCON:
-            title = "Maatz (FALCON) Version"
-        else:
-            title = "Authority not found"
-
-        title = self.create_label(title, object_name="Title", center=True)
+        title = "Authority not found"
+        self.title_label = self.create_label(title, object_name="Title", center=True)
 
         # ========== Content Layout ========== #
         content_layout = self.create_h_layout(layout_list)
 
         # Root Layout
-        root_layout.addWidget(title)
-        root_layout.addLayout(content_layout)
-
-        return root_layout
-
+        return self.create_v_layout([self.title_label, content_layout])
 
     # ============================== CRUD ============================== #
     def _add_to_history(self):
@@ -227,7 +204,7 @@ class SettingsView(BaseView):
         self._on_write_date()
 
     def _on_write_date(self):
-        date = self.get_date_method()
+        date = datetime.now().strftime("%d/%m/%Y")
         self.date_textbox.setText(date)
 
     def _remove_item_from_list(self, item: QListWidgetItem):

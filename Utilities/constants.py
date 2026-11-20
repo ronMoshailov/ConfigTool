@@ -19,10 +19,10 @@ class Constants:
     }
 
     # =============== IP =============== #
-    IP_ADDRESS = {
-        "TEL_AVIV" : "172.18.0.2",
-        "MAATZ_FALCON" : "192.168.16.99"
-    }
+    # IP_ADDRESS = {
+    #     "TEL_AVIV" : "172.18.0.2",
+    #     "MAATZ_FALCON" : "192.168.16.99"
+    # }
 
 class ConstantColor:
     # =============== QColor =============== #

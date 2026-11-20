@@ -52,14 +52,14 @@ class Io24Model(BaseModel):
 
     def add_io_card(self) -> None:
         """
-        Add new io card to the model
+        Add new IO24 card to the model
         """
         io_card = _IoCard(len(self.io_list) + 1)
         self.io_list.append(io_card)
 
     def remove_io(self, card_num) -> None:
         """
-        Removes io card from the model
+        Removes IO24 card from the model
 
         :param card_num: Number of card to remove
         """
@@ -77,7 +77,7 @@ class Io24Model(BaseModel):
 
     def _get_card_by_number(self, card_num) -> _IoCard | None:
         """
-        Find a card from the model that match the number card
+        Find IO24 card from the model that match the number card
 
         :param card_num: Number of card to find
         """
