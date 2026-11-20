@@ -23,36 +23,41 @@ class SettingsController(BaseController):
         self.view.show_view(self.get_model_data())
 
     # ============================== CRUD ============================== #
-    def update_junction_number(self, text):
+    def update_junction_number(self, text:str) -> None:
         """
         Update the junction number
         """
         self.model.set_junction_number(text)
 
-    def update_junction_name(self, text):
+    def update_junction_name(self, text:str) -> None:
         """
         Update the junction name
         """
         self.model.set_junction_name(text)
 
-    def update_version(self, text):
+    def update_version(self, text:str) -> None:
         """
         Update the version of the app
         """
         self.model.set_version(text)
 
-    def update_first_ext(self, text):
+    def update_first_ext(self, text:str) -> None:
         """
         Update the first extension
         """
         self.model.set_first_ext(int(text))
 
-    def push_to_history(self, date, author):
+    def push_to_history(self, date:str, author:str):
         """
         Add to the history and date and the author
         """
-        self.model.push_to_history(date, author)
-        self.show_view()
+        try:
+            date = datetime.strptime(date.strip(), "%d/%m/%Y")
+            self.model.push_to_history(date, author)
+            self.show_view()
+        except ValueError:
+            self.view.show_error("תאריך לא תקין")
+
 
     def remove_from_history(self, date, author):
         """
