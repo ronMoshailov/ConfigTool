@@ -97,7 +97,11 @@ class Io24Controller(BaseController):
         :param idx: index of the channel from the view
         :param value: new value of the channel
         """
-        self.model.update_channel(card_num, idx+1, value)
+        if 14<= idx <= 16:
+            is_special = True
+        else:
+            is_special = False
+        self.model.update_channel(card_num, idx+1, value, is_special)
 
     # ============================== Validation ============================== #
 

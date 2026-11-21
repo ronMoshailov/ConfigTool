@@ -161,4 +161,8 @@ class Io24View(BaseView):
             row_num = channel["channel"] - 1
             combo = table.cellWidget(row_num, 1)
             combo.setCurrentText(channel["name"])
+            if channel["is_special"]:
+                label = table.cellWidget(row_num, 0)
+                value = label.text()
+                label.setText(f"${value}")
 

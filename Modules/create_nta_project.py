@@ -135,7 +135,6 @@ def _write_settings(init_path, data):
 
     _write_data(init_path, lines)
 
-
 def _write_moves_tk1(tk1_path, data):
     lines = []
 
@@ -542,7 +541,6 @@ def _write_stages_here(init_tk1_path, data):
 
     _write_data(init_tk1_path, lines)
 
-
 def _write_schedule_here(init_tk1_path, data, copy_sunday):
     lines = []
 
@@ -592,7 +590,6 @@ def _write_schedule_here(init_tk1_path, data, copy_sunday):
                 lines.append(line)
 
     _write_data(init_tk1_path, lines)
-
 
 def _write_io24_here(init_path, data):
     lines = []
@@ -693,7 +690,6 @@ def _write_sk_here(init_path, data):
                 lines.append(line)
 
     _write_data(init_path, lines)
-
 
 def _write_nta_parameters_here(parameters_path, parameters_data, programs_data):
     def get_idx_str():

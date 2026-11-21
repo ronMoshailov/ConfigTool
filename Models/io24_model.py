@@ -9,12 +9,12 @@ class _IoChannel:
         self.code = code
         self.is_special = is_special
 
-    def set(self, name, code) -> None:
-        """
-        Sets the values of the channel
-        """
-        self.name = name
-        self.code = code
+    # def set(self, name, code) -> None:
+    #     """
+    #     Sets the values of the channel
+    #     """
+    #     self.name = name
+    #     self.code = code
 
 class _IoCard:
     def __init__(self, card_number):
@@ -31,13 +31,13 @@ class _IoCard:
                 return channel
         return None
 
-    def set_channel(self, name, channel_number) -> None:
-        """
-        Set value to a channel
-        """
-        for sk_channel in self.all_channels:
-            if sk_channel.channel == channel_number:
-                sk_channel.set(name)
+    # def set_channel(self, name, channel_number) -> None:
+    #     """
+    #     Set value to a channel
+    #     """
+    #     for sk_channel in self.all_channels:
+    #         if sk_channel.channel == channel_number:
+    #             sk_channel.set(name, name)
 
 class Io24Model(BaseModel):
     def __init__(self):

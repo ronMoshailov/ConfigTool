@@ -1,5 +1,8 @@
+from Utilities.enums import TransitionState
+
+
 def get_nta_phue(phue_name: str, transitions: list[dict], junction_number: int):
-    nta_stage_template="""
+    nta_stage_template = """
 package nta00;
 
 import vt.*;
@@ -14,7 +17,10 @@ public class PhueImageOutImageIn extends InterStage {
 	}
 
 	public Phase phasenFunktion() {
-	// not off/on yet
+// write on/off here
+	
+	
+	
 //		_tk.pa.TurnOff (0);
 //		_tk.pc.TurnOff (3);
 		
@@ -31,6 +37,27 @@ public class PhueImageOutImageIn extends InterStage {
 }
 
 """
-    code = nta_stage_template.replace("nta00", f"nta{junction_number}") #
+    code = nta_stage_template.replace("nta00", f"nta{junction_number}")  #
     code = code.replace("PhueImageOutImageIn", f"Phue{phue_name}")
+
+    off_list = []
+    on_list = []
+
+    for t in transitions:
+        if t["state"] == TransitionState.OFF:
+            off_list.append(t)
+        else:
+            on_list.append(t)
+
+    lines = ""
+    for t in off_list:
+        lines += "\t\t_tk."
+        lines += f"{t['move']}.TurnOff ({t['duration']});\n"
+    lines += "\n"
+    for t in on_list:
+        lines += "\t\t_tk."
+        lines += f"{t['move']}.TurnOn ({t['duration']});\n"
+
+    code = code.replace("// write on/off here", lines)  #
+
     return code
