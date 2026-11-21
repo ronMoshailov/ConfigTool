@@ -5,7 +5,9 @@ from tkinter import filedialog
 
 from Managers.load_json_manager import JsonManager
 from Modules.paths import NTA_TEMPLATE_PATH
-from Utilities.enums import TrafficColor, Entity
+from Modules.phue_template import get_nta_phue
+from Modules.stages_template import get_nta_stage
+from Utilities.enums import TrafficColor, Entity, DetectorType
 
 
 def create_nta_project(all_data) -> None:
@@ -21,6 +23,7 @@ def create_nta_project(all_data) -> None:
 
     # Set paths
     destination_path = Path(folder_path) / "test"
+    progect_package_path = destination_path / "Code" / "src" / "nta00"
     init_tk1_path = destination_path / "Code" / "src" / "nta00" / "InitTk1.java"
     init_path = destination_path / "Code" / "src" / "nta00" / "Init.java"
     parameters_path = destination_path / "Code" / "src" / "nta00" / "ParametersTelAviv.java"
@@ -31,19 +34,37 @@ def create_nta_project(all_data) -> None:
 
     # write to files
     _copy_template(destination_path)
+    # Settings
     _write_settings(init_path, all_data[Entity.SETTINGS])
+    # Signal Group
     _write_moves_tk1(tk1_path, all_data[Entity.SIGNAL_GROUP])
     _write_moves_init_tk1(init_tk1_path, all_data[Entity.SIGNAL_GROUP])
+    # Matrix
     _write_matrix(init_tk1_path, all_data[Entity.MATRIX])
+    # Detectors
     _write_detectors(init_tk1_path, all_data[Entity.DETECTOR])
-    _write_plans_init_tk1(init_tk1_path, programs_init_tk1_data)
+    _write_detectors_tk1(tk1_path, all_data[Entity.DETECTOR])
+
+    # Stages
+    _create_stages_files(progect_package_path, all_data[Entity.IMAGE], all_data[Entity.SETTINGS]['junction_num'])
     _write_stages_here(init_tk1_path, all_data[Entity.IMAGE])
+    _write_stages_here_tk1(tk1_path, all_data[Entity.IMAGE])
+    # Phue
+    _create_phue_files(progect_package_path, all_data[Entity.PHUE], all_data[Entity.SETTINGS]['junction_num'])
+    _write_phue_init_tk1(init_tk1_path, all_data[Entity.PHUE])
+    _write_phue_tk1(tk1_path, all_data[Entity.PHUE])
+    # Schedule
     _write_schedule_here(init_tk1_path, all_data[Entity.SCHEDULE], all_data["cody_sunday"])
-    # _write_settings(init_path, all_data['settings'])
+    # SK
     _write_sk_here(init_path, all_data[Entity.SK])
+    # IO24
     _write_io24_here(init_path, all_data[Entity.IO24])
+    # IO64
     _write_io64_here(init_path, all_data[Entity.IO64])
+    # Parameters
     _write_nta_parameters_here(parameters_path, all_data["param"], programs_init_tk1_data)
+    # General
+    _write_plans_init_tk1(init_tk1_path, programs_init_tk1_data)
 
     # Rename files
     old_package_path = destination_path / "Code" / "src" / "nta00"
@@ -245,6 +266,125 @@ def _write_matrix(init_tk1_path, data):
 
     _write_data(init_tk1_path, lines)
 
+def _write_phue_init_tk1(init_tk1_path, data):
+    lines = []
+
+    with open(init_tk1_path, "r", encoding="utf-8") as file:
+        for line in file:
+            if "write phue here" in line:
+                for phue in data:
+                    line = f"\t\ttk.Phue{phue['image_out']}_{phue['image_in']}".ljust(18)
+                    line += f"= new Phue{phue['image_out']}{phue['image_in']}".ljust(20)
+                    line += f"(tk, \"Phue{phue['image_out']}{phue['image_in']}\"".ljust(20)
+                    line += f",   {str(phue['length']).rjust(2)}".ljust(6)
+                    line += f", tk.Ph{phue['image_out'].ljust(5)}"
+                    line += f", tk.Ph{phue['image_in'].ljust(6)});\n"
+                    lines.append(line)
+            else:
+                lines.append(line)
+
+    _write_data(init_tk1_path, lines)
+
+def _write_phue_tk1(tk1_path, data):
+    lines = []
+
+    with open(tk1_path, "r", encoding="utf-8") as file:
+        for line in file:
+            if "write phue here" in line:
+                line = "\tpublic InterStage "
+                for phue in data:
+                    line += f"Phue{phue['image_out']}_{phue['image_in']}, "
+                line = line[:-2]
+                line += ";\n"
+                lines.append(line)
+            else:
+                lines.append(line)
+    _write_data(tk1_path, lines)
+
+def _write_detectors_tk1(tk1_path, data):
+    lines = []
+
+    with open(tk1_path, "r", encoding="utf-8") as file:
+        for line in file:
+            if "write detectors here" in line:
+                # sort all detectors
+                d_list = []
+                de_list = []
+                e_list = []
+                tp_list = []
+                q_list = []
+
+                for detector in data:
+                    if detector["class_name"] == DetectorType.D:
+                        d_list.append(detector)
+                    elif detector["class_name"] == DetectorType.DE:
+                        de_list.append(detector)
+                    elif detector["class_name"] == DetectorType.E:
+                        e_list.append(detector)
+                    elif detector["class_name"] == DetectorType.TP:
+                        tp_list.append(detector)
+                    elif detector["class_name"] == DetectorType.Q:
+                        q_list.append(detector)
+
+                # Add DDetectors
+                if d_list:
+                    line = "\tpublic DDetector "
+                    for d in d_list:
+                        line += f"{d['var_name']}, "
+                    line = line[:-2]
+                    line += ";\n"
+                    lines.append(line)
+                else:
+                    lines.append(f"//\tpublic DDetector d_1, d_2\n")
+
+                # Add DEDetectors
+                if de_list:
+                    line = "\tpublic DEDetector "
+                    for de in de_list:
+                        line += f"{de['var_name']}, "
+                    line = line[:-2]
+                    line += ";\n"
+                    lines.append(line)
+                else:
+                    lines.append(f"//\tpublic DEDetector de_1, de_2\n")
+
+                # Add EDetectors
+                if e_list:
+                    line = "\tpublic EDetector "
+                    for e in e_list:
+                        line += f"{e['var_name']}, "
+                    line = line[:-2]
+                    line += ";\n"
+                    lines.append(line)
+                else:
+                    lines.append(f"//\tpublic EDetector e_1, e_2\n")
+
+                # Add TPDetectors
+                if tp_list:
+                    line = "\tpublic TPDetector "
+                    for tp in tp_list:
+                        line += f"{tp['var_name']}, "
+                    line = line[:-2]
+                    line += ";\n"
+                    lines.append(line)
+                else:
+                    lines.append(f"//\tpublic TPetector tp_a, tp_b\n")
+
+                # Add QDetectors
+                if q_list:
+                    line = "\tpublic QDetector "
+                    for q in q_list:
+                        line += f"{q['var_name']}, "
+                    line = line[:-2]
+                    line += ";\n"
+                    lines.append(line)
+                else:
+                    lines.append(f"//\tpublic QDetector q_1, q_2\n")
+
+            else:
+                lines.append(line)
+
+    _write_data(tk1_path, lines)
 
 def _write_detectors(init_tk1_path, data):
     lines = []
@@ -316,6 +456,44 @@ def _write_plans_init_tk1(init_tk1_path, data):
 
     _write_data(init_tk1_path, lines)
 
+def _create_stages_files(stages_path, data: list[dict], junction_number: int):
+    for stage in data:
+        if stage['name'] == "A":
+            continue
+        code = get_nta_stage(stage['name'], junction_number)
+        file_name = f"Phase{stage['name']}.java"
+
+        _write_data(stages_path / file_name, code)
+
+def _create_phue_files(package_project_path, data: list[dict], junction_number: int):
+    for phue in data:
+        phue_name = f"{phue['image_out']}{phue['image_in']}"
+
+        code = get_nta_phue(phue_name, phue['transitions'], junction_number)
+        file_name = f"Phue{phue_name}.java"
+
+        _write_data(package_project_path / file_name, code)
+
+def _write_stages_here_tk1(tk1_path, data):
+    lines = []
+    A_line = ""
+    stages_lines = "\tpublic Stage "
+
+    with open(tk1_path, "r", encoding="utf-8") as file:
+        for line in file:
+            if "write stages here" in line:
+                for item in data:
+                    if item['name'] == "A":
+                        A_line = f"\tpublic MainStage PhA;\n"
+                        continue
+                    stages_lines += f"Ph{item['name']}, "
+                stages_lines = stages_lines[:-2]
+                stages_lines += ";\n"
+                lines.append(A_line)
+                lines.append(stages_lines)
+            else:
+                lines.append(line)
+    _write_data(tk1_path, lines)
 
 def _write_stages_here(init_tk1_path, data):
 
@@ -431,8 +609,10 @@ def _write_io24_here(init_path, data):
                         if channel['name'] == "":
                             continue
 
-                        line = f"\t\tnew IoKanal (Var.tk1.{channel['name'].ljust(19)}, io{card['card_number']}, {str(channel['channel']).rjust(2)});\n"
-
+                        line = "\t\tnew IoKanal ("
+                        if not channel['is_special']:
+                            line = f"Var.tk1."
+                        line += f"{channel['name'].ljust(19)}, io{card['card_number']}, {str(channel['channel']).rjust(2)});\n"
                         lines.append(line)
             else:
                 lines.append(line)
@@ -522,22 +702,22 @@ def _write_nta_parameters_here(parameters_path, parameters_data, programs_data):
         type_start_idx = 81
 
         idx_str = "\tstatic final int[] parameters_indexes_stucture_1 = { "
-        for _ in range(len(parameters_data)):
-            idx_str += f"{str(min_start_idx)}, "
+        for _ in range(len(parameters_data['min'])):
+            idx_str += f"{str(min_start_idx)},  "
             min_start_idx += 1
         idx_str += "  "
 
-        for _ in range(len(parameters_data)):
-            idx_str += f"{str(max_start_idx)}, "
+        for _ in range(len(parameters_data['max'])):
+            idx_str += f"{str(max_start_idx)},  "
             max_start_idx += 1
         idx_str += "  "
 
-        for _ in range(len(parameters_data)):
-            idx_str += f"{str(type_start_idx)}, "
+        for _ in range(len(parameters_data['type'])):
+            idx_str += f"{str(type_start_idx)},  "
             type_start_idx += 1
 
         # idx_str = idx_str[:-2]
-        idx_str += "   96,  97};\n\n"
+        idx_str += " 96,  97};\n\n"
         return idx_str
 
     lines = []

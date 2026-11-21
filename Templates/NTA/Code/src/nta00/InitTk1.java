@@ -273,21 +273,29 @@ public class InitTk1 extends InitTk {
 		// Stages)
 		//   	                         node|     name            |number | skel length     | skel length     | is stop in | moves
 		//                                   |                     |       | start of cycle  | end of cycle    | Police     | list
+    /* Config Tool Generator - Start */
 		// write A stage here
+    /* Config Tool Generator - End */
 
-		tk.MainPhase = tk.PhA = new PhaseA(tk, "PhaseA"            ,    10 , new int[] { 3 } , new int[] { 0 } , false      , new Move[] {tk.k1, tk.pd, tk.Bd});
+// 		tk.MainPhase = tk.PhA = new PhaseA(tk, "PhaseA"            ,    10 , new int[] { 3 } , new int[] { 0 } , false      , new Move[] {tk.k1, tk.pd, tk.Bd});
 		
 //      node| name			| number | skel | sp | is stop in | moves
 		//                                   |				|        | len  | sp | Police     | list
+    /* Config Tool Generator - Start */
 		// write stages here
+    /* Config Tool Generator - End */
 
 
-		tk.PhEQA      = new PhaseEQA      (tk, "PhaseEQA"   ,     11 ,    3 ,  1 , true       , new Move[] {tk.k1, tk.pd, tk.Bd});
-		tk.PhB        = new PhaseB        (tk, "PhaseB"		,     20 ,    6 ,  2 , true       , new Move[] {tk.pa, tk.pc, tk.pd});
+// 		tk.PhEQA      = new PhaseEQA      (tk, "PhaseEQA"   ,     11 ,    3 ,  1 , true       , new Move[] {tk.k1, tk.pd, tk.Bd});
+// 		tk.PhB        = new PhaseB        (tk, "PhaseB"		,     20 ,    6 ,  2 , true       , new Move[] {tk.pa, tk.pc, tk.pd});
 		// Interstages                 
 		//                             		node| name			|  len | stage out | stage in
-		tk.PhueEQA_B	= new PhueEQAB		(tk, "PhueEQAB"		,   99 , tk.PhEQA  , tk.PhB 	);
-		tk.PhueB_A		= new PhueBA		(tk, "PhueBA"		,   99 , tk.PhB    , tk.PhA     );
+    /* Config Tool Generator - Start */
+		// write phue here
+    /* Config Tool Generator - End */
+
+//		tk.PhueEQA_B    = new PhueEQAB      (tk, "PhueEQAB"	    ,   99 , tk.PhEQA  , tk.PhB     );
+//		tk.PhueB_A		= new PhueBA		(tk, "PhueBA"		,   99 , tk.PhB    , tk.PhA     );
 				
 		if (Var.controller.isPreemption()) {
 			tk.preemption.InitializeStages();
@@ -296,24 +304,26 @@ public class InitTk1 extends InitTk {
 
 	public void initialisiereUhr(){
 		//time table
+    /* Config Tool Generator - Start */
 		// write schedule here
+    /* Config Tool Generator - End */
 
 
         ////////////////////////////////////////////
-		TagesPlan sun_thur = new TagesPlan("Sunday_Thurday", tk.p03);
-		sun_thur.initProgWunsch(  6, 00,  tk.p01 );
-		sun_thur.initProgWunsch( 10, 00,  tk.p02 );
-		sun_thur.initProgWunsch( 14, 00,  tk.p01 );
-		sun_thur.initProgWunsch( 19, 00,  tk.p02 );
-		sun_thur.initProgWunsch( 22, 00,  tk.p03 );
-
-		TagesPlan fr = new TagesPlan("Fr", tk.p03);
-		fr.initProgWunsch(  6, 00,  tk.p01 );
-		fr.initProgWunsch( 10, 00,  tk.p02 );
-		fr.initProgWunsch( 14, 00,  tk.p03 );
-           
-		TagesPlan sa = new TagesPlan("Sat", tk.p03);
-		
+// 		TagesPlan sun_thur = new TagesPlan("Sunday_Thurday", tk.p03);
+// 		sun_thur.initProgWunsch(  6, 00,  tk.p01 );
+// 		sun_thur.initProgWunsch( 10, 00,  tk.p02 );
+// 		sun_thur.initProgWunsch( 14, 00,  tk.p01 );
+// 		sun_thur.initProgWunsch( 19, 00,  tk.p02 );
+// 		sun_thur.initProgWunsch( 22, 00,  tk.p03 );
+//
+// 		TagesPlan fr = new TagesPlan("Fr", tk.p03);
+// 		fr.initProgWunsch(  6, 00,  tk.p01 );
+// 		fr.initProgWunsch( 10, 00,  tk.p02 );
+// 		fr.initProgWunsch( 14, 00,  tk.p03 );
+//
+// 		TagesPlan sa = new TagesPlan("Sat", tk.p03);
+//
 		TagesPlan kipurEve = new TagesPlan("KipurEve", tk.p04);
 		kipurEve.initProgWunsch(  6, 00,  tk.p06 );
 		kipurEve.initProgWunsch( 12, 00,  tk.p02 );
@@ -326,10 +336,11 @@ public class InitTk1 extends InitTk {
 		TagesPlan blink = new TagesPlan("Blink", tk.blinkprog);
 		blink.initProgWunsch( 0 , 01,  tk.blinkprog );
 
+        /* Config Tool Generator - Start */
         // write schedule plan here
+        /* Config Tool Generator - End */
 
-        /////////////////////////////
-		new WochenPlan("time table", sun_thur, sun_thur, sun_thur, sun_thur, fr, sa, sun_thur);
+// 		new WochenPlan("time table", sun_thur, sun_thur, sun_thur, sun_thur, fr, sa, sun_thur);
 
 		//                       Friday | Saturday | Kipur Eve| Kipur    | All Day | Is Kipur | Is Saturday
 		//                       Sched. | Sched.   | Sched.   | Sched.   | Blink   | Blink    | Blink (Haifa)

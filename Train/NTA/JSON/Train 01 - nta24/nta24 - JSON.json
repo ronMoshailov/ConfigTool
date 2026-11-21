@@ -78,13 +78,13 @@
     },
     "stages": [
         {"name": "A", "length": 3, "sg": ["1", "d"]},
-        {"name": "eqA", "length": 3, "sg": ["1", "d"]},
+        {"name": "EQA", "length": 3, "sg": ["1", "d"]},
         {"name": "B", "length": 9, "sg": ["a", "b", "c", "d"]},
         {"name": "C", "length": 1, "sg": ["7", "a"]}
     ],
     "transitions": [
         {
-            "from": "eqA",
+            "from": "EQA",
             "to": "B",
             "length": 7,
             "sg_off": [{"sg": "1", "time": 0}],

@@ -2,6 +2,11 @@ package nta00;
 
 import nta00.Preemptiontk1;
 import hw.tk.HwTeilknoten;
+import special.DDetector;
+import special.DEDetector;
+import special.EDetector;
+import special.TPDetector;
+import special.QDetector;
 import special.InterStage;
 import special.MainStage;
 import special.Move;
@@ -11,24 +16,37 @@ import special.Stage;
 public class Tk1 extends Node {
 
 	//signal groups
+    /* Config Tool Generator - Start */
 	// write moves here
+    /* Config Tool Generator - End */
 
-	//inputs
+    // detectors
+    /* Config Tool Generator - Start */
+	// write detectors here
+    /* Config Tool Generator - End */
+
 //	public DEDetector de_4, de_5;
 //	public DDetector d_14;
 //	public EDetector e_3, e_6;
 //	public TPDetector tp_c, tp_d, tp_g,tp_h;
+
+	//inputs
 //	public Input de, dp;
 
 	//outputs
 //	public Output PB;
+
 	//stages
-	public MainStage PhA;
-	public Stage PhEQA, PhB;
-	
+    /* Config Tool Generator - Start */
+//	public MainStage PhA;
+	// write stages here
+    /* Config Tool Generator - End */
+
 	//interstages
-	public InterStage PhueEQA_B, PhueB_A;
-	
+    /* Config Tool Generator - Start */
+	// write phue here
+    /* Config Tool Generator - End */
+
 	public Preemptiontk1 preemption;
 
 	public boolean isExitConditionsDone() {

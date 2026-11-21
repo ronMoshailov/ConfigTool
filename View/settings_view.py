@@ -85,32 +85,38 @@ class SettingsView(BaseView):
     def _build_history_layout(self):
         """
         Build the left side of the view.
-        The left si de manages the history.
+        The left side manages the history.
         """
+        history_layout = self.create_v_layout()
+
         # Title
         title = self.create_label("היסטוריה", center=True)
+        history_layout.addWidget(title)
 
         # List
         self.history_list           = self.create_list(callback_item_double_click=self._remove_item_from_list)
+        history_layout.addWidget(self.history_list)
 
         # Programmer
         combo                       = self.create_combo(list(Constants.EMPLOYEES.keys()), callback_text_changed=self._on_change_programmer)
         self.programmer_textbox     = self.create_textbox()
         label                       = self.create_label("שם", center=True)
-
         programmer_layout           = self.create_h_layout([combo, self.programmer_textbox, label])
+        history_layout.addLayout(programmer_layout)
 
         # Date
-        btn                         = self.create_button("רשום תאריך", self._on_write_date, property_name="settings_button")
-        self.date_textbox           = self.create_textbox()
-        label                       = self.create_label("תאריך", center=True)
+        btn                 = self.create_button("רשום תאריך", self._on_write_date, property_name="settings_button")
+        self.date_textbox   = self.create_textbox()
+        label               = self.create_label("תאריך", center=True)
 
-        date_layout                 = self.create_h_layout([btn, self.date_textbox, label])
+        date_layout         = self.create_h_layout([btn, self.date_textbox, label])
+        history_layout.addLayout(date_layout)
 
         # "Add To List" Button
         add_btn                     = self.create_button("הוסף", self._add_to_history, property_name="settings_button")
+        history_layout.addWidget(add_btn)
 
-        return self.create_v_layout([title, self.history_list, programmer_layout, date_layout, add_btn])
+        return history_layout
 
     def _build_settings_layout(self):
         """

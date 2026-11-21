@@ -1,3 +1,5 @@
+def get_nta_stage(stage_name, junction_number):
+    nta_stage_template="""
 package nta00;
 
 
@@ -5,7 +7,7 @@ import vt.*;
 import special.Move;
 import special.Stage;
 
-public class PhaseEQA extends Stage {
+public class PhaseNull extends Stage {
 	private Tk1 node;
 
 	/**
@@ -17,7 +19,7 @@ public class PhaseEQA extends Stage {
 	 * @param isStopInPolice - whether a non-fixed police program should stop in this stage
 	 * @param sgs - list of moves that must open in this stage
 	 */
-	public PhaseEQA(Tk1 node, String name, int number, int length, boolean isStopInPolice, Move[] sgs) {
+	public PhaseNull(Tk1 node, String name, int number, int length, boolean isStopInPolice, Move[] sgs) {
 		super(node, name, number, length, isStopInPolice, sgs);
 		this.node = node;
 	}
@@ -32,7 +34,7 @@ public class PhaseEQA extends Stage {
 	 * @param isStopInPolice - whether a non-fixed police program should stop in this stage
 	 * @param sgs - list of moves that must open in this stage
 	 */
-	public PhaseEQA(Tk1 node, String name, int numberr, int length, int sp, boolean isStopInPolice, Move[] sgs) {
+	public PhaseNull(Tk1 node, String name, int numberr, int length, int sp, boolean isStopInPolice, Move[] sgs) {
 		super(node, name, numberr, length, sp, isStopInPolice, sgs);
 		this.node = node;
 	}
@@ -93,15 +95,22 @@ public class PhaseEQA extends Stage {
 		if (getPhasenZeit() >= node.lenPhue + getPhLenMS())
 		{
 			gaps = true;
-			
+
 			isStageDoneFlag = isStageDone(gaps);
 
 			if (isStageDoneFlag) 
-			{	
-				return startNextPhase(node.PhueEQA_B);
+			{
+				return startNextPhase(node.PhueB_A);
 			}
 		}
 
 		return KEINE_UMSCHALTUNG;
 	}
 }
+
+
+"""
+    code = nta_stage_template.replace("nta00", f"nta{junction_number}") #
+    code = code.replace("PhaseNull", f"Phase{stage_name}") # PhaseNull
+    return code
+

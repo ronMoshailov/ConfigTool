@@ -7,10 +7,6 @@ class Authority(Enum):
     # HAIFA = "חיפה"
     NETIVEI_ISRAEL = "נתיבי ישראל"
     NETIVEI_ISRAEL_FALCON = "נתיבי ישראל - falcon"
-    #
-    # @classmethod
-    # def get_items_as_tuple(cls) -> list[tuple[str, "Authority"]]:
-    #     return [(auth.value, auth) for auth in cls]
 
 class Entity(Enum):
     SETTINGS = "settings"

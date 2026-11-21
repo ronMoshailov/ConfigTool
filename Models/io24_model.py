@@ -3,10 +3,11 @@ from Utilities.exceptions import IO24CardNotFound
 
 
 class _IoChannel:
-    def __init__(self, name: str = "", channel: int = None, code: str = ""):
+    def __init__(self, name: str = "", channel: int = None, code: str = "", is_special=False):
         self.name = name
         self.channel = channel
         self.code = code
+        self.is_special = is_special
 
     def set(self, name, code) -> None:
         """
@@ -46,9 +47,9 @@ class Io24Model(BaseModel):
     # ============================== CRUD ============================== #
     def init(self):
         self.add_io_card()
-        self.update_channel(1, 14, "SpecialInOuts.ups_door_open")
-        self.update_channel(1, 15, "SpecialInOuts.ups_failure")
-        self.update_channel(1, 16, "SpecialInOuts.ups_power_off")
+        self.update_channel(1, 14, "SpecialInOuts.ups_door_open", True)
+        self.update_channel(1, 15, "SpecialInOuts.ups_failure", True)
+        self.update_channel(1, 16, "SpecialInOuts.ups_power_off", True)
 
     def add_io_card(self) -> None:
         """
@@ -86,17 +87,19 @@ class Io24Model(BaseModel):
                 return card
         raise IO24CardNotFound(f"{card_num} לא נמצא")
 
-    def update_channel(self, card_num, idx, value) -> None:
+    def update_channel(self, card_num, idx, value, is_special) -> None:
         """
         Update the value of a channel
 
         :param card_num: Number of card to update
         :param idx: Number of index to update
         :param value: New value to update
+        :param is_special: Boolean value that indicates if the channel is special
         """
         card = self._get_card_by_number(card_num)
         channel = card.get_channel_by_number(idx)
         channel.name = value
+        channel.is_special = is_special
 
     # ============================== Logic ============================== #
     def rename_move(self, old_name:str, new_name:str):
@@ -127,6 +130,7 @@ class Io24Model(BaseModel):
                 io_dict["channels"].append({
                     "name": channel.name,
                     "channel": channel.channel,
+                    "is_special": channel.is_special,
                 })
 
             formatted_data.append(io_dict)

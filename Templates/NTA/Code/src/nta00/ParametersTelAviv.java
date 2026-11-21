@@ -23,13 +23,16 @@ public class ParametersTelAviv extends Dvi35ParametersBase {
 		super(200);
 	}
 
-	static final int[] parameters_indexes_stucture_1 = { 51,  52,  53,    66,  67,  68,    81,  82,  83,    96,  97};
     /* Config Tool Generator - Start */
     // write nta parameters here
     /* Config Tool Generator - End */
 
-//	                                                      MIN             MAX              TYPE            STR CYCLE
-//													      A  EQA    B      A  EQA    B      A  EQA    B                   
+
+
+/*
+	static final int[] parameters_indexes_stucture_1 = { 51,  52,  53,    66,  67,  68,    81,  82,  83,    96,  97};
+/*	                                                      MIN             MAX              TYPE            STR CYCLE
+//													      A  EQA    B      A  EQA    B      A  EQA    B
 //    													 SY  FO1  ET1     SY  FO1  ET1     SY  FO1  ET1 
 // 	static int[]       DVI35_P01                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21, 100}; //  1 - ACTIVE
 // 	static int[]       DVI35_P02                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21,  90}; //  2 - ACTIVE
@@ -63,7 +66,7 @@ public class ParametersTelAviv extends Dvi35ParametersBase {
 // 	static int[]       DVI35_P30                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21, 100}; // 30 - P01
 // 	static int[]       DVI35_P31                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21, 100}; // 31 - P01
 // 	static int[]       DVI35_P32                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21, 100}; // 32 - P01
-	
+	*/
 	// Indexes of constant parameters
 	public static final int CycleTimeIndex      = 96;
 	public static final int StructIndex         = 95;
