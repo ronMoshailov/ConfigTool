@@ -47,9 +47,9 @@ class Io24Model(BaseModel):
     # ============================== CRUD ============================== #
     def init(self):
         self.add_io_card()
-        self.update_channel(1, 14, "SpecialInOuts.ups_door_open", True)
-        self.update_channel(1, 15, "SpecialInOuts.ups_failure", True)
-        self.update_channel(1, 16, "SpecialInOuts.ups_power_off", True)
+        self.update_channel(1, 14, "ups_door_open", "SpecialInOuts.ups_door_open", True)
+        self.update_channel(1, 15, "ups_failure", "SpecialInOuts.ups_failure", True)
+        self.update_channel(1, 16, "ups_power_off", "SpecialInOuts.ups_power_off", True)
 
     def add_io_card(self) -> None:
         """
@@ -87,18 +87,20 @@ class Io24Model(BaseModel):
                 return card
         raise IO24CardNotFound(f"{card_num} לא נמצא")
 
-    def update_channel(self, card_num, idx, value, is_special) -> None:
+    def update_channel(self, card_num, idx, value, code, is_special) -> None:
         """
         Update the value of a channel
 
         :param card_num: Number of card to update
         :param idx: Number of index to update
-        :param value: New value to update
+        :param value: The name to update
+        :param code: The code itself
         :param is_special: Boolean value that indicates if the channel is special
         """
         card = self._get_card_by_number(card_num)
         channel = card.get_channel_by_number(idx)
         channel.name = value
+        channel.code = code
         channel.is_special = is_special
 
     # ============================== Logic ============================== #
@@ -130,6 +132,7 @@ class Io24Model(BaseModel):
                 io_dict["channels"].append({
                     "name": channel.name,
                     "channel": channel.channel,
+                    "code": channel.code,
                     "is_special": channel.is_special,
                 })
 

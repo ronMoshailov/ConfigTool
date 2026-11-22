@@ -607,9 +607,9 @@ def _write_io24_here(init_path, data):
                             continue
 
                         line = "\t\tnew IoKanal ("
-                        if not channel['is_special']:
-                            line = f"Var.tk1."
-                        line += f"{channel['name'].ljust(19)}, io{card['card_number']}, {str(channel['channel']).rjust(2)});\n"
+                        # if not channel['is_special']:
+                        #     line = f"Var.tk1."
+                        line += f"{channel['code'].ljust(19)}, io{card['card_number']}, {str(channel['channel']).rjust(2)});\n"
                         lines.append(line)
             else:
                 lines.append(line)

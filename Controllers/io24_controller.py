@@ -78,6 +78,7 @@ class Io24Controller(BaseController):
             if detector["class_name"] == DetectorType.D or detector["class_name"] == DetectorType.E or detector["class_name"] == DetectorType.DE:
                 name = "DSY" + detector["var_name"]
                 channels.append(name)
+                channels.append(detector["var_name"])
             if detector["class_name"] == DetectorType.TP:
                 dsy = "DSY" + detector["var_name"]
                 skp = "SKP" + detector["var_name"][3:]
@@ -89,19 +90,42 @@ class Io24Controller(BaseController):
 
         return channels
 
-    def update_channel(self, card_num, idx, value) -> None:
+    def update_channel(self, card_num, idx, name) -> None:
         """
         Update the value of the channel
 
         :param card_num: number of the IO24 card
         :param idx: index of the channel from the view
-        :param value: new value of the channel
+        :param name: new name value of the channel
         """
-        if 14<= idx <= 16:
-            is_special = True
+        # if 14<= idx <= 16:
+        #     is_special = True
+        # else:
+        #     is_special = False
+        #
+        if name.startswith("RM_Gr"):
+            move_name = name.split("RM_Gr")[1]
+            if move_name.isdigit():
+                code = f"Var.tk1.k{move_name}.rm_gr"
+            else:
+                code = f"Var.tk1.p{move_name}.rm_gr"
+
+        elif name.startswith("DSY"):
+            detector_name = name.split("DSY")[1]
+            code = f"Var.tk1.{detector_name}.mapInput"
+
+        elif name.startswith("DSY"):
+            detector_name = name.split("DSY")[1]
+            code = f"Var.tk1.{detector_name}.mapInput"
+
+        elif name.startswith("SKP"):
+            detector_name = name.split("SKP")[1]
+            code = f"Var.tk1.tp_{detector_name}.feedback"
+
         else:
-            is_special = False
-        self.model.update_channel(card_num, idx+1, value, is_special)
+            code = f"Var.tk1.{name}"
+
+        self.model.update_channel(card_num, idx+1, name, code, False)
 
     # ============================== Validation ============================== #
 
