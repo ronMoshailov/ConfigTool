@@ -103,6 +103,10 @@ class Io24Controller(BaseController):
         # else:
         #     is_special = False
         #
+        if name == "-":
+            self.model.update_channel(card_num, idx+1, "", "", False)
+            return
+
         if name.startswith("RM_Gr"):
             move_name = name.split("RM_Gr")[1]
             if move_name.isdigit():

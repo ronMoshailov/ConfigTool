@@ -23,17 +23,40 @@ class Io64Controller(BaseController):
     def get_installed_channels(self):
         return self.model.get_installed_channels()
 
-    def update_channel(self, channel, value):
+    def update_channel(self, channel, name):
         """
         Update the value of the channel
 
         :param channel: number of channel to update
         :param value: new value of the channel
         """
-        if value == "-":
-            value = ""
+        if name == "-":
+            self.model.update_channel(channel, "", "", False)
+            return
 
-        self.model.update_channel(channel, value)
+        if name.startswith("RM_Gr"):
+            move_name = name.split("RM_Gr")[1]
+            if move_name.isdigit():
+                code = f"Var.tk1.k{move_name}.rm_gr"
+            else:
+                code = f"Var.tk1.p{move_name}.rm_gr"
+
+        elif name.startswith("DSY"):
+            detector_name = name.split("DSY")[1]
+            code = f"Var.tk1.{detector_name}.mapInput"
+
+        elif name.startswith("DSY"):
+            detector_name = name.split("DSY")[1]
+            code = f"Var.tk1.{detector_name}.mapInput"
+
+        elif name.startswith("SKP"):
+            detector_name = name.split("SKP")[1]
+            code = f"Var.tk1.tp_{detector_name}.feedback"
+
+        else:
+            code = f"Var.tk1.{name}"
+
+        self.model.update_channel(channel, name)
 
     # ============================== Logic ============================== #
     def get_moves_channels(self):
