@@ -167,6 +167,8 @@ public class Signs {
 			SetJerusalem(time);
 		} else if (Var.controller.isAppTelAviv()) {
 			SetTelAviv(time);
+		} else if (Var.controller.isAppNTA()) {
+			SetNTA(time);
 		} else {
 			SeMAATZ(time);
 		}
@@ -270,6 +272,17 @@ public class Signs {
 				signs_on.resetAusgang();
 			}
 		}
+	}
+
+	private static void SetNTA(boolean isOn) {
+		if (!((FDPPv1)Var.controller.dvi35).operateSigns()) //there is no connection with control center
+		{
+	        if (isOn) {
+	            signs_on.setAusgang();
+	        } else {
+	            signs_on.resetAusgang();
+	        }
+	    }
 	}
 
 	private static void SetTelAviv(boolean time) {

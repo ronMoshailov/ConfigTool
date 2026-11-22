@@ -163,6 +163,7 @@ class MainController:
         self.controllers[Entity.SETTINGS].add_json_data(JsonManager.get_settings_data())
 
         self.controllers[Entity.IO24].model.init()
+        self.controllers[Entity.IO64].model.init()
         Var.IS_INITIALIZED = True
 
     # ============================== Validation ============================== #

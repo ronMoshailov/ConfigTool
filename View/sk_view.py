@@ -55,14 +55,32 @@ class SkView(BaseView):
         self.cards_layout   = self.create_h_layout(remove_margin=True, spacing=16)
         scroll_area         = self.init_scroll(self.cards_layout) # QScrollArea
 
+        side_panel = self._create_side_panel()
+        main_content_layout = self.create_h_layout([scroll_area, side_panel])
+
         # btn layout
         self.btn_add        = self.create_button(text="הוסף כרטיס", callback_clicked=lambda: self.add_sk_card_method(), object_name="add_button")
         button_layout       = self.create_h_layout([self.btn_add])
 
         # root layout
-        root_layout         = self.create_v_layout([scroll_area, button_layout])
+        root_layout         = self.create_v_layout([main_content_layout, button_layout])
 
         return root_layout
+
+    def _create_side_panel(self):
+        panel = self.create_widget()
+
+        # יצירת ה-Checkbox עם הטקסט לידו
+        self.cb_auto = self.create_checkbox("אוטומט")
+
+        # סידור אנכי (עמודה) עבור הפאנל הימני
+        panel_layout = self.create_v_layout([self.cb_auto])
+
+        # הצמדה של האלמנטים לחלק העליון של העמודה כדי שלא יתפזרו על כל הגובה
+        panel_layout.addStretch()
+
+        panel.setLayout(panel_layout)
+        return panel
 
     def _build_card(self, card_number:str):
         """
@@ -104,7 +122,7 @@ class SkView(BaseView):
         tbl.setItem(row_num, 0, col_0)
 
     def _create_col_1(self, tbl: QTableWidget, row_num: int, card_number, moves: list[str]):
-        callback = lambda text: self.update_name_method(card_number, row_num, text)
+        callback = lambda text: self.update_name_method(card_number, row_num, text, self.cb_auto.isChecked())
         combo = self.create_combo(moves, callback_text_changed=callback, disable_wheel_event=True, add_dash=True)
         tbl.setCellWidget(row_num, 1, combo)
 

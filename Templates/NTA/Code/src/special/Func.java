@@ -10,6 +10,7 @@ package special;
  ************************************************************************************************/
 import nta00.ParSets;
 import nta00.ParametersJerusalem;
+import nta00.ParametersNTA;
 import nta00.ParametersTelAviv;
 import nta00.Var;
 import enums.HaifaParametersIndexes;
@@ -437,7 +438,7 @@ public class Func {
     		prog.setWarteZeit(0);
         }
     	
-    	if (Var.controller.isAppJerusalem() || Var.controller.isAppTelAviv()) {
+    	if (Var.controller.isAppJerusalem() || Var.controller.isAppTelAviv() || Var.controller.isAppNTA()) {
     		flagClockCoordination[node.getNummer()-1][prog.getNummer()] = check;
     	} else {
     		flagClockCoordination[node.getNummer()-1][prog.getNummer()] = false;
@@ -466,8 +467,14 @@ public class Func {
     		GlobalUpdateJ(tk);
     		return;
     	}
+
     	if (Var.controller.isAppTelAviv()) {
     		GlobalUpdateTA(tk);
+    		return;
+    	}
+    	
+    	if (Var.controller.isAppNTA()) {
+    		GlobalUpdateNTA(tk);
     		return;
     	}
     	
@@ -518,6 +525,52 @@ public class Func {
 		}
     	paramCycle  = ((ParametersJerusalem)Var.controller.dvi35Parameters).getCycle();
 //    	paramWait   = ((ParametersJerusalem)Var.controller.dvi35Parameters).getSYWaitTime();
+		
+		if (paramCycle > 0) {
+			if (paramSyncAB == paramCycle) {
+				paramSyncAB = 0;
+			} else if (paramSyncAB > paramCycle) {
+				paramSyncAB = paramSyncAB % paramCycle;
+			}
+		}
+
+		if (paramSyncAB != paramProg.getGwpA()) {
+    		paramProg.setGwpA(paramSyncAB);
+    		if (paramProgMapOnly != null) {
+    			paramProgMapOnly.setGwpA(paramSyncAB);
+    		}
+    	}
+    	if (paramSyncAB != paramProg.getGwpB()) {
+    		paramProg.setGwpB(paramSyncAB);
+    		if (paramProgMapOnly != null) {
+    			paramProgMapOnly.setGwpB(paramSyncAB);
+    		}
+    	}
+    	
+    	if (node.IsNoGwFixed() || node.IsGwFixed()) {
+    		if (paramCycle != paramProg.getUmlaufZeit()) {
+	    		paramProg.setUmlaufZeit(paramCycle);
+	    		if (paramProgMapOnly != null) {
+	    			paramProgMapOnly.setUmlaufZeit(paramCycle);
+	    		}
+	    	}
+    	}
+    }
+    
+    public static void GlobalUpdateNTA(Node node) {
+    	if (node.isOffline() || !node.isRegularProgram()) {
+    		return;
+    	}
+    	
+    	paramProg = node.getAktProg();
+    	
+    	if (!node.isFixedCycleProgram()) {
+    		return;
+    	}
+    	
+		paramSyncAB = ((ParametersNTA)Var.controller.dvi35Parameters).getOffset();
+    	paramCycle  = ((ParametersNTA)Var.controller.dvi35Parameters).getCycle();
+//    	paramWait   = ((ParametersNTA)Var.controller.dvi35Parameters).getSYWaitTime();
 		
 		if (paramCycle > 0) {
 			if (paramSyncAB == paramCycle) {

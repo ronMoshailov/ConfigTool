@@ -1,10 +1,11 @@
 from PyQt6.QtWidgets import QPushButton, QWidget
 
+from Utilities.style import io24_panel_style
 from View.base_view import BaseView
 
 
 class Io24View(BaseView):
-    MOVE_NAME_WIDTH = 70
+    MOVE_NAME_WIDTH = 250
     CHECKBOX_WIDTH = 70
 
     def __init__(self):
@@ -57,7 +58,8 @@ class Io24View(BaseView):
 
         # Down
         callback = lambda _: self.add_io_method()
-        self.btn_add = self.create_button("הוסף", callback_clicked= callback)
+        self.btn_add = self.create_button("הוסף", callback_clicked= callback, object_name="add_button")
+        self.setStyleSheet(io24_panel_style)
 
         # Root Layout
         return self.create_v_layout([self.scroll_area, self.btn_add])
@@ -160,9 +162,12 @@ class Io24View(BaseView):
                 continue
             row_num = channel["channel"] - 1
             combo = table.cellWidget(row_num, 1)
-            combo.setCurrentText(channel["name"])
             if channel["is_special"]:
                 label = table.cellWidget(row_num, 0)
                 value = label.text()
                 label.setText(f"${value}")
+                if combo.findText(channel["name"]) == -1:
+                    combo.addItem(channel["name"])
+
+            combo.setCurrentText(channel["name"])
 

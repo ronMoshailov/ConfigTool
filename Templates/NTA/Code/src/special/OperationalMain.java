@@ -11,6 +11,7 @@ package special;
 import nta00.GreenWave;
 import nta00.Var;
 import special.Node.SpecialProgram;
+import uhr.Uhr;
 import vt.*;
 
 public class OperationalMain extends MainFkt{
@@ -22,10 +23,6 @@ public class OperationalMain extends MainFkt{
 	}
     
 	public void inJedemZyklus() {
-		if (SpecialInOuts.reset != null) {
-			SpecialInOuts.reset.UpdateState();
-		}
-		
 		if ((!node.isRegularProgram() && !node.isInMaintenance() && !node.isInPoliceProgram()) || node.isOffline())
 		{
 			Node.Sync(node.getNummer());
@@ -34,6 +31,13 @@ public class OperationalMain extends MainFkt{
 		}
 		
 	    node.getCurrCycleSec = node.getProgZeit();
+	    if (Phase.getAktivePhase(this.node) != null) {
+	    	node.getCurrStage = Phase.getAktivePhase(this.node).getNummer(); 
+	    } else {
+	    	node.getCurrStage = 0;
+	    }
+	    
+        node.scheduler.executeScheduler();
 	    
 		vt.Programm actProg;
 		actProg = node.getAktProg();
@@ -48,7 +52,7 @@ public class OperationalMain extends MainFkt{
 
 		Func.GlobalUpdateHaifa(node, actProg);
 
-	    if (node.getNummer() == 1 && (Var.controller.isAppHaifa() || Var.controller.isAppJerusalem() || Var.controller.isAppTelAviv())) {
+	    if (node.getNummer() == 1 && (Var.controller.isAppHaifa() || Var.controller.isAppJerusalem() || Var.controller.isAppTelAviv() || Var.controller.isAppNTA())) {
 	    	Var.controller.dvi35.getId1();
 	    }
 	    
@@ -78,5 +82,17 @@ public class OperationalMain extends MainFkt{
 	    if (Var.controller.autoReset != null) {
 	    	Var.controller.autoReset.run();
 	    }
+        
+        if (node.clockProgram >= 0) {
+            if (node.getProgWunsch(node, StgEbene.STG_UHR) == Vt.KEIN_PROGRAMMWUNSCH ||
+                node.getProgWunsch(node, StgEbene.STG_UHR).getNummer() != node.clockProgram) {
+                node.setProgWunsch(Vt.findProgByNum(node.clockProgram, node.getNummer()), StgEbene.STG_UHR);
+            }
+        } else {
+            if (node.isClockReset) {
+                Uhr.update();
+                node.isClockReset = false;
+            }
+        }
 	}
 }

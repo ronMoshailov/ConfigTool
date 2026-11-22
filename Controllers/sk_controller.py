@@ -40,17 +40,21 @@ class SkController(BaseController):
         self.model.remove_sk(card_num)
         self.show_view()
 
-    def update_name(self, card_number, row_num, text):
+    def update_name(self, card_number: int, idx: int, text: str, is_auto: bool):
         """
         This method manages the change of the name of the channel
 
         :param card_number:
-        :param row_num:
+        :param idx:
         :param text:
         :return:
         """
         try:
-            self.model.update_name(card_number, row_num + 1, text)
+            if is_auto:
+                self.model.auto_update_name(card_number, idx + 1, text)
+
+            else:
+                self.model.update_name(card_number, idx + 1, text)
         except SkCardNotFound as e:
             self.view.show_error(str(e))
         self.show_view()

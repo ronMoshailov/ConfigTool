@@ -76,7 +76,7 @@ def create_nta_project(all_data) -> None:
     for java_file in src_path.rglob("*.java"):
         content = java_file.read_text(encoding="utf-8")
         if "nta00" in content:
-            java_file.write_text(content.replace("nta00", "nta24"), encoding="utf-8")
+            java_file.write_text(content.replace("nta00", f"nta{all_data[Entity.SETTINGS]['junction_num']}"), encoding="utf-8")
 
 def _copy_template(destination_path):
     """
@@ -551,41 +551,56 @@ def _write_schedule_here(init_tk1_path, data, copy_sunday):
                 if copy_sunday:
                     # write sunday-thursday
                     sunday_data = data[0]
-                    for idx, channel in enumerate (sunday_data['channels']):
-                        if idx == 0:
-                            line = f"\t\tTagesPlan sun_thur = new TagesPlan(\"Sunday_Thurday\", tk.p{str(channel['prog_num']).zfill(2)});\n"
-                            continue
-                        line += f"\t\tsun_thur.initProgWunsch( {str(channel['hour']).rjust(2)}, {str(channel['minute']).rjust(2)},  tk.p{str(channel['prog_num']).zfill(2)} );\n"
-                    line += "\n"
+                    lines.append("\t\t// SUNDAY-THURSDAY\n")
+                    for channel in sunday_data['channels']:
+                        line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)},  true,  true,  true,  true, false, false,  true );\n"
+                        lines.append(line)
 
-                    #
-                    for day in data[5:]:
-                        for idx, channel in enumerate(day['channels']):
-                            if idx == 0:
-                                day_name = day['day'].value[:2]
-                                line += f"\t\tTagesPlan {day_name} = new TagesPlan(\"{day_name.capitalize()}\", tk.p{str(channel['prog_num']).zfill(2)});\n"
-                                continue
-                            line += f"\t\t{day_name}.initProgWunsch( {str(channel['hour']).rjust(2)}, {str(channel['minute']).rjust(2)},  tk.p{str(channel['prog_num']).zfill(2)} );\n"
-                        line += "\n"
-                # if not sunday-thursday
+                    # write friday
+                    lines.append("\t\t// FRIDAY\n")
+                    for channel in data[5]['channels']:
+                        line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)}, false, false, false, false,  true, false, false );\n"
+                        lines.append(line)
+
+                    # write saturday
+                    lines.append("\t\t// SATURDAY\n")
+                    for channel in data[6]['channels']:
+                        line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)}, false, false, false, false, false,  true, false );\n"
+                        lines.append(line)
+
                 else:
-                    for day in data:
-                        for idx, channel in enumerate(day['channels']):
+                    for idx, day in enumerate(data):
+                        for channel in day['channels']:
                             if idx == 0:
-                                day_name = day['day'].value[:2]
-                                line += f"\t\tTagesPlan {day_name} = new TagesPlan(\"{day_name.capitalize()}\", tk.p{str(channel['prog_num']).zfill(2)});\n"
-                                continue
-                            line += f"\t\t{day_name}.initProgWunsch( {str(channel['hour']).rjust(2)}, {str(channel['minute']).rjust(2)},  tk.p{str(channel['prog_num']).zfill(2)} );\n"
-                        line += "\n"
+                                line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)}, false, false, false, false, false, false,  true );\n"
+                                lines.append(line)
+                            if idx == 1:
+                                line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)},  true, false, false, false, false, false, false );\n"
+                                lines.append(line)
+                            if idx == 2:
+                                line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)}, false,  true, false, false, false, false, false );\n"
+                                lines.append(line)
+                            if idx == 3:
+                                line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)}, false, false,  true, false, false, false, false );\n"
+                                lines.append(line)
+                            if idx == 4:
+                                line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)}, false, false, false,  true, false, false, false );\n"
+                                lines.append(line)
+                            if idx == 5:
+                                line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)}, false, false, false, false,  true, false, false );\n"
+                                lines.append(line)
+                            if idx == 6:
+                                line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)}, false, false, false, false, false,  true, false );\n"
+                                lines.append(line)
 
                 # end
                 lines.append(line)
 
-            elif "write schedule plan here" in line:
-                if copy_sunday:
-                    lines.append("\t\tnew WochenPlan(\"time table\", sun_thur, sun_thur, sun_thur, sun_thur, fr, sa, sun_thur);\n")
-                else:
-                    lines.append("\t\tnew WochenPlan(\"time table\", mo, tu, we, th, fr, sa, su);\n")
+            # elif "write schedule plan here" in line:
+            #     if copy_sunday:
+            #         lines.append("\t\tnew WochenPlan(\"time table\", sun_thur, sun_thur, sun_thur, sun_thur, fr, sa, sun_thur);\n")
+            #     else:
+            #         lines.append("\t\tnew WochenPlan(\"time table\", mo, tu, we, th, fr, sa, su);\n")
             else:
                 lines.append(line)
 
@@ -627,9 +642,13 @@ def _write_io64_here(init_path, data):
                 for channel in data:
                     if channel['name'] == "":
                         continue
+                    if channel['is_comment']:
+                        line = "//"
+                    else:
+                        line = ""
 
-                    line = f"\t\tnew IoKanal (Var.tk1.{channel['name'].ljust(19)}, io64, {str(channel['channel']).rjust(2)});\n"
-
+                    line += "\t\tnew IoKanal ("
+                    line += f"{channel['code'].ljust(27)}, io64, {str(channel['channel']).rjust(2)});\n"
                     lines.append(line)
             else:
                 lines.append(line)
@@ -692,6 +711,7 @@ def _write_sk_here(init_path, data):
     _write_data(init_path, lines)
 
 def _write_nta_parameters_here(parameters_path, parameters_data, programs_data):
+    return
     def get_idx_str():
         min_start_idx = 51
         max_start_idx = 66

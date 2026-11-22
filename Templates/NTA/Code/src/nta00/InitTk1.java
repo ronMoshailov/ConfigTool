@@ -32,16 +32,27 @@ public class InitTk1 extends InitTk {
 
 		//Sg-definition:		partial- | Sg-	|  Sg-						|  min.   | min.| Main 
 		//						node     | name	|  type					    |  green  | red | Sg
+		
 		// write moves here
 
-
-//  	tk.k1   	=  new Move(     tk  , "_1" , MoveType.Traffic          ,       6 ,   0 , true );
-//
-//  	tk.pa		=  new Move(     tk  , "_a"	,  MoveType.Pedestrian		,	    8 ,   0 , false);
-//	    tk.pc		=  new Move(     tk  , "_c"	,  MoveType.Pedestrian		,	    6 ,   0 , false);
-//		tk.pd		=  new Move(     tk  , "_d"	,  MoveType.Pedestrian		,	   12 ,   0 , true );
-
-//		tk.Bd 		=  new Move(     tk  , "_Bd",  MoveType.Blinker_Conditional,	0 ,   0 , true );
+//		tk.k1   	=  new Move(     tk  , "_1" ,  MoveType.Traffic         ,      10 ,   0 , true );
+//		tk.k2   	=  new Move(     tk  , "_2" ,  MoveType.Traffic         ,      10 ,   0 , true );
+//		tk.k3   	=  new Move(     tk  , "_3" ,  MoveType.Traffic         ,       5 ,   0 , false);
+//		tk.k4   	=  new Move(     tk  , "_4" ,  MoveType.Traffic         ,      10 ,   0 , true );
+//		tk.k5   	=  new Move(     tk  , "_5" ,  MoveType.Traffic         ,       5 ,   0 , false);
+//		tk.k6   	=  new Move(     tk  , "_6" ,  MoveType.Traffic         ,       5 ,   0 , false);
+//		tk.k7   	=  new Move(     tk  , "_7" ,  MoveType.Traffic         ,      10 ,   0 , true );
+//                                              
+//		tk.pa		=  new Move(     tk  , "_a"	,  MoveType.Pedestrian		,	    6 ,   0 , false); 
+//		tk.pb		=  new Move(     tk  , "_b"	,  MoveType.Pedestrian		,	   10 ,   0 , false);
+//		tk.pc		=  new Move(     tk  , "_c"	,  MoveType.Pedestrian		,	    6 ,   0 , true ); 
+//		tk.pd		=  new Move(     tk  , "_d"	,  MoveType.Pedestrian		,		7 ,   0 , false);
+//		tk.pe		=  new Move(     tk  , "_e"	,  MoveType.Pedestrian		,	    6 ,   0 , false);
+//		tk.pg		=  new Move(     tk  , "_g"	,  MoveType.Pedestrian		,	    6 ,   0 , true );
+//		tk.ph		=  new Move(     tk  , "_h"	,  MoveType.Pedestrian		,	    6 ,   0 , true );
+//		
+//		tk.Bh 		=  new Move(     tk  , "_Bh",  MoveType.Blinker_Conditional,       0 ,   0 , true );
+		
 	}
 
 	public void initialisiereZwz()
@@ -53,12 +64,39 @@ public class InitTk1 extends InitTk {
 		//    if in "start": add 3 seconds to it's "opposing conflict time"  
 		tk.zwz = new ZwzMatrix();
 		//                 ending | starting  | ending->starting | starting->ending
-        // write matrix here
+		
+		// write matrix here
 
 
-//      tk.zwz.setzeZwz( tk.k1    , tk.pa     ,  5  ,   8);
-//      tk.zwz.setzeZwz( tk.k1    , tk.pc     ,  7  ,   5);
-        
+//        tk.zwz.setzeZwz( tk.k1    , tk.k3     ,  4  ,   8);
+//        tk.zwz.setzeZwz( tk.k1    , tk.k5     ,  5  ,   7);
+//        tk.zwz.setzeZwz( tk.k1    , tk.k6     ,  7  ,   4);
+//        tk.zwz.setzeZwz( tk.k1    , tk.pe     ,  5  ,   5);
+//        
+//        tk.zwz.setzeZwz( tk.k2    , tk.k3     ,  4  ,   8);
+//        tk.zwz.setzeZwz( tk.k2    , tk.k5     ,  7  ,   6);
+//        tk.zwz.setzeZwz( tk.k2    , tk.k6     ,  7  ,   5);
+//        tk.zwz.setzeZwz( tk.k2    , tk.pa     ,  5  ,   7);
+//        
+//        tk.zwz.setzeZwz( tk.k3    , tk.k4     ,  7  ,   5);
+//        tk.zwz.setzeZwz( tk.k3    , tk.k5     ,  8  ,   4);
+//        tk.zwz.setzeZwz( tk.k3    , tk.k6     ,  9  ,   6);
+//        tk.zwz.setzeZwz( tk.k3    , tk.pb     ,  9  ,  11);
+//        tk.zwz.setzeZwz( tk.k3    , tk.pc     ,  5  ,   8);
+//        tk.zwz.setzeZwz( tk.k3    , tk.ph     , 10  ,   4);
+//        
+//        tk.zwz.setzeZwz( tk.k4    , tk.k6     ,  5  ,   8);
+//        tk.zwz.setzeZwz( tk.k4    , tk.pb     ,  8  ,  11);
+//        
+//        tk.zwz.setzeZwz( tk.k5    , tk.k6     ,  5  ,   7);
+//        tk.zwz.setzeZwz( tk.k5    , tk.ph     ,  8  ,   6);
+//
+//        tk.zwz.setzeZwz( tk.k6    , tk.k7     ,  8  ,   3);
+//        tk.zwz.setzeZwz( tk.k6    , tk.pb     ,  9  ,  11);
+//        tk.zwz.setzeZwz( tk.k6    , tk.pd     , 10  ,   5);
+//        tk.zwz.setzeZwz( tk.k6    , tk.pg     ,  5  ,   9);
+//        
+//        tk.zwz.setzeZwz( tk.k7    , tk.pd     ,  8  ,   9);
         
 		tk.zwz.endInit();
 	}
@@ -103,12 +141,15 @@ public class InitTk1 extends InitTk {
 
 		// detectors
 		//		                    Name   | SG    | Has DSY | is call-all | isSetFromParamsEnabled
-        // write detectors here
-
-//		tk.d_14	  = new DDetector  ("D-14"  , tk.k14,    true ,        true ,                  true );
-//		tk.e_3	  = new EDetector  ("E-3"   , tk.k3 ,    true ,        true ,                  true );
+		// write detectors here
 		
-//		tk.tp_c   = new TPDetector ("TP-C"   , tk.pc ,    true ,        true ,                  true );
+		
+//		tk.d_3	  = new DDetector ("D3"    , tk.k3 ,    true ,        true ,                  true );
+//		tk.e_3	  = new EDetector ("E3"    , tk.k3 ,    true ,        true ,                  true );
+//		tk.d_6	  = new DDetector ("D6"    , tk.k6 ,    true ,        true ,                  true );
+//		tk.e_6	  = new EDetector ("E6"    , tk.k6 ,    true ,        true ,                  true );
+		
+//		tk.tp_h = new TPDetector ("Ph"     , tk.ph ,    false,        true ,                  true );
 		
 		// inputs
 		//                  Node | Name | Has DSY | is call-all | isSetFromParamsEnabled
@@ -151,40 +192,41 @@ public class InitTk1 extends InitTk {
 
 		//                            node         | name    | num. | cycle | syncA | syncB | waitTime | offset
 		// write plans here
-
-
-		tk.p01         = new VAProg(    tk         , "P01"   ,   1  ,    100,      6,      6,      999 ,   0 );// 1 - ACTIVE
-		tk.p02         = new VAProg(    tk         , "P02"   ,   2  ,     90,      6,      6,      999 ,   0 );// 2 - ACTIVE  
-		tk.p03         = new VAProg(    tk         , "P03"   ,   3  ,     85,      6,      6,      999 ,   0 );// 3 - ACTIVE
-		tk.p04         = new VAProg(    tk         , "P04"   ,   4  ,     60,      6,      6,      999 ,   0 );// 4 - ACTIVE
-		tk.p05         = new VAProg(    tk         , "P05"   ,   5  ,     70,      6,      6,      999 ,   0 );// 5 - ACTIVE
-		tk.p06         = new VAProg(    tk         , "P06"   ,   6  ,     80,      6,      6,      999 ,   0 );// 6 - ACTIVE
-		tk.p07         = new VAProg(    tk         , "P07"   ,   7  ,    100,      6,      6,      999 ,   0 );// 7 - ACTIVE
-		tk.p08         = new VAProg(    tk         , "P08"   ,   8  ,     90,      6,      6,      999 ,   0 );// 8 - ACTIVE
-		tk.p09         = new VAProg(    tk         , "P09"   ,   9  ,    110,      6,      6,      999 ,   0 );// 9 - ACTIVE
-		tk.p10         = new VAProg(    tk         , "P10"   ,  10  ,    100,      6,      6,      999 ,   0 );//10 - P01
-		tk.p11         = new VAProg(    tk         , "P11"   ,  11  ,    100,      6,      6,      999 ,   0 );//11 - P01
-		tk.p12         = new VAProg(    tk         , "P12"   ,  12  ,    100,      6,      6,      999 ,   0 );//12 - P01
-		tk.p13         = new VAProg(    tk         , "P13"   ,  13  ,    100,      6,      6,      999 ,   0 );//13 - P01
-		tk.p14         = new VAProg(    tk         , "P14"   ,  14  ,    100,      6,      6,      999 ,   0 );//14 - P01
-		tk.p15         = new VAProg(    tk         , "P15"   ,  15  ,    100,      6,      6,      999 ,   0 );//15 - P01
-		tk.p16         = new VAProg(    tk         , "P16"   ,  16  ,    100,      6,      6,      999 ,   0 );//16 - P01
-		tk.p17         = new VAProg(    tk         , "P17"   ,  17  ,    100,      6,      6,      999 ,   0 );//17 - P01
-		tk.p18         = new VAProg(    tk         , "P18"   ,  18  ,    100,      6,      6,      999 ,   0 );//18 - P01
-		tk.p19         = new VAProg(    tk         , "P19"   ,  19  ,    100,      6,      6,      999 ,   0 );//19 - P01
-		tk.p20         = new VAProg(    tk         , "P20"   ,  20  ,    100,      6,      6,      999 ,   0 );//20 - P01
-		tk.p21         = new VAProg(    tk         , "P21"   ,  21  ,    100,      6,      6,      999 ,   0 );//21 - P01
-		tk.p22         = new VAProg(    tk         , "P22"   ,  22  ,    100,      6,      6,      999 ,   0 );//22 - P01
-		tk.p23         = new VAProg(    tk         , "P23"   ,  23  ,    100,      6,      6,      999 ,   0 );//23 - P01
-		tk.p24         = new VAProg(    tk         , "P24"   ,  24  ,    100,      6,      6,      999 ,   0 );//24 - P01
-		tk.p25         = new VAProg(    tk         , "P25"   ,  25  ,    100,      6,      6,      999 ,   0 );//25 - P01
-		tk.p26         = new VAProg(    tk         , "P26"   ,  26  ,    100,      6,      6,      999 ,   0 );//26 - P01
-		tk.p27         = new VAProg(    tk         , "P27"   ,  27  ,    100,      6,      6,      999 ,   0 );//27 - P01
-		tk.p28         = new VAProg(    tk         , "P28"   ,  28  ,    100,      6,      6,      999 ,   0 );//28 - P01
-		tk.p29         = new VAProg(    tk         , "P29"   ,  29  ,    100,      6,      6,      999 ,   0 );//29 - P01
-		tk.p30         = new VAProg(    tk         , "P30"   ,  30  ,    100,      6,      6,      999 ,   0 );//30 - P01
-		tk.p31         = new VAProg(    tk         , "P31"   ,  31  ,    100,      6,      6,      999 ,   0 );//31 - P01
-		tk.p32         = new VAProg(    tk         , "P32"   ,  32  ,    100,      6,      6,      999 ,   0 );//32 - P01
+		
+		
+		
+//		tk.p01         = new VAProg(    tk         , "P01"   ,   1  ,    120,     12,     12,      999 ,   0 );// 1 - ACTIVE
+//		tk.p02         = new VAProg(    tk         , "P02"   ,   2  ,    100,     12,     12,      999 ,   0 );// 2 - ACTIVE  
+//		tk.p03         = new VAProg(    tk         , "P03"   ,   3  ,    120,     12,     12,      999 ,   0 );// 3 - ACTIVE
+//		tk.p04         = new VAProg(    tk         , "P04"   ,   4  ,     90,     54,     54,      999 ,   0 );// 4 - ACTIVE
+//		tk.p05         = new VAProg(    tk         , "P05"   ,   5  ,    120,     12,     12,      999 ,   0 );// 5 - ACTIVE
+//		tk.p06         = new VAProg(    tk         , "P06"   ,   6  ,    120,     12,     12,      999 ,   0 );// 6 - ACTIVE
+//		tk.p07         = new VAProg(    tk         , "P07"   ,   7  ,    100,     12,     12,      999 ,   0 );// 7 - ACTIVE
+//		tk.p08         = new VAProg(    tk         , "P08"   ,   8  ,    100,     12,     12,      999 ,   0 );// 8 - ACTIVE
+//		tk.p09         = new VAProg(    tk         , "P09"   ,   9  ,    120,     12,     12,      999 ,   0 );// 9 - ACTIVE
+//		tk.p10         = new VAProg(    tk         , "P10"   ,  10  ,    120,     12,     12,      999 ,   0 );//10 - ACTIVE
+//		tk.p11         = new VAProg(    tk         , "P11"   ,  11  ,    120,     12,     12,      999 ,   0 );//11 - ACTIVE
+//		tk.p12         = new VAProg(    tk         , "P12"   ,  12  ,    120,     12,     12,      999 ,   0 );//12 - P01
+//		tk.p13         = new VAProg(    tk         , "P13"   ,  13  ,    120,     12,     12,      999 ,   0 );//13 - P01
+//		tk.p14         = new VAProg(    tk         , "P14"   ,  14  ,    120,     12,     12,      999 ,   0 );//14 - P01
+//		tk.p15         = new VAProg(    tk         , "P15"   ,  15  ,    120,     12,     12,      999 ,   0 );//15 - P01
+//		tk.p16         = new VAProg(    tk         , "P16"   ,  16  ,    120,     12,     12,      999 ,   0 );//16 - P01
+//		tk.p17         = new VAProg(    tk         , "P17"   ,  17  ,    120,     12,     12,      999 ,   0 );//17 - P01
+//		tk.p18         = new VAProg(    tk         , "P18"   ,  18  ,    120,     12,     12,      999 ,   0 );//18 - P01
+//		tk.p19         = new VAProg(    tk         , "P19"   ,  19  ,    120,     12,     12,      999 ,   0 );//19 - P01
+//		tk.p20         = new VAProg(    tk         , "P20"   ,  20  ,    120,     12,     12,      999 ,   0 );//20 - P01
+//		tk.p21         = new VAProg(    tk         , "P21"   ,  21  ,    120,     12,     12,      999 ,   0 );//21 - P01
+//		tk.p22         = new VAProg(    tk         , "P22"   ,  22  ,    120,     12,     12,      999 ,   0 );//22 - P01
+//		tk.p23         = new VAProg(    tk         , "P23"   ,  23  ,    120,     12,     12,      999 ,   0 );//23 - P01
+//		tk.p24         = new VAProg(    tk         , "P24"   ,  24  ,    120,     12,     12,      999 ,   0 );//24 - P01
+//		tk.p25         = new VAProg(    tk         , "P25"   ,  25  ,    120,     12,     12,      999 ,   0 );//25 - P01
+//		tk.p26         = new VAProg(    tk         , "P26"   ,  26  ,    120,     12,     12,      999 ,   0 );//26 - P01
+//		tk.p27         = new VAProg(    tk         , "P27"   ,  27  ,    120,     12,     12,      999 ,   0 );//27 - P01
+//		tk.p28         = new VAProg(    tk         , "P28"   ,  28  ,    120,     12,     12,      999 ,   0 );//28 - P01
+//		tk.p29         = new VAProg(    tk         , "P29"   ,  29  ,    120,     12,     12,      999 ,   0 );//29 - P01
+//		tk.p30         = new VAProg(    tk         , "P30"   ,  30  ,    120,     12,     12,      999 ,   0 );//30 - P01
+//		tk.p31         = new VAProg(    tk         , "P31"   ,  31  ,    120,     12,     12,      999 ,   0 );//31 - P01
+//		tk.p32         = new VAProg(    tk         , "P32"   ,  32  ,    120,     12,     12,      999 ,   0 );//32 - P01
 
 		if (Var.controller.isMaintenance()) {
 			tk.p01MO   = new VAProg(    tk         , "P01MO" ,  51  , tk.p01.getUmlaufZeit() , tk.p01.getGwpA() , tk.p01.getGwpB() , tk.p01.getWarteZeit(), tk.p01.getVersatzZeit() );
@@ -273,29 +315,35 @@ public class InitTk1 extends InitTk {
 		// Stages)
 		//   	                         node|     name            |number | skel length     | skel length     | is stop in | moves
 		//                                   |                     |       | start of cycle  | end of cycle    | Police     | list
-    /* Config Tool Generator - Start */
-		// write A stage here
-    /* Config Tool Generator - End */
 
-// 		tk.MainPhase = tk.PhA = new PhaseA(tk, "PhaseA"            ,    10 , new int[] { 3 } , new int[] { 0 } , false      , new Move[] {tk.k1, tk.pd, tk.Bd});
+		/* Config Tool Generator - Start */
+		// write A stage here
+		/* Config Tool Generator - End */
+
+//		tk.MainPhase = tk.PhA = new PhaseA(tk, "PhaseA"            ,    10 , new int[] { 4 } , new int[] { 0 } , false      , new Move[] {tk.k1, tk.k2, tk.k4, tk.k7, tk.pc, tk.pg, tk.ph, tk.Bh});
+
 		
 //      node| name			| number | skel | sp | is stop in | moves
 		//                                   |				|        | len  | sp | Police     | list
-    /* Config Tool Generator - Start */
+		/* Config Tool Generator - Start */
 		// write stages here
-    /* Config Tool Generator - End */
+		/* Config Tool Generator - End */
 
-
-// 		tk.PhEQA      = new PhaseEQA      (tk, "PhaseEQA"   ,     11 ,    3 ,  1 , true       , new Move[] {tk.k1, tk.pd, tk.Bd});
-// 		tk.PhB        = new PhaseB        (tk, "PhaseB"		,     20 ,    6 ,  2 , true       , new Move[] {tk.pa, tk.pc, tk.pd});
+//		tk.PhEQA      = new PhaseEQA      (tk, "PhaseEQA"	,     11 ,    3 ,  2 , true       , new Move[] {tk.k1, tk.k2, tk.k4, tk.k7, tk.pc, tk.pg, tk.ph, tk.Bh});
+//		tk.PhB        = new PhaseB        (tk, "PhaseB"		,     20 ,    5 ,  3 , true       , new Move[] {tk.k3, tk.k7, tk.pa, tk.pe, tk.pg});
+//		tk.PhC        = new PhaseC        (tk, "PhaseC"		,     30 ,    5 ,  4 , true       , new Move[] {tk.k6, tk.pa, tk.pc, tk.pe, tk.ph});
+//		tk.PhD        = new PhaseD        (tk, "PhaseD"		,     40 ,    9 ,  5 , true       , new Move[] {tk.k5, tk.pa, tk.pb, tk.pc, tk.pd, tk.pe, tk.pg});
+		
 		// Interstages                 
 		//                             		node| name			|  len | stage out | stage in
-    /* Config Tool Generator - Start */
+		/* Config Tool Generator - Start */
 		// write phue here
-    /* Config Tool Generator - End */
+		/* Config Tool Generator - End */
 
-//		tk.PhueEQA_B    = new PhueEQAB      (tk, "PhueEQAB"	    ,   99 , tk.PhEQA  , tk.PhB     );
-//		tk.PhueB_A		= new PhueBA		(tk, "PhueBA"		,   99 , tk.PhB    , tk.PhA     );
+//		tk.PhueEQA_B	= new PhueEQAB		(tk, "PhueEQAB"		,   99 , tk.PhEQA  , tk.PhB 	);
+//		tk.PhueB_C		= new PhueBC		(tk, "PhueBC"		,   99 , tk.PhB    , tk.PhC     );
+//		tk.PhueC_D		= new PhueCD		(tk, "PhueCD"		,   99 , tk.PhC    , tk.PhD     );
+//		tk.PhueD_A		= new PhueDA		(tk, "PhueDA"		,   99 , tk.PhD    , tk.PhA     );
 				
 		if (Var.controller.isPreemption()) {
 			tk.preemption.InitializeStages();
@@ -304,46 +352,44 @@ public class InitTk1 extends InitTk {
 
 	public void initialisiereUhr(){
 		//time table
-    /* Config Tool Generator - Start */
+        //                                  HH | MM | prog    MON    TUE    WED    THU    FRI    SAT    SUN
+		/* Config Tool Generator - Start */
 		// write schedule here
-    /* Config Tool Generator - End */
+		/* Config Tool Generator - End */
 
+		
+		
+		
+//// SUNDAY-THURSDAY
+//      tk.scheduler.addProgramToSchedule(   0 , 00 ,    4,  true,  true,  true,  true, false, false,  true ); 
+//      tk.scheduler.addProgramToSchedule(   6 , 00 ,    1,  true,  true,  true,  true, false, false,  true ); 
+//      tk.scheduler.addProgramToSchedule(   9 , 00 ,    2,  true,  true,  true,  true, false, false,  true ); 
+//      tk.scheduler.addProgramToSchedule(  15 , 00 ,    3,  true,  true,  true,  true, false, false,  true ); 
+//      tk.scheduler.addProgramToSchedule(  21 , 00 ,    2,  true,  true,  true,  true, false, false,  true ); 
+//      // FRIDAY                                 
+//      tk.scheduler.addProgramToSchedule(   0 , 00 ,    4, false, false, false, false,  true, false, false );
+//      tk.scheduler.addProgramToSchedule(   6 , 00 ,    1, false, false, false, false,  true, false, false );
+//      tk.scheduler.addProgramToSchedule(   9 , 00 ,    2, false, false, false, false,  true, false, false );
+//      tk.scheduler.addProgramToSchedule(  12 , 00 ,    3, false, false, false, false,  true, false, false );
+//      tk.scheduler.addProgramToSchedule(  16 , 00 ,    2, false, false, false, false,  true, false, false );
+//      // SATURDAY                       
+//      tk.scheduler.addProgramToSchedule(   0 , 00 ,    4, false, false, false, false, false,  true, false );
+//      tk.scheduler.addProgramToSchedule(   8 , 00 ,    2, false, false, false, false, false,  true, false );
 
-        ////////////////////////////////////////////
-// 		TagesPlan sun_thur = new TagesPlan("Sunday_Thurday", tk.p03);
-// 		sun_thur.initProgWunsch(  6, 00,  tk.p01 );
-// 		sun_thur.initProgWunsch( 10, 00,  tk.p02 );
-// 		sun_thur.initProgWunsch( 14, 00,  tk.p01 );
-// 		sun_thur.initProgWunsch( 19, 00,  tk.p02 );
-// 		sun_thur.initProgWunsch( 22, 00,  tk.p03 );
-//
-// 		TagesPlan fr = new TagesPlan("Fr", tk.p03);
-// 		fr.initProgWunsch(  6, 00,  tk.p01 );
-// 		fr.initProgWunsch( 10, 00,  tk.p02 );
-// 		fr.initProgWunsch( 14, 00,  tk.p03 );
-//
-// 		TagesPlan sa = new TagesPlan("Sat", tk.p03);
-//
-		TagesPlan kipurEve = new TagesPlan("KipurEve", tk.p04);
-		kipurEve.initProgWunsch(  6, 00,  tk.p06 );
-		kipurEve.initProgWunsch( 12, 00,  tk.p02 );
-		kipurEve.initProgWunsch( 15, 00,  tk.p05 );
+        TagesPlan sun_thur = new TagesPlan("Sunday_Thurday", tk.p02);
+//		sun_thur.initProgWunsch(  6, 00,  tk.p01 );
+//		sun_thur.initProgWunsch( 10, 00,  tk.p02 );
+//		sun_thur.initProgWunsch( 14, 00,  tk.p03 );
+//		sun_thur.initProgWunsch( 19, 00,  tk.p02 );
 
-		TagesPlan kipur = new TagesPlan("Kipur", tk.p04);
-		kipur.initProgWunsch(  6, 00,  tk.p02 );
-		kipur.initProgWunsch( 15, 00,  tk.p05 );
+		TagesPlan fr = new TagesPlan("Fr", tk.p02);
+//		fr.initProgWunsch(  6, 00,  tk.p01 );
+//		fr.initProgWunsch( 10, 00,  tk.p02 );
+//		fr.initProgWunsch( 12, 00,  tk.p03 );
+//		fr.initProgWunsch( 17, 00,  tk.p02 );
 
-		TagesPlan blink = new TagesPlan("Blink", tk.blinkprog);
-		blink.initProgWunsch( 0 , 01,  tk.blinkprog );
+		TagesPlan sa = new TagesPlan("Sat", tk.p02);
 
-        /* Config Tool Generator - Start */
-        // write schedule plan here
-        /* Config Tool Generator - End */
-
-// 		new WochenPlan("time table", sun_thur, sun_thur, sun_thur, sun_thur, fr, sa, sun_thur);
-
-		//                       Friday | Saturday | Kipur Eve| Kipur    | All Day | Is Kipur | Is Saturday
-		//                       Sched. | Sched.   | Sched.   | Sched.   | Blink   | Blink    | Blink (Haifa)
-		InitHolidays.setHolidays(    fr ,       sa , kipurEve ,    kipur ,   blink ,    false , false);
+		new WochenPlan("time table", sun_thur, sun_thur, sun_thur, sun_thur, fr, sa, sun_thur);
 	}
 }

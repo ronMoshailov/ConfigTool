@@ -46,10 +46,11 @@ class Io24Model(BaseModel):
 
     # ============================== CRUD ============================== #
     def init(self):
-        self.add_io_card()
-        self.update_channel(1, 14, "ups_door_open", "SpecialInOuts.ups_door_open", True)
-        self.update_channel(1, 15, "ups_failure", "SpecialInOuts.ups_failure", True)
-        self.update_channel(1, 16, "ups_power_off", "SpecialInOuts.ups_power_off", True)
+        # self.add_io_card()
+        # self.update_channel(1, 14, "Ups Door Open", "SpecialInOuts.ups_door_open", True)
+        # self.update_channel(1, 15, "Ups Failure", "SpecialInOuts.ups_failure", True)
+        # self.update_channel(1, 16, "Ups Power Off", "SpecialInOuts.ups_power_off", True)
+        pass
 
     def add_io_card(self) -> None:
         """

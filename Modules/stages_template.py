@@ -94,13 +94,15 @@ public class PhaseNull extends Stage {
 
 		if (getPhasenZeit() >= node.lenPhue + getPhLenMS())
 		{
-			gaps = true;
+		    WRITE GAP
+			// gaps = true;
 
 			isStageDoneFlag = isStageDone(gaps);
 
 			if (isStageDoneFlag) 
 			{
-				return startNextPhase(node.PhueB_A);
+			    WRITE RETURN
+				// return startNextPhase(node.PhueB_C);
 			}
 		}
 

@@ -25,8 +25,7 @@ public class Tableau {
 		{
 			// if the exist program is police program, and the desired program is none police program
 			// the flag "Var.adv_must_be_active" should be false for not stopping in the stop points.
-			if (TeilKnoten.getTeilKnoten(PoliceKeyboard.tkNum).getProgAnf().getProg().getNummer() != SpecialProgram.Police.getProgramNumber() &&
-				!((Dvi35TelAviv)Var.controller.dvi35).isGoToPoliceProgram)
+			if (TeilKnoten.getTeilKnoten(PoliceKeyboard.tkNum).getProgAnf().getProg().getNummer() != SpecialProgram.Police.getProgramNumber())
 				Var.adv_must_be_active = false;
 			else
 				Var.adv_must_be_active = true;
@@ -168,8 +167,7 @@ public class Tableau {
 		if (Var.adv_must_be_active)
 		{
 			if (Var.hand_active && (phase.getPhasenZeit() == length)) {
-				if ((PoliceKeyboard.FS.getPosFlanken() == 0) &&
-					!((Dvi35TelAviv)Var.controller.dvi35).isPoliceAdvance) {
+				if ((PoliceKeyboard.FS.getPosFlanken() == 0)) {
 					phase.setPhasenZeit(phase.getPhasenZeit() - node.getZyklDauer());
 					PoliceKeyboard.FS_ready.setAusgang();
 				}

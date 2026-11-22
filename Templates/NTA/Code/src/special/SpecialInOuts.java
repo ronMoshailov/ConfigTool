@@ -29,16 +29,6 @@ public class SpecialInOuts
     private static boolean gesendet2, gesendet3;
     private static boolean gesendet4, gesendet5;
     
-    public static Output reset;
-    
-    public static void initResetOutput(Node node) {
-    	if (!Var.controller.isAppJerusalem() && !Var.controller.isAppTelAviv()) {
-    		return;
-    	}
-    	
-    	reset = new Output(node,"Reset", 255);
-    }
-    
     //********** for Check Application Pulse (preemption applications) **********
     public static void initCheckPuls(TeilKnoten node, boolean flag, int sec, int len) {
         if  (flag == active)
@@ -94,92 +84,4 @@ public class SpecialInOuts
 	    		checkPuls.resetAusgang();
     	}
     }
-    //********************************************************
-    
-    //********** for UPS Power Input (Maatz) **********
-	public static void initUpsInput(TeilKnoten node, boolean flag) {
-//		input on the IO24/Chanel 13 name is ups_power_off.
-//		If this input is set to high level, we will get an information in the error log file named: FEHLER: VT Fehler: Failure in the UPS
-//		If the input is set to low level, we will get also an information in the error log file named: FEHLER: VT Fehler: UPS is OK
-
-		if  (flag == active) { 
-	    	useUpsInput = true;
-	    	ups_power_off = new Detektor( Var.tk1, "UPSPower"  ,    0 ,   10   ,   0  ,  253);
-	    	ups_failure   = new Detektor( Var.tk1, "UPSFailure",    0 ,   10   ,   0  ,  254);
-	    	
-	    	ups_power_off.addStau();
-	    	ups_failure.addStau();
-	    	
-	    	if (Var.controller.isAppTelAviv()) {
-	    		ups_door_open = new Detektor( Var.tk1, "UPSDoor"   ,    0 ,   10   ,   0  ,  255);
-	    		ups_door_open.addStau();
-	    	}
-	    } else {
-	    	useUpsInput = false;
-	    }
-	}
-
-    public static void checkUpsPower() {
-        if (!useUpsInput)
-            return ;
-    	
-		if (ups_power_off.eingangGesetzt() && ups_power_off.stau(2000)) {
-		    if  (!gesendet) {
-		    	gesendet = true;
-		    	gesendet1 = false;
-		    	//Write error in error log file as error
-		    	if (Var.controller.isAppHaifa() || Var.controller.isAppTelAviv()) {
-		    		FehlerHandler.writeMsg(FehlerHandler.errError, true, Var.tk1.getNummer(), "UPS is active (NOT OK)");
-		    	} else {
-		    		FehlerHandler.writeMsg(FehlerHandler.errError, true, Var.tk1.getNummer(), "Failure in the UPS");
-		    	}
-		    }
-		} else {
-		    if  (!gesendet1) {
-		    	gesendet1 = true;
-		    	gesendet = false;
-		    	//Write ok message in error log file as information
-		    	if (Var.controller.isAppHaifa() || Var.controller.isAppTelAviv()) {
-		    		FehlerHandler.writeMsg(FehlerHandler.errInfo, true, Var.tk1.getNummer(), "UPS is NOT active (OK)");
-		    	} else {
-		    		FehlerHandler.writeMsg(FehlerHandler.errInfo, true, Var.tk1.getNummer(), "UPS is OK");
-		    	}
-		    }
-		}
-		
-		if (Var.controller.isAppHaifa() || Var.controller.isAppTelAviv()) {
-			if (ups_failure.eingangGesetzt() && ups_failure.stau(2000)) {
-			    if  (!gesendet2) {
-			    	gesendet2 = true;
-			    	gesendet3 = false;
-			    	//Write error in error log file as error
-		    		FehlerHandler.writeMsg(FehlerHandler.errError, true, Var.tk1.getNummer(), "UPS failure (NOT OK)");
-			    }
-			} else {
-			    if  (!gesendet3) {
-			    	gesendet3 = true;
-			    	gesendet2 = false;
-			    	//Write ok message in error log file as information
-		    		FehlerHandler.writeMsg(FehlerHandler.errInfo, true, Var.tk1.getNummer(), "UPS is OK");
-			    }
-			}
-		}
-		
-		if (Var.controller.isAppTelAviv()) {
-			if (ups_door_open.eingangGesetzt() && ups_failure.stau(2000)) {
-			    if  (!gesendet4) {
-			    	gesendet4 = true;
-			    	gesendet5 = false;
-		    		FehlerHandler.writeMsg(FehlerHandler.errError, true, Var.tk1.getNummer(), "UPS door open (NOT OK)");
-			    }
-			} else {
-			    if  (!gesendet5) {
-			    	gesendet5 = true;
-			    	gesendet4 = false;
-		    		FehlerHandler.writeMsg(FehlerHandler.errInfo, true, Var.tk1.getNummer(), "UPS door closed (OK)");
-			    }
-			}
-		}
-    }
-    //********************************************************
 }

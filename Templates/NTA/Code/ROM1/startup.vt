@@ -2,7 +2,7 @@
 # Startup script template
 #
 moduls      = nsg dvi35
-vtClass     = nta46.Init
+vtClass     = nta72.Init
 arguments   =
 archive     = true
 ocit        = false

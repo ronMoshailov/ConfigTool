@@ -305,7 +305,195 @@ push_button_style = """
     
 """
 
+io24_panel_style = """
+/* ********************************* RootWidget ********************************* */
+#RootWidget {
+    border-radius: 12px;
+    border: 1px solid #0062b3;
+    background: #94cfff;
+}
 
+/* ********************************* Scroll Content ********************************* */
+#ScrollContent {
+    background-color: #ffffff;
+    padding: 10px;
+    border-radius: 12px;
+}
+
+QScrollArea {
+    border-radius: 12px;
+    border: 1px solid #d0d7de;
+}
+
+/* ********************************* Column Wrap ********************************* */
+#column_wrap {
+    border-radius: 12px;
+    border: 1px solid #0077d7;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #eaf4ff,
+                                stop:1 #ffffff);
+    padding: 8px;
+}
+
+/* ********************************* Title ********************************* */
+QLabel#title {
+    font-size: 18px;
+    font-weight: bold;
+    color: #2c3e50;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #d2e1ff,
+                                stop:1 #f0f8ff);
+    border: 1px solid #1a98ff;
+}
+
+QLabel#title:hover {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                                stop:0 #eaf2ff,
+                                stop:1 #ffffff);
+    border: 1px solid #3498db;
+}
+
+/* ********************************* Table ********************************* */
+QTableWidget#tbl {
+    border: 1px solid #a6c8ff;
+    border-radius: 8px;
+    gridline-color: #cdddf5;
+    background-color: #ffffff;
+    alternate-background-color: #f4f9ff;   /* color the even row */
+}
+
+QTableWidget#tbl QLabel {
+    background: transparent;
+    color: #2c3e50;
+}
+
+QHeaderView::section {
+    background: #d6eaff;
+    border: 1px solid #a6c8ff;
+    padding: 4px;
+    font-weight: bold;
+    color: #2c3e50;
+}
+
+QHeaderView::section:hover {
+    background: #ecf5ff;
+}
+
+/* ********************************* Table -> QComboBox ********************************* */
+QTableWidget#tbl QComboBox {
+    border: 1px solid #a6c8ff;
+    border-radius: 6px;
+    padding: 2px 6px;
+    margin: 3px;
+    background: #ffffff;
+    font-size: 16px;
+    color: #2c3e50;
+}
+
+QTableWidget#tbl QComboBox:hover {
+    border: 1px solid #1a98ff;
+    background: #f9fcff;
+}
+
+QTableWidget#tbl QComboBox::drop-down {
+    border-left: none;
+    width: 18px;
+}
+
+QTableWidget#tbl QComboBox QAbstractItemView {
+    border: 1px solid #a6c8ff;
+    background: #ffffff;
+    selection-background-color: #1a98ff;
+    selection-color: white;
+}
+
+QTableWidget#tbl QComboBox QScrollBar:vertical {
+    border: none;
+    background: transparent;
+    width: 8px;
+    margin: 2px 0;
+}
+
+QTableWidget#tbl QComboBox QScrollBar::handle:vertical {
+    background: #a6c8ff;
+    border-radius: 4px;
+    min-height: 20px;
+}
+
+QTableWidget#tbl QComboBox QScrollBar::handle:vertical:hover {
+    background: #7ea1ff;
+}
+
+QTableWidget#tbl QComboBox QScrollBar::add-line:vertical,
+QTableWidget#tbl QComboBox QScrollBar::sub-line:vertical {
+    height: 0px;
+}
+
+/* ********************************* Scroll Area -> horizontal scrollbar ********************************* */
+QScrollArea QScrollBar:horizontal {
+    height: 10px;
+    margin: 2px 4px 4px 4px;
+    background: transparent;
+}
+
+QScrollArea QScrollBar::handle:horizontal {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                                stop:0 #5dade2, stop:1 #2e86c1);
+    border: 1px solid #2471a3;
+    border-radius: 5px;
+    min-width: 24px;
+}
+
+QScrollArea QScrollBar::handle:horizontal:hover {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                                stop:0 #5499c7, stop:1 #21618c);
+}
+
+QScrollArea QScrollBar::add-line:horizontal,
+QScrollArea QScrollBar::sub-line:horizontal {
+    width: 0px;
+}
+
+/* ********************************* Buttons -> Add Button ********************************* */
+QPushButton#add_button {
+    background-color: #27ae60;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 6px 14px;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+QPushButton#add_button:hover {
+    background-color: #1e8449;
+}
+
+QPushButton#add_button:pressed {
+    background-color: #196f3d;
+}
+
+/* ********************************* Buttons -> Remove Button ********************************* */
+QPushButton#remove_button {
+    background-color: #e74c3c;
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: 4px 8px;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+QPushButton#remove_button:hover {
+    background-color: #c0392b;
+}
+
+QPushButton#remove_button:pressed {
+    background-color: #a93226;
+}
+"""
 
 
 

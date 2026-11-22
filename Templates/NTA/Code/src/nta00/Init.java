@@ -27,10 +27,17 @@ import special.PoliceKeyboard;
 import special.SpecialInOuts;
 
 public class Init implements enp.Initialisierung {
-
-    /* Config Tool Generator - Start */
+	
+	/* Config Tool Generator - Start */
     // write settings here
     /* Config Tool Generator - End */
+
+//	public static String anlagenName = " NTA Junc. 72";
+//	public static String tk1Name     = " Aluf Sadeh / Yitzhak Rabin Road";
+//	public static String version     = " V1.4.1e G5tf7 V1.1";
+//	public static String[] versions = {
+//		"15/11/2026 - Ilia B.",
+//	};
 
 	/*******************************************************************************************
 	 * Versions:
@@ -77,15 +84,18 @@ public class Init implements enp.Initialisierung {
 		//				                                  name   | hardware | dx?  | 1st cycle
 		//                                                       |          |      | extension
 		// TODO: update according to the number of nodes
-        /* Config Tool Generator - Start */
+		/* Config Tool Generator - Start */
 		// write first ext here
 	    /* Config Tool Generator - End */
-    	// TODO: update according to application type
-		Var.controller.SetAppType(AppType.TelAviv);   	// sets the type of application (Haifa/Netivei-Israel/Jerusalem....)
-		Var.controller.SetMaintenance();				// marks that the controller has a "Map Only" option
+
+//		Var.controller = new Controller(Var.tk1 = new Tk1(tk1Name, Var.hwTk1, false,        2));
+		// TODO: update according to application type
+		Var.controller.SetAppType(AppType.NTA);    	    // sets the type of application (Haifa/Netivei-Israel/Jerusalem....)
+//		Var.controller.SetMaintenance();				// marks that the controller has a "Map Only" option
 		Var.controller.SetPoliceDoor();					// marks that the controller has a police door
 		Var.controller.SetNonFixedPoliceStructure(1);	// sets the default structure to be used in non-fixed police. NOTE: values must range from 1 to maximal available structure number. if last active structure is to be used, use the value "0"!
-		Var.controller.SetSynopticMap();				// marks that the controller has a synoptic map
+		Var.controller.SetClockSync();
+//		Var.controller.SetSynopticMap();				// marks that the controller has a synoptic map
 		//		Var.controller.SetPreemption();					// marks that the controller implements preemption for public transport
 
 		System.out.println("...nach tk");
@@ -109,8 +119,6 @@ public class Init implements enp.Initialisierung {
 			PoliceKeyboard.initPoliceKeyboard();
 		}
 		
-		SpecialInOuts.initResetOutput(Var.tk1);
-
 		//inputs for green wave
 		if (Var.controller.isAppJerusalem() || Var.controller.isAppTelAviv()) {
 			Var.controller.SetClockSync();	// should be called only when greenwave by clock synchronization is required
@@ -131,7 +139,7 @@ public class Init implements enp.Initialisierung {
 				0, 2,						//pulseSec, pulseLen
 				1, 5);						//number of the first green wave program. quantity of green wave programs (for Maatz only)
 		// input for checking ups power in Maatz applications
-		SpecialInOuts.initUpsInput(Var.tk1, SpecialInOuts.active);
+		Var.controller.initializeUPS();
 
 		// pulse for checking preemption application
 		if (Var.controller.isSynopticMap()) {
@@ -180,27 +188,78 @@ public class Init implements enp.Initialisierung {
         // set number of SK cards here
         /* Config Tool Generator - End */
 
+//		SK24 sk1 = new SK24(cardsIndex++, (HwTeilknoten)Var.hwTk1);
+//		SK24 sk2 = new SK24(cardsIndex++, (HwTeilknoten)Var.hwTk1);
+
 		//input/output-cards
-        /* Config Tool Generator - Start */
+		/* Config Tool Generator - Start */
         // set number of IO24 cards here
+  		IO24 ioService  = new IO24(cardsIndex++); 
         /* Config Tool Generator - End */
+
+//		IO24 io1  = new IO24(cardsIndex++); 
+//		IO24 ioService  = new IO24(cardsIndex++); 
+//		IO24 io3  = new IO24(cardsIndex++);
 
         /* Config Tool Generator - Start */
         // init IO64 here
         // Write nothing for now
         /* Config Tool Generator - End */
-
-		IO64 io64 = null;
-		if (Var.controller.isPoliceDoor() || Var.controller.isSynopticMap()) {
-			io64 = new IO64(cardsIndex++);
-		}
-
+ 
+//		IO64 io64 = null;
+//		if (Var.controller.isPoliceDoor() || Var.controller.isSynopticMap()) {
+//			io64 = new IO64(cardsIndex++);
+//		}
+//		20 20p 21 21p 1 10 3 5 7 a b c d e f g h i j Bp Bs
 		//switch channels
-        /* Config Tool Generator - Start */
+		/* Config Tool Generator - Start */
         // write sk channels here
         /* Config Tool Generator - End */
 
-
+//		new SchaltKanal(Var.tk1.k2     , Move.lred,   hwRed200  , Hw.HF, sk1, 9, Hw.SK);
+//		new SchaltKanal(Var.tk1.k2     , Move.lamber, hwAmber200, Hw.HF, sk1,10, Hw.SK);
+//		new SchaltKanal(Var.tk1.k2     , Move.lgreen, hwGreen200, Hw.HF, sk1,11, Hw.SK);
+//		new SchaltKanal(Var.tk1.k4     , Move.lred,   hwRed200  , Hw.HF, sk1,12, Hw.SK);
+//		new SchaltKanal(Var.tk1.k4     , Move.lamber, hwAmber200, Hw.HF, sk1,13, Hw.SK);
+//		new SchaltKanal(Var.tk1.k4     , Move.lgreen, hwGreen200, Hw.HF, sk1,14, Hw.SK);
+//		new SchaltKanal(Var.tk1.k5     , Move.lred,   hwRed200  , Hw.HF, sk1,15, Hw.SK);
+//		new SchaltKanal(Var.tk1.k5     , Move.lamber, hwAmber200, Hw.HF, sk1,16, Hw.SK);
+//		new SchaltKanal(Var.tk1.k5     , Move.lgreen, hwGreen200, Hw.HF, sk1,17, Hw.SK);
+//		new SchaltKanal(Var.tk1.k3     , Move.lred,   hwRed200  , Hw.HF, sk1,18, Hw.SK);
+//		new SchaltKanal(Var.tk1.k3     , Move.lamber, hwAmber200, Hw.HF, sk1,19, Hw.SK);
+//		new SchaltKanal(Var.tk1.k3     , Move.lgreen, hwGreen200, Hw.HF, sk1,20, Hw.SK);
+////		new SchaltKanal(Var.tk1.k6     , Move.lred,   hwRed200  , Hw.HF, sk1,21, Hw.SK);
+////		new SchaltKanal(Var.tk1.k6     , Move.lamber, hwAmber200, Hw.HF, sk1,22, Hw.SK);
+////		new SchaltKanal(Var.tk1.k6     , Move.lgreen, hwGreen200, Hw.HF, sk1,23, Hw.SK);
+//		new SchaltKanal(Var.tk1.k6     , Move.lred,   hwRed200  , Hw.HF, sk1,24, Hw.SK);
+//		new SchaltKanal(Var.tk1.k6     , Move.lamber, hwAmber200, Hw.HF, sk2, 1, Hw.SK);
+//		new SchaltKanal(Var.tk1.k6     , Move.lgreen, hwGreen200, Hw.HF, sk2, 2, Hw.SK);
+//		new SchaltKanal(Var.tk1.k7     , Move.lred,   hwRed200  , Hw.HF, sk2, 3, Hw.SK);
+//		new SchaltKanal(Var.tk1.k7     , Move.lamber, hwAmber200, Hw.HF, sk2, 4, Hw.SK);
+//		new SchaltKanal(Var.tk1.k7     , Move.lgreen, hwGreen200, Hw.HF, sk2, 5, Hw.SK);
+//		new SchaltKanal(Var.tk1.k1     , Move.lred,   hwRed200  , Hw.HF, sk2, 6, Hw.SK);
+//		new SchaltKanal(Var.tk1.k1     , Move.lamber, hwAmber200, Hw.HF, sk2, 7, Hw.SK);
+//		new SchaltKanal(Var.tk1.k1     , Move.lgreen, hwGreen200, Hw.HF, sk2, 8, Hw.SK);
+//		new SchaltKanal(Var.tk1.pa     , Move.lred,   hwRed200  , Hw.HF, sk2, 9, Hw.SK);
+//		new SchaltKanal(Var.tk1.pa     , Move.lgreen, hwGreen200, Hw.HF, sk2,10, Hw.SK);
+//		new SchaltKanal(Var.tk1.pb     , Move.lred,   hwRed200  , Hw.HF, sk2,11, Hw.SK);
+//		new SchaltKanal(Var.tk1.pb     , Move.lgreen, hwGreen200, Hw.HF, sk2,12, Hw.SK);
+//		new SchaltKanal(Var.tk1.pe     , Move.lred,   hwRed200  , Hw.HF, sk2,13, Hw.SK);
+//		new SchaltKanal(Var.tk1.pe     , Move.lgreen, hwGreen200, Hw.HF, sk2,14, Hw.SK);
+//		new SchaltKanal(Var.tk1.pc     , Move.lred,   hwRed200  , Hw.HF, sk2,15, Hw.SK);
+//		new SchaltKanal(Var.tk1.pc     , Move.lgreen, hwGreen200, Hw.HF, sk2,16, Hw.SK);
+//		new SchaltKanal(Var.tk1.pd     , Move.lred,   hwRed200  , Hw.HF, sk2,17, Hw.SK);
+//		new SchaltKanal(Var.tk1.pd     , Move.lgreen, hwGreen200, Hw.HF, sk2,18, Hw.SK);
+//		new SchaltKanal(Var.tk1.pg     , Move.lred,   hwRed200  , Hw.HF, sk2,19, Hw.SK);
+//		new SchaltKanal(Var.tk1.pg     , Move.lgreen, hwGreen200, Hw.HF, sk2,20, Hw.SK);
+//		new SchaltKanal(Var.tk1.ph     , Move.lred,   hwRed200  , Hw.HF, sk2,21, Hw.SK);
+//		new SchaltKanal(Var.tk1.ph     , Move.lgreen, hwGreen200, Hw.HF, sk2,22, Hw.SK);
+//		
+//		//all blinkers, including conditioned (mutne),                        
+//		//have to be excluded  from current monitoring                        
+//		//therefore the last parameter must be Hw.KK
+//		new SchaltKanal(Var.tk1.Bh     , Move.lamber_nuge, hwAmber200, Hw.HF, sk2,23, Hw.KK);
+		
 		//Can be Compact only if:
 		// 1. A Maatz application. In Haifa ONLY ALPHA!
 		// 2. Has only 1 SK24 card, and only 1 IO24 card.
@@ -208,75 +267,45 @@ public class Init implements enp.Initialisierung {
 		// 4. Lamps in the junction are LEDS 
 		//if Compact: Input channels: 3, 4, 7, 8, 13 - 16. Output channels: 21 - 24
 
-
         /* Config Tool Generator - Start */
         //		 I/O24 - Input channels 1-16
 
 		// write io24 channels here
         /* Config Tool Generator - End */
 
-
-        // OLD - START //
 		//		 I/O24 - Input channels 1-16
+//		new IoKanal (Var.tk1.tp_h               , io1,  1);
 
-//		new IoKanal (Var.tk1.d_14               , io1,  1);
-//		new IoKanal (Var.tk1.e_3                , io1,  2);
-//		new IoKanal (Var.tk1.d_6                , io1,  3);
-//		new IoKanal (Var.tk1.e_6                , io1,  4);
+		//		 I/O24 - Output channels 17-24
+//		new IoKanal (Var.tk1.tp_h.feedback      , io1, 17);
+		
+		//constant inputs for all applications
+		new IoKanal (PoliceKeyboard.Flash         , ioService,  1); // BLINK button
+		new IoKanal (PoliceKeyboard.Dark          , ioService,  2); // DARK button
+		new IoKanal (PoliceKeyboard.Automat       , ioService,  3); // AUTO button
+		new IoKanal (PoliceKeyboard.Hand          , ioService,  4); // POLICE button
+		new IoKanal (PoliceKeyboard.FS            , ioService,  5); // ADVANCE button
+                                                  
+		new IoKanal (PoliceKeyboard.Door_N_O      , ioService,  7);
 
-// 		new IoKanal (SpecialInOuts.ups_door_open, io1 , 14);
-// 		new IoKanal (SpecialInOuts.ups_failure  , io1 , 15);
-// 		new IoKanal (SpecialInOuts.ups_power_off, io1 , 16);
-//
-// 		//		 I/O24 - Output channels 17-24
-// 		new IoKanal (Signs.signs_on             , io1 , 23);
-// 		new IoKanal (SpecialInOuts.reset        , io1 , 24);
-        // OLD - END //
-
-
-
-        /* Config Tool Generator - Start */
-        // write io64 channels here
-        /* Config Tool Generator - End */
-
-
-
-        // OLD - START //
-		//       I/O64 - Input channels 1-32
-		//		 constant inputs for all applications
-// 		new IoKanal (PoliceKeyboard.Flash       , io64,  1); // BLINK button
-// 		new IoKanal (PoliceKeyboard.Dark        , io64,  2); // DARK button
-// 		new IoKanal (PoliceKeyboard.Automat     , io64,  3); // AUTO button
-// 		new IoKanal (PoliceKeyboard.Hand        , io64,  4); // POLICE button
-// 		new IoKanal (PoliceKeyboard.FS          , io64,  5); // ADVANCE button
-// //      new IoKanal (PoliceKeyboard.Red         , io64,  6); // RED button
-// 		new IoKanal (PoliceKeyboard.Door_N_O    , io64,  7);
-// 		new IoKanal (PoliceKeyboard.Door_N_C    , io64,  8);
-// //      new IoKanal (Var.Spare                  , io64,  9);
-// //      new IoKanal (Var.Spare                  , io64, 10);
-// //		new IoKanal (Var.tk1.d_14.mapInput      , io64, 11);
-//
-//         //       I/O64 - Output channels 33-64
-// 		//		 constant outputs for all applications
-// 		new IoKanal (PoliceKeyboard.Led_Flash   , io64, 33); // BLINK led
-// 		new IoKanal (PoliceKeyboard.Led_Dark    , io64, 34); // DARK led
-// 		new IoKanal (PoliceKeyboard.Led_Automat , io64, 35); // AUTO led
-// 		new IoKanal (PoliceKeyboard.Led_Hand    , io64, 36); // POLICE led
-// 		new IoKanal (PoliceKeyboard.FS_ready    , io64, 37); // ADVANCE led
-// 		new IoKanal (Signs.cc_connect           , io64, 38); // Control Center Connection
-// //		new IoKanal (SpecialInOuts.checkPuls    , io64, 39); // pulse for checking preemption application
-// 		new IoKanal (GreenWave.Led_OffsetSY     , io64, 40); // green wave pulse SY after offset
-// 		new IoKanal (GreenWave.Led_GWfail       , io64, 41); // green wave error led (SY or gw_prog)
-// 		new IoKanal (GreenWave.Led_GWactive     , io64, 42); // green wave active
-//
-// 		new IoKanal (Var.tk1.k1.rm_gr			, io64, 43);
-//
-// 		new IoKanal (Var.tk1.pa.rm_gr          	, io64, 48);
-//
-// 		new IoKanal (Var.tk1.pc.rm_gr          	, io64, 50);
-// 		new IoKanal (Var.tk1.pd.rm_gr          	, io64, 51);
-        // OLD - END //
-
+		new IoKanal (Var.controller.upsActive     , ioService, 10);
+		new IoKanal (Var.controller.upsWeak       , ioService, 11);
+		new IoKanal (Var.controller.upsWarning    , ioService, 12);
+		new IoKanal (Var.controller.upsFailure    , ioService, 13);
+		new IoKanal (Var.controller.upsInBypass   , ioService, 14);
+		new IoKanal (Var.controller.upsNoGridPower, ioService, 15);
+		new IoKanal (Var.controller.upsDoorClosed , ioService, 16);
+		
+		//constant outputs for all applications
+		new IoKanal (PoliceKeyboard.Led_Flash     , ioService, 17); // BLINK led
+		new IoKanal (PoliceKeyboard.Led_Dark      , ioService, 18); // DARK led
+		new IoKanal (PoliceKeyboard.Led_Automat   , ioService, 19); // AUTO led
+		new IoKanal (PoliceKeyboard.Led_Hand      , ioService, 20); // POLICE led
+		new IoKanal (PoliceKeyboard.FS_ready      , ioService, 21); // ADVANCE led
+//		new IoKanal (GreenWave.Led_GWfail         , io2, 22); // green wave error led (SY or gw_prog)
+//		new IoKanal	(SpecialInOuts.reset          , io2, 23);
+		new IoKanal (Signs.signs_on               , ioService, 24);
+		
 		System.out.println("java initialization of the device complete!");
 
 		Var.device.startAnlage();
@@ -325,7 +354,7 @@ public class Init implements enp.Initialisierung {
 		System.out.print("Initialize control center .....");
 		//Zentrale initialisieren
 
-		if(Var.controller.isAppHaifa() || Var.controller.isAppJerusalem() || Var.controller.isAppTelAviv())
+		if(Var.controller.isAppHaifa() || Var.controller.isAppJerusalem() || Var.controller.isAppTelAviv() || Var.controller.isAppNTA())
 		{
 			int central = 0;
 			central = DVI35Modul.initDvi35();
@@ -381,6 +410,9 @@ public class Init implements enp.Initialisierung {
 			Var.controller.dvi35Parameters.SetParameters();
 		} else if (Var.controller.isAppTelAviv()) {
 			Var.controller.dvi35Parameters = new ParametersTelAviv();
+			Var.controller.dvi35Parameters.SetParameters();
+		} else if (Var.controller.isAppNTA()) {
+			Var.controller.dvi35Parameters = new ParametersNTA();
 			Var.controller.dvi35Parameters.SetParameters();
 		} else {
 			InitParametersMaatz.SetParameters();

@@ -2,23 +2,23 @@ package nta00;
 
 import nta00.Preemptiontk1;
 import hw.tk.HwTeilknoten;
-import special.DDetector;
-import special.DEDetector;
-import special.EDetector;
-import special.TPDetector;
-import special.QDetector;
 import special.InterStage;
 import special.MainStage;
 import special.Move;
 import special.Node;
 import special.Stage;
+import special.TPDetector;
 
 public class Tk1 extends Node {
-
+	
 	//signal groups
     /* Config Tool Generator - Start */
 	// write moves here
     /* Config Tool Generator - End */
+
+//	public Move k1, k2, k3, k4, k5, k6, k7;	// traffic
+//	public Move pa, pb, pc, pd, pe, pg, ph;	// pedestrians
+//	public Move Bh;	// blinkers
 
     // detectors
     /* Config Tool Generator - Start */
@@ -26,9 +26,9 @@ public class Tk1 extends Node {
     /* Config Tool Generator - End */
 
 //	public DEDetector de_4, de_5;
-//	public DDetector d_14;
+//	public DDetector d_3, d_6;
 //	public EDetector e_3, e_6;
-//	public TPDetector tp_c, tp_d, tp_g,tp_h;
+//	public TPDetector tp_h;
 
 	//inputs
 //	public Input de, dp;
@@ -47,10 +47,18 @@ public class Tk1 extends Node {
 	// write phue here
     /* Config Tool Generator - End */
 
+	//stages
+//	public MainStage PhA;
+//	public Stage PhEQA, PhB, PhC, PhD;
+	
+	//interstages
+//	public InterStage PhueEQA_B, PhueB_C, PhueC_D, PhueD_A;
+	
 	public Preemptiontk1 preemption;
 
 	public boolean isExitConditionsDone() {
 		
+//		isCheckExitConditionsRequired = true;
 		isCheckExitConditionsRequired = false;
 		
 		if (isCheckExitConditionsRequired)

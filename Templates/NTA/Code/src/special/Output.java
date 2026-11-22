@@ -33,6 +33,10 @@ public class Output extends Ausgang {
 		this.node = node;
 	}
 	
+	public boolean isPulseToCenter() {
+		return false;
+	}
+	
 	public void UpdateState() {
 		currentState = getAusgang();
 		

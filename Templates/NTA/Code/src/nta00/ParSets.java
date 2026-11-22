@@ -70,6 +70,8 @@ public class ParSets {
     public static VtVarStrukt pars_P17, pars_P18, pars_P19, pars_P20, pars_P21, pars_P22, pars_P23, pars_P24;
     public static VtVarStrukt pars_P25, pars_P26, pars_P27, pars_P28, pars_P29, pars_P30, pars_P31, pars_P32;
     
+    public static VtVarStrukt scheduler;
+    
     public static VtVarStrukt checkPulse;
     
     //for DVI35 auxiliary arrays

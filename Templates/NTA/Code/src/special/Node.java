@@ -10,6 +10,7 @@ package special;
  ************************************************************************************************/
 import nta00.ParamSet;
 import nta00.ParametersJerusalem;
+import nta00.ParametersNTA;
 import nta00.ParametersTelAviv;
 import nta00.Var;
 import det.Det;
@@ -58,12 +59,13 @@ abstract public class Node extends TeilKnoten {
 	public Move[] mainConditionedBlinkSgs;		// main conditional blinkers (that are active during main stage)
 	public Move[] notMainConditionedBlinkSgs;	// secondary conditional blinkers (that are not active during main stage)
 	
-	private TPDetector[] pushButtons; 			// pedestrian push buttons
-	private Input[] inputs;						// regular inputs (pulses and etc.)
-	private DDetector[] demands;				// demand detectors
-	private EDetector[] extensions;				// extension detectors
-	private DEDetector[] demandExtensions;		// combined demand and extension detectors
-	private QDetector[] queues;					// queue detectors
+	protected TPDetector[] pushButtons; 			// pedestrian push buttons
+	protected Input[] inputs;						// regular inputs (pulses and etc.)
+	protected DDetector[] demands;				// demand detectors
+	protected EDetector[] extensions;				// extension detectors
+	protected DEDetector[] demandExtensions;		// combined demand and extension detectors
+	protected QDetector[] queues;					// queue detectors
+	protected Output[] outputs;
 	
 	private Detektor[] detsTmp;					// auxiliary array				
 	private int detIterator;					// auxiliary iterator
@@ -77,6 +79,14 @@ abstract public class Node extends TeilKnoten {
 	
 	private int mapOnlyAccesses = 0;
 	private boolean settingMapOnly = false;
+
+	public int centralProgram = -1;
+	public int clockProgram = -1;
+	public boolean isClockReset;
+	public Scheduler scheduler = new Scheduler(this);
+	
+	public boolean isInFire = false;
+	public boolean isSwitchingToFire = false;
 	
 
 	// additional programs (fixed cycle and logic programs)
@@ -194,6 +204,7 @@ abstract public class Node extends TeilKnoten {
 		demandExtensions = new DEDetector[demandExtensionsCount];
 		queues = new QDetector[queuesCount];
 		pushButtons = new TPDetector[pushButtonsCount];
+		outputs = new Output[0];
 
 		inputsCount = 0;
 		demandsCount = 0;
@@ -255,12 +266,8 @@ abstract public class Node extends TeilKnoten {
 		// TODO: startmark and so on....
 	}
 
-
-
-
-
-
-	public static boolean[] SyncTks = new boolean[4]; 
+	public static boolean[] SyncTks = new boolean[4];
+	public static int STAGE_INTERSTAGE_ID = 1;
 
 	public int[] dpt2FirstChannels = new int[2];
 	public int dpt2SecondChannelIndex = 0;
@@ -272,6 +279,7 @@ abstract public class Node extends TeilKnoten {
 	public boolean firstSec; 				// if first second of program (1 to Var.maxProgNumber) (after startup or return from dark/blink/police)
 	public int CycleCount;					// number of cycles stayed in same program
 	public int getCurrCycleSec; 			// program clock (in ms)
+	public int getCurrStage;
 	public int lenPhue; 					// length of interstage
 	//	public int lenPhueSG;					// length of interstage till stage is built (only moves, not defined duration of interstage)
 	public int sk_number; 					// branch number
@@ -286,6 +294,7 @@ abstract public class Node extends TeilKnoten {
 	public int sgQuantity;					// number of traffic and pedestrian signal groups
 	public int blinkQuantity;				// number of blinkers (regular + conditional)
 	public int detQuantity;					// number of detectors and push-buttons (demand, extension, queue, push-button)
+	public boolean isDetectorsError;
 
 	public boolean isWaitingForFO; // true while controller is waiting for an FO input
 
@@ -294,6 +303,7 @@ abstract public class Node extends TeilKnoten {
 	public int _currStage = Preemption.NONE;
 	public int _active_stage_iterator = 0;
 	public int _lastStageDuration = 0;
+	public InterStage interstage;
 
 	public Preemption preemp;
 
@@ -795,6 +805,8 @@ abstract public class Node extends TeilKnoten {
 			}
 		} else if (Var.controller.isAppTelAviv()) {
 			return ((ParametersTelAviv)Var.controller.dvi35Parameters).getCycle();
+		} else if (Var.controller.isAppNTA()) {
+			return ((ParametersNTA)Var.controller.dvi35Parameters).getCycle();
 		} else {
 			return Func.getCycleParam(getAktProg().getNummer());
 		}
@@ -824,6 +836,8 @@ abstract public class Node extends TeilKnoten {
 			}
 		} else if (Var.controller.isAppTelAviv()) {
 			return ((ParametersTelAviv)Var.controller.dvi35Parameters).getMaximum(0);
+		} else if (Var.controller.isAppNTA()) {
+			return ParamSet.Sync_Offset;
 		} else {
 			return Func.getOffsetParam(getAktProg().getNummer());
 		}
@@ -895,8 +909,54 @@ abstract public class Node extends TeilKnoten {
 			return isClockGreenWaveSyncedJ();
 		else if (Var.controller.isAppTelAviv())
 			return isClockGreenWaveSyncedTA();
+		else if (Var.controller.isAppNTA())
+			return isClockGreenWaveSyncedNTA();
 		else
 			return false;
+	}
+	
+	private boolean isClockGreenWaveSyncedNTA() {
+		if (!isFixedCycleProgram() || isNotGW()) {
+			return true;
+		}
+		
+		isSynced = (!Func.ifClockCoordination(this, getAktProg()) || isPulseReceived());
+		cycle = ((ParametersNTA)Var.controller.dvi35Parameters).getCycle();
+		offset = ((ParametersNTA)Var.controller.dvi35Parameters).getOffset();
+		
+		// handling validity of offset: 0 <= offset < max cycle length
+		if (Var.tk1.isFixedCycleProgram()) {
+			if (offset == cycle) {
+				offset = 0;
+			} else if (offset > cycle && cycle > 0) {
+				offset = offset % cycle;
+			}
+		}
+
+		if (isSynced && (getProgZeit() == offset * Var.ONE_SEC)) {
+			setProgSek(offset);
+			waitForSyTime = 0;
+			return true;
+		} else {
+			if (getProgZeit() != offset * Var.ONE_SEC) {
+				return false;
+			}
+			
+			maxWaitForSyDuration = ((int)(cycle / 3)) * Var.ONE_SEC;
+			if (maxWaitForSyDuration % Var.ONE_SEC != 0)
+				maxWaitForSyDuration += getZyklDauer();
+			
+			if (waitForSyTime >= maxWaitForSyDuration) 
+			{
+				waitForSyTime = 0;
+				return true;
+			}
+			
+			if (waitForSyTime < 999000)
+				waitForSyTime += getZyklDauer();
+			FreezeProgramCycle();
+			return false;
+		}
 	}
 	
 	private boolean isClockGreenWaveSyncedJ() {

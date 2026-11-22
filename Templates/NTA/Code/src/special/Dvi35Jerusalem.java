@@ -280,14 +280,6 @@ public class Dvi35Jerusalem implements Dvi35Base {
 		isCallAll = isOperateInCentral && id1.callAllOn;
 		isResetController = id1.resetController;
 		
-		if (isResetController) {
-			SpecialInOuts.reset.setAusgang();
-		}
-		
-		if (SpecialInOuts.reset.isActive && SpecialInOuts.reset.stateTime >= Var.ONE_SEC) {
-			SpecialInOuts.reset.resetAusgang();
-		}
-		
 		isSYfromCentral = id1.sy;
 		isFOfromCentral = id1.fo;
 

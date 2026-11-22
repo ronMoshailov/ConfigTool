@@ -8,7 +8,7 @@ package special;
  *  Equipmentno.   : h8                                                                     	*
  *                                                                                              *
  ************************************************************************************************/
-import nta00.ParametersTelAviv;
+import nta00.ParametersNTA;
 import nta00.Var;
 import enums.ExtensionType;
 import sg.Zustand;
@@ -27,6 +27,12 @@ abstract public class Stage extends Phase {
 	
 	protected boolean gaps;
 	protected boolean isStageDoneFlag = false;
+	
+	protected int idFDPP;
+	
+	public int getFDPPID() {
+		return this.idFDPP;
+	}
 	
 	/**
 	 * For applications based on stop-points, reads the minimum, maximum and type parameters of this stage's stop-point
@@ -49,23 +55,34 @@ abstract public class Stage extends Phase {
 	
 	public int getMinExt(){
 		minType = getMinType();
-		return ((ParametersTelAviv)Var.controller.dvi35Parameters).getMinimum(spNum);
+		return ((ParametersNTA)Var.controller.dvi35Parameters).getMinimum(spNum) * 1000;
 	}
 	
 	public int getMaxExt(){
 		maxType = getMaxType();
-		return ((ParametersTelAviv)Var.controller.dvi35Parameters).getMaximum(spNum);
+		return ((ParametersNTA)Var.controller.dvi35Parameters).getMaximum(spNum) * 1000;
 	}
 	
 	public ExtensionType getMinType()
 	{
-		return ExtensionType.DURATION;
+		int type = ((ParametersNTA)Var.controller.dvi35Parameters).getType(spNum) % 10;
+		switch (type) {
+			case 3: return ExtensionType.COMPLEMENT;
+			case 2: return ExtensionType.ABSOLUTE;
+			default: return ExtensionType.DURATION;
+		}
 	}
 	
 	public ExtensionType getMaxType()
 	{
-		return ((ParametersTelAviv)Var.controller.dvi35Parameters).getType(spNum) > 0 ? ExtensionType.ABSOLUTE : ExtensionType.DURATION;
+		int type = ((ParametersNTA)Var.controller.dvi35Parameters).getType(spNum) / 10;
+		switch (type) {
+			case 3: return ExtensionType.COMPLEMENT;
+			case 2: return ExtensionType.ABSOLUTE;
+			default: return ExtensionType.DURATION;
+		}
 	}
+	
 	/**
 	 * For applications based on global parameters (Haifa application and Jerusalem preemption applications),
 	 * checks whether an extension is done
@@ -108,6 +125,8 @@ abstract public class Stage extends Phase {
 			}
 		} else if (Var.controller.isAppTelAviv()) {
 			return MinMaxExtension(Var.STAGE_DURATION_MIN);
+		} else if (Var.controller.isAppNTA()) {
+			return MinMaxExtension(Var.STAGE_DURATION_MIN);
 		} else {
 			// return node.extension.isMinDone();
 			return true;
@@ -132,6 +151,8 @@ abstract public class Stage extends Phase {
 				return MinMaxExtension(Var.STAGE_DURATION_MAX);
 			}
 		} else if (Var.controller.isAppTelAviv()) {
+			return MinMaxExtension(Var.STAGE_DURATION_MAX);
+		} else if (Var.controller.isAppNTA()) {
 			return MinMaxExtension(Var.STAGE_DURATION_MAX);
 		} else {
 			// return node.extension.isMaxDone();
@@ -210,6 +231,7 @@ abstract public class Stage extends Phase {
 		this.node = tk;
 		this.isStopInPolice = isStopInPolice;
 		this.sgs = sgs;
+		this.idFDPP = Node.STAGE_INTERSTAGE_ID++;
 	}
 
 	public Stage(Node tk, String name, int nr, int len, int sp, boolean isStopInPolice, Move[] sgs) {
@@ -219,6 +241,7 @@ abstract public class Stage extends Phase {
 		this.node = tk;
 		this.isStopInPolice = isStopInPolice;
 		this.sgs = sgs;
+		this.idFDPP = Node.STAGE_INTERSTAGE_ID++; 
 	}
 
 	/**
@@ -327,6 +350,7 @@ abstract public class Stage extends Phase {
 	public Stage startNextPhase(InterStage phue) {
 		baseDeactivated();
 		node.lenPhue = MAX_INTERSTAGE_DURATION;
+		node.interstage = phue;
 		startPhase(phue);
 		return (Stage)(phue.getZielPhase());
 	}

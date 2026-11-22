@@ -11,6 +11,7 @@ package special;
 import nta00.GreenWave;
 import nta00.ParamSet;
 import nta00.ParametersJerusalem;
+import nta00.ParametersNTA;
 import nta00.ParametersTelAviv;
 import nta00.Var;
 import enums.AppType;
@@ -75,8 +76,10 @@ abstract public class MainStage extends Stage {
 			structureNumber = ParamSet.structure;
 		} else if (Var.controller.getAppType().equals(AppType.Jerusalem)) {
 			structureNumber = ParamSet.structure;
-		} else if (Var.controller.getAppType().equals(AppType.TelAviv)) {
+		} else if (Var.controller.isAppTelAviv()) {
 			structureNumber = ((ParametersTelAviv)Var.controller.dvi35Parameters).getStructure();
+		} else if (Var.controller.isAppNTA()) {
+			structureNumber = ParamSet.structure;
 		} else {
 			structureNumber = Func.getStructureParam(node.getAktProg().getNummer() - (node.isInMaintenance() ? (SpecialProgram.MaintenanceFirst.getProgramNumber() - 1) : 0));
 		}
@@ -132,7 +135,6 @@ abstract public class MainStage extends Stage {
 		if (programChanged) {
 			ResetCounters();
 		}
-
 		updatePhLen();
 
 		if (getPhasenZeit() != phasenZeit && node.getAktProg().getNummer() != SpecialProgram.Police.getProgramNumber()) {
@@ -146,7 +148,7 @@ abstract public class MainStage extends Stage {
 				isCycleStart = false;
 			}
 
-			if (Var.controller.isAppJerusalem() || Var.controller.isAppTelAviv()) {
+			if (Var.controller.isAppJerusalem() || Var.controller.isAppTelAviv() || Var.controller.isAppNTA()) {
 				if (programChanged) {
 					if (!isGtEllapsed(getPhLenMS())) {
 						requiredFreezeDuration = getPhLenMS();
@@ -223,6 +225,8 @@ abstract public class MainStage extends Stage {
 			return ((Dvi35Jerusalem)Var.controller.dvi35).checkExitFromA();
 		} else if (Var.controller.isAppTelAviv()) {
 			return ((Dvi35TelAviv)Var.controller.dvi35).checkExitFromA(node);
+		} else if (Var.controller.isAppNTA()) {
+			return ((FDPPv1)Var.controller.dvi35).checkExitFromA();
 		} else {
 			return GreenWave.checkExitFromA_GW();
 		}
@@ -351,6 +355,35 @@ abstract public class MainStage extends Stage {
 		}
 		
 		return false;
+	}
+	
+	public boolean isStartStageDoneNTA() {
+		if (!isStartStageDoneBase())
+			return false;
+		
+		if (node.isFixedCycleProgram()) {
+			if (node.getProgZeit() == ((ParametersNTA)Var.controller.dvi35Parameters).getOffset() * 1000) {
+				if (node.getAktStgEbene() == StgEbene.STG_NUM_UHR || node.getAktStgEbene() == StgEbene.STG_NUM_ZENTRALE) {
+					if (node.isClockGreenWaveSynced()) {
+						SetFlagsAfterStartStageDone();
+						return true;
+					}
+					node.FreezeProgramCycle();
+					return false;
+				}
+				SetFlagsAfterStartStageDone();
+				return true;
+			}
+			return false;
+		} else {
+			if (isMinimumDone()) {
+				if (isMaximumDone()) {
+					SetFlagsAfterStartStageDone();
+					return true;
+				}
+			}
+			return false;
+		}
 	}
 
 	// TODO: none fixed + gw (breathing gw)

@@ -15,7 +15,7 @@ public class VAProg extends LogikProg {
 	}
 
 	public void programmFunktion() {
-		if (Var.controller.isAppHaifa() || Var.controller.isAppJerusalem() || Var.controller.isAppTelAviv())
+		if (Var.controller.isAppHaifa() || Var.controller.isAppJerusalem() || Var.controller.isAppTelAviv() || Var.controller.isAppNTA())
 		{
 			if (_tk.isRegularProgram() || _tk.isInMaintenance())
             {

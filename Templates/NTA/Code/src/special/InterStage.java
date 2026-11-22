@@ -7,6 +7,12 @@ abstract public class InterStage extends PhasenUebergang {
 	private static InterStage[] _phues = new InterStage[MAX_INTER_STAGES];
 	private static int _phue_count = 0;
 	private int _length;
+	
+	protected int idFDPP;
+	
+	public int getFDPPID() {
+		return this.idFDPP;
+	}
 
 	public InterStage(Node tk, String name, int laenge, Phase quelle, Phase ziel) {
 		super(name, 99, quelle, ziel);
@@ -15,6 +21,7 @@ abstract public class InterStage extends PhasenUebergang {
 			_phues[_phue_count] = this;
 		}
 		_phue_count++;
+		this.idFDPP = Node.STAGE_INTERSTAGE_ID++;
 	}
 	
 	public int getPhueLen() {

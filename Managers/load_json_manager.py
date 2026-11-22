@@ -91,6 +91,13 @@ class JsonManager:
         """
         data = JsonManager.json_data["stages"]
         for image in data:
+            #
+            for img in data:
+                if img['name'].lower() == "eqa":
+                    img['name'] = "EQA"
+                    break
+
+            #
             for i, _ in enumerate(image["sg"]):
                 image["sg"][i] = JsonManager._fix_move_name(image["sg"][i])
 
@@ -178,16 +185,18 @@ class JsonManager:
 
         my_data = []
 
-        for d in data:
-            # my_dict = {}
-            # my_dict["from"] = d["from"]
-            # my_dict["to"] = d["to"]
-            # my_dict["length"] = d["length"]
+        for p in data:
 
-            for item in d["sg_off"]:
+            if p['from'].lower() == "eqa":
+                p['from'] = "EQA"
+            if p['to'].lower() == "eqa":
+                p['to'] = "EQA"
+
+
+            for item in p["sg_off"]:
                 item["sg"] = JsonManager._fix_move_name(item["sg"])
 
-            for item in d["sg_on"]:
+            for item in p["sg_on"]:
                 item["sg"] = JsonManager._fix_move_name(item["sg"])
 
     @staticmethod
@@ -195,13 +204,13 @@ class JsonManager:
         data = JsonManager.json_data["detectors"]
 
         for detector in data:
-            name = detector["name"]
+            # name = detector["name"]
             detector["type"] = DetectorType.get_key_by_value(detector["type"])
-
-            words = [c.lower() for c in name if c.isalpha()]
-            numbers = [c for c in name if c.isdigit()]
-            var_name = f"{''.join(words)}_{''.join(numbers)}"
-            detector["var_name"] = var_name
+            detector["sg"] = JsonManager._fix_move_name(detector["sg"])
+            # words = [c.lower() for c in name if c.isalpha()]
+            # numbers = [c for c in name if c.isdigit()]
+            # var_name = f"{''.join(words)}_{''.join(numbers)}"
+            # detector["var_name"] = var_name
 
             # move_name
             # unit_ext = 0
@@ -209,6 +218,7 @@ class JsonManager:
 
     @staticmethod
     def _fix_parameter_nta():
+        return
         if "parameters" not in JsonManager.json_data:
             print("no decisions key")
             return

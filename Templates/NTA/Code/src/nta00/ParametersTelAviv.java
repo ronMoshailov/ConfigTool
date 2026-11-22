@@ -23,56 +23,51 @@ public class ParametersTelAviv extends Dvi35ParametersBase {
 		super(200);
 	}
 
-    /* Config Tool Generator - Start */
-    // write nta parameters here
-    /* Config Tool Generator - End */
-
-
-
-/*
-	static final int[] parameters_indexes_stucture_1 = { 51,  52,  53,    66,  67,  68,    81,  82,  83,    96,  97};
-/*	                                                      MIN             MAX              TYPE            STR CYCLE
-//													      A  EQA    B      A  EQA    B      A  EQA    B
-//    													 SY  FO1  ET1     SY  FO1  ET1     SY  FO1  ET1 
-// 	static int[]       DVI35_P01                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21, 100}; //  1 - ACTIVE
-// 	static int[]       DVI35_P02                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21,  90}; //  2 - ACTIVE
-// 	static int[]       DVI35_P03                     = {  0,   0,   0,     6,  10,   4,     1,   1,   0,    21,  85}; //  3 - ACTIVE
-// 	static int[]       DVI35_P04                     = {  0,   0,   0,     6,  10,   2,     1,   1,   0,    21,  60}; //  4 - ACTIVE
-// 	static int[]       DVI35_P05                     = {  0,   0,   0,     6,  10,   2,     1,   1,   0,    21,  70}; //  5 - ACTIVE
-// 	static int[]       DVI35_P06                     = {  0,   0,   0,     6,  10,   4,     1,   1,   0,    21,  80}; //  6 - ACTIVE
-// 	static int[]       DVI35_P07                     = {  0,   0,   0,     6,  10,  10,     1,   1,   0,    21, 100}; //  7 - ACTIVE
-// 	static int[]       DVI35_P08                     = {  0,   0,   0,     6,  10,  10,     1,   1,   0,    21,  90}; //  8 - ACTIVE
-// 	static int[]       DVI35_P09                     = {  0,   0,   0,     6,  10,   4,     1,   1,   0,    21, 110}; //  9 - ACTIVE
-// 	static int[]       DVI35_P10                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21, 100}; // 10 - P01
-// 	static int[]       DVI35_P11                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21, 100}; // 11 - P01
-// 	static int[]       DVI35_P12                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21, 100}; // 12 - P01
-// 	static int[]       DVI35_P13                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21, 100}; // 13 - P01
-// 	static int[]       DVI35_P14                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21, 100}; // 14 - P01
-// 	static int[]       DVI35_P15                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21, 100}; // 15 - P01
-// 	static int[]       DVI35_P16                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21, 100}; // 16 - P01
-// 	static int[]       DVI35_P17                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21, 100}; // 17 - P01
-// 	static int[]       DVI35_P18                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21, 100}; // 18 - P01
-// 	static int[]       DVI35_P19                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21, 100}; // 19 - P01
-// 	static int[]       DVI35_P20                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21, 100}; // 20 - P01
-// 	static int[]       DVI35_P21                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21, 100}; // 21 - P01
-// 	static int[]       DVI35_P22                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21, 100}; // 22 - P01
-// 	static int[]       DVI35_P23                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21, 100}; // 23 - P01
-// 	static int[]       DVI35_P24                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21, 100}; // 24 - P01
-// 	static int[]       DVI35_P25                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21, 100}; // 25 - P01
-// 	static int[]       DVI35_P26                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21, 100}; // 26 - P01
-// 	static int[]       DVI35_P27                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21, 100}; // 27 - P01
-// 	static int[]       DVI35_P28                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21, 100}; // 28 - P01
-// 	static int[]       DVI35_P29                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21, 100}; // 29 - P01
-// 	static int[]       DVI35_P30                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21, 100}; // 30 - P01
-// 	static int[]       DVI35_P31                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21, 100}; // 31 - P01
-// 	static int[]       DVI35_P32                     = {  0,   0,   0,     6,  10,   7,     1,   1,   0,    21, 100}; // 32 - P01
-	*/
+	static final int[] parameters_indexes_stucture_1 = { 51,  52,  53,   54,    66,  67,  68,  69,    81,  82,  83,  84,    96,  97};
+//	                                                      MIN                   MAX                   TYPE                 STR CYCLE
+//													      A  EQA    B     C      A  EQA    B    C      A  EQA    B    C                   
+//    													 SY  ET1   ET2  ET3     SY  ET1  ET2  ET3     SY  ET1  ET2  ET3	
+	static int[]       DVI35_P01                     = {  0,   0,   0,    0,    66,  15,  10,  10,     1,   0,   0,   0,    21,  90}; //  1 - ACTIVE
+	static int[]       DVI35_P02                     = {  0,   0,   0,    0,    26,   5,  10,   4,     1,   0,   0,   0,    21,  70}; //  2 - ACTIVE
+	static int[]       DVI35_P03                     = {  0,   0,   0,    0,    16,   3,  10,   4,     1,   0,   0,   0,    21,  80}; //  3 - ACTIVE
+	static int[]       DVI35_P04                     = {  0,   0,   0,    0,    16,   1,  10,   1,     1,   0,   0,   0,    21,  60}; //  4 - ACTIVE
+	static int[]       DVI35_P05                     = {  0,   0,   0,    0,    66,  17,  10,  13,     1,   0,   0,   0,    21,  90}; //  5 - ACTIVE  
+	static int[]       DVI35_P06                     = {  0,   0,   0,    0,    16,   9,  10,   7,     1,   0,   0,   0,    21,  80}; //  6 - ACTIVE
+	static int[]       DVI35_P07                     = {  0,   0,   0,    0,    26,   7,  10,   2,     1,   0,   0,   0,    21,  70}; //  7 - ACTIVE
+	static int[]       DVI35_P08                     = {  0,   0,   0,    0,    66,  17,  10,   8,     1,   0,   0,   0,    21,  90}; //  8 - ACTIVE
+	static int[]       DVI35_P09                     = {  0,   0,   0,    0,    42,   5,  10,  14,     1,   0,   0,   0,    21, 100}; //  9 - ACTIVE  
+	static int[]       DVI35_P10                     = {  0,   0,   0,    0,    16,   3,  10,   2,     1,   0,   0,   0,    21,  80}; // 10 - ACTIVE   
+	static int[]       DVI35_P11                     = {  0,   0,   0,    0,    66,  15,  10,  10,     1,   0,   0,   0,    21,  90}; // 11 - P01
+	static int[]       DVI35_P12                     = {  0,   0,   0,    0,    66,  15,  10,  10,     1,   0,   0,   0,    21,  90}; // 12 - P01
+	static int[]       DVI35_P13                     = {  0,   0,   0,    0,    66,  15,  10,  10,     1,   0,   0,   0,    21,  90}; // 13 - P01
+	static int[]       DVI35_P14                     = {  0,   0,   0,    0,    66,  15,  10,  10,     1,   0,   0,   0,    21,  90}; // 14 - P01
+	static int[]       DVI35_P15                     = {  0,   0,   0,    0,    66,  15,  10,  10,     1,   0,   0,   0,    21,  90}; // 15 - P01
+	static int[]       DVI35_P16                     = {  0,   0,   0,    0,    66,  15,  10,  10,     1,   0,   0,   0,    21,  90}; // 16 - P01
+	static int[]       DVI35_P17                     = {  0,   0,   0,    0,    66,  15,  10,  10,     1,   0,   0,   0,    21,  90}; // 17 - P01
+	static int[]       DVI35_P18                     = {  0,   0,   0,    0,    66,  15,  10,  10,     1,   0,   0,   0,    21,  90}; // 18 - P01  
+	static int[]       DVI35_P19                     = {  0,   0,   0,    0,    66,  15,  10,  10,     1,   0,   0,   0,    21,  90}; // 19 - P01
+	static int[]       DVI35_P20                     = {  0,   0,   0,    0,    66,  15,  10,  10,     1,   0,   0,   0,    21,  90}; // 20 - P01
+	static int[]       DVI35_P21                     = {  0,   0,   0,    0,    66,  15,  10,  10,     1,   0,   0,   0,    21,  90}; // 21 - P01
+	static int[]       DVI35_P22                     = {  0,   0,   0,    0,    66,  15,  10,  10,     1,   0,   0,   0,    21,  90}; // 22 - P01
+	static int[]       DVI35_P23                     = {  0,   0,   0,    0,    66,  15,  10,  10,     1,   0,   0,   0,    21,  90}; // 23 - P01
+	static int[]       DVI35_P24                     = {  0,   0,   0,    0,    66,  15,  10,  10,     1,   0,   0,   0,    21,  90}; // 24 - P01
+	static int[]       DVI35_P25                     = {  0,   0,   0,    0,    66,  15,  10,  10,     1,   0,   0,   0,    21,  90}; // 25 - P01
+	static int[]       DVI35_P26                     = {  0,   0,   0,    0,    66,  15,  10,  10,     1,   0,   0,   0,    21,  90}; // 26 - P01
+	static int[]       DVI35_P27                     = {  0,   0,   0,    0,    66,  15,  10,  10,     1,   0,   0,   0,    21,  90}; // 27 - P01
+	static int[]       DVI35_P28                     = {  0,   0,   0,    0,    66,  15,  10,  10,     1,   0,   0,   0,    21,  90}; // 28 - P01
+	static int[]       DVI35_P29                     = {  0,   0,   0,    0,    66,  15,  10,  10,     1,   0,   0,   0,    21,  90}; // 29 - P01
+	static int[]       DVI35_P30                     = {  0,   0,   0,    0,    66,  15,  10,  10,     1,   0,   0,   0,    21,  90}; // 30 - P01
+	static int[]       DVI35_P31                     = {  0,   0,   0,    0,    66,  15,  10,  10,     1,   0,   0,   0,    21,  90}; // 31 - P01
+	static int[]       DVI35_P32                     = {  0,   0,   0,    0,    66,  15,  10,  10,     1,   0,   0,   0,    21,  90}; // 32 - P01
+		
+	
 	// Indexes of constant parameters
 	public static final int CycleTimeIndex      = 96;
 	public static final int StructIndex         = 95;
 
 	public void setGaps() {
 //		Var.tk1.e_3.gapUnit  = VarInt.init(Var.tk1, "GAP E-3" , 1000, true, true, true);
+//		Var.tk1.e_6.gapUnit  = VarInt.init(Var.tk1, "GAP E-6" , 1000, true, true, true);
 	}
 
 	static int[] ulfail    = new int[] {  20 };

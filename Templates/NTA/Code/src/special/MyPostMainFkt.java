@@ -34,10 +34,6 @@ public class MyPostMainFkt extends PostMainFkt {
 	    
 		DebugVar.updateAll();
 
-	    if (node.getNummer() == 1) {
-	    	SpecialInOuts.checkUpsPower();
-	    }
-		
 		if  ((node.getAktProg() == node.getDunkelProgramm()) || (node.getAktProg() == node.getBlinkProgramm()))
 		{
 			node.skReset();
@@ -69,7 +65,7 @@ public class MyPostMainFkt extends PostMainFkt {
 		    }
 		}
 
-	    if (node.getNummer() == 1 && (Var.controller.isAppHaifa() || Var.controller.isAppJerusalem() || Var.controller.isAppTelAviv())) {
+	    if (node.getNummer() == 1 && (Var.controller.isAppHaifa() || Var.controller.isAppJerusalem() || Var.controller.isAppTelAviv() || Var.controller.isAppNTA())) {
 	    	Var.controller.dvi35.setReplyToCenter();
 	    }
 	}

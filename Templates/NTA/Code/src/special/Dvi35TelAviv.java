@@ -267,13 +267,8 @@ public class Dvi35TelAviv implements Dvi35Base {
 		
 		if (isResetController) {
 			AutoReset.reset("DVI35 reset command");
-			SpecialInOuts.reset.setAusgang();
 		}
 		
-		if (SpecialInOuts.reset.isActive && SpecialInOuts.reset.stateTime >= Var.ONE_SEC) {
-			SpecialInOuts.reset.resetAusgang();
-		}
-
 		isSYfromCentralTk1 = id1.syTk1;
 		isFOfromCentralTk1 = id1.foTk1;
 		isSYfromCentralTk2 = id1.syTk2;
@@ -426,5 +421,3 @@ public class Dvi35TelAviv implements Dvi35Base {
 		return false;
 	}
 }
-
-

@@ -1,7 +1,8 @@
 from Controllers.base_controller import BaseController
 from Managers.load_data_manager import LoadDataManager
 from Managers.write_data_manager import WriteDataManager
-from Utilities.enums import MoveType, DetectorType
+from Utilities.enums import MoveType, DetectorType, Authority
+from Utilities.variables import Var
 
 
 class Io64Controller(BaseController):
@@ -16,6 +17,9 @@ class Io64Controller(BaseController):
         self.get_detectors_data_method = None
 
     def show_view(self) -> None:
+        if Var.AUTHORITY == Authority.NTA:
+            self.view.show_error("מסך זה לא רלוונטי לרשות נת\"ע")
+            return
         possible_channels = self.get_moves_channels() + self.get_detectors_channels()
         self.view.show_view(self.get_model_data(), possible_channels)
 
@@ -56,7 +60,7 @@ class Io64Controller(BaseController):
         else:
             code = f"Var.tk1.{name}"
 
-        self.model.update_channel(channel, name)
+        self.model.update_channel(channel, name, code)
 
     # ============================== Logic ============================== #
     def get_moves_channels(self):

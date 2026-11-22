@@ -108,8 +108,19 @@ class Io64View(BaseView):
             row_num = channel["channel"] - 1
             if row_num < 32:
                 combo = self.input_table.cellWidget(row_num, 1)
+                table = self.input_table
             else:
                 combo = self.output_table.cellWidget(row_num-32, 1)
+                table = self.output_table
+
+            if channel["is_special"]:
+                if row_num >= 32:
+                    row_num = row_num - 32
+                label = table.cellWidget(row_num, 0)
+                value = label.text()
+                label.setText(f"${value}")
+                if combo.findText(channel["name"]) == -1:
+                    combo.addItem(channel["name"])
 
             combo.setCurrentText(channel["name"])
 

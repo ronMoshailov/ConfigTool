@@ -13,8 +13,8 @@ public class MyHandProgramm extends FestProg{
 
 	private void stopCycleTime (int stoppoint, int stoppointIndex) {
         if  (node.getProgZeit() == stoppoint) {
-            if  (((PoliceKeyboard.FS.getPosFlanken() == 0) && (!((Dvi35TelAviv)Var.controller.dvi35).isGoToPoliceProgram || !((Dvi35TelAviv)Var.controller.dvi35).isPoliceAdvance)) &&
-        		 ((this.getNummer() == node.getProgAnf().getProg().getNummer()) || ((Dvi35TelAviv)Var.controller.dvi35).isGoToPoliceProgram)) {
+            if  ((PoliceKeyboard.FS.getPosFlanken() == 0) &&
+        		 (this.getNummer() == node.getProgAnf().getProg().getNummer())) {
                 if  (node.getProgZeit() > 0) {
                     node.setProgZeit(stoppoint - node.getZyklDauer());
                 } else {

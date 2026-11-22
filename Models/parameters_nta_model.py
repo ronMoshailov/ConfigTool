@@ -25,6 +25,7 @@ class ParametersNtaModel(BaseModel):
 
     # ============================== CRUD ============================== #
     def add_json_data(self, json_data: list[dict]):
+        return
         """
         Get the data from the json and fill the models with sets of parameters.
         Min, Max, Type, Gap, Cycle

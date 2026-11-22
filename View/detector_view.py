@@ -98,8 +98,12 @@ class DetectorView(BaseView):
         :param var_name: The variable name of the detector
         :param idx: Number of the row
         """
-        callback = lambda value: self.update_variable_name_method(var_name, value)
-        textbox = self.create_textbox(text=var_name, callback_text_edited=callback)
+        textbox = self.create_textbox(text=var_name) # , callback_text_edited=callback
+        callback    = lambda el=textbox: self.update_variable_name_method(var_name, el.text())
+        textbox.editingFinished.connect(callback)
+
+
+        # callback = lambda value: self.update_variable_name_method(var_name, value)
         self.tbl.setCellWidget(idx, 1, textbox)
 
     def _create_col_2(self, var_name: str, idx: int, class_name: DetectorType) -> None:

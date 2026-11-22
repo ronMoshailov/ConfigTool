@@ -20,6 +20,8 @@ public class Controller {
 	public Sg[] sgs;
 	public Dvi35Base dvi35;
 	public Dvi35ParametersBase dvi35Parameters;
+
+    public Input upsActive, upsWeak, upsWarning, upsFailure, upsInBypass, upsNoGridPower, upsDoorClosed;
 	
 	private int policeStruct = 0;			// the value in which non-fixed police program should work. if 0 - last active structure
 	private boolean isPreemption = false;	// whether the controller supports preemption
@@ -47,11 +49,24 @@ public class Controller {
 			// TODO: initialize Haifa Dvi35
 		} else if (this.appType.equals(AppType.Jerusalem)) {
 			dvi35 = new Dvi35Jerusalem();
-		} else if (this.appType.equals(AppType.TelAviv)) {
+		} else if (isAppTelAviv()) {
 			dvi35 = new Dvi35TelAviv();
+			autoReset = new AutoReset(30, 2, 1);
+		} else if (isAppNTA()) {
+			dvi35 = new FDPPv1();
 			autoReset = new AutoReset(30, 2, 1);
 		}
 		return this;
+	}
+	
+	public void initializeUPS() {
+		upsActive      = new Input(Var.tk1, "UPS-Active"   , false, false, false);
+		upsWeak        = new Input(Var.tk1, "UPS-Weak"     , false, false, false);
+		upsWarning     = new Input(Var.tk1, "UPS-Warning"  , false, false, false);
+		upsFailure     = new Input(Var.tk1, "UPS-Failure"  , false, false, false);
+		upsInBypass    = new Input(Var.tk1, "UPS-In-Bypass", false, false, false);
+		upsNoGridPower = new Input(Var.tk1, "UPS-GridPower", false, false, false);
+		upsDoorClosed  = new Input(Var.tk1, "UPS-DoorClose", false, false, false);
 	}
 	
 	public Controller SetPreemption() {
@@ -146,6 +161,10 @@ public class Controller {
 		return appType == AppType.TelAviv;
 	}
 	
+	public boolean isAppNTA() {
+		return appType == AppType.NTA;
+	}
+	
 	public boolean isAppOther() {
 		return appType == AppType.Other;
 	}
@@ -153,7 +172,7 @@ public class Controller {
 	public int getMaxProgramsNumber() {
 		if (appType.equals(AppType.Haifa) || appType.equals(AppType.NetiveiIsrael) || appType.equals(AppType.Other)) {
 			return 19;
-		} else if (appType.equals(AppType.Jerusalem) || appType.equals(AppType.TelAviv)) {
+		} else if (appType.equals(AppType.Jerusalem) || isAppTelAviv() || isAppNTA()) {
 			return 32;
 		} else {
 			return 19;

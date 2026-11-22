@@ -121,6 +121,79 @@ class SkModel(BaseModel):
         elif text.startswith("B"):
             channel.color = TrafficColor.YELLOW
 
+    def auto_update_name(self, card_number: int, channel_num: int, text: str) -> None:
+        """
+        Update the name of the channel.
+        Fix the color if needed depend of the name.
+
+        :param card_number: Number of the sk card
+        :param channel_num: Number of the channel
+        :param text: new value for the channel
+        """
+        # Used by controller
+        card = self.get_sk_card(card_number)
+
+        if text == "-":
+            card.clear_channel(channel_num)
+            return
+
+        if text.startswith("k"):
+            # channel 1
+            channel1 = card.get_channel(channel_num)
+            channel1.name = text
+            channel1.color = TrafficColor.RED
+
+            # channel 2
+            channel_num += 1
+            if channel_num > 24:
+                channel_num -= 24
+                try:
+                    card = self.get_sk_card(card_number+1)
+                except SkCardNotFound as e:
+                    self.add_sk_card()
+                    card = self.get_sk_card(card_number+1)
+            channel2 = card.get_channel(channel_num)
+            channel2.name = text
+            channel2.color = TrafficColor.YELLOW
+
+            # channel 3
+            channel_num += 1
+            if channel_num > 24:
+                channel_num -= 24
+                try:
+                    card = self.get_sk_card(card_number+1)
+                except SkCardNotFound as e:
+                    self.add_sk_card()
+                    card = self.get_sk_card(card_number+1)
+            channel3 = card.get_channel(channel_num)
+            channel3.name = text
+            channel3.color = TrafficColor.GREEN
+
+        if text.startswith("p"):
+            # channel 1
+            channel1 = card.get_channel(channel_num)
+            channel1.name = text
+            channel1.color = TrafficColor.RED
+
+            # channel 2
+            channel_num += 1
+            if channel_num > 24:
+                channel_num -= 24
+                try:
+                    card = self.get_sk_card(card_number+1)
+                except SkCardNotFound as e:
+                    self.add_sk_card()
+                    card = self.get_sk_card(card_number+1)
+
+            channel2 = card.get_channel(channel_num)
+            channel2.name = text
+            channel2.color = TrafficColor.GREEN
+
+        if text.startswith("B"):
+            channel1 = card.get_channel(channel_num)
+            channel1.name = text
+            channel1.color = TrafficColor.YELLOW
+
     def update_color(self, card_number: int, channel_num: int) -> None:
         """
         Update the color to the next color depend on the name of the move

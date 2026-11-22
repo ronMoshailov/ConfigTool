@@ -48,7 +48,7 @@ public class PhaseA extends MainStage {
 	 */
 	public int getMinExt() {
 		minType = ExtensionType.DURATION;
-		return ((ParametersTelAviv)Var.controller.dvi35Parameters).getMinimum(spNum);
+		return ((ParametersNTA)Var.controller.dvi35Parameters).getMinimum(spNum);
 	}
 
 	/**
@@ -67,8 +67,8 @@ public class PhaseA extends MainStage {
 	 * @return returns the Maximum extension value
 	 */
 	public int getMaxExt() {
-		maxType = ((ParametersTelAviv)Var.controller.dvi35Parameters).getType(spNum) > 0 ? ExtensionType.ABSOLUTE : ExtensionType.DURATION;
-		return ((ParametersTelAviv)Var.controller.dvi35Parameters).getMaximum(spNum);
+		maxType = ((ParametersNTA)Var.controller.dvi35Parameters).getType(spNum) / 10 > 1 ? ExtensionType.ABSOLUTE : ExtensionType.DURATION;
+		return ((ParametersNTA)Var.controller.dvi35Parameters).getMaximum(spNum);
 	}
 
 	/**
@@ -99,7 +99,7 @@ public class PhaseA extends MainStage {
 	 */
 	public Phase phasenFunktionCycleStart() {
 
-		if (isStartStageDoneTA())
+		if (isStartStageDoneNTA())
 		{ 
 			return startNextPhase(node.PhEQA);
 		}

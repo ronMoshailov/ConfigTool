@@ -5,6 +5,7 @@ package special;
 
 import nta00.ParSets;
 import nta00.ParametersJerusalem;
+import nta00.ParametersNTA;
 import nta00.Var;
 import det.Detektor;
 import enums.AppType;
@@ -34,6 +35,10 @@ public class Input extends Detektor {
 	protected boolean setFromCC;
 	protected boolean isSetFromParamsEnabled;
 	protected boolean isCallAllable;
+	
+	public boolean isLocalDetector() {
+		return true;
+	}
 	
 	public boolean getCallAllable() {
 		return isCallAllable;
@@ -224,6 +229,15 @@ public class Input extends Detektor {
 			}
 		} else if (Var.controller.isAppTelAviv()) {
 			return false;
+		} else if (Var.controller.isAppNTA()) {
+			int param = ((ParametersNTA)Var.controller.dvi35Parameters).getDetectors(node, detectorId - 1);
+			switch (param) {
+			case 3: return (this instanceof EDetector || this instanceof DEDetector);
+			case 2: return (this instanceof DDetector || this instanceof DEDetector);
+			case 1: return true;
+			default:
+				return false;
+			}
 		} else {
 			if (detectorId > Var.controller.getMaximalDetectorId()) {
 				if (Var.isPrintWarnings) {

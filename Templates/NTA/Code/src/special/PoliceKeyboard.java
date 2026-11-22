@@ -14,7 +14,7 @@ public class PoliceKeyboard
 {
 	public static int Button_Hand, Button_Automat, Button_Flash, Button_Dark;  
     //inputs
-    public static Detektor FS, Hand, Automat, Flash, Dark, Door_N_O, Door_N_C;
+    public static Detektor FS, Hand, Automat, Flash, Dark, Door_N_O;
     //outputs
     public static Ausgang FS_ready; // led for advanced button
     public static Ausgang Led_Hand, Led_Automat, Led_Flash, Led_Dark; // police keyboard leds
@@ -56,7 +56,6 @@ public class PoliceKeyboard
 		Dark        = new Detektor( Var.tk1 , "Dark"       ,    0 ,    0   ,   0  ,  225);
 		
 		Door_N_O    = new Detektor( Var.tk1 , "Door_N_O"   ,    0 ,    0   ,   0  ,  231);
-		Door_N_C    = new Detektor( Var.tk1 , "Door_N_C"   ,    0 ,    0   ,   0  ,  232);
 
 		//constant outputs for all applications
 		FS_ready    = new Ausgang( Var.tk1  , "FS_ready"   ,  221);
