@@ -20,6 +20,9 @@ from reportlab.lib.units import mm
 from reportlab.platypus import (KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle)
 from reportlab.platypus.para import paragraphEngine
 
+from Utilities.enums import Authority
+from Utilities.variables import Var
+
 # ============================== Colors ============================== #
 PRIMARY = colors.HexColor("#1F3A5F") # Dark Blue
 ACCENT = colors.HexColor("#2E86AB") # Dark Blue (brighter)
@@ -55,7 +58,7 @@ DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "satur
 
 
 # ============================== Public API ============================== #
-def build_pdf_report(json_data, output_path, title="Traffic Signal Controller Report"):
+def build_pdf_report(json_data, output_path, author, title="Traffic Signal Controller Report"):
     """
     Create the pdf report from the json data and save in the given path.
 
@@ -82,8 +85,11 @@ def build_pdf_report(json_data, output_path, title="Traffic Signal Controller Re
         Spacer(1, 8),
         _junction_info(json_data),
     ]
-    for section in (_phases, _intergreen, _stages, _transitions, _plans, _schedule, _parameters, _detectors):
+    for section in (_phases, _intergreen, _stages, _transitions, _plans, _schedule, _detectors):
         story.extend(section(json_data))
+
+    if author == Authority.NTA:
+        story.extend(_nta_parameters(json_data))
 
     # create decoration for the header and footer
     page = _decorate(title + " aabbbaa", authority)
@@ -431,7 +437,109 @@ def _day_ranges(days_with_same_table:list[str]):
             start = next_day
     return ", ".join(groups)
 
-def _parameters(data):
+def _nta_parameters(data):
+    """
+    NTA parameters in the per-plan format:
+        "parameters": [ {"1": [v1, v2, ...]}, {"2": [v1, v2, ...]}, ... ]
+    Rows = parameter index, columns = plan numbers.
+    """
+    raw = data.get("parameters", [])
+    MAX_PLANS_PER_TABLE = 12  # more plans than this -> split into several tables
+
+    # Flatten [{"1": [...]}, {"2": [...]}] -> {1: [...], 2: [...]}
+    by_plan = {}
+    for item in raw:
+        if not isinstance(item, dict):
+            continue
+        for plan, values in item.items():
+            try:
+                by_plan[int(plan)] = list(values or [])
+            except (TypeError, ValueError):
+                continue
+
+    if not by_plan:
+        return _section("NTA Parameters", _empty("No parameters defined."))
+
+    # Column order: as in the "plans" section first, then any extra plans
+    plan_order = []
+    for p in data.get("plans", []):
+        try:
+            num = int(p.get("number"))
+        except (TypeError, ValueError):
+            continue
+        if num in by_plan and num not in plan_order:
+            plan_order.append(num)
+    plan_order += sorted(p for p in by_plan if p not in plan_order)
+
+    n_rows = max(len(v) for v in by_plan.values())
+
+    def cell(plan, i):
+        vals = by_plan[plan]
+        return vals[i] if i < len(vals) else None
+
+    def _param_group(i):
+        """Group of the parameter by its index (0-based): 3, then 4, then groups of 3."""
+        if i < 3:
+            return 0
+        if i < 7:
+            return 1
+        return 2 + (i - 7) // 3
+
+    def _param_color(i):
+        # Fixed palette, used in rotation (light colors so the text stays readable)
+        PARAM_GROUP_COLORS = [
+            colors.HexColor("#DCEBFA"),  # light blue
+            colors.HexColor("#FBE3D3"),  # light orange
+            colors.HexColor("#DFF2DC"),  # light green
+            colors.HexColor("#EDE1F5"),  # light purple
+            colors.HexColor("#FFF4C9"),  # light yellow
+        ]
+        return PARAM_GROUP_COLORS[_param_group(i) % len(PARAM_GROUP_COLORS)]
+
+    flowables = []
+    for start in range(0, len(plan_order), MAX_PLANS_PER_TABLE):
+        chunk = plan_order[start:start + MAX_PLANS_PER_TABLE]
+
+        rows = [["#"] + [str(p) for p in chunk]]
+        style = [
+            ("FONTSIZE", (0, 0), (-1, -1), 8),
+            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+            ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
+        ]
+
+        for i in range(n_rows):
+            row_vals = [cell(p, i) for p in chunk]
+            rows.append([str(i + 1)] + ["" if v is None else str(v) for v in row_vals])
+
+            r = len(rows) - 1
+            style.append(("BACKGROUND", (0, r), (-1, r), _param_color(i)))
+
+            # r = len(rows) - 1
+            # style.append(("BACKGROUND", (0, r), (-1, r), _param_color(i)))
+
+            # # Highlight rows where the value differs between plans
+            # all_vals = {cell(p, i) for p in plan_order}
+            # if len(all_vals) > 1:
+            #     r = len(rows) - 1
+            #     style.append(("BACKGROUND", (1, r), (-1, r), colors.HexColor("#FFF4D6")))
+
+        first_col_width = 12 * mm
+        w = (CONTENT_W - first_col_width) / len(chunk)
+        width_cols = [first_col_width] + [w] * len(chunk)
+
+        if flowables:
+            flowables.append(Spacer(1, 6))
+        flowables.append(_table(rows, width_cols, True, style))
+
+    return _section(
+        "NTA Parameters",
+        *flowables,
+        Spacer(1, 3),
+        _empty("Columns are plan numbers; rows are parameter index. "
+               "Highlighted rows differ between plans."),
+    )
+
+def _ta_parameters(data):
     # Get and validate the data
     decisions = data.get("parameters", [])
     if not decisions:

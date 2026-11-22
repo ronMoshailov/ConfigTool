@@ -29,15 +29,16 @@ class JsonManager:
         with open(json_path, "r", encoding="utf-8") as f:
             JsonManager.json_data = json.load(f)
 
-        # Create PDF file with the read data
-        pdf_path = os.path.join(os.path.dirname(json_path), "ReadInformation.pdf")
-        pdf_report.build_pdf_report(JsonManager.json_data, pdf_path)
 
         # draw_flow(JsonManager.json_data["transitions"])
 
         # Set data for the app
         if JsonManager.json_data["junction"]["authority"] == "NTA":
             Var.AUTHORITY = Authority.NTA
+
+        # Create PDF file with the read data
+        pdf_path = os.path.join(os.path.dirname(json_path), "ReadInformation.pdf")
+        pdf_report.build_pdf_report(JsonManager.json_data, pdf_path, Var.AUTHORITY)
 
         JsonManager._fix_settings()
         JsonManager._fix_signal_groups()
