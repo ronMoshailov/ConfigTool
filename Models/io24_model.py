@@ -1,5 +1,5 @@
 from Models.base_model import BaseModel
-from Utilities.exceptions import IO24CardNotFound
+from Modules.Services.exceptions import IO24CardNotFound
 
 
 class _IoChannel:

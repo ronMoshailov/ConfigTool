@@ -1,6 +1,6 @@
 from Models.base_model import BaseModel
-from Utilities.enums import TrafficColor
-from Utilities.exceptions import SkCountNameException, SkCardNotFound, SkCountColorException
+from Modules.Constants.enums import TrafficColor
+from Modules.Services.exceptions import SkCountNameException, SkCardNotFound, SkCountColorException
 
 
 class _SkChannel:

@@ -1,11 +1,8 @@
-import gc
 import sys
 
-from PyQt6.QtCore import QTimer
 from PyQt6.QtWidgets import QApplication
 
 from Controllers.main_controller import MainController
-from Utilities.style import *
 
 
 def main():

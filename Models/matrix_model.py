@@ -1,7 +1,5 @@
-from typing import Any
-
 from Models.base_model import BaseModel
-from Utilities.exceptions import MissingMatrixCell
+from Modules.Services.exceptions import MissingMatrixCell
 
 
 class _MatrixCell:

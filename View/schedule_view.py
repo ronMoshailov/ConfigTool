@@ -1,11 +1,7 @@
-import gc
-
-from PyQt6 import sip
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QHeaderView, QTableWidget
-import traceback
-from Utilities.enums import Day
-from Utilities.style import schedule_panel_style
+from Modules.Constants.enums import Day
+from Modules.Constants.style import schedule_panel_style
 from View.base_view import BaseView
 
 

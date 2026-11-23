@@ -1,6 +1,6 @@
 from PyQt6.QtWidgets import QPushButton, QWidget
 
-from Utilities.style import io24_panel_style
+from Modules.Constants.style import io24_panel_style
 from View.base_view import BaseView
 
 

@@ -1,6 +1,6 @@
 from Models.base_model import BaseModel
-from Utilities.enums import MoveType
-from Utilities.exceptions import DuplicateMoveError, InvalidMoveName, MoveNotFound
+from Modules.Constants.enums import MoveType
+from Modules.Services.exceptions import DuplicateMoveError, InvalidMoveName, MoveNotFound
 
 
 class _Move:

@@ -1,8 +1,5 @@
-from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QFrame
-
-from Utilities.enums import TransitionState
-from Utilities.style import inter_stage_panel_style
+from Modules.Constants.enums import TransitionState
+from Modules.Constants.style import inter_stage_panel_style
 from View.base_view import BaseView
 
 

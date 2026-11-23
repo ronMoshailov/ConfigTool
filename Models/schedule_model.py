@@ -1,8 +1,8 @@
 import copy
 
 from Models.base_model import BaseModel
-from Utilities.enums import Day
-from Utilities.exceptions import EmptyScheduleException, ScheduleContinuousException
+from Modules.Constants.enums import Day
+from Modules.Services.exceptions import EmptyScheduleException, ScheduleContinuousException
 
 
 class _CellScheduleModel:

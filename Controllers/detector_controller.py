@@ -1,9 +1,7 @@
 from Controllers.base_controller import BaseController
-from Utilities.enums import Authority, DetectorType
-from Utilities.exceptions import DuplicateMoveError
-from Managers.load_data_manager import LoadDataManager
-from Managers.write_data_manager import WriteDataManager
-from Utilities.variables import Var
+from Modules.Constants.enums import DetectorType
+from Modules.Services.exceptions import DuplicateMoveError
+
 
 
 class DetectorController(BaseController):

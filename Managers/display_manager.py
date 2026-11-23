@@ -1,4 +1,4 @@
-from Utilities.exceptions import ControllerNotInitialized
+from Modules.Services.exceptions import ControllerNotInitialized
 
 
 class DisplayManager:

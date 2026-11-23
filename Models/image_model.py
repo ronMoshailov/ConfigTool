@@ -1,4 +1,4 @@
-from Utilities.exceptions import InvalidImagesSP, DuplicateImageName, EmptyImageListMovesName, DuplicateImageNumber
+from Modules.Services.exceptions import DuplicateImageName, EmptyImageListMovesName, DuplicateImageNumber
 
 
 class _Image:

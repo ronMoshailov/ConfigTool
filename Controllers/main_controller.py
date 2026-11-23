@@ -1,19 +1,17 @@
-import json
 from collections import Counter
-from tkinter import filedialog
 
 from PyQt6.QtWidgets import QMessageBox, QMainWindow
 
 from Managers.load_json_manager import JsonManager
 from Managers.setup_manager import SetupManager
 from Managers.display_manager import DisplayManager
-from Modules.create_nta_project import create_nta_project
-from Modules.flags import PASS_VALIDATION
-from Utilities.debug import Debug
-from Utilities.enums import Authority, Entity
-from Utilities.exceptions import InvalidMoveName, MoveNotFound, DuplicateMoveError
-from Utilities.style import main_window_style
-from Utilities.variables import Var
+from Modules.Constants.flags import PASS_VALIDATION
+from Modules.CreateProjects.create_nta_project import create_nta_project
+from Modules.Services.debug import Debug
+from Modules.Constants.enums import Authority, Entity
+from Modules.Services.exceptions import InvalidMoveName, MoveNotFound, DuplicateMoveError
+from Modules.Constants.style import main_window_style
+from Modules.Constants.variables import Var
 
 
 class MainController:

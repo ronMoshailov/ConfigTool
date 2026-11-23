@@ -1,6 +1,6 @@
 from Models.base_model import BaseModel
-from Utilities.enums import TransitionState
-from Utilities.exceptions import DuplicateMoveError, DuplicatePhueError
+from Modules.Constants.enums import TransitionState
+from Modules.Services.exceptions import DuplicateMoveError, DuplicatePhueError
 
 
 class _Transition:

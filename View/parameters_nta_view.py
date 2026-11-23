@@ -1,41 +1,60 @@
-from Utilities.style import parameters_nta_style
+from Modules.Constants.style import nta_parameters_panel_style
 from View.base_view import BaseView
 
 
 class ParametersNTAView(BaseView):
-    MOVE_NAME_WIDTH = 70
-    CHECKBOX_WIDTH = 70
+    """
+    One table:
+        column 0 = parameter name (PARAM_NAMES, then Min, Type, Max, Min, Type, Max ...)
+        column 1+ = plans (P1, P2, ...)
+    Row colors are defined in nta_parameters_panel_style by the "group" property.
+    """
+    NAME_COLUMN_WIDTH = 120
+    COLUMN_WIDTH = 70
+
+    # Names of the first parameters (more can be added later)
+    PARAM_NAMES = ["Var", "Str", "Cycle", "SYmin", "SYmax", "SYtype", "SYoffset"]
+    # Labels of the remaining parameters, used in rotation
+    SUB_LABELS = ["Min", "Type", "Max"]
+
+    # Row groups: first 3 rows, then the rest of PARAM_NAMES, then every len(SUB_LABELS) rows
+    FIRST_GROUP_SIZE = 3
+    GROUP_COLORS_COUNT = 5      # number of group colors defined in the style (group="0" ... group="4")
 
     def __init__(self):
         super().__init__()
+        # Fields
+        self.plan_order = []        # plan number of each plan column (index -> plan number)
+
         # Controller Methods
-        self.add_set_method = None
-        self.remove_set_method = None
-        self.update_param_method = None
-        self.update_set_method = None
+        self.add_plan_method            = None     # ()
+        self.add_row_method             = None     # ()
+        self.update_parameter_method    = None     # (plan_num: int, param_index: int, value: str)
 
         # Self
-        self.setStyleSheet(parameters_nta_style)
         self.setLayout(self._create_root())
+        self.setObjectName("RootWidget")
+        self.setStyleSheet(nta_parameters_panel_style)
         self.hide()
 
-    def show_view(self, parameters_data) -> None:
+    def show_view(self, parameters: dict) -> None:
         """
-        Builds and displays the IO24 view based on the provided card data
+        Builds and displays the NTA parameters table
 
-        :param parameters_data: List of dictionaries that each dictionary represents data of IO24 card
+        :param parameters: Dict in the format {"1": [v1, v2, ...], "2": [...], ...}
+                           key = plan number, value = list of parameter values
         """
         self._clear_view()
 
-        min_layout = self._create_group(parameters_data["min"], "min")
-        max_layout = self._create_group(parameters_data["max"], "max")
-        type_layout = self._create_group(parameters_data["type"], "type")
+        by_plan = self._normalize(parameters)
+        self.plan_order = sorted(by_plan)
+        n_rows = max((len(v) for v in by_plan.values()), default=0)
 
-        self.scroll_layout.addLayout(min_layout)
-        self.scroll_layout.addSpacing(100)
-        self.scroll_layout.addLayout(max_layout)
-        self.scroll_layout.addSpacing(100)
-        self.scroll_layout.addLayout(type_layout)
+        # create
+        self._init_table(n_rows)
+
+        # fill
+        self._fill_table(by_plan)
 
         self.show()
 
@@ -45,195 +64,124 @@ class ParametersNTAView(BaseView):
         Set the root objects and return their layout.
         """
         # Up
-        self.scroll_layout = self.create_h_layout(remove_margin=True)  # Scroll
-        self.scroll_layout.setSpacing(16)  # Scroll
-        self.scroll_area = self.init_scroll(self.scroll_layout)  # QScrollArea
+        self.tbl = self.create_table(row_count=0, column_count=0, vertical_header=False, choosing=False, focus=False)
+        self.tbl.setObjectName("tbl")
 
         # Down
-        callback = lambda _: self.add_set_method()
-        self.btn_add = self.create_button("הוסף", callback_clicked= callback)
+        callback = lambda _: self.add_plan_method()
+        self.btn_add_plan = self.create_button("הוסף עמודה (תוכנית)", callback_clicked=callback, object_name="add_button")
+
+        callback = lambda _: self.add_row_method()
+        self.btn_add_row = self.create_button("הוסף שורה (פרמטר)", callback_clicked=callback, object_name="add_button")
+
+        btn_layout = self.create_h_layout([self.btn_add_row, self.btn_add_plan])
 
         # Root Layout
-        return self.create_v_layout([self.scroll_area, self.btn_add])
+        return self.create_v_layout([self.tbl, btn_layout])
 
-
-    def _create_group(self, group_parameters: list, group_name: str):
+    def _init_table(self, n_rows: int) -> None:
         """
-        Create the layout of his group
+        Create the rows and columns (headers + labels + textboxes) without values.
 
-        :param group_parameters: Data
-        :param group_name: min/max/type
-        :return:
+        :param n_rows: Number of parameters (rows)
         """
-        # group
-        group_label = self.create_label(name=group_name, center=True)
-        columns_layout = self.create_h_layout()
+        self.tbl.setRowCount(n_rows)
+        self.tbl.setColumnCount(1 + len(self.plan_order))
 
-        for set_data in group_parameters:
-            # Column
-            col_layout = self.create_v_layout()
+        # Headers
+        self.tbl.setHorizontalHeaderLabels(["פרמטר"] + [f"P{p}" for p in self.plan_order])
+        self.tbl.setColumnWidth(0, self.NAME_COLUMN_WIDTH)
 
-            # Column name
-            label = self.create_label(name=str(0))
-            textbox = self.create_textbox(text=set_data["name"])
-            layout = self.create_h_layout([label, 10, "s", textbox])
-            col_layout.addLayout(layout)
+        # Column 0 - parameter names
+        for row in range(n_rows):
+            self._create_name_cell(row)
 
-            # Column rows
-            idx = 1
-            for key, value in set_data["values"].items():
-                label = self.create_label(name=str(key))
-                callback = lambda v, row=idx, name=set_data["name"]: self.update_param_method(v, group_name, name, row)
-                textbox = self.create_textbox(text=str(value), callback_text_edited=callback)
-                col_layout.addLayout(self.create_h_layout([label, 10, "s", textbox]))
-                idx = idx + 1
+        # Column 1+ - values
+        for i, plan_num in enumerate(self.plan_order):
+            col = i + 1
+            self.tbl.setColumnWidth(col, self.COLUMN_WIDTH)
+            for row in range(n_rows):
+                self._create_value_cell(row, col, plan_num)
 
-            callback = lambda _, name=set_data["name"]: self.remove_set_method(group_name, name)
-            btn = self.create_button(text="מחק", callback_clicked=callback)
-            col_layout.addWidget(btn)
+    def _create_name_cell(self, row: int) -> None:
+        """
+        Create the label of column 0 (parameter name)
+        """
+        label = self.create_label(self._row_label(row), object_name="param_name", center=True)
+        label.setProperty("group", str(self._param_group(row)))
+        self.tbl.setCellWidget(row, 0, label)
 
-            callback = lambda combo_value, name=set_data["name"]: self.update_set_method(group_name, name, combo_value)
-            combo = self.create_combo(data=[str(i) for i in range(1, 33)], callback_text_changed=callback)
-            col_layout.addWidget(combo)
+    def _create_value_cell(self, row: int, col: int, plan_num: int) -> None:
+        """
+        Create the textbox of one cell (value of parameter <row> in plan <plan_num>)
 
-            columns_layout.addWidget(self.create_widget(layout=col_layout))
+        :param row: Row number = parameter index (0-based)
+        :param col: Column number in the table
+        :param plan_num: Number of the plan of this column
+        """
+        callback = lambda value, p=plan_num, idx=row: self.update_parameter_method(p, idx, value)
+        textbox = self.create_textbox(callback_text_edited=callback, int_validator=True)
+        textbox.setProperty("group", str(self._param_group(row)))
+        self.tbl.setCellWidget(row, col, textbox)
 
-        return self.create_v_layout([group_label, columns_layout])
-
-
-    # # ============================== Logic ============================== #
+    # ============================== Logic ============================== #
     def _clear_view(self) -> None:
         """
-        Clear all the objects in the view
+        Clear the table
         """
-        self.clear_widget_from_layout([self.scroll_layout])
+        self.tbl.clearContents()
+        self.tbl.setRowCount(0)
+        self.tbl.setColumnCount(0)
+        self.plan_order = []
 
+    def _fill_table(self, by_plan: dict[int, list]) -> None:
+        """
+        Fill the table with values.
+        setText does not emit textEdited, so the controller is not called here.
 
+        :param by_plan: {plan number: list of values}
+        """
+        for i, plan_num in enumerate(self.plan_order):
+            col = i + 1
+            for row, value in enumerate(by_plan[plan_num]):
+                textbox = self.tbl.cellWidget(row, col)
+                if textbox is not None:
+                    textbox.setText("" if value is None else str(value))
 
+    @staticmethod
+    def _normalize(parameters: dict) -> dict[int, list]:
+        """
+        {"1": [...], "10": [...], "2": [...]} -> {1: [...], 10: [...], 2: [...]}
+        Keys become int so sorting is numeric (1, 2, ..., 10) and not as text (1, 10, 2).
+        Skips keys that are not numbers.
+        """
+        by_plan = {}
+        for plan, values in (parameters or {}).items():
+            try:
+                by_plan[int(plan)] = list(values or [])
+            except (TypeError, ValueError):
+                continue
+        return by_plan
 
+    def _row_label(self, i: int) -> str:
+        """
+        First rows -> PARAM_NAMES, the rest -> Min, Type, Max, Min, Type, Max ...
+        """
+        if i < len(self.PARAM_NAMES):
+            return self.PARAM_NAMES[i]
+        return self.SUB_LABELS[(i - len(self.PARAM_NAMES)) % len(self.SUB_LABELS)]
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    #
-    #
-    #
-    #
-    #
-    #
-    #
-    #
-    #
-    #
-    #
-    #
-    #
-    #
-    #
-    # ============================== Layout ============================== #
-
-    # def _init_table(self, possible_channels, card_number):
-    #     """
-    #     Create table without values and config the table.
-    #     """
-    #     tbl = self.create_table(row_count=0, column_count=2, even_row_color=True, vertical_header=False, stretch_horizontal_header=True, choosing=False, focus=False, horizontal_header=["מספר", "חיווט"])
-    #     tbl.setObjectName("tbl")
-    #     tbl.setColumnWidth(0, self.MOVE_NAME_WIDTH)
-    #     tbl.setColumnWidth(1, self.CHECKBOX_WIDTH)
-    #     tbl.verticalHeader().setMinimumSectionSize(40)  # Set minimum size
-    #
-    #     for row_num in range (24):
-    #         self.add_row_to_table(tbl)
-    #
-    #         self._create_col_0(tbl, row_num)
-    #         self._create_col_1(tbl, card_number, row_num, possible_channels)
-    #
-    #     self.table_dict[card_number] = tbl
-    #
-    #     return tbl
-    #
-    # def _create_io_column(self, table, card_number):
-    #     """
-    #     Create QWidget with all the components of the card (title, table, button) and order it as vertical layout
-    #
-    #     :param table: The table of the card
-    #     :param card_number: Number of the card
-    #     :return:
-    #     """
-    #     # QWidgets
-    #     container       = self._create_container()
-    #     title           = self.create_label(name=f"IO_0{card_number}", object_name="title", center=True)
-    #     remove_button   = self._create_remove_btn(card_number)
-    #
-    #     # Layout
-    #     container_layout = self.create_v_layout([title, table, remove_button])
-    #     container.setLayout(container_layout)
-    #
-    #     #
-    #     self.scroll_layout.addWidget(container)
-    #
-    # def _create_col_0(self, tbl, row_num: int):
-    #     font = self.create_font(family="Arial", size=16)
-    #     label = self.create_label(str(row_num + 1), center=True, font=font)
-    #     tbl.setCellWidget(row_num, 0, label)
-    #
-    # def _create_col_1(self, tbl, card_number, row_num: int, possible_channels: list[str]) -> None:
-    #     """
-    #     Create and initialize the combo that manage the logic of changing channel
-    #
-    #     :param tbl: The table of the card
-    #     :param card_number: Number of the card
-    #     :param row_num: Row number of the card
-    #     :param possible_channels: List of possible channels
-    #     """
-    #     callback = lambda value, idx=row_num: self.update_channel_method(card_number, idx, value)
-    #     combo = self.create_combo(data=possible_channels, callback_text_changed=callback, add_dash=True, disable_wheel_event=True)
-    #     tbl.setCellWidget(row_num, 1, combo)
-    #
-    # def _create_remove_btn(self, card_number) -> QPushButton:
-    #     """
-    #     Create and initialize the button of removing IO24 card
-    #
-    #     :param card_number: Number of the card
-    #     """
-    #     callback = lambda _: self.remove_io_method(card_number)
-    #     remove_button = self.create_button("מחק", callback_clicked=callback, object_name="remove_button")
-    #
-    #     return remove_button
-    #
-    # def _create_container(self) -> QWidget:
-    #     """
-    #      Create and initialize the container widget that holds all the components of the card
-    #     """
-    #     wrap = self.create_widget(object_name="column_wrap")
-    #     wrap.setFixedWidth(self.MOVE_NAME_WIDTH + self.CHECKBOX_WIDTH + 80)
-    #
-    #     return wrap
-    #
-    # # ============================== Logic ============================== #
-
-    # def _fill_table(self, table, channels):
-    #     """
-    #     Fill the table with values.
-    #
-    #     :param table: The table to be filled
-    #     :param channels: All moves that belong to the image(table)
-    #     """
-    #     for channel in channels:
-    #         if channel["name"] == "":
-    #             continue
-    #         row_num = channel["channel"] - 1
-    #         combo = table.cellWidget(row_num, 1)
-    #         combo.setCurrentText(channel["name"])
-    #
+    def _param_group(self, i: int) -> int:
+        """
+        Color group of the row (0 ... GROUP_COLORS_COUNT - 1):
+            rows 0-2  -> group 0  (first 3)
+            rows 3-6  -> group 1  (the rest of PARAM_NAMES)
+            then every 3 rows -> group 2, 3, 4, 0, 1 ...
+        """
+        if i < self.FIRST_GROUP_SIZE:
+            group = 0
+        elif i < len(self.PARAM_NAMES):
+            group = 1
+        else:
+            group = 2 + (i - len(self.PARAM_NAMES)) // len(self.SUB_LABELS)
+        return group % self.GROUP_COLORS_COUNT

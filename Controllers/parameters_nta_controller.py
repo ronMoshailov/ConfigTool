@@ -1,6 +1,4 @@
 from Controllers.base_controller import BaseController
-from Utilities.enums import MoveType, DetectorType
-from Utilities.exceptions import IO24CardNotFound
 
 
 class ParametersNTAController(BaseController):
@@ -21,7 +19,7 @@ class ParametersNTAController(BaseController):
     def show_view(self) -> None:
         # possible_channels = self.get_moves_channels() + self.get_detectors_channels()
         self.view.show_view(self.model.get_data())
-        pass
+
     # ============================== CRUD ============================== #
     def add_json_data(self, json_data: list[dict]):
         self.model.add_json_data(json_data)

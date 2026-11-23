@@ -2,9 +2,9 @@ import json
 import os
 from tkinter import filedialog
 
-from Utilities.enums import MoveType, Day, ExtensionType, DetectorType, Authority, Entity
-from Modules import pdf_report
-from Utilities.variables import Var
+from Modules.Constants.enums import MoveType, Day, ExtensionType, DetectorType, Authority
+from Modules.Services import pdf_report
+from Modules.Constants.variables import Var
 
 
 class JsonManager:

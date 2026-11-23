@@ -1,8 +1,7 @@
-import Utilities
-
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QTableWidgetItem
-from Utilities.constants import ConstantColor
+from Modules.Constants.constants import ConstantColor
+from Modules.Constants.style import matrix_panel_style
 
 from View.base_view import BaseView
 
@@ -27,7 +26,7 @@ class MatrixView(BaseView):
 
         # Self
         self.setLayout(root_layout)
-        self.setStyleSheet(Utilities.style.matrix_panel_style)
+        self.setStyleSheet(matrix_panel_style)
         self.setObjectName("RootWidget")
         self.hide()
 

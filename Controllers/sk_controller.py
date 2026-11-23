@@ -1,9 +1,6 @@
 from Controllers.base_controller import BaseController
-from Managers.load_data_manager import LoadDataManager
-from Managers.write_data_manager import WriteDataManager
-from Utilities.enums import TrafficColor
-from Utilities.exceptions import SkCountNameException, SkCardNotFound, SkCountColorException
-from Utilities.variables import Var
+from Modules.Constants.enums import TrafficColor
+from Modules.Services.exceptions import SkCountNameException, SkCardNotFound, SkCountColorException
 
 
 class SkController(BaseController):

@@ -1,6 +1,6 @@
 from Controllers.base_controller import BaseController
-from Utilities.enums import MoveType, DetectorType, Authority
-from Utilities.variables import Var
+from Modules.Constants.enums import MoveType, DetectorType, Authority
+from Modules.Constants.variables import Var
 
 
 class Io64Controller(BaseController):

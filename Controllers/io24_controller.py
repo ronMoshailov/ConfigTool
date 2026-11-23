@@ -1,6 +1,6 @@
 from Controllers.base_controller import BaseController
-from Utilities.enums import MoveType, DetectorType
-from Utilities.exceptions import IO24CardNotFound
+from Modules.Constants.enums import MoveType, DetectorType
+from Modules.Services.exceptions import IO24CardNotFound
 
 
 class Io24Controller(BaseController):

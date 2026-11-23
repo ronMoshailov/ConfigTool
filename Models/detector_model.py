@@ -1,6 +1,6 @@
 from Models.base_model import BaseModel
-from Utilities.enums import DetectorType
-from Utilities.exceptions import DuplicateMoveError
+from Modules.Constants.enums import DetectorType
+from Modules.Services.exceptions import DuplicateMoveError
 
 
 class _Detector:

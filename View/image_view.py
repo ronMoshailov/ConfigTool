@@ -1,8 +1,6 @@
-import Utilities
+from PyQt6.QtWidgets import QCheckBox, QSizePolicy
 
-from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QCheckBox, QAbstractItemView, QSizePolicy
-
+from Modules.Constants.style import image_panel_style
 from View.base_view import BaseView
 
 
@@ -25,7 +23,7 @@ class ImageView(BaseView):
 
         # Self
         self.setLayout(self._create_root())
-        self.setStyleSheet(Utilities.style.image_panel_style)
+        self.setStyleSheet(image_panel_style)
         self.hide()
 
     def show_view(self, all_images: list[dict], all_moves_names: list[str]):

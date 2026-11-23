@@ -1,4 +1,4 @@
-from Utilities.style import parameters_nta_style
+from Modules.Constants.style import parameters_nta_style
 from View.base_view import BaseView
 
 

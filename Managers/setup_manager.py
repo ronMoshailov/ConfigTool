@@ -2,7 +2,7 @@ from Controllers.parameters_jerusalem_controller import ParametersJerusalemContr
 from Controllers.parameters_nta_controller import ParametersNTAController
 from Models.parameters_jerusalem_model import ParametersJerusalemModel
 from Models.parameters_nta_model import ParametersNtaModel
-from Utilities.enums import Entity
+from Modules.Constants.enums import Entity
 from View.image_view import ImageView
 from View.io24_view import Io24View
 from View.io64_view import Io64View
@@ -13,7 +13,6 @@ from View.detector_view import DetectorView
 from View.move_view import MoveView
 from View.parameters_jerusalem_view import ParametersJerusalemView
 from View.parameters_nta_view import ParametersNTAView
-from View.parameters_ta_view import ParametersTaView
 from View.phue_view import PhueView
 from View.schedule_view import ScheduleView
 from View.settings_view import SettingsView
@@ -23,7 +22,6 @@ from Models.detector_model import DetectorModel
 from Models.image_model import ImageModel
 from Models.matrix_model import MatrixModel
 from Models.move_model import MoveModel
-from Models.parameters_ta_model import ParametersTaModel
 from Models.phue_model import PhueModel
 from Models.schedule_model import ScheduleModel
 from Models.settings_model import SettingsModel
@@ -31,7 +29,6 @@ from Models.sk_model import SkModel
 from Models.io64_model import Io64Model
 from Models.io24_model import Io24Model
 
-from Controllers.parameters_controller import ParametersTaController
 from Controllers.detector_controller import DetectorController
 from Controllers.image_controller import ImageController
 from Controllers.matrix_controller import MatrixController

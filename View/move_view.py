@@ -1,7 +1,7 @@
 from PyQt6.QtWidgets import QHeaderView
 
-from Utilities.enums import MoveType
-from Utilities.style import move_panel_style
+from Modules.Constants.enums import MoveType
+from Modules.Constants.style import move_panel_style
 from View.base_view import BaseView
 
 

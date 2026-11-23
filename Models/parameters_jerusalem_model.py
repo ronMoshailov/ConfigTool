@@ -1,8 +1,7 @@
 from typing import Any
 
 from Models.base_model import BaseModel
-from Utilities.enums import ExtensionType
-from Utilities.exceptions import IO24CardNotFound
+
 
 class SetParameters:
     def __init__(self, name: str, param_type: str, values:dict[str, int] = None):

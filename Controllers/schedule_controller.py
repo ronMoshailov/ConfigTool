@@ -1,12 +1,9 @@
 
 from PyQt6.QtCore import QTime
-from PyQt6.QtWidgets import QTimeEdit
 
 from Controllers.base_controller import BaseController
-from Managers.load_data_manager import LoadDataManager
-from Managers.write_data_manager import WriteDataManager
-from Utilities.enums import Day
-from Utilities.exceptions import EmptyScheduleException, ScheduleContinuousException
+from Modules.Constants.enums import Day
+from Modules.Services.exceptions import EmptyScheduleException, ScheduleContinuousException
 
 
 class ScheduleController(BaseController):

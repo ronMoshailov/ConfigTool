@@ -1,8 +1,8 @@
 from PyQt6.QtWidgets import QTableWidget
 
-from Utilities.constants import ConstantColor
-from Utilities.enums import TrafficColor
-from Utilities.style import sk_panel_style
+from Modules.Constants.constants import ConstantColor
+from Modules.Constants.enums import TrafficColor
+from Modules.Constants.style import sk_panel_style
 
 from View.base_view import BaseView
 

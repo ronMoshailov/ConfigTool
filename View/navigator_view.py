@@ -1,10 +1,8 @@
-from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QWidget
 
-from Utilities.special import set_property
-from Utilities.enums import Authority, Entity
-from Utilities.style import navigator_panel_style
-from Utilities.variables import Var
+from Modules.Constants.enums import Authority, Entity
+from Modules.Constants.style import navigator_panel_style
+from Modules.Constants.variables import Var
 from View.base_view import BaseView
 
 

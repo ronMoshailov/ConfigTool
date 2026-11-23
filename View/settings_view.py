@@ -1,11 +1,11 @@
 from PyQt6.QtWidgets import QListWidgetItem
 from datetime import datetime
 
-from Utilities.constants import Constants
-from Utilities.enums import Authority
-from Utilities.variables import Var
+from Modules.Constants.constants import Constants
+from Modules.Constants.enums import Authority
+from Modules.Constants.style import settings_panel_style
+from Modules.Constants.variables import Var
 
-import Utilities
 from View.base_view import BaseView
 
 
@@ -42,7 +42,7 @@ class SettingsView(BaseView):
         self.setObjectName("root_settings")
         self.setProperty("class", "background")     # property → קבוצה
         self.setLayout(root_layout)
-        self.setStyleSheet(Utilities.style.settings_panel_style)
+        self.setStyleSheet(settings_panel_style)
         self.hide()
 
     def show_view(self, data):

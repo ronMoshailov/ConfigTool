@@ -1,8 +1,7 @@
-from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QTableWidget, QHeaderView
+from PyQt6.QtWidgets import QHeaderView
 
-from Utilities.enums import DetectorType
-from Utilities.style import detector_panel_style
+from Modules.Constants.enums import DetectorType
+from Modules.Constants.style import detector_panel_style
 from View.base_view import BaseView
 
 

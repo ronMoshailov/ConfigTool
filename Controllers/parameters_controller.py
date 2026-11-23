@@ -2,8 +2,8 @@ import re
 
 from PyQt6.QtWidgets import QCheckBox
 
-from Managers.load_data_manager import LoadDataManager
-from Managers.write_data_manager import WriteDataManager
+from Managers.old.load_data_manager import LoadDataManager
+from Managers.old.write_data_manager import WriteDataManager
 
 
 class ParametersTaController:
@@ -20,10 +20,10 @@ class ParametersTaController:
         # Set Main Controller Methods
         self.get_sp_by_image_method         = None
 
-    def init_model(self, path, images_len):
-        data = LoadDataManager.load_parameters_ta(path, images_len)
-        for index, min_list, max_list, type_list, str, cycle, is_active in data:
-            self.model.add_program(index, min_list, max_list, type_list, str, cycle, is_active)
+    # def init_model(self, path, images_len):
+    #     data = LoadDataManager.load_parameters_ta(path, images_len)
+    #     for index, min_list, max_list, type_list, str, cycle, is_active in data:
+    #         self.model.add_program(index, min_list, max_list, type_list, str, cycle, is_active)
 
     def show_view(self, all_images):
         self.all_images = all_images
