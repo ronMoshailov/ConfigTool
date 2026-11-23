@@ -7,7 +7,11 @@ import special.MainStage;
 import special.Move;
 import special.Node;
 import special.Stage;
+import special.DDetector;
+import special.DEDetector;
+import special.EDetector;
 import special.TPDetector;
+import special.QDetector;
 
 public class Tk1 extends Node {
 	
@@ -16,19 +20,10 @@ public class Tk1 extends Node {
 	// write moves here
     /* Config Tool Generator - End */
 
-//	public Move k1, k2, k3, k4, k5, k6, k7;	// traffic
-//	public Move pa, pb, pc, pd, pe, pg, ph;	// pedestrians
-//	public Move Bh;	// blinkers
-
     // detectors
     /* Config Tool Generator - Start */
 	// write detectors here
     /* Config Tool Generator - End */
-
-//	public DEDetector de_4, de_5;
-//	public DDetector d_3, d_6;
-//	public EDetector e_3, e_6;
-//	public TPDetector tp_h;
 
 	//inputs
 //	public Input de, dp;

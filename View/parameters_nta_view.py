@@ -2,6 +2,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QIntValidator
 from PyQt6.QtWidgets import (
     QAbstractItemView,
+    QComboBox,
     QHBoxLayout,
     QHeaderView,
     QLabel,
@@ -10,11 +11,19 @@ from PyQt6.QtWidgets import (
     QSpinBox,
     QTableWidget,
     QVBoxLayout,
-    QWidget,
 )
 
 from Modules.Constants.style import nta_parameters_panel_style
 from View.base_view import BaseView
+
+
+class NoWheelComboBox(QComboBox):
+    """
+    QComboBox that ignores the mouse wheel,
+    so scrolling the table does not change values by mistake.
+    """
+    def wheelEvent(self, event):
+        event.ignore()
 
 
 class ParametersNTAView(BaseView):
@@ -22,6 +31,7 @@ class ParametersNTAView(BaseView):
     One table:
         column 0          = parameter name (PARAM_NAMES, then Min, Type, Max, Min, Type, Max ...)
         column 1 ... n    = plans, in the order they arrive from the model (P1, P5, P2 ... gaps allowed)
+        column n + 1      = one combo for every row, its values depend on the row
         last column       = "remove row" button for every parameter
         last row          = "remove column" button for every plan
 
@@ -32,6 +42,7 @@ class ParametersNTAView(BaseView):
     """
     NAME_COLUMN_WIDTH = 120
     COLUMN_WIDTH = 70
+    ROW_COMBO_WIDTH = 90
     REMOVE_COLUMN_WIDTH = 50
     ROW_HEIGHT = 40
 
@@ -39,6 +50,29 @@ class ParametersNTAView(BaseView):
     PARAM_NAMES = ["Var", "Str", "Cycle", "SYmin", "SYmax", "SYtype", "SYoffset"]
     # Labels of the remaining parameters, used in rotation
     SUB_LABELS = ["Min", "Type", "Max"]
+
+    # ---------- Values of the combo at the end of every row ---------- #
+    RANGE_1_20      = [str(v) for v in range(1, 21)]            # 1 ... 20
+    RANGE_0_99      = [str(v) for v in range(0, 100)]           # 0 ... 99
+    RANGE_60_180    = [str(v) for v in range(60, 181, 10)]      # 60, 70 ... 180
+    TYPE_VALUES     = ["0", "1", "2", "10", "11", "12", "20", "21", "22"]
+
+    # One entry for every name in PARAM_NAMES (same order)
+    PARAM_OPTIONS = [
+        RANGE_1_20,     # Var
+        RANGE_1_20,     # Str
+        RANGE_60_180,   # Cycle
+        RANGE_0_99,     # SYmin
+        RANGE_60_180,   # SYmax
+        TYPE_VALUES,    # SYtype
+        RANGE_0_99,     # SYoffset
+    ]
+    # One entry for every label in SUB_LABELS (same order), used in rotation
+    SUB_OPTIONS = [
+        RANGE_0_99,     # Min
+        TYPE_VALUES,    # Type
+        RANGE_0_99,     # Max
+    ]
 
     # Row groups: first 3 rows, then the rest of PARAM_NAMES, then every len(SUB_LABELS) rows
     FIRST_GROUP_SIZE = 3
@@ -55,14 +89,14 @@ class ParametersNTAView(BaseView):
         # Controller Methods
         self.add_plan_method            = None     # (plan_num: int)
         self.remove_plan_method         = None     # (plan_num: int)
-        self.add_row_method             = None     # ()
-        self.remove_row_method          = None     # (param_index: int)
+        self.add_sp_method             = None     # ()
+        self.remove_sp_method          = None     # (param_index: int)
         self.update_parameter_method    = None     # (plan_num: int, param_index: int, value: str)
+        self.set_parameter_for_all_plans_method           = None     # (param_index: int, value: str)
 
         # Self
         self.setLayout(self._create_root())
         self.setObjectName("RootWidget")
-        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)    # so #RootWidget background is painted
         self.setStyleSheet(nta_parameters_panel_style)
         self.hide()
 
@@ -99,7 +133,7 @@ class ParametersNTAView(BaseView):
         # Down - add row
         self.btn_add_row = QPushButton("הוסף שורה (פרמטר)")
         self.btn_add_row.setObjectName("add_button")
-        self.btn_add_row.clicked.connect(lambda _=False: self.add_row_method())
+        self.btn_add_row.clicked.connect(lambda _: self.add_sp_method())
 
         # Down - add plan (with plan number, because the numbers can have gaps)
         self.spin_plan_number = QSpinBox()
@@ -110,7 +144,7 @@ class ParametersNTAView(BaseView):
 
         self.btn_add_plan = QPushButton("הוסף עמודה (תוכנית)")
         self.btn_add_plan.setObjectName("add_button")
-        self.btn_add_plan.clicked.connect(lambda _=False: self.add_plan_method(self.spin_plan_number.value()))
+        self.btn_add_plan.clicked.connect(lambda _: self.add_plan_method(self.spin_plan_number.value()))
 
         btn_layout = QHBoxLayout()
         btn_layout.addWidget(self.btn_add_row)
@@ -142,18 +176,20 @@ class ParametersNTAView(BaseView):
 
     def _init_table(self) -> None:
         """
-        Create the rows and columns (headers + labels + textboxes + remove buttons) without values.
+        Create the rows and columns (headers + labels + textboxes + row combos + remove buttons) without values.
         """
         n_plans = len(self.plan_order)
-        remove_row_col = n_plans + 1        # last column
+        row_combo_col = n_plans + 1         # column after the plans
+        remove_row_col = n_plans + 2        # last column
         remove_col_row = self.n_rows        # last row
 
         self.tbl.setRowCount(self.n_rows + 1)
-        self.tbl.setColumnCount(n_plans + 2)
+        self.tbl.setColumnCount(n_plans + 3)
 
         # Headers
-        self.tbl.setHorizontalHeaderLabels(["פרמטר"] + [f"P{p}" for p in self.plan_order] + [""])
+        self.tbl.setHorizontalHeaderLabels(["פרמטר"] + [f"P{p}" for p in self.plan_order] + ["בחירה", ""])
         self.tbl.setColumnWidth(0, self.NAME_COLUMN_WIDTH)
+        self.tbl.setColumnWidth(row_combo_col, self.ROW_COMBO_WIDTH)
         self.tbl.setColumnWidth(remove_row_col, self.REMOVE_COLUMN_WIDTH)
 
         # Column 0 - parameter names
@@ -167,6 +203,10 @@ class ParametersNTAView(BaseView):
             for row in range(self.n_rows):
                 self._create_value_cell(row, col, plan_num)
             self._create_remove_plan_cell(remove_col_row, col, plan_num)
+
+        # Column n + 1 - one combo for every row
+        for row in range(self.n_rows):
+            self._create_row_combo_cell(row, row_combo_col)
 
         # Last column - "remove row" button
         for row in range(self.n_rows):
@@ -199,17 +239,40 @@ class ParametersNTAView(BaseView):
         textbox.textEdited.connect(lambda value, p=plan_num, idx=row: self.update_parameter_method(p, idx, value))
         self.tbl.setCellWidget(row, col, textbox)
 
+    def _create_row_combo_cell(self, row: int, col: int) -> None:
+        """
+        Create the combo at the end of the row. Its values depend on the row (see _row_options).
+        Starts with no selection ("-").
+        textActivated is emitted only when the user picks a value.
+
+        :param row: Row number = parameter index (0-based)
+        :param col: Column number in the table (the column after the plans)
+        """
+        combo = NoWheelComboBox()
+        combo.setObjectName("row_combo")
+        combo.addItems(self._row_options(row))
+        combo.setPlaceholderText("-")
+        combo.setCurrentIndex(-1)
+        combo.setProperty("group", str(self._param_group(row)))
+        combo.textActivated.connect(lambda value, idx=row: self.set_parameter_for_all_plans_method(idx, value))
+        self.tbl.setCellWidget(row, col, combo)
+
     def _create_remove_row_cell(self, row: int, col: int) -> None:
         """
-        Create the "remove row" button at the end of the row
+        Create the "remove row" button at the end of the row.
+        The fixed parameters (PARAM_NAMES) can not be removed.
 
         :param row: Row number = parameter index (0-based)
         :param col: Column number in the table (the last column)
         """
         btn = QPushButton("✕")
-        btn.setObjectName("remove_button")
-        btn.setToolTip(f"מחק שורה {self._row_label(row)} ({row + 1})")
-        btn.clicked.connect(lambda _=False, idx=row: self.remove_row_method(idx))
+        if row < len(self.PARAM_NAMES):
+            btn.setObjectName("remove_button_disabled")
+            btn.setDisabled(True)
+        else:
+            btn.setObjectName("remove_button")
+            btn.setToolTip(f"מחק שורה {self._row_label(row)} ({row + 1})")
+            btn.clicked.connect(lambda _, idx=row: self.remove_sp_method(idx))
         self.tbl.setCellWidget(row, col, btn)
 
     def _create_remove_plan_cell(self, row: int, col: int, plan_num: int) -> None:
@@ -223,7 +286,7 @@ class ParametersNTAView(BaseView):
         btn = QPushButton("✕")
         btn.setObjectName("remove_button")
         btn.setToolTip(f"מחק תוכנית P{plan_num}")
-        btn.clicked.connect(lambda _=False, p=plan_num: self.remove_plan_method(p))
+        btn.clicked.connect(lambda _, p=plan_num: self.remove_plan_method(p))
         self.tbl.setCellWidget(row, col, btn)
 
     # ============================== Logic ============================== #
@@ -273,6 +336,15 @@ class ParametersNTAView(BaseView):
         if i < len(self.PARAM_NAMES):
             return self.PARAM_NAMES[i]
         return self.SUB_LABELS[(i - len(self.PARAM_NAMES)) % len(self.SUB_LABELS)]
+
+    def _row_options(self, i: int) -> list[str]:
+        """
+        Values of the combo at the end of the row (same logic as _row_label):
+        first rows -> PARAM_OPTIONS, the rest -> SUB_OPTIONS in rotation
+        """
+        if i < len(self.PARAM_OPTIONS):
+            return self.PARAM_OPTIONS[i]
+        return self.SUB_OPTIONS[(i - len(self.PARAM_OPTIONS)) % len(self.SUB_OPTIONS)]
 
     def _param_group(self, i: int) -> int:
         """

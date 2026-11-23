@@ -3,6 +3,7 @@ from typing import Any
 
 from Models.base_model import BaseModel
 from Modules.Constants.enums import ExtensionType
+from Modules.Services.exceptions import PlanAlreadyExist
 
 
 class ParametersNtaModel(BaseModel):
@@ -20,6 +21,42 @@ class ParametersNtaModel(BaseModel):
             for key, value in item.items():
                 self.parameters[key] = value
 
+    def add_plan(self, plan_number: int):
+        key = str(plan_number)
+        if key in self.parameters:
+            raise PlanAlreadyExist("תוכנית זאת כבר קיימת במודל")
+
+        parameters_len = len(next(iter(self.parameters.values()), []))
+        self.parameters[key] = [0] * parameters_len
+
+        # מיון לפי מספר התוכנית
+        sorted_items = sorted(self.parameters.items(), key=lambda kv: int(kv[0]))
+        self.parameters.clear()
+        self.parameters.update(sorted_items)
+
+    def remove_plan(self, plan_number: int):
+        del self.parameters[str(plan_number)]
+
+    def add_row(self):
+        for values in self.parameters.values():
+            values.extend([0, 0, 0])
+
+    def remove_row(self, start):
+        for values in self.parameters.values():
+            del values[start:start + 3]
+
+    def set_parameter_for_all_plans(self, idx, value):
+        for values in self.parameters.values():
+            values[idx] = value
+
+    def update_parameter(self, p, idx, value):
+        """
+
+        :param p: Number of the plan
+        :param idx: Index of the row (number row - 1)
+        :param value: The new value
+        """
+        self.parameters.get(str(p), [])[idx] = value
     # def remove_set(self, group_name: str, name: str) -> None:
     #     for param_set in self.min_list:
     #         if param_set.name == name:

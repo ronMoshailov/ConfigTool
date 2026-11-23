@@ -495,7 +495,6 @@ QPushButton#remove_button:pressed {
 }
 """
 
-
 nta_parameters_panel_style = """
 /* ********************************* Global Style ********************************* */
 QWidget {
@@ -542,45 +541,62 @@ QLabel#param_name {
 }
 
 /* ********************************* QLineEdit (values) ********************************* */
-QLineEdit {
+QTableWidget#tbl QLineEdit {
     border: 1px solid #d0d7de;
     border-radius: 6px;
     padding: 4px 6px;
     background-color: #ffffff;
 }
 
+/* ********************************* QComboBox -> row_combo (end of every row) ********************************* */
+QComboBox#row_combo {
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    padding: 2px 6px;
+    background-color: #ffffff;
+}
+
+QComboBox#row_combo::drop-down {
+    border-left: 1px solid #d0d7de;
+    width: 16px;
+}
+
 /* ********************************* Row Groups ********************************* */
 /* group 0 = rows 1-3, group 1 = rows 4-7, then every 3 rows -> next group (in rotation) */
 
 /* light blue */
-QLabel#param_name[group="0"], QLineEdit[group="0"] {
+QLabel#param_name[group="0"], QTableWidget#tbl QLineEdit[group="0"], QComboBox#row_combo[group="0"] {
     background-color: #DCEBFA;
 }
 
 /* light orange */
-QLabel#param_name[group="1"], QLineEdit[group="1"] {
+QLabel#param_name[group="1"], QTableWidget#tbl QLineEdit[group="1"], QComboBox#row_combo[group="1"] {
     background-color: #FBE3D3;
 }
 
 /* light green */
-QLabel#param_name[group="2"], QLineEdit[group="2"] {
+QLabel#param_name[group="2"], QTableWidget#tbl QLineEdit[group="2"], QComboBox#row_combo[group="2"] {
     background-color: #DFF2DC;
 }
 
 /* light purple */
-QLabel#param_name[group="3"], QLineEdit[group="3"] {
+QLabel#param_name[group="3"], QTableWidget#tbl QLineEdit[group="3"], QComboBox#row_combo[group="3"] {
     background-color: #EDE1F5;
 }
 
 /* light yellow */
-QLabel#param_name[group="4"], QLineEdit[group="4"] {
+QLabel#param_name[group="4"], QTableWidget#tbl QLineEdit[group="4"], QComboBox#row_combo[group="4"] {
     background-color: #FFF4C9;
 }
 
-/* focus must come after the groups so it wins */
+/* focus / hover must come after the groups so they win */
 QTableWidget#tbl QLineEdit:focus {
     border: 1px solid #3498db;
     background-color: #f0f8ff;
+}
+
+QComboBox#row_combo:hover {
+    border: 1px solid #3498db;
 }
 
 /* ********************************* QPushButton -> add_button ********************************* */
@@ -619,6 +635,24 @@ QPushButton#remove_button:hover {
 
 QPushButton#remove_button:pressed {
     background-color: #a93226;
+}
+
+QPushButton#remove_button_disabled {
+    background-color: #7b241c;
+    color: #e6b0aa;
+    border: none;
+    border-radius: 8px;
+    margin: 4px;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+QPushButton#remove_button_disabled:hover {
+    background-color: #641e16;
+}
+
+QPushButton#remove_button_disabled:pressed {
+    background-color: #4d1711;
 }
 
 /* ********************************* QSpinBox -> plan_number ********************************* */
@@ -676,8 +710,6 @@ QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
     height: 0;
 }
 """
-
-
 
 
 

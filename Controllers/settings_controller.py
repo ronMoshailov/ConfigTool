@@ -52,7 +52,7 @@ class SettingsController(BaseController):
         Add to the history and date and the author
         """
         try:
-            date = datetime.strptime(date.strip(), "%d/%m/%Y")
+            date = datetime.strptime(date.strip(), "%d/%m/%Y").strftime("%d/%m/%Y")
             self.model.push_to_history(date, author)
             self.show_view()
         except ValueError:

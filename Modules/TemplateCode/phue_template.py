@@ -19,13 +19,6 @@ public class PhueImageOutImageIn extends InterStage {
 	public Phase phasenFunktion() {
 // write on/off here
 	
-	
-	
-//		_tk.pa.TurnOff (0);
-//		_tk.pc.TurnOff (3);
-		
-//		_tk.k1.TurnOn  (8);
-//		_tk.Bd.TurnOn  (5);
 		
 		if (isTargetStageBuilt()) {
 			_tk.lenPhue = this.getPhasenZeit();

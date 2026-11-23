@@ -1,4 +1,5 @@
 # ============================== Public API ============================== #
+import os
 import shutil
 from pathlib import Path
 from tkinter import filedialog
@@ -27,51 +28,51 @@ def create_nta_project(all_data) -> None:
     progect_package_path = destination_path / "Code" / "src" / "nta00"
     init_tk1_path = destination_path / "Code" / "src" / "nta00" / "InitTk1.java"
     init_path = destination_path / "Code" / "src" / "nta00" / "Init.java"
-    parameters_path = destination_path / "Code" / "src" / "nta00" / "ParametersTelAviv.java"
+    parameters_path = destination_path / "Code" / "src" / "nta00" / "ParametersNTA.java"
     tk1_path = destination_path / "Code" / "src" / "nta00" / "Tk1.java"
 
     # Prepare data
-    programs_init_tk1_data = programs_init_tk1(JsonManager.json_data)
+    # programs_init_tk1_data = programs_init_tk1(JsonManager.json_data)
 
     # write to files
     _copy_template(destination_path)
     # Settings
     _write_settings(init_path, all_data[Entity.SETTINGS])
-    # Signal Group
+    # # Signal Group
     _write_moves_tk1(tk1_path, all_data[Entity.SIGNAL_GROUP])
     _write_moves_init_tk1(init_tk1_path, all_data[Entity.SIGNAL_GROUP])
-    # Matrix
+    # # Matrix
     _write_matrix(init_tk1_path, all_data[Entity.MATRIX])
-    # Detectors
-    _write_detectors(init_tk1_path, all_data[Entity.DETECTOR])
+    # # Detectors
+    _write_detectors_init_tk1(init_tk1_path, all_data[Entity.DETECTOR])
     _write_detectors_tk1(tk1_path, all_data[Entity.DETECTOR])
-
-    # Stages
+    #
+    # # Stages
     _create_stages_files(progect_package_path, all_data[Entity.IMAGE], all_data[Entity.SETTINGS]['junction_num'])
-    _write_stages_here(init_tk1_path, all_data[Entity.IMAGE])
+    _write_stages_here_init_tk1(init_tk1_path, all_data[Entity.IMAGE])
     _write_stages_here_tk1(tk1_path, all_data[Entity.IMAGE])
-    # Phue
+    # # Phue
     _create_phue_files(progect_package_path, all_data[Entity.PHUE], all_data[Entity.SETTINGS]['junction_num'])
     _write_phue_init_tk1(init_tk1_path, all_data[Entity.PHUE])
     _write_phue_tk1(tk1_path, all_data[Entity.PHUE])
-    # Schedule
+    # # Schedule
     _write_schedule_here(init_tk1_path, all_data[Entity.SCHEDULE], all_data["cody_sunday"])
-    # SK
+    # # SK
     _write_sk_here(init_path, all_data[Entity.SK])
-    # IO24
-    _write_io24_here(init_path, all_data[Entity.IO24])
-    # IO64
-    _write_io64_here(init_path, all_data[Entity.IO64])
-    # Parameters
-    _write_nta_parameters_here(parameters_path, all_data["param"], programs_init_tk1_data)
-    # General
-    _write_plans_init_tk1(init_tk1_path, programs_init_tk1_data)
-
+    # # IO24
+    # _write_io24_here(init_path, all_data[Entity.IO24])
+    # # IO64
+    # _write_io64_here(init_path, all_data[Entity.IO64])
+    # # Parameters
+    _write_nta_parameters_here(parameters_path, all_data["param"])
+    # # General
+    # _write_plans_init_tk1(init_tk1_path, programs_init_tk1_data)
+    #
     # Rename files
     old_package_path = destination_path / "Code" / "src" / "nta00"
     package_path = destination_path / "Code" / "src" / f"nta{all_data[Entity.SETTINGS]['junction_num']}"
     old_package_path.rename(package_path)
-
+    #
     # rename nta00 from the files
     src_path = destination_path / "Code" / "src"
     for java_file in src_path.rglob("*.java"):
@@ -85,6 +86,9 @@ def _copy_template(destination_path):
 
     :param destination_path:
     """
+    if os.path.exists(destination_path):
+        shutil.rmtree(destination_path)
+
     shutil.copytree(NTA_TEMPLATE_PATH, destination_path)
 
 # ============================== Prepare Data ============================== #
@@ -123,8 +127,8 @@ def _write_settings(init_path, data):
                 lines.append(f"\tpublic static String anlagenName = \" NTA Junc. {data['junction_num']}\";\n")
                 lines.append(f"\tpublic static String tk1Name     = \" {data['junction_name']}\";\n")
                 lines.append(f"\tpublic static String version     = \" {data['version']}\";\n")
-                lines.append(f"//\tpublic static String date        = \" 12/12/2022\";\n")
-                lines.append(f"//\tpublic static String editor      = \" Liroy M.\";\n")
+                # lines.append(f"//\tpublic static String date        = \" 12/12/2022\";\n")
+                # lines.append(f"//\tpublic static String editor      = \" Liroy M.\";\n")
                 lines.append("\tpublic static String[] versions = {\n")
                 for item in data["history"]:
                     lines.append(f"\t\t\"{item[0]} - {item[1]}\",\n")
@@ -193,12 +197,20 @@ def _write_moves_tk1(tk1_path, data):
 
 def _write_moves_init_tk1(init_tk1_path, data):
     lines = []
-    last_type = None
+    last_prefix = None
+    new_prefix = None
 
     with open(init_tk1_path, "r", encoding="utf-8") as file:
         for line in file:
             if "write moves here" in line:
-                for sg in data:
+                for idx, sg in enumerate (data):
+                    new_prefix = sg['name'][0]
+                    if idx == 0:
+                        last_prefix = new_prefix
+                    else:
+                        if not last_prefix == new_prefix:
+                            lines.append("\n")
+
                     line = f"\t\ttk.{sg['name']}"
                     line = line.ljust(14)
                     if sg['name'].startswith("B"):
@@ -214,11 +226,9 @@ def _write_moves_init_tk1(init_tk1_path, data):
                     line = line.ljust(93)
                     line += f");\n"
 
-                    if not last_type == sg['type']:
-                        line += "\n"
-                        last_type = sg['type']
                     lines.append(line)
 
+                    last_prefix = new_prefix
             else:
                 lines.append(line)
 
@@ -335,7 +345,7 @@ def _write_detectors_tk1(tk1_path, data):
                     line += ";\n"
                     lines.append(line)
                 else:
-                    lines.append(f"//\tpublic DDetector d_1, d_2\n")
+                    lines.append(f"//\tpublic DDetector d_1, d_2;\n")
 
                 # Add DEDetectors
                 if de_list:
@@ -346,7 +356,7 @@ def _write_detectors_tk1(tk1_path, data):
                     line += ";\n"
                     lines.append(line)
                 else:
-                    lines.append(f"//\tpublic DEDetector de_1, de_2\n")
+                    lines.append(f"//\tpublic DEDetector de_1, de_2;\n")
 
                 # Add EDetectors
                 if e_list:
@@ -357,7 +367,7 @@ def _write_detectors_tk1(tk1_path, data):
                     line += ";\n"
                     lines.append(line)
                 else:
-                    lines.append(f"//\tpublic EDetector e_1, e_2\n")
+                    lines.append(f"//\tpublic EDetector e_1, e_2;\n")
 
                 # Add TPDetectors
                 if tp_list:
@@ -368,7 +378,7 @@ def _write_detectors_tk1(tk1_path, data):
                     line += ";\n"
                     lines.append(line)
                 else:
-                    lines.append(f"//\tpublic TPetector tp_a, tp_b\n")
+                    lines.append(f"//\tpublic TPetector tp_a, tp_b;\n")
 
                 # Add QDetectors
                 if q_list:
@@ -379,14 +389,14 @@ def _write_detectors_tk1(tk1_path, data):
                     line += ";\n"
                     lines.append(line)
                 else:
-                    lines.append(f"//\tpublic QDetector q_1, q_2\n")
+                    lines.append(f"//\tpublic QDetector q_1, q_2;\n")
 
             else:
                 lines.append(line)
 
     _write_data(tk1_path, lines)
 
-def _write_detectors(init_tk1_path, data):
+def _write_detectors_init_tk1(init_tk1_path, data):
     lines = []
 
     with open(init_tk1_path, "r", encoding="utf-8") as file:
@@ -401,7 +411,10 @@ def _write_detectors(init_tk1_path, data):
                     line = line.ljust(38)
                     line += f", tk.{detector['move_name']}"
                     line = line.ljust(46)
-                    line += f",    true ,        true ,                  true );"
+                    if detector["class_name"] == DetectorType.TP:
+                        line += f",   false ,        true ,                  true );\n"
+                    else:
+                        line += f",    true ,        true ,                  true );\n"
                     lines.append(line)
             else:
                 lines.append(line)
@@ -495,7 +508,7 @@ def _write_stages_here_tk1(tk1_path, data):
                 lines.append(line)
     _write_data(tk1_path, lines)
 
-def _write_stages_here(init_tk1_path, data):
+def _write_stages_here_init_tk1(init_tk1_path, data):
 
     def _saperate_data(data):
         A_stage = None
@@ -593,15 +606,6 @@ def _write_schedule_here(init_tk1_path, data, copy_sunday):
                             if idx == 6:
                                 line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)}, false, false, false, false, false,  true, false );\n"
                                 lines.append(line)
-
-                # end
-                lines.append(line)
-
-            # elif "write schedule plan here" in line:
-            #     if copy_sunday:
-            #         lines.append("\t\tnew WochenPlan(\"time table\", sun_thur, sun_thur, sun_thur, sun_thur, fr, sa, sun_thur);\n")
-            #     else:
-            #         lines.append("\t\tnew WochenPlan(\"time table\", mo, tu, we, th, fr, sa, su);\n")
             else:
                 lines.append(line)
 
@@ -711,73 +715,63 @@ def _write_sk_here(init_path, data):
 
     _write_data(init_path, lines)
 
-def _write_nta_parameters_here(parameters_path, parameters_data, programs_data):
-    return
-    def get_idx_str():
-        min_start_idx = 51
-        max_start_idx = 66
-        type_start_idx = 81
-
-        idx_str = "\tstatic final int[] parameters_indexes_stucture_1 = { "
-        for _ in range(len(parameters_data['min'])):
-            idx_str += f"{str(min_start_idx)},  "
-            min_start_idx += 1
-        idx_str += "  "
-
-        for _ in range(len(parameters_data['max'])):
-            idx_str += f"{str(max_start_idx)},  "
-            max_start_idx += 1
-        idx_str += "  "
-
-        for _ in range(len(parameters_data['type'])):
-            idx_str += f"{str(type_start_idx)},  "
-            type_start_idx += 1
-
-        # idx_str = idx_str[:-2]
-        idx_str += " 96,  97};\n\n"
-        return idx_str
+def _write_nta_parameters_here(parameters_path, parameters_data):
 
     lines = []
 
     with open(parameters_path, "r", encoding="utf-8") as file:
         for line in file:
             if "write nta parameters here" in line:
-                lines.append(get_idx_str())
+                # write the indexes
+                line = "\tstatic final int[] parameters_indexes_stucture_1 = {  1,"
+                parameters_len = len(next(iter(parameters_data.values())))
+                number_of_idxes = parameters_len - 1
+                for i in range(2, 2 + number_of_idxes):
+                    line += f"  {str(i).rjust(2)},"
+                line = line[:-1]
+                line += "};\n"
 
-                for i in range (32):
-                    line = f"\tstatic int[]       DVI35_P{str(i+1).zfill(2)}                     = "
+                # write comments
+                line += "	//													ver  str  cyc   sy   sy   sy  off  "
+                number_of_sp = (len(next(iter(parameters_data.values())))-7) // 3
+                for i in range(1, 1 + number_of_sp):
+                    line += f"sp{i}  "
+                    line += f"sp{i}  "
+                    line += f"sp{i}  "
+                line += "\n"
+
+                # write comments 2
+                line += "	//                                                                 min  max type  set  "
+                for i in range(1, 1 + number_of_sp):
+                    line += f"min type  max  "
+                line += "\n"
+
+                # write parameters
+                first_plan = next(iter(parameters_data))
+                first_parameters = next(iter(parameters_data.values()))
+                is_coppied = False
+                lines.append(line)
+
+                for i in range(1, 32 + 1):
+                    line = f"	static int[]       DVI35_P{str(i).zfill(2)}                     = "
+                    data = parameters_data.get(str(i), [])
+                    if not data:
+                        data = first_parameters
+                        is_coppied = True
                     line += "{"
-                    for parameter in parameters_data['min']:
-                        line += f"{str(parameter['values'][i+1]).rjust(3)}, "
-                    line += "  "
-                    for parameter in parameters_data['max']:
-                        line += f"{str(parameter['values'][i+1]).rjust(3)}, "
-                    line += "  "
-                    for parameter in parameters_data['type']:
-                        line += f"{str(parameter['values'][i+1]).rjust(3)}, "
-
-                    if i+1 in programs_data:
-                        cycle, _ = programs_data[i+1]
-                        line += f"  21, {str(cycle).rjust(3)}"
-                        line += "}"
-                        line += f"; // {str(i+1).rjust(2)} - ACTIVE\n"
+                    for idx, value in enumerate(data):
+                        line += f"{str(data[idx]).rjust(3)}, "
+                    line = line[:-2]
+                    line += "};"
+                    if is_coppied:
+                        line += f" // PR{first_plan.zfill(2)}\n"
                     else:
-                        first_key = next(iter(programs_data))
-                        cycle, _ = programs_data[first_key]
-                        line += f"  21, {str(cycle).rjust(3)}"
-                        line += "}"
-                        line += f"; // {str(i + 1).rjust(2)} - P{str(first_key).zfill(2)}\n"
+                        line += f" // ACTIVE\n"
                     lines.append(line)
             else:
                 lines.append(line)
 
     with open(parameters_path, "w", encoding="utf-8") as file:
-        if parameters_path is None:
-            print("parameters_path is None")
-        if file is None:
-            print("file is None")
-        if lines is None:
-            print("lines is None")
         file.writelines(lines)
 
 def _write_data(path, data):

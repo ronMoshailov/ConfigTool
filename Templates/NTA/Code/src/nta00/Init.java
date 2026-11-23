@@ -32,13 +32,6 @@ public class Init implements enp.Initialisierung {
     // write settings here
     /* Config Tool Generator - End */
 
-//	public static String anlagenName = " NTA Junc. 72";
-//	public static String tk1Name     = " Aluf Sadeh / Yitzhak Rabin Road";
-//	public static String version     = " V1.4.1e G5tf7 V1.1";
-//	public static String[] versions = {
-//		"15/11/2026 - Ilia B.",
-//	};
-
 	/*******************************************************************************************
 	 * Versions:
 	 * V1 - Basic Version - Last Update: 06/11/2007

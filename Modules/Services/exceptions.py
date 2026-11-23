@@ -26,6 +26,10 @@ class SkCountColorException(Exception):
 class IO24CardNotFound(Exception):
     pass
 
+# NTA PARAM
+class PlanAlreadyExist(Exception):
+    pass
+
 ############ END #######
 
 
