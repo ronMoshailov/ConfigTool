@@ -602,6 +602,38 @@ QPushButton#add_button:pressed {
     background-color: #196f3d;
 }
 
+/* ********************************* QPushButton -> remove_button ********************************* */
+QPushButton#remove_button {
+    background-color: #e74c3c;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    margin: 4px;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+QPushButton#remove_button:hover {
+    background-color: #c0392b;
+}
+
+QPushButton#remove_button:pressed {
+    background-color: #a93226;
+}
+
+/* ********************************* QSpinBox -> plan_number ********************************* */
+QSpinBox#plan_number {
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    padding: 4px 6px;
+    background-color: #ffffff;
+    min-width: 90px;
+}
+
+QSpinBox#plan_number:focus {
+    border: 1px solid #3498db;
+}
+
 /* ********************************* QScrollBar ********************************* */
 QScrollBar:vertical {
     width: 10px;

@@ -1,3 +1,18 @@
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QIntValidator
+from PyQt6.QtWidgets import (
+    QAbstractItemView,
+    QHBoxLayout,
+    QHeaderView,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QSpinBox,
+    QTableWidget,
+    QVBoxLayout,
+    QWidget,
+)
+
 from Modules.Constants.style import nta_parameters_panel_style
 from View.base_view import BaseView
 
@@ -5,12 +20,20 @@ from View.base_view import BaseView
 class ParametersNTAView(BaseView):
     """
     One table:
-        column 0 = parameter name (PARAM_NAMES, then Min, Type, Max, Min, Type, Max ...)
-        column 1+ = plans (P1, P2, ...)
+        column 0          = parameter name (PARAM_NAMES, then Min, Type, Max, Min, Type, Max ...)
+        column 1 ... n    = plans, in the order they arrive from the model (P1, P5, P2 ... gaps allowed)
+        last column       = "remove row" button for every parameter
+        last row          = "remove column" button for every plan
+
+    The view never changes the data itself: every action calls the controller,
+    the controller updates the model and calls show_view() again.
+
     Row colors are defined in nta_parameters_panel_style by the "group" property.
     """
     NAME_COLUMN_WIDTH = 120
     COLUMN_WIDTH = 70
+    REMOVE_COLUMN_WIDTH = 50
+    ROW_HEIGHT = 40
 
     # Names of the first parameters (more can be added later)
     PARAM_NAMES = ["Var", "Str", "Cycle", "SYmin", "SYmax", "SYtype", "SYoffset"]
@@ -21,19 +44,25 @@ class ParametersNTAView(BaseView):
     FIRST_GROUP_SIZE = 3
     GROUP_COLORS_COUNT = 5      # number of group colors defined in the style (group="0" ... group="4")
 
+    MAX_PLAN_NUMBER = 999
+
     def __init__(self):
         super().__init__()
         # Fields
-        self.plan_order = []        # plan number of each plan column (index -> plan number)
+        self.plan_order = []        # plan number of each plan column (plan column index -> plan number)
+        self.n_rows = 0             # number of parameter rows (without the "remove column" row)
 
         # Controller Methods
-        self.add_plan_method            = None     # ()
+        self.add_plan_method            = None     # (plan_num: int)
+        self.remove_plan_method         = None     # (plan_num: int)
         self.add_row_method             = None     # ()
+        self.remove_row_method          = None     # (param_index: int)
         self.update_parameter_method    = None     # (plan_num: int, param_index: int, value: str)
 
         # Self
         self.setLayout(self._create_root())
         self.setObjectName("RootWidget")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)    # so #RootWidget background is painted
         self.setStyleSheet(nta_parameters_panel_style)
         self.hide()
 
@@ -41,17 +70,18 @@ class ParametersNTAView(BaseView):
         """
         Builds and displays the NTA parameters table
 
-        :param parameters: Dict in the format {"1": [v1, v2, ...], "2": [...], ...}
-                           key = plan number, value = list of parameter values
+        :param parameters: Dict in the format {"1": [v1, v2, ...], "5": [...], ...}
+                           key = plan number, value = list of parameter values.
+                           Columns are shown in the same order as the keys (no sorting).
         """
         self._clear_view()
 
         by_plan = self._normalize(parameters)
-        self.plan_order = sorted(by_plan)
-        n_rows = max((len(v) for v in by_plan.values()), default=0)
+        self.plan_order = list(by_plan)
+        self.n_rows = max((len(v) for v in by_plan.values()), default=0)
 
         # create
-        self._init_table(n_rows)
+        self._init_table()
 
         # fill
         self._fill_table(by_plan)
@@ -59,55 +89,98 @@ class ParametersNTAView(BaseView):
         self.show()
 
     # ============================== Layout ============================== #
-    def _create_root(self):
+    def _create_root(self) -> QVBoxLayout:
         """
         Set the root objects and return their layout.
         """
         # Up
-        self.tbl = self.create_table(row_count=0, column_count=0, vertical_header=False, choosing=False, focus=False)
-        self.tbl.setObjectName("tbl")
+        self.tbl = self._create_table()
 
-        # Down
-        callback = lambda _: self.add_plan_method()
-        self.btn_add_plan = self.create_button("הוסף עמודה (תוכנית)", callback_clicked=callback, object_name="add_button")
+        # Down - add row
+        self.btn_add_row = QPushButton("הוסף שורה (פרמטר)")
+        self.btn_add_row.setObjectName("add_button")
+        self.btn_add_row.clicked.connect(lambda _=False: self.add_row_method())
 
-        callback = lambda _: self.add_row_method()
-        self.btn_add_row = self.create_button("הוסף שורה (פרמטר)", callback_clicked=callback, object_name="add_button")
+        # Down - add plan (with plan number, because the numbers can have gaps)
+        self.spin_plan_number = QSpinBox()
+        self.spin_plan_number.setObjectName("plan_number")
+        self.spin_plan_number.setRange(1, self.MAX_PLAN_NUMBER)
+        self.spin_plan_number.setPrefix("P")
+        self.spin_plan_number.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        btn_layout = self.create_h_layout([self.btn_add_row, self.btn_add_plan])
+        self.btn_add_plan = QPushButton("הוסף עמודה (תוכנית)")
+        self.btn_add_plan.setObjectName("add_button")
+        self.btn_add_plan.clicked.connect(lambda _=False: self.add_plan_method(self.spin_plan_number.value()))
+
+        btn_layout = QHBoxLayout()
+        btn_layout.addWidget(self.btn_add_row)
+        btn_layout.addStretch(1)
+        btn_layout.addWidget(self.spin_plan_number)
+        btn_layout.addWidget(self.btn_add_plan)
 
         # Root Layout
-        return self.create_v_layout([self.tbl, btn_layout])
+        root_layout = QVBoxLayout()
+        root_layout.addWidget(self.tbl)
+        root_layout.addLayout(btn_layout)
 
-    def _init_table(self, n_rows: int) -> None:
-        """
-        Create the rows and columns (headers + labels + textboxes) without values.
+        return root_layout
 
-        :param n_rows: Number of parameters (rows)
+    def _create_table(self) -> QTableWidget:
         """
-        self.tbl.setRowCount(n_rows)
-        self.tbl.setColumnCount(1 + len(self.plan_order))
+        Create and configure the table (no rows/columns yet)
+        """
+        tbl = QTableWidget(0, 0)
+        tbl.setObjectName("tbl")
+        tbl.verticalHeader().hide()
+        tbl.verticalHeader().setDefaultSectionSize(self.ROW_HEIGHT)
+        tbl.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Fixed)
+        tbl.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
+        tbl.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        tbl.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+
+        return tbl
+
+    def _init_table(self) -> None:
+        """
+        Create the rows and columns (headers + labels + textboxes + remove buttons) without values.
+        """
+        n_plans = len(self.plan_order)
+        remove_row_col = n_plans + 1        # last column
+        remove_col_row = self.n_rows        # last row
+
+        self.tbl.setRowCount(self.n_rows + 1)
+        self.tbl.setColumnCount(n_plans + 2)
 
         # Headers
-        self.tbl.setHorizontalHeaderLabels(["פרמטר"] + [f"P{p}" for p in self.plan_order])
+        self.tbl.setHorizontalHeaderLabels(["פרמטר"] + [f"P{p}" for p in self.plan_order] + [""])
         self.tbl.setColumnWidth(0, self.NAME_COLUMN_WIDTH)
+        self.tbl.setColumnWidth(remove_row_col, self.REMOVE_COLUMN_WIDTH)
 
         # Column 0 - parameter names
-        for row in range(n_rows):
+        for row in range(self.n_rows):
             self._create_name_cell(row)
 
-        # Column 1+ - values
+        # Column 1 ... n - values + "remove column" button in the last row
         for i, plan_num in enumerate(self.plan_order):
             col = i + 1
             self.tbl.setColumnWidth(col, self.COLUMN_WIDTH)
-            for row in range(n_rows):
+            for row in range(self.n_rows):
                 self._create_value_cell(row, col, plan_num)
+            self._create_remove_plan_cell(remove_col_row, col, plan_num)
+
+        # Last column - "remove row" button
+        for row in range(self.n_rows):
+            self._create_remove_row_cell(row, remove_row_col)
 
     def _create_name_cell(self, row: int) -> None:
         """
         Create the label of column 0 (parameter name)
+
+        :param row: Row number = parameter index (0-based)
         """
-        label = self.create_label(self._row_label(row), object_name="param_name", center=True)
+        label = QLabel(self._row_label(row))
+        label.setObjectName("param_name")
+        label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         label.setProperty("group", str(self._param_group(row)))
         self.tbl.setCellWidget(row, 0, label)
 
@@ -119,10 +192,39 @@ class ParametersNTAView(BaseView):
         :param col: Column number in the table
         :param plan_num: Number of the plan of this column
         """
-        callback = lambda value, p=plan_num, idx=row: self.update_parameter_method(p, idx, value)
-        textbox = self.create_textbox(callback_text_edited=callback, int_validator=True)
+        textbox = QLineEdit()
+        textbox.setValidator(QIntValidator())
+        textbox.setAlignment(Qt.AlignmentFlag.AlignCenter)
         textbox.setProperty("group", str(self._param_group(row)))
+        textbox.textEdited.connect(lambda value, p=plan_num, idx=row: self.update_parameter_method(p, idx, value))
         self.tbl.setCellWidget(row, col, textbox)
+
+    def _create_remove_row_cell(self, row: int, col: int) -> None:
+        """
+        Create the "remove row" button at the end of the row
+
+        :param row: Row number = parameter index (0-based)
+        :param col: Column number in the table (the last column)
+        """
+        btn = QPushButton("✕")
+        btn.setObjectName("remove_button")
+        btn.setToolTip(f"מחק שורה {self._row_label(row)} ({row + 1})")
+        btn.clicked.connect(lambda _=False, idx=row: self.remove_row_method(idx))
+        self.tbl.setCellWidget(row, col, btn)
+
+    def _create_remove_plan_cell(self, row: int, col: int, plan_num: int) -> None:
+        """
+        Create the "remove column" button at the end of the column
+
+        :param row: Row number in the table (the last row)
+        :param col: Column number in the table
+        :param plan_num: Number of the plan of this column
+        """
+        btn = QPushButton("✕")
+        btn.setObjectName("remove_button")
+        btn.setToolTip(f"מחק תוכנית P{plan_num}")
+        btn.clicked.connect(lambda _=False, p=plan_num: self.remove_plan_method(p))
+        self.tbl.setCellWidget(row, col, btn)
 
     # ============================== Logic ============================== #
     def _clear_view(self) -> None:
@@ -133,6 +235,7 @@ class ParametersNTAView(BaseView):
         self.tbl.setRowCount(0)
         self.tbl.setColumnCount(0)
         self.plan_order = []
+        self.n_rows = 0
 
     def _fill_table(self, by_plan: dict[int, list]) -> None:
         """
@@ -145,14 +248,14 @@ class ParametersNTAView(BaseView):
             col = i + 1
             for row, value in enumerate(by_plan[plan_num]):
                 textbox = self.tbl.cellWidget(row, col)
-                if textbox is not None:
+                if isinstance(textbox, QLineEdit):
                     textbox.setText("" if value is None else str(value))
 
     @staticmethod
     def _normalize(parameters: dict) -> dict[int, list]:
         """
-        {"1": [...], "10": [...], "2": [...]} -> {1: [...], 10: [...], 2: [...]}
-        Keys become int so sorting is numeric (1, 2, ..., 10) and not as text (1, 10, 2).
+        {"1": [...], "5": [...], "2": [...]} -> {1: [...], 5: [...], 2: [...]}
+        Keeps the original order of the keys (dict keeps insertion order).
         Skips keys that are not numbers.
         """
         by_plan = {}
