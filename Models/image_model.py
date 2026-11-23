@@ -26,10 +26,30 @@ class ImageModel:
         :param is_police: Is the police program will stop on this image
         :param move_names_list: Move list
         """
+        if name.isdigit():
+            return
+
         self._is_image_exist(name)
 
         if move_names_list is None:
             move_names_list = []
+
+        if num == 0:
+            if name == "EQA":
+                num = 11
+            else:
+                base_name = name[0].upper()
+                base_num = (ord(base_name) - ord('A') + 1) * 10
+
+                if name == base_name:
+                    num = base_num
+                else:
+                    used_nums = {image.image_num for image in self.all_images}
+
+                    num = base_num + 1
+                    while num in used_nums:
+                        num += 1
+
         image = _Image(name, num, skeleton, sp, is_police, move_names_list)
 
         self.all_images.append(image)

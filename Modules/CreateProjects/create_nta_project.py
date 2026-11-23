@@ -60,9 +60,9 @@ def create_nta_project(all_data) -> None:
     # # SK
     _write_sk_here(init_path, all_data[Entity.SK])
     # # IO24
-    # _write_io24_here(init_path, all_data[Entity.IO24])
+    _write_io24_here(init_path, all_data[Entity.IO24])
     # # IO64
-    # _write_io64_here(init_path, all_data[Entity.IO64])
+    _write_io64_here(init_path, all_data[Entity.IO64])
     # # Parameters
     _write_nta_parameters_here(parameters_path, all_data["param"])
     # # General
