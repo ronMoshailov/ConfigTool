@@ -1,12 +1,12 @@
+import copy
 from typing import Any
 
 from Models.base_model import BaseModel
 
 
 class SetParameters:
-    def __init__(self, name: str, param_type: str, values:dict[str, int] = None):
+    def __init__(self, name: str, values:dict[str, int] = None):
         self.name = name
-        self.param_type = param_type
         if values is None:
             self.values = {}
         else:
@@ -16,7 +16,6 @@ class ParametersJerusalemModel(BaseModel):
     def __init__(self):
         super().__init__()
         self.parameters = []
-        self.programs = None
 
     # ============================== CRUD ============================== #
     def add_json_data(self, json_data: list[dict]):
@@ -26,13 +25,11 @@ class ParametersJerusalemModel(BaseModel):
         """
         for data in json_data:
             name = data["name"]
-            category = data["type"]
             values = data["values"]
-            if self.programs is None:
-                self.programs = []
-                for key, value in values.items():
-                    self.programs.append(str(key))
-            self.parameters.append(SetParameters(name, category, values))
+            self.parameters.append(SetParameters(name, values))
+
+    def get_programs(self) -> list[int]:
+        return [int(key) for key in self.parameters[0].values.keys()]
 
         # for param_set in json_data:
         #     self._add_min_set(param_set["name"])
@@ -191,23 +188,8 @@ class ParametersJerusalemModel(BaseModel):
     #     """
     #     self.io_list.clear()
     #
-    def get_data(self) -> dict[Any, Any]:
+    def get_data(self) -> list:
         """
         Convert the data from the model to dictionary.
         """
-        formatted_data = {}
-
-        for set_data in self.parameters:
-
-            data_dict = {"name": set_data.name, "values": set_data.values.copy()}
-            formatted_data["min"].append(data_dict)
-
-        for set_data in self.max_list:
-            data_dict = {"name": set_data.name, "values": set_data.values.copy()}
-            formatted_data["max"].append(data_dict)
-
-        for set_data in self.type_list:
-            data_dict = {"name": set_data.name, "values": set_data.values.copy()}
-            formatted_data["type"].append(data_dict)
-
-        return formatted_data
+        return copy.deepcopy(self.parameters)

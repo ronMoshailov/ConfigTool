@@ -1998,3 +1998,132 @@ QScrollBar::add-page, QScrollBar::sub-page {
     background: none;
 }
 """
+
+
+parameters_jerusalem_style = """
+/* ********************************* Global Style ********************************* */
+QWidget {
+    background-color: #f5f7fa;
+    font-size: 18px;
+}
+
+/* ********************************* RootWidget ********************************* */
+#RootWidget {
+    border-radius: 10px;
+    border: 1px solid #0062b3;
+    background: #94cfff;
+}
+
+/* ********************************* QTableWidget ********************************* */
+QTableWidget#tbl {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    gridline-color: #9aa5b1;
+    padding: 6px;
+}
+
+/* ********************************* QHeaderView ********************************* */
+QHeaderView::section {
+    background: #3498db;
+    color: white;
+    font-weight: bold;
+    font-size: 18px;
+    padding: 6px 8px;
+    border: 1px solid #e5e7eb;
+}
+
+QHeaderView::section:hover {
+    background: #2563eb;
+}
+
+/* ********************************* Label cells ********************************* */
+QLabel#number_cell {
+    color: #2c3e50;
+    padding: 2px 4px;
+}
+
+QLabel#name_cell {
+    color: #1f2d3d;
+    font-weight: bold;
+    padding: 2px 6px;
+}
+
+
+/* ********************************* QLineEdit (values) ********************************* */
+QTableWidget#tbl QLineEdit#value_cell {
+    border: none;
+    border-radius: 0px;
+    padding: 2px 4px;
+    color: #1f2d3d;
+}
+
+/* ********************************* Row Groups ********************************* */
+/* general = DesignVer ... Struct */
+QLabel[row_group="general"], QTableWidget#tbl QLineEdit[row_group="general"] {
+    background-color: #DCE3F5;
+}
+
+/* gt_min = GT_Min_X_Duration */
+QLabel[row_group="gt_min"], QTableWidget#tbl QLineEdit[row_group="gt_min"] {
+    background-color: #E3F0DA;
+}
+
+/* gt_max = GT_Max_X_Duration */
+QLabel[row_group="gt_max"], QTableWidget#tbl QLineEdit[row_group="gt_max"] {
+    background-color: #C6E0B4;
+}
+
+/* detector = Ex_1, Dm_1, Ped_c ... */
+QLabel[row_group="detector"], QTableWidget#tbl QLineEdit[row_group="detector"] {
+    background-color: #FBE0D3;
+}
+
+/* focus must come after the groups so it wins */
+QTableWidget#tbl QLineEdit#value_cell:focus {
+    border: 1px solid #3498db;
+    background-color: #f0f8ff;
+}
+
+/* ********************************* QScrollBar ********************************* */
+QScrollBar:vertical {
+    width: 10px;
+    margin: 4px 4px 4px 2px;
+    background: transparent;
+}
+QScrollBar::handle:vertical {
+    background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
+                                stop:0 #5dade2, stop:1 #2e86c1);
+    border: 1px solid #2471a3;
+    border-radius: 5px;
+    min-height: 24px;
+}
+QScrollBar::handle:vertical:hover {
+    background: qlineargradient(x1:0,y1:0,x2:0,y2:1,
+                                stop:0 #5499c7, stop:1 #21618c);
+}
+
+QScrollBar:horizontal {
+    height: 10px;
+    margin: 2px 4px 4px 4px;
+    background: transparent;
+}
+QScrollBar::handle:horizontal {
+    background: qlineargradient(x1:0,y1:0,x2:1,y2:0,
+                                stop:0 #5dade2, stop:1 #2e86c1);
+    border: 1px solid #2471a3;
+    border-radius: 5px;
+    min-width: 24px;
+}
+QScrollBar::handle:horizontal:hover {
+    background: qlineargradient(x1:0,y1:0,x2:1,y2:0, stop:0 #5499c7, stop:1 #21618c);
+}
+
+/* remove the scrollbar buttons */
+QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {
+    width: 0;
+}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+    height: 0;
+}
+"""

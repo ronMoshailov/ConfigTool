@@ -6,6 +6,7 @@ from Managers.load_json_manager import JsonManager
 from Managers.setup_manager import SetupManager
 from Managers.display_manager import DisplayManager
 from Modules.Constants.flags import PASS_VALIDATION
+from Modules.CreateProjects.create_jerusalem_project import create_jerusalem_project
 from Modules.CreateProjects.create_nta_project import create_nta_project
 from Modules.Services.debug import Debug
 from Modules.Constants.enums import Authority, Entity
@@ -142,7 +143,7 @@ class MainController:
 
         if JsonManager.json_data["junction"]["authority"] == "Jerusalem":
             Var.AUTHORITY = Authority.JERUSALEM
-            self.controllers["param_jerusalem"].add_json_data(JsonManager.get_parameters_jerusalem_data())
+            self.controllers[Entity.PARAM_JERUSALEM].add_json_data(JsonManager.get_parameters_jerusalem_data())
         elif JsonManager.json_data["junction"]["authority"] == "Tel-Aviv":
             Var.AUTHORITY = Authority.NTA
             self.controllers["param_nta"].add_json_data(JsonManager.get_parameters_nta_data())
@@ -150,6 +151,9 @@ class MainController:
             Var.AUTHORITY = Authority.NETIVEI_ISRAEL_FALCON
             print("no parameters for Netivei Israal")
             # self.controllers["param_nta"].add_json_data(JsonManager.get_parameters_nta_data())
+        elif JsonManager.json_data["junction"]["authority"] == "NTA":
+            Var.AUTHORITY = Authority.NTA
+            self.controllers[Entity.PARAM_NTA].add_json_data(JsonManager.get_parameters_nta_data())
 
         self.controllers[Entity.SIGNAL_GROUP].add_signal_groups_json(JsonManager.get_moves_data())
         self.controllers[Entity.MATRIX].add_cells_json(JsonManager.get_matrix_data())
@@ -157,7 +161,6 @@ class MainController:
         self.controllers[Entity.SCHEDULE].add_json_data(JsonManager.get_schedule_data())
         self.controllers[Entity.PHUE].add_json_data(JsonManager.get_phue_data())
         self.controllers[Entity.DETECTOR].add_json_data(JsonManager.get_detectors_data())
-        self.controllers[Entity.PARAM_NTA].add_json_data(JsonManager.get_parameters_nta_data())
         self.controllers[Entity.SETTINGS].add_json_data(JsonManager.get_settings_data())
 
         self.controllers[Entity.IO24].model.init()
@@ -255,6 +258,8 @@ class MainController:
 
         if Var.AUTHORITY == Authority.NTA:
             create_nta_project(SetupManager.get_all_data(self.controllers))
+        elif Var.AUTHORITY == Authority.JERUSALEM:
+            create_jerusalem_project(SetupManager.get_all_data(self.controllers))
         print("valid")
 
     # ================================================================= #

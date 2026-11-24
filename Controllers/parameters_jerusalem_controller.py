@@ -19,7 +19,7 @@ class ParametersJerusalemController(BaseController):
     def show_view(self) -> None:
         # possible_channels = self.get_moves_channels() + self.get_detectors_channels()
         # self.view.show_view(self.model.get_data())
-        self.view.show_view(self.model.get_data(), self.model.programs)
+        self.view.show_view(self.model.get_data(), self.model.get_programs())
 
     # ============================== CRUD ============================== #
     def add_json_data(self, json_data: list[dict]):

@@ -1,11 +1,10 @@
 I will send you PDF file and will return JSON file.
-The PDF file that I send you contains the traffic signal plans for a junction.
-The possible authorities are: Tel-Aviv, Jerusalem, Netivei-Israel, Netivei Ayalon, Haifa, NTA.
-In this project I give you planning of Jerusalem.
+The PDF file that I send you contain a traffic signal plans for a junction.
+In this project I give you planning just of Jerusalem.
 
-General instructions:
-When you write the Phases, write the Phases in alphabetical order.
-For example: if phases are ["1", "2", "4", "11", "25", "a"] so the order will be ["1", "11", "2", "25", "4", "a"].
+==General instructions==
+When you write the Signal Groups, write the Signal Groups in alphabetical order.
+For example: if Signal Groups are ["1", "2", "4", "11", "25", "a"] so the order will be ["1", "11", "2", "25", "4", "a"].
 
 ==Junction==
 I want the information about the junction.
@@ -14,14 +13,15 @@ I want the information about the junction.
 What: authority of the planning .
 Location: In a lot of places but you can find it easily on the first page.
 Allowed values: Tel-Aviv, Jerusalem, Netivei-Israel, Netivei-Ayalon, Haifa, NTA.
+In this project I give you planning just of Jerusalem.
 If not found: null
-In this project I will send you files of "Jerusalem" authority.
-If I send you planning of different authority make the value "NOT NTA"
+If I send you planning of different authority make the value "NOT JERUSALEM"
 
 2) name:
 What: name of the junction.
-Location: In several places and one of the is the first page.
-You will find the name of the junction if Hebrew but I want the name if English.
+Location: In several places and one of them is the first page.
+It will be after "צומת"
+You will find the name of the junction if Hebrew, but I want the name if English.
 
 3) number
 What: number of the junction.
@@ -78,21 +78,21 @@ Blinkers can't exist in the intergreen matrix.
 
 stage:
 Each stage have name and moves that belong to the satge.
-There is page that show in squares what stage have which phases.
-You also can see in signal timing plan which phases active in which stage with the green bars (yellow for blinkers).
-Two phases that have an intergreen value between them can’t be green at the same time so they can’t belong to the same stage.
+There is page that show in squares what stage have which Signal Groups.
+You also can see in signal timing plan which Signal Groups active in which stage with the green bars (yellow for blinkers).
+Two Signal Groups that have an intergreen value between them can’t be green at the same time so they can’t belong to the same stage.
 I want the length of each stage.
 The length of each stage not written directly.
 In Jerusalem authority the length of each stage is always 1.
 
 Transition:
 Between each stage there is transition.
-In the transition, phases turning on/off.
+In the transition, Signal Groups turning on/off.
 For each transition I want the image he come from, the image he goes to and the length of the transition.
 If the transition is from A to EQA so ignore this.
-I also want the phases that turning on/off what what the time of the action compare to the start of the transition.
-First write the phases that turning off and then and phases that turning on.
-Inside them first write the traffic phases then the pedestrian phases and blinkers in the end (each group write in alphabetical order).
+I also want the Signal Groups that turning on/off what what the time of the action compare to the start of the transition.
+First write the Signal Groups that turning off and then and Signal Groups that turning on.
+Inside them first write the traffic Signal Groups then the pedestrian Signal Groups and blinkers in the end (each group write in alphabetical order).
 Don't skip any transition (most of the plans show just the main branch so most of the plans show just the transitions of the main branch but in really in the transitions needed).
 Make just the transitions that exist in the flow.
 
@@ -148,13 +148,4 @@ if there is rhombus with "Pa" return: {"var_name": "tp_a", "type": "TPDetector",
 Parameters:
 There is 1 page that present the parameters.
 I want each row data like in the example.
-If the names of each row is "DesignVer,", "ParmVer", "CycleTime", "GreWavOffset", "Struct" so their type is "fixed".
-if it's minimum value:
-type is "min".
- if it is belong to "stage" so remember the stage.
-extension_type is "duration" or "absolute".
-
-if it's maximum value:
-type is "type is "min".
-if it is belong to "stage" so remember the stage.
-extension_type is "duration" or "absolute".
+I need know what row (parameter) it is, what column (number program) it is and what the value.
