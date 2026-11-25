@@ -944,71 +944,188 @@ QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
 sk_panel_style = """
 /* ********************************* RootWidget ********************************* */
 #RootWidget {
-    border-radius: 10px;
-    border: 1px solid #0062b3;
-    background: #94cfff;
+    background: #eef3f9;
+    border: 1px solid #c9d6e6;
+    border-radius: 12px;
 }
 
-/* ********************************* Title ********************************* */
+/* ********************************* Scroll (cards row) ********************************* */
+QScrollArea {
+    background: transparent;
+    border: 1px solid #d0d7de;
+    border-radius: 12px;
+}
+
+QWidget#ScrollContent {
+    background-color: #ffffff;
+    border-radius: 12px;
+}
+
+QScrollBar:horizontal {
+    height: 10px;
+    background: transparent;
+    margin: 0 8px 2px 8px;
+}
+QScrollBar::handle:horizontal {
+    background: #b8c6d8;
+    border-radius: 5px;
+    min-width: 40px;
+}
+QScrollBar::handle:horizontal:hover { background: #8fa5c0; }
+
+QScrollBar:vertical {
+    width: 10px;
+    background: transparent;
+    margin: 8px 2px 8px 0;
+}
+QScrollBar::handle:vertical {
+    background: #b8c6d8;
+    border-radius: 5px;
+    min-height: 40px;
+}
+QScrollBar::handle:vertical:hover { background: #8fa5c0; }
+
+QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
+QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
+
+/* ********************************* Card (wrap) ********************************* */
+QWidget#wrap {
+    background-color: #f5f9fe;
+    border: 1px solid #d6e2f0;
+    border-radius: 12px;
+}
+
+QWidget#wrap:hover {
+    border: 1px solid #8fb3e8;
+}
+
+/* ********************************* Card Title ********************************* */
 QLabel#title {
-    font-size: 36px;
+    font-size: 22px;
     font-weight: bold;
+    color: #1f3a5f;
+    background: #e3edfa;
+    border: 1px solid #cddcf0;
+    border-radius: 8px;
+    padding: 6px 8px;
+    min-height: 36px;
+}
+
+/* ********************************* Table ********************************* */
+QTableWidget#sk_table {
+    background: #ffffff;
+    alternate-background-color: #f4f7fb;
+    border: 1px solid #d6e2f0;
+    border-radius: 8px;
+    font-size: 13px;
     color: #2c3e50;
-    padding: 4px 6px;
-    border-radius: 6px;
-    background: #eef3fb;     
-    border: 1px solid #cfd8e3;   
-    min-height: 60px;
+    selection-background-color: transparent;
+    selection-color: #2c3e50;
+    outline: 0;
 }
 
-QLabel#title:hover {
-    background: #e4ecf8;        
-    border: 1px solid #5b8def; 
+QTableWidget#sk_table::item {
+    border-bottom: 1px solid #edf1f6;
+    padding: 0 4px;
 }
 
-/* ********************************* QCheckBox ********************************* */
-QCheckBox#checkbox_comment{
-    margin-left:auto;
-    margin-right:auto;
+QTableWidget#sk_table::item:hover {
+    background: #e8f1fd;
 }
+
+QTableWidget#sk_table QHeaderView::section {
+    background: #dbe6f4;
+    color: #1f3a5f;
+    font-weight: bold;
+    font-size: 12px;
+    padding: 6px 4px;
+    border: none;
+    border-bottom: 2px solid #9db8dc;
+}
+
+/* ********************************* Combo inside table ********************************* */
+QComboBox#move_combo {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 1px 4px;
+    color: #2c3e50;
+}
+
+QComboBox#move_combo:hover {
+    background: #ffffff;
+    border: 1px solid #8fb3e8;
+}
+
+QComboBox#move_combo QAbstractItemView {
+    background: #ffffff;
+    border: 1px solid #b8c6d8;
+    selection-background-color: #5b8def;
+    selection-color: #ffffff;
+    outline: 0;
+}
+
+/* ********************************* Side Panel ********************************* */
+QWidget#side_panel {
+    background: #ffffff;
+    border: 1px solid #d0d7de;
+    border-radius: 12px;
+    min-width: 130px;
+}
+
+QLabel#side_title {
+    font-size: 16px;
+    font-weight: bold;
+    color: #1f3a5f;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #e3e9f1;
+}
+
+QCheckBox#auto_checkbox {
+    font-size: 15px;
+    color: #2c3e50;
+    spacing: 8px;
+    padding: 6px 2px;
+}
+
+/* ********************************* QPushButton -> Sort Button ********************************* */
+QPushButton#sort_button {
+    background-color: #5b8def;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 15px;
+    font-weight: bold;
+}
+QPushButton#sort_button:hover   { background-color: #4677d6; }
+QPushButton#sort_button:pressed { background-color: #3762b5; }
 
 /* ********************************* QPushButton -> Remove Button ********************************* */
 QPushButton#remove_button {
-    background-color: #e5533d;  
+    background-color: #e5533d;
     color: white;
     border: none;
-    border-radius: 12px;
+    border-radius: 10px;
     padding: 6px 14px;
     font-size: 14px;
     font-weight: bold;
 }
-
-QPushButton#remove_button:hover {
-    background-color: #cf3f2d;    
-}
-
-QPushButton#remove_button:pressed {
-    background-color: #b73324; 
-}
+QPushButton#remove_button:hover   { background-color: #cf3f2d; }
+QPushButton#remove_button:pressed { background-color: #b73324; }
 
 /* ********************************* QPushButton -> Add Button ********************************* */
 QPushButton#add_button {
-    background-color: #4caf50;   
+    background-color: #4caf50;
     color: white;
     border: none;
     border-radius: 12px;
-    padding: 6px 14px;
-    font-size: 22px;
+    padding: 8px 24px;
+    font-size: 20px;
     font-weight: bold;
 }
-
-QPushButton#add_button:hover {
-    background-color: #43a047; 
-}
-
-QPushButton#add_button:pressed {
-    background-color: #388e3c;
-}
+QPushButton#add_button:hover   { background-color: #43a047; }
+QPushButton#add_button:pressed { background-color: #388e3c; }
 
 /* ********************************* QPushButton -> Update Button ********************************* */
 QPushButton#update_button {
@@ -1016,35 +1133,16 @@ QPushButton#update_button {
     color: white;
     border: none;
     border-radius: 12px;
-    padding: 6px 14px;
-    font-size: 22px;
+    padding: 8px 24px;
+    font-size: 20px;
     font-weight: bold;
 }
+QPushButton#update_button:hover   { background-color: #86469b; }
+QPushButton#update_button:pressed { background-color: #5e316d; }
 
-QPushButton#update_button:hover {
-    background-color: #86469b;
-}
-
-QPushButton#update_button:pressed {
-    background-color: #5e316d;
-}
-
-/* ********************************* Wrap ********************************* */
-QWidget#wrap{
-    background-color: #e4f0fb;
-    border-radius: 12px;
-}
-
-/* ********************************* Scroll ********************************* */
-QWidget#ScrollContent{
-    background-color: #ffffff;    
-    border-radius: 12px;
-    border: 1px solid #d0d7de; 
-}
-
-QScrollArea{
-    border-radius: 12px;
-    border: 1px solid #d0d7de;
+/* ********************************* Comment checkbox (column 3, currently disabled) ********************************* */
+QCheckBox#checkbox_comment {
+    padding-left: 30px;   /* QSS has no margin:auto - this roughly centers it in a 90px column */
 }
 """
 detector_panel_style = """

@@ -339,6 +339,31 @@ class SkModel(BaseModel):
         """
         return "🔴" if color == TrafficColor.RED else "🟢" if color == TrafficColor.GREEN else "🟡" if color == TrafficColor.YELLOW else ""
 
+    def auto_sort(self, all_moves_name):
+        self.reset_model()
+        self.add_sk_card()
+
+        channel = 1
+        card = 1
+
+        for move in all_moves_name:
+            if channel > 24:
+                channel -= 24
+                card += 1
+
+            while len(self.sk_list) < card:
+                self.add_sk_card()
+
+            self.auto_update_name(card, channel, move)
+
+            if move.startswith("k"):
+                channel += 3
+            elif move.startswith("p"):
+                channel += 2
+            else:
+                channel += 1
+
+
     # ============================== Validation ============================== #
     def is_valid(self) -> bool:
         """

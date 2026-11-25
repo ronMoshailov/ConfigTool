@@ -13,6 +13,7 @@ class SkController(BaseController):
         self.view.update_name_method = self.update_name
         self.view.update_color_method = self.update_color
         self.view.update_comment_method = self.update_comment
+        self.view.auto_sort_method = self.auto_sort
 
         # Controller Methods
         self.get_all_moves_name_method = None
@@ -80,6 +81,9 @@ class SkController(BaseController):
         pass
 
     # ============================== Logic ============================== #
+    def auto_sort(self):
+        self.model.auto_sort(self.get_all_moves_name_method())
+        self.show_view()
 
     # ============================== Validation ============================== #
     def is_locally_valid(self) -> bool:

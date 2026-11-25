@@ -142,40 +142,6 @@ public class InitTk1 extends InitTk {
 		// write plans here
 		/* Config Tool Generator - End */
 
-		
-		
-//		tk.p01         = new VAProg(    tk         , "P01"   ,   1  ,    120,     12,     12,      999 ,   0 );// 1 - ACTIVE
-//		tk.p02         = new VAProg(    tk         , "P02"   ,   2  ,    100,     12,     12,      999 ,   0 );// 2 - ACTIVE  
-//		tk.p03         = new VAProg(    tk         , "P03"   ,   3  ,    120,     12,     12,      999 ,   0 );// 3 - ACTIVE
-//		tk.p04         = new VAProg(    tk         , "P04"   ,   4  ,     90,     54,     54,      999 ,   0 );// 4 - ACTIVE
-//		tk.p05         = new VAProg(    tk         , "P05"   ,   5  ,    120,     12,     12,      999 ,   0 );// 5 - ACTIVE
-//		tk.p06         = new VAProg(    tk         , "P06"   ,   6  ,    120,     12,     12,      999 ,   0 );// 6 - ACTIVE
-//		tk.p07         = new VAProg(    tk         , "P07"   ,   7  ,    100,     12,     12,      999 ,   0 );// 7 - ACTIVE
-//		tk.p08         = new VAProg(    tk         , "P08"   ,   8  ,    100,     12,     12,      999 ,   0 );// 8 - ACTIVE
-//		tk.p09         = new VAProg(    tk         , "P09"   ,   9  ,    120,     12,     12,      999 ,   0 );// 9 - ACTIVE
-//		tk.p10         = new VAProg(    tk         , "P10"   ,  10  ,    120,     12,     12,      999 ,   0 );//10 - ACTIVE
-//		tk.p11         = new VAProg(    tk         , "P11"   ,  11  ,    120,     12,     12,      999 ,   0 );//11 - ACTIVE
-//		tk.p12         = new VAProg(    tk         , "P12"   ,  12  ,    120,     12,     12,      999 ,   0 );//12 - P01
-//		tk.p13         = new VAProg(    tk         , "P13"   ,  13  ,    120,     12,     12,      999 ,   0 );//13 - P01
-//		tk.p14         = new VAProg(    tk         , "P14"   ,  14  ,    120,     12,     12,      999 ,   0 );//14 - P01
-//		tk.p15         = new VAProg(    tk         , "P15"   ,  15  ,    120,     12,     12,      999 ,   0 );//15 - P01
-//		tk.p16         = new VAProg(    tk         , "P16"   ,  16  ,    120,     12,     12,      999 ,   0 );//16 - P01
-//		tk.p17         = new VAProg(    tk         , "P17"   ,  17  ,    120,     12,     12,      999 ,   0 );//17 - P01
-//		tk.p18         = new VAProg(    tk         , "P18"   ,  18  ,    120,     12,     12,      999 ,   0 );//18 - P01
-//		tk.p19         = new VAProg(    tk         , "P19"   ,  19  ,    120,     12,     12,      999 ,   0 );//19 - P01
-//		tk.p20         = new VAProg(    tk         , "P20"   ,  20  ,    120,     12,     12,      999 ,   0 );//20 - P01
-//		tk.p21         = new VAProg(    tk         , "P21"   ,  21  ,    120,     12,     12,      999 ,   0 );//21 - P01
-//		tk.p22         = new VAProg(    tk         , "P22"   ,  22  ,    120,     12,     12,      999 ,   0 );//22 - P01
-//		tk.p23         = new VAProg(    tk         , "P23"   ,  23  ,    120,     12,     12,      999 ,   0 );//23 - P01
-//		tk.p24         = new VAProg(    tk         , "P24"   ,  24  ,    120,     12,     12,      999 ,   0 );//24 - P01
-//		tk.p25         = new VAProg(    tk         , "P25"   ,  25  ,    120,     12,     12,      999 ,   0 );//25 - P01
-//		tk.p26         = new VAProg(    tk         , "P26"   ,  26  ,    120,     12,     12,      999 ,   0 );//26 - P01
-//		tk.p27         = new VAProg(    tk         , "P27"   ,  27  ,    120,     12,     12,      999 ,   0 );//27 - P01
-//		tk.p28         = new VAProg(    tk         , "P28"   ,  28  ,    120,     12,     12,      999 ,   0 );//28 - P01
-//		tk.p29         = new VAProg(    tk         , "P29"   ,  29  ,    120,     12,     12,      999 ,   0 );//29 - P01
-//		tk.p30         = new VAProg(    tk         , "P30"   ,  30  ,    120,     12,     12,      999 ,   0 );//30 - P01
-//		tk.p31         = new VAProg(    tk         , "P31"   ,  31  ,    120,     12,     12,      999 ,   0 );//31 - P01
-//		tk.p32         = new VAProg(    tk         , "P32"   ,  32  ,    120,     12,     12,      999 ,   0 );//32 - P01
 
 		if (Var.controller.isMaintenance()) {
 			tk.p01MO   = new VAProg(    tk         , "P01MO" ,  51  , tk.p01.getUmlaufZeit() , tk.p01.getGwpA() , tk.p01.getGwpB() , tk.p01.getWarteZeit(), tk.p01.getVersatzZeit() );
@@ -284,11 +250,6 @@ public class InitTk1 extends InitTk {
 		// write phue here
 		/* Config Tool Generator - End */
 
-//		tk.PhueEQA_B	= new PhueEQAB		(tk, "PhueEQAB"		,   99 , tk.PhEQA  , tk.PhB 	);
-//		tk.PhueB_C		= new PhueBC		(tk, "PhueBC"		,   99 , tk.PhB    , tk.PhC     );
-//		tk.PhueC_D		= new PhueCD		(tk, "PhueCD"		,   99 , tk.PhC    , tk.PhD     );
-//		tk.PhueD_A		= new PhueDA		(tk, "PhueDA"		,   99 , tk.PhD    , tk.PhA     );
-				
 		if (Var.controller.isPreemption()) {
 			tk.preemption.InitializeStages();
 		}

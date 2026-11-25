@@ -1,3 +1,4 @@
+from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QTableWidget
 
 from Modules.Constants.constants import ConstantColor
@@ -8,6 +9,17 @@ from View.base_view import BaseView
 
 
 class SkView(BaseView):
+
+    ROW_COUNT       = 24
+    COL_CHANNEL_W   = 60
+    COL_MOVE_W      = 90
+    COL_COLOR_W     = 56
+
+    COLOR_ICONS = (
+        (TrafficColor.RED,    "🔴"),
+        (TrafficColor.GREEN,  "🟢"),
+        (TrafficColor.YELLOW, "🟡"),
+    )
 
     def __init__(self):
         super().__init__()
@@ -20,15 +32,15 @@ class SkView(BaseView):
         self.update_name_method     = None
         self.update_color_method    = None
         self.update_comment_method  = None
-        # self.set_channel_method     = None
+        self.auto_sort_method       = None
 
         # root
         root_layout = self._create_root_layout()
 
         # self
         self.setLayout(root_layout)
-        self.setStyleSheet(sk_panel_style)
         self.setObjectName("RootWidget")
+        self.setStyleSheet(sk_panel_style)
         self.hide()
 
     def show_view(self, data, all_moves):
@@ -46,96 +58,96 @@ class SkView(BaseView):
 
             self.cards_layout.addWidget(card_widget)
 
-        self.cards_layout.addStretch(1) # move all tables left
+        self.cards_layout.addStretch(1)  # keep all cards aligned to the start
         self.show()
 
     # ============================== Layout ============================== #
     def _create_root_layout(self):
-        # cards layout
+        # cards (scrollable row)
         self.cards_layout   = self.create_h_layout(remove_margin=True, spacing=16)
-        scroll_area         = self.init_scroll(self.cards_layout) # QScrollArea
+        scroll_area         = self.init_scroll(self.cards_layout)  # QScrollArea
 
-        side_panel = self._create_side_panel()
+        # side panel (options)
+        side_panel          = self._create_side_panel()
         main_content_layout = self.create_h_layout([scroll_area, side_panel])
 
-        # btn layout
-        self.btn_add        = self.create_button(text="הוסף כרטיס", callback_clicked=lambda: self.add_sk_card_method(), object_name="add_button")
+        # bottom buttons
+        self.btn_add        = self.create_button(text="הוסף כרטיס", callback_clicked=lambda _=None: self.add_sk_card_method(), object_name="add_button")
         button_layout       = self.create_h_layout([self.btn_add])
 
-        # root layout
+        # root
         root_layout         = self.create_v_layout([main_content_layout, button_layout])
-
         return root_layout
 
     def _create_side_panel(self):
-        panel = self.create_widget()
+        panel = self.create_widget(object_name="side_panel")
+        panel.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
 
-        # יצירת ה-Checkbox עם הטקסט לידו
-        self.cb_auto = self.create_checkbox("אוטומט")
+        title           = self.create_label("אפשרויות", object_name="side_title", center=True)
+        self.cb_auto    = self.create_checkbox("אוטומט", object_name="auto_checkbox")
+        self.options_btn = self.create_button("סדר לבד", callback_clicked=lambda _=None: self.auto_sort_method(), object_name="sort_button")
 
-        # סידור אנכי (עמודה) עבור הפאנל הימני
-        panel_layout = self.create_v_layout([self.cb_auto])
-
-        # הצמדה של האלמנטים לחלק העליון של העמודה כדי שלא יתפזרו על כל הגובה
-        panel_layout.addStretch()
+        # vertical column, pinned to the top
+        panel_layout = self.create_v_layout([title, self.cb_auto, self.options_btn])
+        panel_layout.addStretch(1)
 
         panel.setLayout(panel_layout)
         return panel
 
-    def _build_card(self, card_number:str):
+    def _build_card(self, card_number: str):
         """
         This method create the card (title, table with values and signals).
-        :return: QWidget
+        :return: QWidget, QTableWidget
         """
         # callbacks
         tbl_callback        = lambda row_num, col_num: self.update_color_method(int(card_number), row_num, col_num)
-        remove_btn_callback = lambda _: self.remove_sk_method(card_number)
+        remove_btn_callback = lambda _=None: self.remove_sk_method(card_number)
 
         # components
-        container       = self.create_widget(object_name="wrap")
-        title           = self.create_label(f"SK_{card_number}", object_name="title", center=True)
-        tbl             = self.create_table(focus=False, row_count=24, even_row_color=True, column_count=3, parent=container, choosing=False, stretch_vertical_header=True, callback_cell_clicked=tbl_callback, horizontal_header=["channel", "move", "color"])
-        btn_remove      = self.create_button(text="מחק SK", callback_clicked=remove_btn_callback , object_name="remove_button")
+        container   = self.create_widget(object_name="wrap")
+        container.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
 
-        # Set Layout
+        title       = self.create_label(f"SK_{card_number}", object_name="title", center=True)
+        tbl         = self.create_table(focus=False, row_count=self.ROW_COUNT, even_row_color=True, column_count=3,
+                                        parent=container, choosing=False, stretch_vertical_header=True,
+                                        callback_cell_clicked=tbl_callback,
+                                        horizontal_header=["channel", "move", "color"])
+        tbl.setObjectName("sk_table")
+        btn_remove  = self.create_button(text="מחק SK", callback_clicked=remove_btn_callback, object_name="remove_button")
+
+        # layout
         self.tables_list.append(tbl)
         self.create_v_layout([title, tbl, 10, btn_remove], parent=container)
 
         return container, tbl
 
+    # ============================== Table ============================== #
     def _init_table(self, tbl: QTableWidget, all_moves, card_number):
         """
         This method create the table with all the rows and columns (without values).
         """
         self._set_table_size(tbl)
 
-        was_tbl = tbl.blockSignals(True)  # block signals
-        for r in range(24):
+        was_blocked = tbl.blockSignals(True)
+        for r in range(self.ROW_COUNT):
             self._create_col_0(tbl, r)                          # channel number
-            self._create_col_1(tbl, r, card_number, all_moves)  # Col 1 (combo)
-            self._create_col_2(tbl, r)                          # Col 2 (color)
-            # self._create_col_3(tbl, r, card_number)             # Col 3 (check box)
-        tbl.blockSignals(was_tbl)  # release signals
+            self._create_col_1(tbl, r, card_number, all_moves)  # move (combo)
+            self._create_col_2(tbl, r)                          # color
+        tbl.blockSignals(was_blocked)
 
     def _create_col_0(self, tbl: QTableWidget, row_num: int):
-        col_0 = self.create_table_item(text=str(row_num + 1), center=True, editable=False, background=ConstantColor.gray_brush)
-        tbl.setItem(row_num, 0, col_0)
+        item = self.create_table_item(text=str(row_num + 1), center=True, editable=False, background=ConstantColor.gray_brush)
+        tbl.setItem(row_num, 0, item)
 
     def _create_col_1(self, tbl: QTableWidget, row_num: int, card_number, moves: list[str]):
         callback = lambda text: self.update_name_method(card_number, row_num, text, self.cb_auto.isChecked())
         combo = self.create_combo(moves, callback_text_changed=callback, disable_wheel_event=True, add_dash=True)
+        combo.setObjectName("move_combo")
         tbl.setCellWidget(row_num, 1, combo)
 
     def _create_col_2(self, tbl: QTableWidget, row_num: int):
-        # col_2 = self.create_button("N")
-        # tbl.setCellWidget(row_num, 2, col_2)
-        col_2 = self.create_table_item(text="N", center=True, editable=False)
-        tbl.setItem(row_num, 2, col_2)
-
-    def _create_col_3(self, tbl: QTableWidget, row_num: int, card_number):
-        callback = lambda state: self.update_comment_method(card_number, row_num)
-        col_3 = self.create_checkbox(is_checked=False, object_name="checkbox_comment", callback_state_changed=callback)
-        tbl.setCellWidget(row_num, 3, col_3)
+        item = self.create_table_item(text="N", center=True, editable=False)
+        tbl.setItem(row_num, 2, item)
 
     def _fill_table(self, tbl: QTableWidget, channels: list[dict]):
         """
@@ -143,66 +155,43 @@ class SkView(BaseView):
         """
         for ch in channels:
             row_num = ch["channel"] - 1
+            self._fill_col_2(tbl, row_num, ch["color"])  # color
+            self._fill_col_1(tbl, row_num, ch["name"])   # move (combo)
 
-            # self._fill_col_3(tbl, row_num, ch["is_comment"])                # col 3 (check box)
-            self._fill_col_2(tbl, row_num, ch["is_comment"], ch["color"])   # col 2 (color)
-            self._fill_col_1(tbl, row_num, ch["is_comment"], ch["name"])    # col 1 (combo)
-            # self._fill_col_0(tbl, row_num, ch["is_comment"])                # col 0 (display)
-
-    def _fill_col_0(self, tbl: QTableWidget, row_num: int, state: bool):
-        if state:
-            tbl.item(row_num, 0).setBackground(ConstantColor.light_green_brush)
-
-    def _fill_col_1(self, tbl: QTableWidget, row_num: int, state: bool, name: str):
+    def _fill_col_1(self, tbl: QTableWidget, row_num: int, name: str):
         combo = tbl.cellWidget(row_num, 1)
-        # combo.addItems(all_moves)
         combo.blockSignals(True)
-        if name == '':
-            combo.setCurrentIndex(0)
-        else:
-            combo.setCurrentIndex(combo.findText(name))
-            # if state:
-            #     combo.setStyleSheet(f"background-color: {ConstantColor.light_green_color.name()};")
+        index = combo.findText(name) if name else 0
+        combo.setCurrentIndex(index if index >= 0 else 0)  # unknown name -> fall back to "-"
         combo.blockSignals(False)
 
-    def _fill_col_2(self, tbl: QTableWidget, row_num: int, state: bool, color_name: str):
-        # it2 = tbl.cellWidget(row, 2)
-        it2 = tbl.item(row_num, 2)
-        it2.setText(self._color_name_to_icon(color_name))
-        # if state:
-        #     it2.setBackground(ConstantColor.light_green_brush)
+    def _fill_col_2(self, tbl: QTableWidget, row_num: int, color_name):
+        tbl.item(row_num, 2).setText(self._color_name_to_icon(color_name))
 
-    def _fill_col_3(self, tbl: QTableWidget, row_num: int, state: bool):
-        it3 = tbl.cellWidget(row_num, 3)
-        was = it3.blockSignals(True)
-        it3.setChecked(state)
-        # if ch["is_comment"]:
-        #     it3.setStyleSheet(f"background-color: {ConstantColor.light_green_color.name()};")
-        it3.blockSignals(was)
-
-    def _set_table_size(self, tbl):
+    def _set_table_size(self, tbl: QTableWidget):
         tbl.verticalHeader().setVisible(False)
-        col_0_width = 60
-        col_1_width = 80
-        col_2_width = 50
-        col_3_width = 90
+        tbl.setShowGrid(False)
+        tbl.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
 
-        tbl.setFixedWidth(col_0_width + col_1_width + col_2_width + 2)
+        tbl.setColumnWidth(0, self.COL_CHANNEL_W)
+        tbl.setColumnWidth(1, self.COL_MOVE_W)
+        tbl.setColumnWidth(2, self.COL_COLOR_W)
 
-        tbl.setColumnWidth(0, col_0_width)
-        tbl.setColumnWidth(1, col_1_width)
-        tbl.setColumnWidth(2, col_2_width)
-        # tbl.setColumnWidth(3, col_3_width)
+        frame = tbl.frameWidth() * 2
+        tbl.setFixedWidth(self.COL_CHANNEL_W + self.COL_MOVE_W + self.COL_COLOR_W + frame)
 
-    def _color_name_to_icon(self, color_name):
-        return "🔴" if color_name == TrafficColor.RED else "🟢" if color_name == TrafficColor.GREEN else "🟡" if color_name == TrafficColor.YELLOW else TrafficColor.RED.NONE.value if color_name == TrafficColor.RED.NONE else TrafficColor.RED.ERROR.value
+    def _color_name_to_icon(self, color_name) -> str:
+        for color, icon in self.COLOR_ICONS:
+            if color_name == color:
+                return icon
+        if color_name == TrafficColor.NONE:
+            return TrafficColor.NONE.value
+        return TrafficColor.ERROR.value
 
     # ============================== Logic ============================== #
     def _reset_view(self):
         """
         This method resets all the components the view.
-        :return: None
         """
         self.clear_widget_from_layout([self.cards_layout])
         self.tables_list.clear()
-

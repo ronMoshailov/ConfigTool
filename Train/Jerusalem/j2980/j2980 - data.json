@@ -67,10 +67,10 @@
         ["g", "2", 8]
     ],
     "stages": [
-        {"name": "A", "length": 1, "sg": ["3", "5", "a", "b", "g", "Bb", "Bg"]},
-        {"name": "B", "length": 1, "sg": ["5", "6", "a", "c", "f", "g", "Bg"]},
-        {"name": "C", "length": 1, "sg": ["1", "b", "c", "e", "f", "Bf"]},
-        {"name": "D", "length": 1, "sg": ["2", "a", "c", "d", "e", "Bd"]}
+        {"name": "A", "length": 1, "sp":  0, "sg": ["3", "5", "a", "b", "g", "Bb", "Bg"]},
+        {"name": "B", "length": 1, "sp":  0, "sg": ["5", "6", "a", "c", "f", "g", "Bg"]},
+        {"name": "C", "length": 1, "sp":  0, "sg": ["1", "b", "c", "e", "f", "Bf"]},
+        {"name": "D", "length": 1, "sp":  0, "sg": ["2", "a", "c", "d", "e", "Bd"]}
     ],
     "transitions": [
         {
