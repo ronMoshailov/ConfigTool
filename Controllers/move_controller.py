@@ -40,6 +40,8 @@ class MoveController(BaseController):
         """
         for signal_group in data:
             try:
+                if signal_group["type"] == MoveType.B or signal_group["type"] == MoveType.BC:
+                    signal_group["min_green"] = 0
                 self.model.add_move(signal_group["name"], signal_group["type"], signal_group["main"], signal_group["min_green"])
             except DuplicateMoveError:
                 print(f"Duplicate move: {signal_group['name']}")

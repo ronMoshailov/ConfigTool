@@ -32,7 +32,7 @@ def create_nta_project(all_data) -> None:
     tk1_path = destination_path / "Code" / "src" / "nta00" / "Tk1.java"
 
     # Prepare data
-    # programs_init_tk1_data = programs_init_tk1(JsonManager.json_data)
+    plan_sy_cycle_data = programs_init_tk1(JsonManager.json_data)
 
     # write to files
     _copy_template(destination_path)
@@ -66,7 +66,7 @@ def create_nta_project(all_data) -> None:
     # # Parameters
     _write_nta_parameters_here(parameters_path, all_data["param"])
     # # General
-    # _write_plans_init_tk1(init_tk1_path, programs_init_tk1_data)
+    _write_plans_init_tk1(init_tk1_path, plan_sy_cycle_data)
     #
     # Rename files
     old_package_path = destination_path / "Code" / "src" / "nta00"
@@ -94,26 +94,28 @@ def _copy_template(destination_path):
 # ============================== Prepare Data ============================== #
 def programs_init_tk1(data):
     # Get JSON data
-    plans = data["plans"]
-    parameters = data["parameters"]
+    # plans = data["plans"]
+    parameters = {k: v for d in data["parameters"] for k, v in d.items()}
 
     # Fields
     new_data = {}
     sy_values = None
 
     # Get SY values
-    for param_set in parameters:
-        if param_set['name'] == "SY":
-            sy_values = param_set["values"]
-            break
+    for plan, values in parameters.items():
+        if 1 <= int(plan) <= 32:
+            new_data[int(plan)] = (values[6], values[2])
+        # if param_set['name'] == "SY":
+        #     sy_values = param_set["values"]
+        #     break
 
     # Create tuple
-    for plan in plans:
-        if 1 <= int(plan['number']) <= 32:
-            for sy in sy_values:
-                if sy['plan'] == plan['number']:
-                    new_data[plan['number']] = (plan['cycle'], sy['time'])
-                    break
+    # for plan in plans:
+    #     if 1 <= int(plan['number']) <= 32:
+    #         for sy in sy_values:
+    #             if sy['plan'] == plan['number']:
+    #                 new_data[plan['number']] = (plan['cycle'], sy['time'])
+    #                 break
 
     return new_data
 
@@ -235,32 +237,46 @@ def _write_moves_init_tk1(init_tk1_path, data):
     _write_data(init_tk1_path, lines)
 
 def _write_matrix(init_tk1_path, data):
-    lines = []
+    """
+    Function get the path to 'init_tk1.java' and data of the matrix.
+    The data comes as List[dict], for example: [{'in': 'k5', 'out': 'k1', 'time': 4}, {'in': 'k6', 'out': 'k1', 'time': 4}]
 
-    time_dict = {
-        (item["in"], item["out"]): item["time"]
-        for item in data
-    }
+    :param init_tk1_path: path to 'init_tk1.java'.
+    :param data: Data of the matrix.
+    :return:
+    """
 
+    # convert the data from list[dict] to list[trio] for faster search
+    time_dict = {(item["in"], item["out"]): item["time"] for item in data}
+
+    # data
     new_data = []
     visited = set()
 
+    #
     for item in data:
-        x = item["in"]
-        y = item["out"]
+        # get moves names
+        x = item["out"]
+        y = item["in"]
 
+        # if the opposite tuple already visited than continue
         if (y, x) in visited:
             continue
 
+        # get the time and the opposite time
         t1 = item["time"]
         t2 = time_dict.get((y, x))
 
+        # update the data
         new_data.append((x, y, t1, t2))
         visited.add((x, y))
 
+    # write
+    lines = []
     with open(init_tk1_path, "r", encoding="utf-8") as file:
         for line in file:
             if "write matrix here" in line:
+                prefix = new_data[0][0]
                 for d in new_data:
                     line = f"\t\ttk.zwz.setzeZwz( tk.{d[0]}"
                     line = line.ljust(28)
@@ -270,6 +286,11 @@ def _write_matrix(init_tk1_path, data):
                     line = line.ljust(46)
                     line += f",  {d[3]});\n"
                     line = line.ljust(51)
+
+                    if d[0] != prefix:
+                        line = '\n' + line
+                        prefix = d[0]
+
                     lines.append(line)
             else:
                 lines.append(line)
@@ -436,20 +457,18 @@ def _write_plans_init_tk1(init_tk1_path, data):
         cycle = ""
         comment = ""
 
-        get_plan_data = data.get(number, [])
+        get_plan_data = data.get(number, None)
         if not get_plan_data:
             program_number = next(iter(data)) # get first key
-            cycle = data[program_number][0]
-            sy = data[program_number][1]
-            if int(program_number) < 10:
-                comment = f"P0{program_number}"
-            else:
-                comment = f"P{program_number}"
+            sy = data[program_number][0]
+            cycle = data[program_number][1]
+            comment = f"P{str(program_number).zfill(2)}"
+
             return str(number).zfill(2), sy, cycle, comment
 
         program_number = number # get first key
-        cycle = data[program_number][0]
-        sy = data[program_number][1]
+        sy = data[program_number][0]
+        cycle = data[program_number][1]
         comment = f"ACTIVE"
         return str(program_number).zfill(2), sy, cycle, comment
 
@@ -461,8 +480,8 @@ def _write_plans_init_tk1(init_tk1_path, data):
                 for num in range(1, 33):
                     program_number, sy, cycle, comment = get_plan_data(data, num)
 
-                    print(f"program_number: {program_number}, sy: {sy}, cycle: {cycle}, comment: {comment}")
-                    line = f"\t\ttk.p{program_number}         = new VAProg(    tk         , \"P{program_number}\"   ,  {str(int(program_number)).rjust(2)}  ,    {str(int(cycle)).rjust(3)},    {str(int(sy)).rjust(3)},    {str(int(sy)).rjust(3)},      999 ,   0 );// {int(program_number)} - {comment}\n"
+                    # print(f"program_number: {program_number}, sy: {sy}, cycle: {cycle}, comment: {comment}")
+                    line = f"\t\ttk.p{program_number}         = new VAProg(    tk         , \"P{program_number}\"   ,  {str(int(program_number)).rjust(2)}  ,    {str(int(cycle)).rjust(3)},    {str(int(sy)).rjust(3)},    {str(int(sy)).rjust(3)},      999 ,   0 );// {str(int(program_number)).rjust(2)} - {comment}\n"
                     lines.append(line)
             else:
                 lines.append(line)
