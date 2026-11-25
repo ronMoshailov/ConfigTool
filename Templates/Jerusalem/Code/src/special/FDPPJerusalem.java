@@ -1,7 +1,7 @@
 package special;
 
 import extra.GreenWave;
-import j5150.Var;
+import j0000.Var;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;

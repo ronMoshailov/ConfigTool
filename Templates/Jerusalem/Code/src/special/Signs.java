@@ -1,7 +1,7 @@
 package special;
 
-import j5150.ParSets;
-import j5150.Var;
+import j0000.ParSets;
+import j0000.Var;
 import det.*;
 import sbh.vtbib.mod.Modifikation;
 import uhr.*;

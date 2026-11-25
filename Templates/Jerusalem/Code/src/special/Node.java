@@ -1,8 +1,8 @@
 package special;
 
 import pars.ParamSet;
-import j5150.ParametersJerusalem;
-import j5150.Var;
+import j0000.ParametersJerusalem;
+import j0000.Var;
 import det.Ausgang;
 import det.Det;
 import det.Detektor;

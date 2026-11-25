@@ -3,8 +3,8 @@ package special;
 import pars.ParamSet;
 import enums.AppType;
 import extra.GreenWave;
-import j5150.ParametersJerusalem;
-import j5150.Var;
+import j0000.ParametersJerusalem;
+import j0000.Var;
 import special.Node.SpecialProgram;
 import vt.*;
 

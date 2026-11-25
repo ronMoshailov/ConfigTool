@@ -8,8 +8,8 @@ package extra;
  *  Equipmentno.   : h239                                                                    	*
  *                                                                                              *
  ************************************************************************************************/
-import j5150.ParSets;
-import j5150.Var;
+import j0000.ParSets;
+import j0000.Var;
 import special.Dvi35ParametersBase;
 import vtvar.VtVarStrukt;
 

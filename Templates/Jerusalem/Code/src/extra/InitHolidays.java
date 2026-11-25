@@ -8,7 +8,7 @@ package extra;
  *  Equipmentno.   : h239                                                                    	*
  *                                                                                              *
  ************************************************************************************************/
-import j5150.Var;
+import j0000.Var;
 import uhr.Sondertag;
 import uhr.TagesPlan;
 

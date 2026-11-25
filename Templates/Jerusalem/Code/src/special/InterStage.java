@@ -1,6 +1,6 @@
 package special;
 
-import j5150.Var;
+import j0000.Var;
 import vt.*;
 
 abstract public class InterStage extends PhasenUebergang {

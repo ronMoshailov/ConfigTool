@@ -1,7 +1,7 @@
 package special;
 
-import j5150.ParametersJerusalem;
-import j5150.Var;
+import j0000.ParametersJerusalem;
+import j0000.Var;
 import sg.Zustand;
 
 /**

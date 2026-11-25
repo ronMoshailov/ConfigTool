@@ -1,6 +1,6 @@
 package special;
 
-import j5150.Var;
+import j0000.Var;
 import special.Node.SpecialProgram;
 import vt.StgEbene;
 import vt.TeilKnoten;

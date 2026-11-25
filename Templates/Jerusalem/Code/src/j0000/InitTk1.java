@@ -1,4 +1,4 @@
-package j5150;
+package j0000;
 
 import extra.InitHolidays;
 import extra.Preemptiontk1;
@@ -32,22 +32,27 @@ public class InitTk1 extends InitTk {
 
 		//Sg-definition:      partial-| Sg-    | Sg-                         | min.  | min.| Main 
 		//                    node    | name   | type                        | green | red | Sg
-		tk.k1     =  new Move(   tk   , "_1"   , MoveType.Traffic            ,     6 ,   0 , true );
-		tk.k3     =  new Move(   tk   , "_3"   , MoveType.Traffic            ,     6 ,   0 , true );
-		tk.k5     =  new Move(   tk   , "_5"   , MoveType.Traffic            ,     5 ,   0 , false);
-		tk.k7     =  new Move(   tk   , "_7"   , MoveType.Traffic            ,     5 ,   0 , false);
-                                                                                                      
-		tk.pa     =  new Move(   tk   , "_a"   , MoveType.Pedestrian         ,     6 ,   0 , false); 
-		tk.pb     =  new Move(   tk   , "_b"   , MoveType.Pedestrian         ,     6 ,   0 , false); 
-		tk.pc     =  new Move(   tk   , "_c"   , MoveType.Pedestrian         ,     6 ,   0 , true );
-		tk.pd     =  new Move(   tk   , "_d"   , MoveType.Pedestrian         ,     6 ,   0 , false);
-		tk.pe     =  new Move(   tk   , "_e"   , MoveType.Pedestrian         ,     6 ,   0 , true );
-		tk.pf     =  new Move(   tk   , "_f"   , MoveType.Pedestrian         ,     6 ,   0 , false);
-		tk.pg     =  new Move(   tk   , "_g"   , MoveType.Pedestrian         ,     6 ,   0 , true );
-		
-		tk.Bb     =  new Move(   tk   , "_Bb"  ,  MoveType.Blinker_Conditional,	   0 ,   0 , false);
-		tk.Bc     =  new Move(   tk   , "_Bc"  ,  MoveType.Blinker_Conditional,	   0 ,   0 , true );
-		tk.Bi     =  new Move(   tk   , "_Bi"  ,  MoveType.Blinker			 ,	   0 ,   0 , true );
+        /* Config Tool Generator - Start */
+        // write moves here
+        /* Config Tool Generator - End */
+
+
+// 		tk.k1     =  new Move(   tk   , "_1"   , MoveType.Traffic            ,     6 ,   0 , true );
+// 		tk.k3     =  new Move(   tk   , "_3"   , MoveType.Traffic            ,     6 ,   0 , true );
+// 		tk.k5     =  new Move(   tk   , "_5"   , MoveType.Traffic            ,     5 ,   0 , false);
+// 		tk.k7     =  new Move(   tk   , "_7"   , MoveType.Traffic            ,     5 ,   0 , false);
+//
+// 		tk.pa     =  new Move(   tk   , "_a"   , MoveType.Pedestrian         ,     6 ,   0 , false);
+// 		tk.pb     =  new Move(   tk   , "_b"   , MoveType.Pedestrian         ,     6 ,   0 , false);
+// 		tk.pc     =  new Move(   tk   , "_c"   , MoveType.Pedestrian         ,     6 ,   0 , true );
+// 		tk.pd     =  new Move(   tk   , "_d"   , MoveType.Pedestrian         ,     6 ,   0 , false);
+// 		tk.pe     =  new Move(   tk   , "_e"   , MoveType.Pedestrian         ,     6 ,   0 , true );
+// 		tk.pf     =  new Move(   tk   , "_f"   , MoveType.Pedestrian         ,     6 ,   0 , false);
+// 		tk.pg     =  new Move(   tk   , "_g"   , MoveType.Pedestrian         ,     6 ,   0 , true );
+//
+// 		tk.Bb     =  new Move(   tk   , "_Bb"  ,  MoveType.Blinker_Conditional,	   0 ,   0 , false);
+// 		tk.Bc     =  new Move(   tk   , "_Bc"  ,  MoveType.Blinker_Conditional,	   0 ,   0 , true );
+// 		tk.Bi     =  new Move(   tk   , "_Bi"  ,  MoveType.Blinker			 ,	   0 ,   0 , true );
 	}
 
 	//INTERGREEN MATRIX
@@ -60,22 +65,27 @@ public class InitTk1 extends InitTk {
 		
 		//              ending  | starting | ending-> | starting
 		//                      |          | starting | ->ending
-        tk.zwz.setzeZwz( tk.k1  , tk.k5    ,    6     ,    5   );
-        tk.zwz.setzeZwz( tk.k1  , tk.pa    ,    5     ,    4   );
-        tk.zwz.setzeZwz( tk.k1  , tk.pf    ,    7     ,    4   );
-        
-        tk.zwz.setzeZwz( tk.k3  , tk.k5    ,    4     ,    8   );
-        tk.zwz.setzeZwz( tk.k3  , tk.k7    ,    6     ,    5   );
-        tk.zwz.setzeZwz( tk.k3  , tk.pb    ,    7     ,    4   );
-        tk.zwz.setzeZwz( tk.k3  , tk.pd    ,    5     ,    5   );
-        
-        tk.zwz.setzeZwz( tk.k5  , tk.k7    ,    7     ,    4   );
-        tk.zwz.setzeZwz( tk.k5  , tk.pb    ,    8     ,    4   );
-        tk.zwz.setzeZwz( tk.k5  , tk.pc    ,    8     ,    5   );
-        tk.zwz.setzeZwz( tk.k5  , tk.pe    ,    8     ,    3   );
-        tk.zwz.setzeZwz( tk.k5  , tk.pg    ,    5     ,    5   );
-        
-        tk.zwz.setzeZwz( tk.k7  , tk.pc    ,    5     ,    8   );
+        /* Config Tool Generator - Start */
+		// write matrix here
+        /* Config Tool Generator - End */
+
+
+//         tk.zwz.setzeZwz( tk.k1  , tk.k5    ,    6     ,    5   );
+//         tk.zwz.setzeZwz( tk.k1  , tk.pa    ,    5     ,    4   );
+//         tk.zwz.setzeZwz( tk.k1  , tk.pf    ,    7     ,    4   );
+//
+//         tk.zwz.setzeZwz( tk.k3  , tk.k5    ,    4     ,    8   );
+//         tk.zwz.setzeZwz( tk.k3  , tk.k7    ,    6     ,    5   );
+//         tk.zwz.setzeZwz( tk.k3  , tk.pb    ,    7     ,    4   );
+//         tk.zwz.setzeZwz( tk.k3  , tk.pd    ,    5     ,    5   );
+//
+//         tk.zwz.setzeZwz( tk.k5  , tk.k7    ,    7     ,    4   );
+//         tk.zwz.setzeZwz( tk.k5  , tk.pb    ,    8     ,    4   );
+//         tk.zwz.setzeZwz( tk.k5  , tk.pc    ,    8     ,    5   );
+//         tk.zwz.setzeZwz( tk.k5  , tk.pe    ,    8     ,    3   );
+//         tk.zwz.setzeZwz( tk.k5  , tk.pg    ,    5     ,    5   );
+//
+//         tk.zwz.setzeZwz( tk.k7  , tk.pc    ,    5     ,    8   );
         
 		tk.zwz.endInit();
 	}
@@ -309,26 +319,31 @@ public class InitTk1 extends InitTk {
 	public void initialisiereUhr() {
 		//time table
         //                                  HH | MM | prog    MON    TUE    WED    THU    FRI    SAT    SUN
-		// SUNDAY-THURSDAY
-        tk.scheduler.addProgramToSchedule(   0 , 00 ,    3,  true,  true,  true,  true, false, false,  true );
-        tk.scheduler.addProgramToSchedule(   1 , 00 ,    4,  true,  true,  true,  true, false, false,  true );
-        tk.scheduler.addProgramToSchedule(   5 , 00 ,    3,  true,  true,  true,  true, false, false,  true );
-        tk.scheduler.addProgramToSchedule(   7 , 00 ,    1,  true,  true,  true,  true, false, false,  true );
-        tk.scheduler.addProgramToSchedule(  10 , 00 ,    3,  true,  true,  true,  true, false, false,  true );
-        tk.scheduler.addProgramToSchedule(  13 , 00 ,    2,  true,  true,  true,  true, false, false,  true );
-        tk.scheduler.addProgramToSchedule(  19 , 00 ,    3,  true,  true,  true,  true, false, false,  true );
-		// FRIDAY
-        tk.scheduler.addProgramToSchedule(   0 , 00 ,    3, false, false, false, false,  true, false, false );
-        tk.scheduler.addProgramToSchedule(   1 , 00 ,    4, false, false, false, false,  true, false, false );
-        tk.scheduler.addProgramToSchedule(   5 , 00 ,    3, false, false, false, false,  true, false, false );
-        tk.scheduler.addProgramToSchedule(   7 , 00 ,    1, false, false, false, false,  true, false, false );
-        tk.scheduler.addProgramToSchedule(  10 , 00 ,    3, false, false, false, false,  true, false, false );
-        tk.scheduler.addProgramToSchedule(  11 , 30 ,    2, false, false, false, false,  true, false, false );
-        tk.scheduler.addProgramToSchedule(  16 , 00 ,    3, false, false, false, false,  true, false, false );
-		// SATURDAY
-        tk.scheduler.addProgramToSchedule(   0 , 00 ,    3, false, false, false, false, false,  true, false );
-        tk.scheduler.addProgramToSchedule(   1 , 00 ,    4, false, false, false, false, false,  true, false );
-        tk.scheduler.addProgramToSchedule(   5 , 00 ,    3, false, false, false, false, false,  true, false );
+        /* Config Tool Generator - Start */
+		// write schedule here
+		/* Config Tool Generator - End */
+
+
+//         // SUNDAY-THURSDAY
+//         tk.scheduler.addProgramToSchedule(   0 , 00 ,    3,  true,  true,  true,  true, false, false,  true );
+//         tk.scheduler.addProgramToSchedule(   1 , 00 ,    4,  true,  true,  true,  true, false, false,  true );
+//         tk.scheduler.addProgramToSchedule(   5 , 00 ,    3,  true,  true,  true,  true, false, false,  true );
+//         tk.scheduler.addProgramToSchedule(   7 , 00 ,    1,  true,  true,  true,  true, false, false,  true );
+//         tk.scheduler.addProgramToSchedule(  10 , 00 ,    3,  true,  true,  true,  true, false, false,  true );
+//         tk.scheduler.addProgramToSchedule(  13 , 00 ,    2,  true,  true,  true,  true, false, false,  true );
+//         tk.scheduler.addProgramToSchedule(  19 , 00 ,    3,  true,  true,  true,  true, false, false,  true );
+// 		// FRIDAY
+//         tk.scheduler.addProgramToSchedule(   0 , 00 ,    3, false, false, false, false,  true, false, false );
+//         tk.scheduler.addProgramToSchedule(   1 , 00 ,    4, false, false, false, false,  true, false, false );
+//         tk.scheduler.addProgramToSchedule(   5 , 00 ,    3, false, false, false, false,  true, false, false );
+//         tk.scheduler.addProgramToSchedule(   7 , 00 ,    1, false, false, false, false,  true, false, false );
+//         tk.scheduler.addProgramToSchedule(  10 , 00 ,    3, false, false, false, false,  true, false, false );
+//         tk.scheduler.addProgramToSchedule(  11 , 30 ,    2, false, false, false, false,  true, false, false );
+//         tk.scheduler.addProgramToSchedule(  16 , 00 ,    3, false, false, false, false,  true, false, false );
+// 		// SATURDAY
+//         tk.scheduler.addProgramToSchedule(   0 , 00 ,    3, false, false, false, false, false,  true, false );
+//         tk.scheduler.addProgramToSchedule(   1 , 00 ,    4, false, false, false, false, false,  true, false );
+//         tk.scheduler.addProgramToSchedule(   5 , 00 ,    3, false, false, false, false, false,  true, false );
         
 		TagesPlan sun_thur = new TagesPlan("Sunday_Thursday", tk.p01);
 

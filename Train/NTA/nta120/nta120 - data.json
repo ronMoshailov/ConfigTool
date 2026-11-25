@@ -1,0 +1,632 @@
+{
+    "junction": {
+        "authority": "NTA",
+        "name": "Zevulun Hamer/Derech Hamelech",
+        "number": 120,
+        "planning_date": "18.08.2026",
+        "last_update": "18.08.2026"
+    },
+    "signal_groups": [
+        {
+            "name": "1",
+            "type": "T",
+            "min_green": 6,
+            "main": false
+        },
+        {
+            "name": "11",
+            "type": "T",
+            "min_green": 6,
+            "main": false
+        },
+        {
+            "name": "3",
+            "type": "T",
+            "min_green": 6,
+            "main": true
+        },
+        {
+            "name": "a",
+            "type": "P",
+            "min_green": 6,
+            "main": false
+        },
+        {
+            "name": "b",
+            "type": "P",
+            "min_green": 6,
+            "main": true
+        },
+        {
+            "name": "d",
+            "type": "P",
+            "min_green": 6,
+            "main": true
+        },
+        {
+            "name": "e",
+            "type": "P",
+            "min_green": 6,
+            "main": false
+        },
+        {
+            "name": "Ba",
+            "type": "BC",
+            "min_green": -1,
+            "main": false
+        },
+        {
+            "name": "Bd",
+            "type": "BC",
+            "min_green": -1,
+            "main": false
+        }
+    ],
+    "intergreen_matrix": [
+        [
+            "1",
+            "11",
+            4
+        ],
+        [
+            "1",
+            "3",
+            7
+        ],
+        [
+            "1",
+            "a",
+            5
+        ],
+        [
+            "1",
+            "d",
+            8
+        ],
+        [
+            "1",
+            "e",
+            8
+        ],
+        [
+            "11",
+            "1",
+            7
+        ],
+        [
+            "11",
+            "3",
+            4
+        ],
+        [
+            "11",
+            "b",
+            5
+        ],
+        [
+            "3",
+            "1",
+            8
+        ],
+        [
+            "3",
+            "11",
+            7
+        ],
+        [
+            "3",
+            "a",
+            8
+        ],
+        [
+            "3",
+            "e",
+            5
+        ],
+        [
+            "a",
+            "1",
+            8
+        ],
+        [
+            "a",
+            "3",
+            6
+        ],
+        [
+            "b",
+            "11",
+            4
+        ],
+        [
+            "d",
+            "1",
+            3
+        ],
+        [
+            "e",
+            "1",
+            4
+        ],
+        [
+            "e",
+            "3",
+            7
+        ]
+    ],
+    "stages": [
+        {
+            "name": "A",
+            "length": 6,
+            "sg": [
+                "3",
+                "b",
+                "d",
+                "Bd"
+            ]
+        },
+        {
+            "name": "B",
+            "length": 6,
+            "sg": [
+                "1",
+                "b"
+            ]
+        },
+        {
+            "name": "C",
+            "length": 5,
+            "sg": [
+                "11",
+                "a",
+                "d",
+                "e",
+                "Ba"
+            ]
+        }
+    ],
+    "transitions": [
+        {
+            "from": "A",
+            "to": "B",
+            "length": 8,
+            "sg_off": [
+                {
+                    "sg": "3",
+                    "time": 0
+                },
+                {
+                    "sg": "d",
+                    "time": 5
+                },
+                {
+                    "sg": "Bd",
+                    "time": 5
+                }
+            ],
+            "sg_on": [
+                {
+                    "sg": "1",
+                    "time": 8
+                }
+            ]
+        },
+        {
+            "from": "B",
+            "to": "C",
+            "length": 8,
+            "sg_off": [
+                {
+                    "sg": "1",
+                    "time": 0
+                },
+                {
+                    "sg": "b",
+                    "time": 4
+                }
+            ],
+            "sg_on": [
+                {
+                    "sg": "11",
+                    "time": 8
+                },
+                {
+                    "sg": "a",
+                    "time": 5
+                },
+                {
+                    "sg": "d",
+                    "time": 8
+                },
+                {
+                    "sg": "e",
+                    "time": 8
+                },
+                {
+                    "sg": "Ba",
+                    "time": 5
+                }
+            ]
+        },
+        {
+            "from": "C",
+            "to": "A",
+            "length": 8,
+            "sg_off": [
+                {
+                    "sg": "11",
+                    "time": 3
+                },
+                {
+                    "sg": "a",
+                    "time": 2
+                },
+                {
+                    "sg": "e",
+                    "time": 1
+                },
+                {
+                    "sg": "Ba",
+                    "time": 8
+                }
+            ],
+            "sg_on": [
+                {
+                    "sg": "3",
+                    "time": 8
+                },
+                {
+                    "sg": "b",
+                    "time": 8
+                },
+                {
+                    "sg": "Bd",
+                    "time": 5
+                }
+            ]
+        }
+    ],
+    "plans": [
+        {
+            "number": 1,
+            "cycle": 90
+        },
+        {
+            "number": 2,
+            "cycle": 60
+        },
+        {
+            "number": 3,
+            "cycle": 90
+        },
+        {
+            "number": 4,
+            "cycle": 70
+        },
+        {
+            "number": 5,
+            "cycle": 90
+        },
+        {
+            "number": 6,
+            "cycle": 90
+        },
+        {
+            "number": 7,
+            "cycle": 100
+        },
+        {
+            "number": 8,
+            "cycle": 100
+        },
+        {
+            "number": 9,
+            "cycle": 100
+        },
+        {
+            "number": 10,
+            "cycle": 80
+        },
+        {
+            "number": 41,
+            "cycle": 41
+        }
+    ],
+    "schedule": {
+        "days": {
+            "sunday": "1",
+            "monday": "1",
+            "tuesday": "1",
+            "wednesday": "1",
+            "thursday": "1",
+            "friday": "2",
+            "saturday": "3"
+        },
+        "tables": {
+            "1": [
+                {
+                    "from": "00:00",
+                    "plan": 2
+                },
+                {
+                    "from": "06:00",
+                    "plan": 1
+                },
+                {
+                    "from": "10:00",
+                    "plan": 2
+                },
+                {
+                    "from": "14:00",
+                    "plan": 3
+                },
+                {
+                    "from": "19:00",
+                    "plan": 2
+                }
+            ],
+            "2": [
+                {
+                    "from": "00:00",
+                    "plan": 2
+                },
+                {
+                    "from": "06:00",
+                    "plan": 1
+                },
+                {
+                    "from": "10:00",
+                    "plan": 2
+                },
+                {
+                    "from": "12:00",
+                    "plan": 3
+                },
+                {
+                    "from": "17:00",
+                    "plan": 2
+                }
+            ],
+            "3": [
+                {
+                    "from": "00:00",
+                    "plan": 2
+                }
+            ]
+        }
+    },
+    "detectors": [],
+    "parameters": [
+        {
+            "1": [
+                1,
+                0,
+                90,
+                0,
+                90,
+                21,
+                6,
+                0,
+                21,
+                6,
+                0,
+                11,
+                27,
+                0,
+                11,
+                18,
+                0,
+                11,
+                6
+            ]
+        },
+        {
+            "2": [
+                1,
+                0,
+                60,
+                0,
+                60,
+                21,
+                6,
+                0,
+                21,
+                6,
+                0,
+                11,
+                9,
+                0,
+                11,
+                8,
+                0,
+                11,
+                2
+            ]
+        },
+        {
+            "3": [
+                1,
+                0,
+                90,
+                0,
+                90,
+                21,
+                6,
+                0,
+                21,
+                6,
+                0,
+                11,
+                19,
+                0,
+                11,
+                18,
+                0,
+                11,
+                12
+            ]
+        },
+        {
+            "4": [
+                1,
+                0,
+                70,
+                0,
+                70,
+                21,
+                6,
+                0,
+                21,
+                6,
+                0,
+                11,
+                13,
+                0,
+                11,
+                12,
+                0,
+                11,
+                4
+            ]
+        },
+        {
+            "5": [
+                1,
+                0,
+                90,
+                0,
+                90,
+                21,
+                6,
+                0,
+                21,
+                6,
+                0,
+                11,
+                22,
+                0,
+                11,
+                23,
+                0,
+                11,
+                4
+            ]
+        },
+        {
+            "6": [
+                1,
+                0,
+                90,
+                0,
+                90,
+                21,
+                6,
+                0,
+                21,
+                6,
+                0,
+                11,
+                16,
+                0,
+                11,
+                16,
+                0,
+                11,
+                17
+            ]
+        },
+        {
+            "7": [
+                1,
+                0,
+                100,
+                0,
+                100,
+                21,
+                6,
+                0,
+                21,
+                6,
+                0,
+                11,
+                56,
+                0,
+                11,
+                4,
+                0,
+                11,
+                0
+            ]
+        },
+        {
+            "8": [
+                1,
+                0,
+                100,
+                0,
+                100,
+                21,
+                6,
+                0,
+                21,
+                6,
+                0,
+                11,
+                8,
+                0,
+                11,
+                51,
+                0,
+                11,
+                0
+            ]
+        },
+        {
+            "9": [
+                1,
+                0,
+                100,
+                0,
+                100,
+                21,
+                6,
+                0,
+                21,
+                6,
+                0,
+                11,
+                8,
+                0,
+                11,
+                4,
+                0,
+                11,
+                47
+            ]
+        },
+        {
+            "10": [
+                1,
+                0,
+                80,
+                0,
+                80,
+                21,
+                6,
+                0,
+                21,
+                6,
+                0,
+                11,
+                17,
+                0,
+                11,
+                18,
+                0,
+                11,
+                4
+            ]
+        }
+    ],
+    "comments": "Junction 120 (traffic authority no. 22120), pre-light-rail stage, Purple Line; no update rows on page 1, so last_update = planning_date. Flow is a single branch A -> SY -> eqA -> ET1 -> B -> ET2 -> C -> ET3 -> A with only SY/ET decision points, so no detectors. Transition A->B is drawn as eqA->B (A->eqA ignored); eqA is identical to A and not listed as a separate stage. No EPS/EPZ row: stage lengths taken from stage start to start of ET1/ET2/ET3 (A=6, B=6, C=5; same in skeleton plan 41 and all operational plans). All traffic groups end green without flashing (T). Blinkers Ba and Bd switch on and off during the cycle (BC). Minimum green table gives 6 s for all groups (the Time and Volume tables show higher minimums for 11, a, b, d; the minimum green table was used). Blinker Ba turns on 5 s into B->C in plans 1-10 but 3 s in skeleton plan 41; 5 s used. Plan 41 is the skeleton plan (cycle 41) and has no column in the parameters table. Schedule table 2 is Friday + holiday eve, table 3 is Saturday + holiday."
+}

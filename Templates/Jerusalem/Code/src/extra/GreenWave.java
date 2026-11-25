@@ -8,7 +8,7 @@ package extra;
  *  Equipmentno.   : h239                                                                    	*
  *                                                                                              *
  ************************************************************************************************/
-import j5150.Var;
+import j0000.Var;
 import ik.Handler;
 import det.Ausgang;
 import det.Detektor;

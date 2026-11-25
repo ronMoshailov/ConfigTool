@@ -1,4 +1,4 @@
-package j5150;
+package j0000;
 
 import enums.ExtensionType;
 import special.MainStage;

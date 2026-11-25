@@ -3,7 +3,7 @@
  */
 package enums;
 
-import j5150.Var;
+import j0000.Var;
 
 /**
  * @author ilia

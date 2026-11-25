@@ -1,8 +1,8 @@
 package special;
 
-import j5150.ParSets;
-import j5150.ParametersJerusalem;
-import j5150.Var;
+import j0000.ParSets;
+import j0000.ParametersJerusalem;
+import j0000.Var;
 import enums.HaifaParametersIndexes;
 import special.Node.SpecialProgram;
 import uhr.Zeit;

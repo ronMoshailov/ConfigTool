@@ -1,6 +1,6 @@
 package special;
 
-import j5150.Var;
+import j0000.Var;
 import extra.GreenWave;
 import sbh.vtbib.dvi35.DVI35Modul;
 import special.Node.SpecialProgram;

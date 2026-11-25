@@ -1,8 +1,8 @@
 package extra;
 
 import pars.ParamSet;
-import j5150.Tk1;
-import j5150.Var;
+import j0000.Tk1;
+import j0000.Var;
 import det.Detektor;
 import sg.Sg;
 import special.Preemption;

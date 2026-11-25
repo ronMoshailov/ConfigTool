@@ -1,6 +1,6 @@
 package special;
 
-import j5150.Var;
+import j0000.Var;
 import vt.*;
 import sg.*;
 import special.Node.SpecialProgram;

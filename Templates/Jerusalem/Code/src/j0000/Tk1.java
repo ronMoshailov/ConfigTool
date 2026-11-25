@@ -1,4 +1,4 @@
-package j5150;
+package j0000;
 
 import extra.Preemptiontk1;
 import hw.tk.HwTeilknoten;
@@ -15,9 +15,14 @@ public class Tk1 extends Node {
 	public Preemptiontk1 preemption;
 	
 	//SIGNAL GROUPS
-	public Move k1, k3, k5, k7;	// traffic
-	public Move pa, pb, pc, pd, pe, pf, pg; // pedestrians
-	public Move Bb, Bc, Bi;	// blinkers
+    /* Config Tool Generator - Start */
+	// write moves here
+    /* Config Tool Generator - End */
+
+
+// 	public Move k1, k3, k5, k7;	// traffic
+// 	public Move pa, pb, pc, pd, pe, pf, pg; // pedestrians
+// 	public Move Bb, Bc, Bi;	// blinkers
 
 	//INPUTS
 	//traffic detectors

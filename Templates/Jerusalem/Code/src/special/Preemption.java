@@ -1,6 +1,6 @@
 package special;
 
-import j5150.Var;
+import j0000.Var;
 import pars.ParamSet;
 import det.Det;
 import det.Detektor;

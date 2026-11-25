@@ -35,10 +35,10 @@ def create_jerusalem_project(all_data) -> None:
     # Settings
     _write_settings(init_path, all_data[Entity.SETTINGS])
     # Signal Group
-    # _write_moves_tk1(tk1_path, all_data[Entity.SIGNAL_GROUP])
-    # _write_moves_init_tk1(init_tk1_path, all_data[Entity.SIGNAL_GROUP])
+    _write_moves_tk1(tk1_path, all_data[Entity.SIGNAL_GROUP])
+    _write_moves_init_tk1(init_tk1_path, all_data[Entity.SIGNAL_GROUP])
     # # Matrix
-    # _write_matrix(init_tk1_path, all_data[Entity.MATRIX])
+    _write_matrix(init_tk1_path, all_data[Entity.MATRIX])
     # # Detectors
     # _write_detectors(init_tk1_path, all_data[Entity.DETECTOR])
     # _write_detectors_tk1(tk1_path, all_data[Entity.DETECTOR])
@@ -52,7 +52,7 @@ def create_jerusalem_project(all_data) -> None:
     # _write_phue_init_tk1(init_tk1_path, all_data[Entity.PHUE])
     # _write_phue_tk1(tk1_path, all_data[Entity.PHUE])
     # # Schedule
-    # _write_schedule_here(init_tk1_path, all_data[Entity.SCHEDULE], all_data["cody_sunday"])
+    _write_schedule_here(init_tk1_path, all_data[Entity.SCHEDULE], all_data["cody_sunday"])
     # # SK
     # _write_sk_here(init_path, all_data[Entity.SK])
     # # IO24
@@ -132,136 +132,136 @@ def _write_settings(init_path, data):
 
     _write_data(init_path, lines)
 
-# def _write_moves_tk1(tk1_path, data):
-#     lines = []
+def _write_moves_tk1(tk1_path, data):
+    lines = []
+
+    with open(tk1_path, "r", encoding="utf-8") as file:
+        for line in file:
+            if "write moves here" in line:
+                traffic_list = []
+                pedestrian_list = []
+                blinkers_list = []
+
+                for sg in data:
+                    if sg["name"].lower().startswith("k"):
+                        traffic_list.append(sg)
+                    elif sg["name"].lower().startswith("p"):
+                        pedestrian_list.append(sg)
+                    elif sg["name"].lower().startswith("b"):
+                        blinkers_list.append(sg)
+
+                # write traffic
+                if traffic_list:
+                    lines.append(f"\tpublic Move ")
+                    for sg in traffic_list:
+                        lines.append(f"{sg['name']}")
+                        lines.append(f", ")
+                    lines = lines[:-1]
+                    lines.append(";	// traffic\n")
+                else:
+                    lines.append(f"//\tpublic Move k1, k2; // traffic\n")
+
+                # write pedestrian
+                if pedestrian_list:
+                    lines.append(f"\tpublic Move ")
+                    for sg in pedestrian_list:
+                        lines.append(f"{sg['name']}")
+                        lines.append(f", ")
+                    lines = lines[:-1]
+                    lines.append(";	// pedestrians\n")
+                else:
+                    lines.append(f"//\tpublic Move pa, pb; // pedestrians\n")
+
+                # write traffic
+                if blinkers_list:
+                    lines.append(f"\tpublic Move ")
+                    for sg in blinkers_list:
+                        lines.append(f"{sg['name']}")
+                        lines.append(f", ")
+                    lines = lines[:-1]
+                    lines.append(";	// blinkers\n")
+                else:
+                    lines.append(f"//\tpublic Move Ba, Bb; // blinkers\n")
+            else:
+                lines.append(line)
+
+    _write_data(tk1_path, lines)
+
+def _write_moves_init_tk1(init_tk1_path, data):
+    lines = []
+    last_type = None
+
+    with open(init_tk1_path, "r", encoding="utf-8") as file:
+        for line in file:
+            if "write moves here" in line:
+                for sg in data:
+                    line = f"\t\ttk.{sg['name']}"
+                    line = line.ljust(14)
+                    if sg['name'].startswith("B"):
+                        line += f"=  new Move(     tk  , \"_{sg['name']}\""
+                    else:
+                        line += f"=  new Move(     tk  , \"_{sg['name'][1:]}\""
+                    line = line.ljust(42)
+                    line += f", MoveType.{sg['type'].value}"
+                    line = line.ljust(70)
+                    line += f",      {sg['min_green']}"
+                    line = line.ljust(80)
+                    line += f",   0 , {str(sg['main']).lower()}"
+                    line = line.ljust(93)
+                    line += f");\n"
+
+                    if not last_type == sg['type']:
+                        line += "\n"
+                        last_type = sg['type']
+                    lines.append(line)
+
+            else:
+                lines.append(line)
+
+    _write_data(init_tk1_path, lines)
 #
-#     with open(tk1_path, "r", encoding="utf-8") as file:
-#         for line in file:
-#             if "write moves here" in line:
-#                 traffic_list = []
-#                 pedestrian_list = []
-#                 blinkers_list = []
-#
-#                 for sg in data:
-#                     if sg["name"].lower().startswith("k"):
-#                         traffic_list.append(sg)
-#                     elif sg["name"].lower().startswith("p"):
-#                         pedestrian_list.append(sg)
-#                     elif sg["name"].lower().startswith("b"):
-#                         blinkers_list.append(sg)
-#
-#                 # write traffic
-#                 if traffic_list:
-#                     lines.append(f"\tpublic Move ")
-#                     for sg in traffic_list:
-#                         lines.append(f"{sg['name']}")
-#                         lines.append(f", ")
-#                     lines = lines[:-1]
-#                     lines.append(";	// traffic\n")
-#                 else:
-#                     lines.append(f"//\tpublic Move k1, k2; // traffic\n")
-#
-#                 # write pedestrian
-#                 if pedestrian_list:
-#                     lines.append(f"\tpublic Move ")
-#                     for sg in pedestrian_list:
-#                         lines.append(f"{sg['name']}")
-#                         lines.append(f", ")
-#                     lines = lines[:-1]
-#                     lines.append(";	// pedestrians\n")
-#                 else:
-#                     lines.append(f"//\tpublic Move pa, pb; // pedestrians\n")
-#
-#                 # write traffic
-#                 if blinkers_list:
-#                     lines.append(f"\tpublic Move ")
-#                     for sg in blinkers_list:
-#                         lines.append(f"{sg['name']}")
-#                         lines.append(f", ")
-#                     lines = lines[:-1]
-#                     lines.append(";	// blinkers\n")
-#                 else:
-#                     lines.append(f"//\tpublic Move Ba, Bb; // blinkers\n")
-#             else:
-#                 lines.append(line)
-#
-#     _write_data(tk1_path, lines)
-#
-# def _write_moves_init_tk1(init_tk1_path, data):
-#     lines = []
-#     last_type = None
-#
-#     with open(init_tk1_path, "r", encoding="utf-8") as file:
-#         for line in file:
-#             if "write moves here" in line:
-#                 for sg in data:
-#                     line = f"\t\ttk.{sg['name']}"
-#                     line = line.ljust(14)
-#                     if sg['name'].startswith("B"):
-#                         line += f"=  new Move(     tk  , \"_{sg['name']}\""
-#                     else:
-#                         line += f"=  new Move(     tk  , \"_{sg['name'][1:]}\""
-#                     line = line.ljust(42)
-#                     line += f", MoveType.{sg['type'].value}"
-#                     line = line.ljust(70)
-#                     line += f",      {sg['min_green']}"
-#                     line = line.ljust(80)
-#                     line += f",   0 , {str(sg['main']).lower()}"
-#                     line = line.ljust(93)
-#                     line += f");\n"
-#
-#                     if not last_type == sg['type']:
-#                         line += "\n"
-#                         last_type = sg['type']
-#                     lines.append(line)
-#
-#             else:
-#                 lines.append(line)
-#
-#     _write_data(init_tk1_path, lines)
-#
-# def _write_matrix(init_tk1_path, data):
-#     lines = []
-#
-#     time_dict = {
-#         (item["in"], item["out"]): item["time"]
-#         for item in data
-#     }
-#
-#     new_data = []
-#     visited = set()
-#
-#     for item in data:
-#         x = item["in"]
-#         y = item["out"]
-#
-#         if (y, x) in visited:
-#             continue
-#
-#         t1 = item["time"]
-#         t2 = time_dict.get((y, x))
-#
-#         new_data.append((x, y, t1, t2))
-#         visited.add((x, y))
-#
-#     with open(init_tk1_path, "r", encoding="utf-8") as file:
-#         for line in file:
-#             if "write matrix here" in line:
-#                 for d in new_data:
-#                     line = f"\t\ttk.zwz.setzeZwz( tk.{d[0]}"
-#                     line = line.ljust(28)
-#                     line += f", tk.{d[1]}"
-#                     line = line.ljust(40)
-#                     line += f",  {d[2]}"
-#                     line = line.ljust(46)
-#                     line += f",  {d[3]});\n"
-#                     line = line.ljust(51)
-#                     lines.append(line)
-#             else:
-#                 lines.append(line)
-#
-#     _write_data(init_tk1_path, lines)
-#
+def _write_matrix(init_tk1_path, data):
+    lines = []
+
+    time_dict = {
+        (item["in"], item["out"]): item["time"]
+        for item in data
+    }
+
+    new_data = []
+    visited = set()
+
+    for item in data:
+        x = item["in"]
+        y = item["out"]
+
+        if (y, x) in visited:
+            continue
+
+        t1 = item["time"]
+        t2 = time_dict.get((y, x))
+
+        new_data.append((x, y, t1, t2))
+        visited.add((x, y))
+
+    with open(init_tk1_path, "r", encoding="utf-8") as file:
+        for line in file:
+            if "write matrix here" in line:
+                for d in new_data:
+                    line = f"\t\ttk.zwz.setzeZwz( tk.{d[0]}"
+                    line = line.ljust(28)
+                    line += f", tk.{d[1]}"
+                    line = line.ljust(40)
+                    line += f",  {d[2]}"
+                    line = line.ljust(46)
+                    line += f",  {d[3]});\n"
+                    line = line.ljust(51)
+                    lines.append(line)
+            else:
+                lines.append(line)
+
+    _write_data(init_tk1_path, lines)
+
 # def _write_phue_init_tk1(init_tk1_path, data):
 #     lines = []
 #
@@ -538,56 +538,56 @@ def _write_settings(init_path, data):
 #
 #     _write_data(init_tk1_path, lines)
 #
-# def _write_schedule_here(init_tk1_path, data, copy_sunday):
-#     lines = []
-#
-#     with open(init_tk1_path, "r", encoding="utf-8") as file:
-#         for line in file:
-#             if "write schedule here" in line:
-#                 # if sunday-thursday
-#                 if copy_sunday:
-#                     # write sunday-thursday
-#                     sunday_data = data[0]
-#                     for idx, channel in enumerate (sunday_data['channels']):
-#                         if idx == 0:
-#                             line = f"\t\tTagesPlan sun_thur = new TagesPlan(\"Sunday_Thurday\", tk.p{str(channel['prog_num']).zfill(2)});\n"
-#                             continue
-#                         line += f"\t\tsun_thur.initProgWunsch( {str(channel['hour']).rjust(2)}, {str(channel['minute']).rjust(2)},  tk.p{str(channel['prog_num']).zfill(2)} );\n"
-#                     line += "\n"
-#
-#                     #
-#                     for day in data[5:]:
-#                         for idx, channel in enumerate(day['channels']):
-#                             if idx == 0:
-#                                 day_name = day['day'].value[:2]
-#                                 line += f"\t\tTagesPlan {day_name} = new TagesPlan(\"{day_name.capitalize()}\", tk.p{str(channel['prog_num']).zfill(2)});\n"
-#                                 continue
-#                             line += f"\t\t{day_name}.initProgWunsch( {str(channel['hour']).rjust(2)}, {str(channel['minute']).rjust(2)},  tk.p{str(channel['prog_num']).zfill(2)} );\n"
-#                         line += "\n"
-#                 # if not sunday-thursday
-#                 else:
-#                     for day in data:
-#                         for idx, channel in enumerate(day['channels']):
-#                             if idx == 0:
-#                                 day_name = day['day'].value[:2]
-#                                 line += f"\t\tTagesPlan {day_name} = new TagesPlan(\"{day_name.capitalize()}\", tk.p{str(channel['prog_num']).zfill(2)});\n"
-#                                 continue
-#                             line += f"\t\t{day_name}.initProgWunsch( {str(channel['hour']).rjust(2)}, {str(channel['minute']).rjust(2)},  tk.p{str(channel['prog_num']).zfill(2)} );\n"
-#                         line += "\n"
-#
-#                 # end
-#                 lines.append(line)
-#
-#             elif "write schedule plan here" in line:
-#                 if copy_sunday:
-#                     lines.append("\t\tnew WochenPlan(\"time table\", sun_thur, sun_thur, sun_thur, sun_thur, fr, sa, sun_thur);\n")
-#                 else:
-#                     lines.append("\t\tnew WochenPlan(\"time table\", mo, tu, we, th, fr, sa, su);\n")
-#             else:
-#                 lines.append(line)
-#
-#     _write_data(init_tk1_path, lines)
-#
+def _write_schedule_here(init_tk1_path, data, copy_sunday):
+    lines = []
+
+    with open(init_tk1_path, "r", encoding="utf-8") as file:
+        for line in file:
+            if "write schedule here" in line:
+                # if sunday-thursday
+                if copy_sunday:
+                    # write sunday-thursday
+                    sunday_data = data[0]
+                    for idx, channel in enumerate (sunday_data['channels']):
+                        if idx == 0:
+                            line = f"\t\tTagesPlan sun_thur = new TagesPlan(\"Sunday_Thurday\", tk.p{str(channel['prog_num']).zfill(2)});\n"
+                            continue
+                        line += f"\t\tsun_thur.initProgWunsch( {str(channel['hour']).rjust(2)}, {str(channel['minute']).rjust(2)},  tk.p{str(channel['prog_num']).zfill(2)} );\n"
+                    line += "\n"
+
+                    #
+                    for day in data[5:]:
+                        for idx, channel in enumerate(day['channels']):
+                            if idx == 0:
+                                day_name = day['day'].value[:2]
+                                line += f"\t\tTagesPlan {day_name} = new TagesPlan(\"{day_name.capitalize()}\", tk.p{str(channel['prog_num']).zfill(2)});\n"
+                                continue
+                            line += f"\t\t{day_name}.initProgWunsch( {str(channel['hour']).rjust(2)}, {str(channel['minute']).rjust(2)},  tk.p{str(channel['prog_num']).zfill(2)} );\n"
+                        line += "\n"
+                # if not sunday-thursday
+                else:
+                    for day in data:
+                        for idx, channel in enumerate(day['channels']):
+                            if idx == 0:
+                                day_name = day['day'].value[:2]
+                                line += f"\t\tTagesPlan {day_name} = new TagesPlan(\"{day_name.capitalize()}\", tk.p{str(channel['prog_num']).zfill(2)});\n"
+                                continue
+                            line += f"\t\t{day_name}.initProgWunsch( {str(channel['hour']).rjust(2)}, {str(channel['minute']).rjust(2)},  tk.p{str(channel['prog_num']).zfill(2)} );\n"
+                        line += "\n"
+
+                # end
+                lines.append(line)
+
+            elif "write schedule plan here" in line:
+                if copy_sunday:
+                    lines.append("\t\tnew WochenPlan(\"time table\", sun_thur, sun_thur, sun_thur, sun_thur, fr, sa, sun_thur);\n")
+                else:
+                    lines.append("\t\tnew WochenPlan(\"time table\", mo, tu, we, th, fr, sa, su);\n")
+            else:
+                lines.append(line)
+
+    _write_data(init_tk1_path, lines)
+
 # def _write_io24_here(init_path, data):
 #     lines = []
 #
