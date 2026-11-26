@@ -14,6 +14,7 @@ class MoveController(BaseController):
         self.view.update_type_method            = self.update_type
         self.view.update_min_green_method       = self.update_min_green
         self.view.update_main_method            = self.update_main
+        self.view.fix_min_green_method          = self.fix_min_green
 
         # Controller Methods
         self.remove_move_from_matrix_method     = None
@@ -60,6 +61,9 @@ class MoveController(BaseController):
         """
         # Used by (SK, Detector, Image, Phue) Controller
         return self.model.get_all_moves_names()
+
+    def get_all_traffic_flashing_moves_names(self):
+        return self.model.get_all_traffic_flashing_moves_names()
 
     def update_type(self, move_name,  new_type) -> None:
         """
@@ -132,6 +136,10 @@ class MoveController(BaseController):
             self.view.show_error(str(e))
             self.show_view()
             raise e
+
+    def fix_min_green(self):
+        self.model.fix_min_green()
+        self.show_view()
 
     # ============================== Validation ============================== #
     # TODO: Add validation for moves data

@@ -7,7 +7,6 @@ from tkinter import filedialog
 from Managers.load_json_manager import JsonManager
 from Modules.Constants.paths import NTA_TEMPLATE_PATH
 from Modules.Constants.enums import TrafficColor, Entity, DetectorType
-from Modules.Constants.enums import TrafficColor, Entity, DetectorType
 from Modules.TemplateCode.phue_template import get_nta_phue
 from Modules.TemplateCode.stages_template import get_nta_stage
 
@@ -25,17 +24,33 @@ def create_nta_project(all_data) -> None:
 
     # Set paths
     destination_path = Path(folder_path) / "test"
-    progect_package_path = destination_path / "Code" / "src" / "nta00"
+    project_package_path = destination_path / "Code" / "src" / "nta00"
+    project_file = destination_path / "Code" / ".project"
     init_tk1_path = destination_path / "Code" / "src" / "nta00" / "InitTk1.java"
     init_path = destination_path / "Code" / "src" / "nta00" / "Init.java"
     parameters_path = destination_path / "Code" / "src" / "nta00" / "ParametersNTA.java"
     tk1_path = destination_path / "Code" / "src" / "nta00" / "Tk1.java"
 
+    # write to files
+    _copy_template(destination_path)
+
     # Prepare data
     plan_sy_cycle_data = programs_init_tk1(JsonManager.json_data)
 
-    # write to files
-    _copy_template(destination_path)
+    # write project name
+    with open(project_file, "r", encoding="utf-8") as file:
+        content = file.read()
+
+    project_name = all_data[Entity.SETTINGS]['junction_name']
+    project_num = all_data[Entity.SETTINGS]['junction_num']
+    project_name = project_name.replace("/", " ")
+
+    full_project_name = f"nta{project_num} - {project_name}"
+    content = content.replace("WRITEPROJECTNAMEHERE", full_project_name)
+
+    with open(project_file, "w", encoding="utf-8") as file:
+        file.write(content)
+
     # Settings
     _write_settings(init_path, all_data[Entity.SETTINGS])
     # # Signal Group
@@ -48,11 +63,11 @@ def create_nta_project(all_data) -> None:
     _write_detectors_tk1(tk1_path, all_data[Entity.DETECTOR])
     #
     # # Stages
-    _create_stages_files(progect_package_path, all_data[Entity.IMAGE], all_data[Entity.SETTINGS]['junction_num'])
+    _create_stages_files(project_package_path, all_data[Entity.IMAGE], all_data[Entity.SETTINGS]['junction_num'])
     _write_stages_here_init_tk1(init_tk1_path, all_data[Entity.IMAGE])
     _write_stages_here_tk1(tk1_path, all_data[Entity.IMAGE])
     # # Phue
-    _create_phue_files(progect_package_path, all_data[Entity.PHUE], all_data[Entity.SETTINGS]['junction_num'])
+    _create_phue_files(project_package_path, all_data[Entity.PHUE], all_data[Entity.SETTINGS]['junction_num'])
     _write_phue_init_tk1(init_tk1_path, all_data[Entity.PHUE])
     _write_phue_tk1(tk1_path, all_data[Entity.PHUE])
     # # Schedule
@@ -64,7 +79,7 @@ def create_nta_project(all_data) -> None:
     # # IO64
     _write_io64_here(init_path, all_data[Entity.IO64])
     # # Parameters
-    _write_nta_parameters_here(parameters_path, all_data["param"])
+    _write_nta_parameters_here(parameters_path, all_data["param"], all_data["zero_params"])
     # # General
     _write_plans_init_tk1(init_tk1_path, plan_sy_cycle_data)
     #
@@ -247,7 +262,7 @@ def _write_matrix(init_tk1_path, data):
     """
 
     # convert the data from list[dict] to list[trio] for faster search
-    time_dict = {(item["in"], item["out"]): item["time"] for item in data}
+    time_dict = {(item["out"], item["in"]): item["time"] for item in data}
 
     # data
     new_data = []
@@ -734,7 +749,7 @@ def _write_sk_here(init_path, data):
 
     _write_data(init_path, lines)
 
-def _write_nta_parameters_here(parameters_path, parameters_data):
+def _write_nta_parameters_here(parameters_path, parameters_data, zero_params):
 
     lines = []
 
@@ -772,7 +787,10 @@ def _write_nta_parameters_here(parameters_path, parameters_data):
                 lines.append(line)
 
                 for i in range(1, 32 + 1):
-                    line = f"	static int[]       DVI35_P{str(i).zfill(2)}                     = "
+                    if i == 32 and zero_params:
+                        line = f"//	static int[]       DVI35_P{str(i).zfill(2)}                     = "
+                    else:
+                        line = f"	static int[]       DVI35_P{str(i).zfill(2)}                     = "
                     data = parameters_data.get(str(i), [])
                     if not data:
                         data = first_parameters
@@ -787,6 +805,20 @@ def _write_nta_parameters_here(parameters_path, parameters_data):
                     else:
                         line += f" // ACTIVE\n"
                     lines.append(line)
+
+                if zero_params:
+                    line = f"	static int[]       DVI35_P32                     = "
+                    data = parameters_data.get(str(32), [])
+                    if not data:
+                        data = first_parameters
+                        is_coppied = True
+                    line += "{"
+                    for _ in range(len(data)):
+                        line += f"{str(0).rjust(3)}, "
+                    line = line[:-2]
+                    line += "}; // SK\n"
+                    lines.append(line)
+
             else:
                 lines.append(line)
 

@@ -1,3 +1,5 @@
+from PyQt6.QtCore import Qt
+
 from Modules.Constants.enums import TransitionState
 from Modules.Constants.style import inter_stage_panel_style
 from View.base_view import BaseView
@@ -24,6 +26,7 @@ class PhueView(BaseView):
         # Self
         self.setLayout(self._create_root_layout())
         self.setObjectName("root")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)  # needed for #root background/border
         self.setStyleSheet(inter_stage_panel_style)
         self.hide()
 
@@ -35,8 +38,6 @@ class PhueView(BaseView):
         self._create_filter_phue_layout(all_images_name_list)
 
         # create the tables
-        # out_in_images = [(inter_stage.image_out, inter_stage.image_in, inter_stage.length, inter_stage.transitions) for inter_stage in all_phue]
-        #
         for phue in all_phue:
             container = self._create_container(phue["image_out"], phue["image_in"], phue["length"], phue["transitions"], all_moves_names)
             self.table_wrap_list.append(container)
@@ -48,82 +49,99 @@ class PhueView(BaseView):
     def _create_root_layout(self):
         """
         Create the root layout of the view
+
+        Up   (toolbar, right to left):  [הוספת מעבר] [סינון] ........ [תרשים זרימה]
+        Down (scroll):                  one card for every phue
         """
-        # Up
+        # Up - every group is a card with a title; the content is rebuilt in show_view
+        self.add_phue_layout    = self.create_h_layout()
+        self.filter_layout      = self.create_h_layout()
+        self.flow_layout        = self.create_v_layout()
 
-        self.add_phue_layout = self.create_v_layout()
-        self.filter_layout = self.create_v_layout()
+        add_card        = self._create_top_card("הוספת מעבר", self.add_phue_layout)
+        filter_card     = self._create_top_card("סינון", self.filter_layout)
 
-        self.up_layout = self.create_h_layout(["s", self.add_phue_layout, self.filter_layout])
+        self.up_layout  = self.create_h_layout([self.flow_layout, "s", filter_card, add_card])
 
         # Down
         self.tables_layout  = self.create_h_layout()
-        self.scroll_area = self.init_scroll(self.tables_layout)
+        self.scroll_area    = self.init_scroll(self.tables_layout)
 
         # Root Layout
         root_layout = self.create_v_layout([self.up_layout, self.scroll_area])
 
         return root_layout
 
-    def _create_add_phue_layout(self, images:list[str]):
+    def _create_top_card(self, title_text: str, content_layout):
+        """
+        Card for the toolbar: title on top, content_layout below it.
+        """
+        card = self.create_widget(object_name="top_card")
+        card.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+
+        title = self.create_label(title_text, object_name="card_title", center=True)
+        self.create_v_layout([title, content_layout], parent=card)
+
+        return card
+
+    def _create_add_phue_layout(self, images: list[str]):
         """
         Create the layout that handle the adding phue
 
         :param images: List of possible names of images
         """
         # Move out
-        move_out_label          = self.create_label("מופע יושצא")
+        move_out_label          = self.create_label("מופע יוצא", object_name="field_label")
         move_out_combo_top      = self.create_combo(data=images, disable_wheel_event=True, add_dash=True)
         move_out_layout         = self.create_v_layout([move_out_label, move_out_combo_top])
 
         # Move in
-        move_in_label       = self.create_label("מופע נשכנס")
+        move_in_label       = self.create_label("מופע נכנס", object_name="field_label")
         move_in_combo_top   = self.create_combo(data=images, disable_wheel_event=True, add_dash=True)
         move_in_layout      = self.create_v_layout([move_in_label, move_in_combo_top])
 
         # Add button
-        callback    = lambda: self.add_phue_method(move_out_combo_top.currentText(), move_in_combo_top.currentText())
+        callback    = lambda _=None: self.add_phue_method(move_out_combo_top.currentText(), move_in_combo_top.currentText())
         btn         = self.create_button("הוסף מעבר", object_name="add_inter_stage_button", callback_clicked=callback)
 
-        # Create the layout
-        self.add_phue_layout.addLayout(move_out_layout)
+        # Create the layout (right to left: out -> in -> button)
+        self.add_phue_layout.addWidget(btn, alignment=Qt.AlignmentFlag.AlignBottom)
         self.add_phue_layout.addLayout(move_in_layout)
-        self.add_phue_layout.addWidget(btn)
+        self.add_phue_layout.addLayout(move_out_layout)
 
     def _create_btn_flow(self):
-        callback = lambda: print("show flow")
+        callback = lambda _=None: print("show flow")
 
-        btn = self.create_button(text="תרשים זרימה", callback_clicked=callback)
-        self.filter_layout.addWidget(btn)
+        btn = self.create_button(text="תרשים זרימה", callback_clicked=callback, object_name="flow_button")
+        self.flow_layout.addWidget(btn)
 
-
-    def _create_filter_phue_layout(self, images:list[str]):
+    def _create_filter_phue_layout(self, images: list[str]):
         """
         Create the layout that handle filter phues
 
         :param images: List of possible names of images
         """
-        callback = lambda: self._filter(move_out_combo_center.currentText(), move_in_combo_center.currentText())
+        callback = lambda _=None: self._filter(move_out_combo_center.currentText(), move_in_combo_center.currentText())
 
         # Move out
-        move_out_label          = self.create_label("מופע יוצא")
+        move_out_label          = self.create_label("מופע יוצא", object_name="field_label")
         move_out_combo_center   = self.create_combo(data=images, disable_wheel_event=True, callback_text_changed=callback, add_dash=True)
         move_out_layout         = self.create_v_layout([move_out_label, move_out_combo_center])
 
         # Move in
-        move_in_label           = self.create_label("מופע נכנס")
+        move_in_label           = self.create_label("מופע נכנס", object_name="field_label")
         move_in_combo_center    = self.create_combo(data=images, disable_wheel_event=True, callback_text_changed=callback, add_dash=True)
         move_in_layout          = self.create_v_layout([move_in_label, move_in_combo_center])
 
-        # Create the layout
-        self.filter_layout.addLayout(move_out_layout)
+        # Create the layout (right to left: out -> in)
         self.filter_layout.addLayout(move_in_layout)
+        self.filter_layout.addLayout(move_out_layout)
 
     def _create_update_phue_len_layout(self, img_out, img_in, length):
         """
         Create the layout that handle the update of the length of the phue
         """
-        len_label   = self.create_label(f"אורך מעבר")
+        len_label   = self.create_label("אורך מעבר", object_name="field_label")
         callback    = lambda value, image_out=img_out, image_in=img_in: self.update_phue_len_method(image_out, image_in, value)
         len_textbox = self.create_textbox(text=str(length), placeholder="אורך מעבר", callback_text_edited=callback)
 
@@ -145,7 +163,7 @@ class PhueView(BaseView):
 
         return btn_layout
 
-    def _create_col_0(self, img_out, img_in, tbl, row, current_move, all_moves_names:list[str]):
+    def _create_col_0(self, img_out, img_in, tbl, row, current_move, all_moves_names: list[str]):
         """
         Create the combo of first column (transition name)
         """
@@ -159,10 +177,10 @@ class PhueView(BaseView):
         """
         color = "🔴" if current_state == TransitionState.OFF else "🟢"
         callback = lambda _: self.update_color_method(img_out, img_in, move_name)
-        color_btn = self.create_button(text=color, callback_clicked=callback)
+        color_btn = self.create_button(text=color, callback_clicked=callback, object_name="cell_button")
         tbl.setCellWidget(row, 1, color_btn)
 
-    def _create_col_2(self, img_out, img_in, tbl, row, move_name, time:str):
+    def _create_col_2(self, img_out, img_in, tbl, row, move_name, time: str):
         """
         Create the textbox of third column (transition length)
         """
@@ -175,7 +193,7 @@ class PhueView(BaseView):
         Create the button of forth column (remove transition)
         """
         callback = lambda _: self.remove_transition_method(img_out, img_in, move_name)
-        remove_btn = self.create_button(text="❌", callback_clicked=callback)
+        remove_btn = self.create_button(text="✕", callback_clicked=callback, object_name="cell_remove_button")
         tbl.setCellWidget(row, 3, remove_btn)
 
     def _create_container(self, img_out, img_in, length, transitions, all_moves_names):
@@ -183,6 +201,7 @@ class PhueView(BaseView):
         Initialize the widget of the table (title, table with values and signals)
         """
         container   = self.create_widget(object_name="Wrap")  # container
+        container.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         tbl         = self._create_table(img_out, img_in, transitions, all_moves_names, container)
         title       = self.create_label(f"{img_out} → {img_in}", "title", center=True)
 
@@ -204,6 +223,7 @@ class PhueView(BaseView):
         Fill with values
         """
         tbl = self.create_table(row_count=len(transitions), column_count=4, parent=container, focus=False, vertical_header=False, stretch_horizontal_header=True, choosing=False, horizontal_header=["Move", "State", "Duration", "Remove"])
+        tbl.setObjectName("phue_table")
 
         for row, transition in enumerate(transitions):
             self._create_col_0(img_out, img_in, tbl, row, transition["move"], all_moves_names)
@@ -216,34 +236,9 @@ class PhueView(BaseView):
     def _reset_view(self):
         self.clear_widget_from_layout([self.add_phue_layout])
         self.clear_widget_from_layout([self.filter_layout])
+        self.clear_widget_from_layout([self.flow_layout])
         self.clear_widget_from_layout([self.tables_layout])
         self.table_wrap_list.clear()
-
-        # Block Signals
-        # self.move_out_combo_top.blockSignals(True)
-        # self.move_in_combo_top.blockSignals(True)
-        # self.move_out_combo_center.blockSignals(True)
-        # self.move_in_combo_center.blockSignals(True)
-        #
-        # #
-        # self.move_out_combo_top.clear()
-        # self.move_in_combo_top.clear()
-        #
-        # self.move_out_combo_center.clear()
-        # self.move_in_combo_center.clear()
-        #
-        # # Active Signals
-        # self.move_out_combo_top.blockSignals(False)
-        # self.move_in_combo_top.blockSignals(False)
-        # self.move_out_combo_center.blockSignals(False)
-        # self.move_in_combo_center.blockSignals(False)
-
-        #
-        # for table in self.table_wrap_list:
-        #     # self.tables_layout.removeWidget(table)  # remove from layout
-        #     # table.setParent(None)  # release the child from the father (helps in the child removed before the father now)
-        #     table.deleteLater()
-        #
 
     def _filter(self, image_out, image_in):
         """

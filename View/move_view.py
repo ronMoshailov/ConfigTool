@@ -1,3 +1,4 @@
+from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QHeaderView
 
 from Modules.Constants.enums import MoveType
@@ -18,6 +19,7 @@ class MoveView(BaseView):
         self.update_type_method         = None
         self.update_min_green_method    = None
         self.update_main_method         = None
+        self.fix_min_green_method       = None
 
         # Root
         root_layout = self._create_root_layout()
@@ -64,18 +66,42 @@ class MoveView(BaseView):
         for col in range(1, self.tbl.columnCount()):
             header.setSectionResizeMode(col, QHeaderView.ResizeMode.Stretch)    # set each column to stretch
 
+        # Side panel
+        side_panel = self._create_side_panel()
+        main_layout = self.create_h_layout([self.tbl, side_panel])
+
         # Add move button
-        callback        = lambda _: self.add_move_method()
+        callback        = lambda _=None: self.add_move_method()
         add_move_btn    = self.create_button(text="הוסף מופע", callback_clicked=callback, object_name="add_button")
 
         # Create layout
-        root_layout     = self.create_v_layout([self.tbl, add_move_btn])
-        
+        root_layout     = self.create_v_layout([main_layout, add_move_btn])
+
         return root_layout
+
+    def _create_side_panel(self):
+        """
+        Side panel: title + 3 buttons, pinned to the top.
+        The buttons are placeholders - not connected to anything yet.
+        """
+        panel = self.create_widget(object_name="side_panel")
+        panel.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+
+        title               = self.create_label("אפשרויות", object_name="side_title", center=True)
+        callback = lambda _: self.fix_min_green_method()
+        self.btn_option_1   = self.create_button(text="עדכן מינימום", object_name="side_button", callback_clicked=callback)
+        self.btn_option_2   = self.create_button(text="כפתור 2", object_name="side_button")
+        self.btn_option_3   = self.create_button(text="כפתור 3", object_name="side_button")
+
+        panel_layout = self.create_v_layout([title, self.btn_option_1, self.btn_option_2, self.btn_option_3])
+        panel_layout.addStretch(1)
+
+        panel.setLayout(panel_layout)
+        return panel
 
     def _create_col_0(self, move_name):
         callback    = lambda _: self.remove_move_method(move_name)
-        btn         = self.create_button(text="X", callback_clicked=callback, object_name="remove_button")
+        btn         = self.create_button(text="✕", callback_clicked=callback, object_name="remove_button")
 
         return btn
 

@@ -37,6 +37,12 @@ class MoveModel(BaseModel):
         """
         return [m.name for m in self.all_moves if not m.name.startswith("B")]
 
+    def get_all_traffic_flashing_moves_names(self) -> list[str]:
+        """
+        This method return all the names of the moves in the model that is traffic flashing
+        """
+        return [m.name for m in self.all_moves if m.type == MoveType.TF]
+
     def _get_move_by_name(self, name) -> _Move:
         """
         This method search for move by move name
@@ -136,6 +142,24 @@ class MoveModel(BaseModel):
 
         return formatted_data
 
+    def fix_min_green(self):
+        for move in self.all_moves:
+            time = move.min_green
+
+            if move.type == MoveType.TF:
+                time -= 3
+
+            if not move.is_main:
+                if (move.type == MoveType.TF or move.type == MoveType.T) and time > 5:
+                    time = 5
+
+            if move.type == MoveType.P and time < 6:
+                time = 6
+
+            if move.type == MoveType.B and move.type == MoveType.BC:
+                time = 0
+
+            move.min_green = time
     # ============================== Validation ============================== #
     def _is_move_exist(self, move_name) -> None:
         """

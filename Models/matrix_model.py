@@ -110,6 +110,11 @@ class MatrixModel(BaseModel):
 
         return formatted_data
 
+    def add_three(self, traffic_flashing_moves):
+        for cell in self.all_cells:
+            if cell.move_out in traffic_flashing_moves:
+                cell.wait_time += 3
+
     # ============================== Validation ============================== #
     def is_valid(self):
         pairs = self._get_tuples_list()

@@ -130,6 +130,7 @@ class SetupManager:
 
         controllers[Entity.PHUE].get_all_moves_names_method       = controllers[Entity.SIGNAL_GROUP].get_all_moves_names
 
+        controllers[Entity.MATRIX].get_all_traffic_flashing_moves_method   = controllers[Entity.SIGNAL_GROUP].get_all_traffic_flashing_moves_names
 
 
 
@@ -177,4 +178,5 @@ class SetupManager:
                 Entity.IMAGE: controllers[Entity.IMAGE].get_model_data(),
                 Entity.PHUE: controllers[Entity.PHUE].get_model_data(),
                 "param": controllers[Entity.PARAM_NTA].get_model_data(),
+                "zero_params": controllers[Entity.PARAM_NTA].is_add_zeros(),
                 }

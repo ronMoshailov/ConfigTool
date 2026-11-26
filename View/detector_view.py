@@ -1,3 +1,4 @@
+from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QHeaderView
 
 from Modules.Constants.enums import DetectorType
@@ -10,6 +11,7 @@ class DetectorView(BaseView):
         super().__init__()
         # Field
         self.tbl = None
+        self.all_moves_names = []
 
         # Controller Methods
         self.add_detector_method = None
@@ -22,8 +24,9 @@ class DetectorView(BaseView):
 
         # Self
         self.setLayout(self._create_root_layout())
-        self.setStyleSheet(detector_panel_style)
         self.setObjectName("RootWidget")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)  # needed for #RootWidget background/border
+        self.setStyleSheet(detector_panel_style)
         self.hide()
 
     def show_view(self, detector_list: list[dict], all_moves_names):
@@ -32,7 +35,7 @@ class DetectorView(BaseView):
         self.all_moves_names = all_moves_names
 
         # Fill Table
-        for idx, detector in enumerate (detector_list):
+        for idx, detector in enumerate(detector_list):
             var_name        = detector["var_name"]         # str
             class_name      = detector["class_name"]       # DetectorType
             detector_name   = detector["datector_name"]    # str
@@ -60,7 +63,7 @@ class DetectorView(BaseView):
         # Table
         headers = ["מחיקה", "שם משתנה", "סוג גלאי", "שם גלאי", "מופע תנועה", "יח' הארכה"]
         self.tbl = self.create_table(row_count=0, column_count=6, parent=self, horizontal_header=headers, vertical_header=False)
-        self.tbl.setColumnWidth(0, 80)                            # set column to width of 80px
+        self.tbl.setColumnWidth(0, 90)                                          # remove column
         self.tbl.verticalHeader().setDefaultSectionSize(60)                     # default row size
         self.tbl.setObjectName("RootTable")
 
@@ -70,14 +73,35 @@ class DetectorView(BaseView):
         for col in range(1, self.tbl.columnCount()):
             header.setSectionResizeMode(col, QHeaderView.ResizeMode.Stretch)    # set each column to stretch
 
+        # Side panel
+        side_panel = self._create_side_panel()
+        main_layout = self.create_h_layout([self.tbl, side_panel])
+
         # Add button
-        callback = lambda: self.add_detector_method()
+        callback = lambda _=None: self.add_detector_method()
         add_detector_btn = self.create_button('הוסף גלאי', callback_clicked=callback, object_name="add_button")
 
         # Layout
-        btn_layout = self.create_h_layout([add_detector_btn])               # Button Layout
+        return self.create_v_layout([main_layout, add_detector_btn])     # Root Layout
 
-        return self.create_v_layout([self.tbl, btn_layout])     # Root Layout
+    def _create_side_panel(self):
+        """
+        Side panel: title + 3 buttons, pinned to the top.
+        The buttons are placeholders - not connected to anything yet.
+        """
+        panel = self.create_widget(object_name="side_panel")
+        panel.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+
+        title               = self.create_label("אפשרויות", object_name="side_title", center=True)
+        self.btn_option_1   = self.create_button(text="כפתור 1", object_name="side_button")
+        self.btn_option_2   = self.create_button(text="כפתור 2", object_name="side_button")
+        self.btn_option_3   = self.create_button(text="כפתור 3", object_name="side_button")
+
+        panel_layout = self.create_v_layout([title, self.btn_option_1, self.btn_option_2, self.btn_option_3])
+        panel_layout.addStretch(1)
+
+        panel.setLayout(panel_layout)
+        return panel
 
     def _create_col_0(self, var_name: str, idx: int) -> None:
         """
@@ -87,7 +111,7 @@ class DetectorView(BaseView):
         :param idx: Number of the row
         """
         callback = lambda _: self.remove_detector_method(var_name)
-        remove_btn = self.create_button(text="X", callback_clicked=callback, object_name="remove_button")
+        remove_btn = self.create_button(text="✕", callback_clicked=callback, object_name="remove_button")
         self.tbl.setCellWidget(idx, 0, remove_btn)
 
     def _create_col_1(self, var_name: str, idx: int) -> None:
@@ -97,12 +121,9 @@ class DetectorView(BaseView):
         :param var_name: The variable name of the detector
         :param idx: Number of the row
         """
-        textbox = self.create_textbox(text=var_name) # , callback_text_edited=callback
-        callback    = lambda el=textbox: self.update_variable_name_method(var_name, el.text())
+        textbox = self.create_textbox(text=var_name)
+        callback = lambda el=textbox: self.update_variable_name_method(var_name, el.text())
         textbox.editingFinished.connect(callback)
-
-
-        # callback = lambda value: self.update_variable_name_method(var_name, value)
         self.tbl.setCellWidget(idx, 1, textbox)
 
     def _create_col_2(self, var_name: str, idx: int, class_name: DetectorType) -> None:
@@ -152,5 +173,3 @@ class DetectorView(BaseView):
         callback = lambda value: self.update_ext_unit_method(var_name, value)
         line_edit = self.create_textbox(text=str(ext_unit), callback_text_changed=callback)
         self.tbl.setCellWidget(idx, 5, line_edit)
-
-    # ============================== Logic ============================== #

@@ -5,12 +5,16 @@ from Modules.Services.exceptions import MissingMatrixCell
 class MatrixController(BaseController):
     def __init__(self, view, model):
         super().__init__(view, model)
+        # fields
+        self.is_three_added = False
 
         # Set View Methods
         self.view.update_wait_time_method   = self.update_wait_time
+        self.view.add_three_method          = self.add_three
 
         # Controller Methods
         self.get_all_moves_without_blinkers = None
+        self.get_all_traffic_flashing_moves_method = None
 
     def show_view(self) -> None:
         self.view.show_view(self.get_all_moves_without_blinkers(), self.get_model_data())
@@ -39,6 +43,13 @@ class MatrixController(BaseController):
         self.show_view()
 
     # ============================== Logic ============================== #
+    def add_three(self):
+        if self.is_three_added:
+            return
+
+        self.model.add_three(self.get_all_traffic_flashing_moves_method())
+        self.is_three_added = True
+        self.show_view()
 
     # ============================== Validation ============================== #
     def is_locally_valid(self) -> bool:

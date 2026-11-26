@@ -1,0 +1,209 @@
+I will send you PDF file and will return JSON file.
+The PDF file that I send you contains the traffic signal planning for a junction.
+The possible authorities are: Tel-Aviv, Jerusalem, Netivei-Israel, Netivei Ayalon, Haifa, NTA.
+In this project I give you planning of Tel-Aviv but it's authority is "NTA".
+
+General instructions:
+When you write the signal groups, write them in alphabetical order.
+For example: if signal groups are ["1", "2", "4", "11", "25", "a"] so the order will be ["1", "11", "2", "25", "4", "a"].
+In the chat answer me in Hebrew and write RTL.
+
+==Junction==
+I want the information about the junction.
+
+1) authority:
+What: authority of the planning .
+Location: In a lot of places but you can find it easily on the first page.
+Allowed values: Tel-Aviv, Jerusalem, Netivei-Israel, Netivei-Ayalon, Haifa, NTA.
+If not found: null
+In this project I will send you files of "NTA" authority.
+If I send you planning of different authority make the value "NOT NTA"
+
+2) name:
+What: name of the junction.
+Location: In several places and one of the is the first page.
+You will find the name of the junction if Hebrew but I want the name if English.
+
+3) number
+What: number of the junction.
+Location: In the second page there is a map, in this page on up-right corner you will see "צומת מס'" and the number of the junction.
+If the map not in the second page so it's one of the first pages.
+The map is a picture so if you will try to understand the number of the junction with extracted text you will not see that, use OCR.
+You can also see that on the first page in left from "מספר הצומת במערכת".
+They both should be the same number.
+
+4) planning_date, last_update
+What: planning date and last update date:
+Location: They both written in the first page.
+If the page is not the first page so it's probably in the first pages but almost 100% it's the first page.
+The planning date written below "תאריך תכנון".
+The last update date is in a table that each row present any update and most of the time the first row is the last update.
+Sometimes there is no updates because it's new planning so in this case the update date is the same like the planning date.
+
+
+==Signal Groups==
+I want the information about the signal groups exist in the plans.
+First write the traffic signal groups , then the pedestrian signal groups and in the end the blinkers.
+The signal groups exist in a lot of places in the plans.
+You can trust for 100% the intergreen matrix to tell you what is the traffic signal groups and pedestrian signal groups exist (Blinkers can still exist but they not written on the intergreen matrix).
+For the blinkers you will need to look on the signal timing plan.
+
+1) name:
+What: name of signal group.
+
+2) type:
+What: type of signal group.
+The possible types for traffic signal group is "Traffic" or "Traffic Flashing" that can be written as "T" or "TF".
+The "T" present a traffic signal group without the flashing green before changing to yellow and the "TF" is present traffic signal group that should flash 3 seconds before changing to yellow.
+You can see in the plans in the green bar if in the end the signal groupare green with white columns (TF) of just green (T).
+All the pedestrian are type "P".
+The blinkers have 2 type "B" and "BC". The "B" present blinker that active all the time and "BC" sometimes turning on and turning off.
+
+3) min_green:
+What: minimum green time of signal group.
+These is a page that present the minimum green time each signal group should have.
+This page sometimes include signal groups that don't really exist so if you see signal group that wasn't exist in the intergreen matrix or in the signal plans so ignore this signal group instead of blinkers because they don't exist in the minimum green table (for blinkers give value of -1).
+This page not always exist so for this you need to to look for different page named "Time and Volume Tables" or in hebrew "טבלאות זמנים ונפחים", in this page you have tables that each row present a signal group. Each tables present a plan. In the same row you have column that present the green time of this plan (minimum green time and maximum green time) so this is the minimum green time. if you see 0/20-25 so ignore the 0 (minimum green time can't be 0).
+If this also not helping you give them value of (-2).
+The minimum green data should be with the signal groups as a field in a dict.
+
+4) main:
+If the signal group are in stage "A" I want that "main" field will be true, otherwise false (if it is blinker make it false anyway)
+
+
+==Intergreen Matrix==
+There is a page that contain the intergreen time between the signal groups in a matrix.
+I want the information in the matrix.
+You have example in the files I gave you in the context of the project.
+
+What:
+I want the information in this template: list[(sg_out, sg_in, value)].
+
+Warning:
+If you have (sg_out, sg_in, value) you also must have the opposite (sg_in, sg_out, value), if the opposite doesn't exist so create the opposite and use the value as -1.
+Blinkers can't exist in the intergreen matrix.
+
+
+==Stage==
+There is page that show in squares what stage have and which signal groups the stage holds.
+You also can see in signal timing plan which signal groups active in which stage with the green bars (yellow for blinkers).
+
+Warning:
+Two signal groups that have an intergreen value between them can’t be green at the same time so they can’t belong to the same stage. If this happen write on "comments" field of the JSON short comment about this.
+
+1) name:
+What: The name of the stage.
+if in lowercase the name is "eqa" write it as "EQA", otherwise keep the name as is.
+
+2) length:
+What: Length of each stage.
+The length of each stage not written directly
+In Tel-Aviv authority the length of each stage determine this way:
+look at the start of the stage.
+If it's stage A, the length is the difference between the start of A and the time of the pink 'X' in the EPS row.
+If it's different stage so it's the same check like A but instead of EPS look at EPZ.
+If there is no pink 'X' so the length is the the difference between the start of the stage and the start of ET bar in the same column.
+If there is no ET bar so take the length like it's without any difference.
+
+3) signal_groups:
+There is page that show in squares what stage have and which signal groups the stage holds.
+You also can see in signal timing plan which signal groups active in which stage with the green bars (yellow for blinkers).
+
+4) stop_point:
+In the parameter table the first 7 rows are not relevant.
+Each trio rows from the 8 row present parameters for a stage.
+For all the trio in the column "נקודת החלטה" there are the same value and this value is the value for 'stop_point'.
+
+==Transition==
+Between each stage there is transition.
+In the transition, signal groups turning on/off.
+
+1) from:
+What: The stage the transition come from.
+
+2) to:
+What: The stage the transition goes to.
+
+3) length:
+What: The length of the transition.
+
+4) sg_off:
+What: List of dictionary that the key present the signal group (sg) and the value present the time it turn off compare to the start of the transition.
+first write the traffic signal groups then the pedestrian signal groups and then blinkers in the end (write in alphabetical order)
+
+5) sg_on:
+What: List of dictionary that the key present the signal group (sg) and the value present the time it turn on compare to the start of the transition.
+first write the traffic signal groups then the pedestrian signal groups and then blinkers in the end (write in alphabetical order)
+
+Warning:
+Don't skip any transition (most of the plans show just the main branch so most of the plans show just the transitions of the main branch but in really in the transitions needed).
+Make just the transitions that exist in the flow.
+If the transition is from A to EQA so ignore this.
+
+==Plans==
+1) number:
+What: Number of the plan.
+
+2) cycle:
+What: Time of the cycle.
+
+==Schedule==
+I want to know which program should be activated in which day and time.
+There is a page that present the schedule information.
+Most of the time I get one schedule for Sunday to Thursday but not always so I want the tables of the schedule separated from the days.
+
+1) days:
+Dictionary that the key is the name of the day and the value is the number of the table.
+
+2) tables:
+Dictionary that the key is the number of the table and the value is list of dictionaries that each element holds the the time and number of program to active for this table.
+
+Warning:
+The schedule can't have plan that don't exist in the plans, if this happen write is shortly in the "comment" field.
+
+==Detectors==
+If in the flow you see rhombus with the values "SY", "ET" or "FO" ignore them.
+
+if you see rhombus that start with "D" with number (not "DE") add this:
+var_name: do lowercase in add after the "D" low dash.
+type: "DDetector"
+name: The same value in the rhombus.
+sg: the value after the "D".
+
+if you see rhombus that start with "E" with number add this:
+var_name: do lowercase in add after the "E" low dash.
+type: "EDetector"
+name: The same value in the rhombus.
+sg: the value after the "E".
+
+if you see rhombus that start with "DE" with number (not "D") add this:
+var_name: do lowercase in add after the "DE" low dash.
+type: "DEDetector"
+name: The same value in the rhombus.
+sg: the value after the "DE".
+
+if you see rhombus that start with "P" with a letters add this:
+var_name: "tp_x" when x is the letters after the "P".
+type: "TPDetector"
+name: "TPx" when x is the letters after the "P".
+sg: the value after the "P".
+
+if you see rhombus that start with "Q" with number add this:
+var_name: do lowercase in add after the "Q" low dash.
+type: "QDetector"
+name: The same value in the rhombus.
+sg: the value after the "Q".
+
+for example:
+if there is rhombus with "D2" return: {"var_name": "d_2", "type": "DDetector", "name": "D2", "sg": "2"}
+
+if there is rhombus with "E5" return: {"var_name": "e_5", "type": "EDetector", "name": "E5", "sg": "5"}
+
+if there is rhombus with "Pa" return: {"var_name": "tp_a", "type": "TPDetector", "name": "TPa", "sg": "a"}
+
+==Parameters==
+Each plan holds the table about his parameters.
+You have example of the table parameters in the 'Context'.
+I need the data from the table.
+I need just the data from the columns that start with "P", all the other columns is just general information.
+if the column named "Px" when "x" is a number, I want the data in a list that each element is a dictionary when the key is "x" and all the value is all the data of the column from the first row to the last row.

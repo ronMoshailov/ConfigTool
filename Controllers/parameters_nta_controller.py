@@ -7,6 +7,8 @@ class ParametersNTAController(BaseController):
     def __init__(self, view, model):
         super().__init__(view, model)
 
+        self.add_zeros = False
+
         # Set View Methods
         self.view.add_plan_method = self.add_plan
         self.view.remove_plan_method = self.remove_plan
@@ -14,6 +16,7 @@ class ParametersNTAController(BaseController):
         self.view.remove_sp_method = self.remove_sp
         self.view.set_parameter_for_all_plans_method = self.set_parameter_for_all_plans
         self.view.update_parameter_method = self.update_parameter
+        self.view.add_zeros_method = self.set_add_zeros
 
     def show_view(self) -> None:
         self.view.show_view(self.model.get_data())
@@ -30,6 +33,9 @@ class ParametersNTAController(BaseController):
             self.show_view()
         except PlanAlreadyExist as e:
             self.show_error(str(e))
+
+    def is_add_zeros(self):
+        return self.add_zeros
 
     def remove_plan(self, plan_number: int) -> None:
         """
@@ -90,11 +96,13 @@ class ParametersNTAController(BaseController):
         self.model.add_json_data(json_data)
 
 
-    # # ============================== Logic ============================== #
-    #
-    # # ============================== Validation ============================== #
-    #
-    # # ============================== Debug ============================== #
+    # ============================== Logic ============================== #
+    def set_add_zeros(self, state):
+        self.add_zeros = state
+
+    # ============================== Validation ============================== #
+
+    # ============================== Debug ============================== #
 
     # ================================================================= #
     # ============================== END ============================== #

@@ -2,6 +2,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QIntValidator
 from PyQt6.QtWidgets import (
     QAbstractItemView,
+    QCheckBox,
     QComboBox,
     QHBoxLayout,
     QHeaderView,
@@ -11,6 +12,7 @@ from PyQt6.QtWidgets import (
     QSpinBox,
     QTableWidget,
     QVBoxLayout,
+    QWidget,
 )
 
 from Modules.Constants.style import nta_parameters_panel_style
@@ -93,10 +95,12 @@ class ParametersNTAView(BaseView):
         self.remove_sp_method          = None     # (param_index: int)
         self.update_parameter_method    = None     # (plan_num: int, param_index: int, value: str)
         self.set_parameter_for_all_plans_method           = None     # (param_index: int, value: str)
+        self.add_zeros_method = None
 
         # Self
         self.setLayout(self._create_root())
         self.setObjectName("RootWidget")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)  # needed for #RootWidget background/border
         self.setStyleSheet(nta_parameters_panel_style)
         self.hide()
 
@@ -123,41 +127,108 @@ class ParametersNTAView(BaseView):
         self.show()
 
     # ============================== Layout ============================== #
-    def _create_root(self) -> QVBoxLayout:
+    def _create_root(self) -> QHBoxLayout:
         """
-        Set the root objects and return their layout.
+        Set the root objects and return their layout:
+        table on one side, side panel on the other.
         """
-        # Up
         self.tbl = self._create_table()
+        side_panel = self._create_side_panel()
 
-        # Down - add row
-        self.btn_add_row = QPushButton("הוסף שורה (פרמטר)")
-        self.btn_add_row.setObjectName("add_button")
-        self.btn_add_row.clicked.connect(lambda _: self.add_sp_method())
+        root_layout = QHBoxLayout()
+        root_layout.addWidget(self.tbl, 1)      # the table takes all the free space
+        root_layout.addWidget(side_panel)
 
-        # Down - add plan (with plan number, because the numbers can have gaps)
+        return root_layout
+
+    def _create_side_panel(self) -> QWidget:
+        """
+        Create the side panel (pinned to the top):
+            אפשרויות
+            ── תוכנית ──   [P spin] + [הוסף עמודה]   (the button uses the spin value, so they sit together)
+            ── פרמטר ──    [הוסף שורה]
+            ────────────
+            [✓ שורת אפסים]                           (checkbox - state set by the controller)
+            [כפתור 1] [כפתור 2] [כפתור 3]           (placeholders - not connected yet)
+        """
+        panel = QWidget()
+        panel.setObjectName("side_panel")
+        panel.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+
+        title = self._create_panel_label("אפשרויות", "side_title")
+
+        # Plan - add column (with plan number, because the numbers can have gaps)
+        plan_label = self._create_panel_label("תוכנית", "side_section")
+
         self.spin_plan_number = QSpinBox()
         self.spin_plan_number.setObjectName("plan_number")
         self.spin_plan_number.setRange(1, self.MAX_PLAN_NUMBER)
         self.spin_plan_number.setPrefix("P")
         self.spin_plan_number.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.btn_add_plan = QPushButton("הוסף עמודה (תוכנית)")
+        self.btn_add_plan = QPushButton("הוסף תוכנית")
         self.btn_add_plan.setObjectName("add_button")
         self.btn_add_plan.clicked.connect(lambda _: self.add_plan_method(self.spin_plan_number.value()))
 
-        btn_layout = QHBoxLayout()
-        btn_layout.addWidget(self.btn_add_row)
-        btn_layout.addStretch(1)
-        btn_layout.addWidget(self.spin_plan_number)
-        btn_layout.addWidget(self.btn_add_plan)
+        # Parameter - add row
+        param_label = self._create_panel_label("פרמטר", "side_section")
 
-        # Root Layout
-        root_layout = QVBoxLayout()
-        root_layout.addWidget(self.tbl)
-        root_layout.addLayout(btn_layout)
+        self.btn_add_row = QPushButton("הוסף פרמטר")
+        self.btn_add_row.setObjectName("add_button")
+        self.btn_add_row.clicked.connect(lambda _: self.add_sp_method())
 
-        return root_layout
+        # Placeholders
+        separator = QWidget()
+        separator.setObjectName("side_separator")
+        separator.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        separator.setFixedHeight(1)
+
+        # Zeros row - checked / unchecked is set by the controller
+        callback = lambda state: self.add_zeros_method(state)
+
+        self.empty_combo = self.create_checkbox(name="שורת אפסים", callback_clicked=callback, object_name="empty_checkbox")
+        self.empty_combo.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn_option_1 = self._create_side_button("כפתור 1")
+        self.btn_option_2 = self._create_side_button("כפתור 2")
+        self.btn_option_3 = self._create_side_button("כפתור 3")
+
+        # Layout
+        layout = QVBoxLayout(panel)
+        layout.setSpacing(8)
+        layout.addWidget(title)
+        layout.addSpacing(6)
+
+        layout.addWidget(plan_label)
+        layout.addWidget(self.spin_plan_number)
+        layout.addWidget(self.btn_add_plan)
+        layout.addSpacing(10)
+
+        layout.addWidget(param_label)
+        layout.addWidget(self.btn_add_row)
+        layout.addSpacing(10)
+
+        layout.addWidget(separator)
+        layout.addSpacing(4)
+        layout.addWidget(self.empty_combo)
+        layout.addWidget(self.btn_option_1)
+        layout.addWidget(self.btn_option_2)
+        layout.addWidget(self.btn_option_3)
+        layout.addStretch(1)
+
+        return panel
+
+    @staticmethod
+    def _create_panel_label(text: str, object_name: str) -> QLabel:
+        label = QLabel(text)
+        label.setObjectName(object_name)
+        label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        return label
+
+    @staticmethod
+    def _create_side_button(text: str) -> QPushButton:
+        btn = QPushButton(text)
+        btn.setObjectName("side_button")
+        return btn
 
     def _create_table(self) -> QTableWidget:
         """

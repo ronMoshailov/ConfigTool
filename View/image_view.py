@@ -1,3 +1,4 @@
+from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QCheckBox, QSizePolicy
 
 from Modules.Constants.style import image_panel_style
@@ -7,6 +8,7 @@ from View.base_view import BaseView
 class ImageView(BaseView):
     MOVE_NAME_WIDTH = 70
     CHECKBOX_WIDTH = 70
+    CARD_EXTRA_WIDTH = 120      # room for "label + textbox" rows (was 80 -> the labels overlapped the textboxes)
 
     def __init__(self):
         super().__init__()
@@ -23,6 +25,8 @@ class ImageView(BaseView):
 
         # Self
         self.setLayout(self._create_root())
+        self.setObjectName("RootWidget")                                    # the style has #RootWidget but the name was never set
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)    # needed for #RootWidget background/border
         self.setStyleSheet(image_panel_style)
         self.hide()
 
@@ -63,7 +67,7 @@ class ImageView(BaseView):
         """
         callback = lambda text: self.update_stop_point_method(image_name, text)
         textbox_sp = self.create_textbox(text=str(image_sp), callback_text_edited=callback, width=120)
-        label = self.create_label("נקודת החלטה")
+        label = self.create_label("נקודת החלטה", object_name="field_label")
 
         return self.create_h_layout([textbox_sp, label])
 
@@ -76,7 +80,7 @@ class ImageView(BaseView):
         """
         callback = lambda value: self.update_skeleton_method(image_name, value)
         textbox_skeleton = self.create_textbox(text=str(skeleton), callback_text_edited=callback, width=150)
-        label = self.create_label("שלד")
+        label = self.create_label("שלד", object_name="field_label")
 
         return self.create_h_layout([textbox_skeleton, label])
 
@@ -89,7 +93,7 @@ class ImageView(BaseView):
         """
         callback = lambda value: self.update_image_number_method(image_name, value)
         textbox_image_number = self.create_textbox(text=str(image_num), callback_text_edited=callback, width=120)
-        label = self.create_label("מספר תמונה")
+        label = self.create_label("מספר תמונה", object_name="field_label")
 
         return self.create_h_layout([textbox_image_number, label])
 
@@ -116,7 +120,8 @@ class ImageView(BaseView):
 
     def _create_container(self):
         wrap = self.create_widget(object_name="column_wrap")
-        wrap.setFixedWidth(self.MOVE_NAME_WIDTH + self.CHECKBOX_WIDTH + 80)
+        wrap.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)    # needed for the card background/border
+        wrap.setFixedWidth(self.MOVE_NAME_WIDTH + self.CHECKBOX_WIDTH + self.CARD_EXTRA_WIDTH)
 
         return wrap
 
@@ -176,7 +181,7 @@ class ImageView(BaseView):
 
             # col 0 (label)
             font = self.create_font(family="Arial", size=16)
-            label = self.create_label(move_name, center=True, font=font)
+            label = self.create_label(move_name, center=True, font=font, object_name="move_name")
             tbl.setCellWidget(row_num, 0, label)
 
             # col 1 (checkbox)

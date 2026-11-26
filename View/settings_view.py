@@ -1,3 +1,4 @@
+from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QListWidgetItem
 from datetime import datetime
 
@@ -41,6 +42,7 @@ class SettingsView(BaseView):
         # ========== Self ========== #
         self.setObjectName("root_settings")
         self.setProperty("class", "background")     # property → קבוצה
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)  # needed for the root background
         self.setLayout(root_layout)
         self.setStyleSheet(settings_panel_style)
         self.hide()
@@ -90,7 +92,7 @@ class SettingsView(BaseView):
         history_layout = self.create_v_layout()
 
         # Title
-        title = self.create_label("היסטוריה", center=True)
+        title = self.create_label("היסטוריה", object_name="section_title", center=True)
         history_layout.addWidget(title)
 
         # List
@@ -179,10 +181,21 @@ class SettingsView(BaseView):
         self.title_label = self.create_label(title, object_name="Title", center=True)
 
         # ========== Content Layout ========== #
-        content_layout = self.create_h_layout(layout_list)
+        # every side sits inside its own "card" (same order as layout_list)
+        cards = [self._wrap_in_card(layout) for layout in layout_list]
+        content_layout = self.create_h_layout(cards)
 
         # Root Layout
         return self.create_v_layout([self.title_label, content_layout])
+
+    def _wrap_in_card(self, layout):
+        """
+        Put a layout inside a styled widget, so it gets a background, border and rounded corners.
+        """
+        card = self.create_widget(object_name="settings_card")
+        card.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        card.setLayout(layout)
+        return card
 
     # ============================== CRUD ============================== #
     def _add_to_history(self):
