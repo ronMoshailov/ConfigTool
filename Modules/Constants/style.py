@@ -2771,59 +2771,82 @@ QTableWidget#tbl QLineEdit#value_cell:focus {
     background-color: #f0f8ff;
 }
 
-/* ********************************* Side Panel (new) ********************************* */
+/* ********************************* Side Panel ********************************* */
 QWidget#side_panel {
-    background: #ffe0fa;
-    border: 1px solid #e6a8dc;
-    border-radius: 10px;
-    min-width: 170px;
+    background: #ffffff;
+    border: 1px solid #d0d7de;
+    border-radius: 12px;
+    min-width: 150px;
+    max-width: 150px;
 }
 
 QLabel#side_title {
     background: transparent;
     font-size: 18px;
     font-weight: bold;
-    color: #2c3e50;
+    color: #1f3a5f;
     padding-bottom: 6px;
-    border-bottom: 2px solid #e6a8dc;
+    border-bottom: 2px solid #e3e9f1;
 }
 
+/* small section header ("תוכנית" / "פרמטר") - right aligned, like a caption */
 QLabel#side_section {
     background: transparent;
     font-size: 14px;
     font-weight: bold;
-    color: #9b4a8c;
+    color: #5d6d7e;
+    padding: 0 2px 2px 2px;
 }
 
-/* plan number + parameter name */
+/* thin line between the sections */
+QWidget#side_separator {
+    background: #e3e9f1;
+}
+
+/* plan number + parameter name - same height as the buttons */
 QSpinBox#plan_number,
 QLineEdit#param_name_input {
-    background-color: #ffffff;
-    color: #1f2d3d;
+    background-color: #f5f9fe;
+    color: #1f3a5f;
     border: 1px solid #d0d7de;
-    border-radius: 6px;
-    padding: 4px 6px;
+    border-radius: 10px;
+    padding: 0 8px;
+    min-height: 34px;
     font-size: 16px;
     font-weight: bold;
 }
 
-QSpinBox#plan_number:focus,
-QLineEdit#param_name_input:focus {
-    border: 1px solid #3498db;
-    background-color: #f0f8ff;
+/* the text box inside the spin box - without this it gets the gray global background */
+QSpinBox#plan_number QLineEdit {
+    background: transparent;
+    border: none;
 }
 
+QSpinBox#plan_number:hover,
+QLineEdit#param_name_input:hover {
+    border: 1px solid #8fb3e8;
+    background-color: #ffffff;
+}
+
+QSpinBox#plan_number:focus,
+QLineEdit#param_name_input:focus {
+    border: 2px solid #4677d6;
+    background-color: #ffffff;
+}
+
+/* ********************************* QPushButton -> add_button (side panel) ********************************* */
 QPushButton#add_button {
-    background-color: #27ae60;
+    background-color: #4caf50;
     color: white;
     border: none;
     border-radius: 10px;
-    padding: 8px 14px;
-    font-size: 15px;
+    padding: 0 8px;
+    min-height: 36px;
+    font-size: 16px;
     font-weight: bold;
 }
-QPushButton#add_button:hover   { background-color: #1e8449; }
-QPushButton#add_button:pressed { background-color: #196f3d; }
+QPushButton#add_button:hover   { background-color: #43a047; }
+QPushButton#add_button:pressed { background-color: #388e3c; }   
 
 /* ********************************* QPushButton -> remove_button (✕ in the table) ********************************* */
 QPushButton#remove_button {

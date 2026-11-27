@@ -114,30 +114,37 @@ class ParametersJerusalemView(BaseView):
     def _create_side_panel(self) -> QWidget:
         """
         Create the side panel (pinned to the top):
-            אפשרויות
-            ── תוכנית ──   [P spin] + [הוסף תוכנית]     (the button uses the spin value)
-            ── פרמטר ──    [name]   + [הוסף פרמטר]      (the button uses the name)
+                 אפשרויות
+            ─────────────────
+                      תוכנית      <- section label (right aligned)
+            [      spin      ]
+            [  הוסף תוכנית   ]     (the button uses the spin value)
+            ─────────────────     <- separator
+                       פרמטר
+            [   שם פרמטר     ]
+            [  הוסף פרמטר    ]     (the button uses the name)
         """
         panel = QWidget()
         panel.setObjectName("side_panel")
         panel.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
 
-        title = self._create_panel_label("אפשרויות", "side_title")
+        title = self._create_panel_label("אפשרויות", "side_title", Qt.AlignmentFlag.AlignCenter)
 
         # Plan - add column (with plan number, because the numbers can have gaps: 1, 2, 3, 4, 6 ...)
-        plan_label = self._create_panel_label("תוכנית", "side_section")
+        plan_label = self._create_panel_label("תוכנית", "side_section", Qt.AlignmentFlag.AlignCenter)
 
         self.spin_plan_number = QSpinBox()
         self.spin_plan_number.setObjectName("plan_number")
         self.spin_plan_number.setRange(1, self.MAX_PLAN_NUMBER)
         self.spin_plan_number.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.spin_plan_number.setButtonSymbols(QSpinBox.ButtonSymbols.NoButtons)   # no arrows - type / wheel / keyboard arrows
 
         self.btn_add_plan = QPushButton("הוסף תוכנית")
         self.btn_add_plan.setObjectName("add_button")
         self.btn_add_plan.clicked.connect(lambda _: self._on_add_plan())
 
         # Parameter - add row (rows are identified by name, so a name is needed)
-        param_label = self._create_panel_label("פרמטר", "side_section")
+        param_label = self._create_panel_label("פרמטר", "side_section", Qt.AlignmentFlag.AlignCenter)
 
         self.edit_param_name = QLineEdit()
         self.edit_param_name.setObjectName("param_name_input")
@@ -151,14 +158,19 @@ class ParametersJerusalemView(BaseView):
 
         # Layout
         layout = QVBoxLayout(panel)
-        layout.setSpacing(8)
+        layout.setContentsMargins(10, 12, 10, 12)
+        layout.setSpacing(6)
+
         layout.addWidget(title)
-        layout.addSpacing(6)
+        layout.addSpacing(10)
 
         layout.addWidget(plan_label)
         layout.addWidget(self.spin_plan_number)
         layout.addWidget(self.btn_add_plan)
-        layout.addSpacing(10)
+
+        layout.addSpacing(12)
+        layout.addWidget(self._create_separator())
+        layout.addSpacing(12)
 
         layout.addWidget(param_label)
         layout.addWidget(self.edit_param_name)
@@ -168,11 +180,19 @@ class ParametersJerusalemView(BaseView):
         return panel
 
     @staticmethod
-    def _create_panel_label(text: str, object_name: str) -> QLabel:
+    def _create_panel_label(text: str, object_name: str, alignment: Qt.AlignmentFlag) -> QLabel:
         label = QLabel(text)
         label.setObjectName(object_name)
-        label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        label.setAlignment(alignment)
         return label
+
+    @staticmethod
+    def _create_separator() -> QWidget:
+        separator = QWidget()
+        separator.setObjectName("side_separator")
+        separator.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        separator.setFixedHeight(1)
+        return separator
 
     def _create_table(self) -> QTableWidget:
         """
