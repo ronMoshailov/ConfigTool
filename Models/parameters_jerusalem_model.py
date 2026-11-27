@@ -2,6 +2,7 @@ import copy
 from typing import Any
 
 from Models.base_model import BaseModel
+from Modules.Services.exceptions import PlanAlreadyExist
 
 
 class SetParameters:
@@ -35,6 +36,17 @@ class ParametersJerusalemModel(BaseModel):
         #     self._add_min_set(param_set["name"])
         #     self._add_max_set(param_set["name"], param_set["values"], param_set["type"])
         #     self._add_type_set(param_set["name"], param_set["type"])
+
+    def add_plan(self, plan_number: int):
+        if not 1 <= int(plan_number) <= 32:
+            return
+        keys = list(self.parameters[0].values)
+        if plan_number in keys:
+            raise PlanAlreadyExist("תוכנית זאת כבר קיימת במודל")
+
+        for parameters_set in self.parameters:
+            data = parameters_set.values
+            data[str(plan_number)] = 0
 
     # def _add_min_set(self, name: str):
     #     zero_set = _ParamSet(name)

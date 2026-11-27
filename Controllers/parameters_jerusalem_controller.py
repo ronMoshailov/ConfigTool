@@ -1,4 +1,5 @@
 from Controllers.base_controller import BaseController
+from Modules.Services.exceptions import PlanAlreadyExist
 
 
 class ParametersJerusalemController(BaseController):
@@ -7,6 +8,7 @@ class ParametersJerusalemController(BaseController):
         super().__init__(view, model)
 
         # Set View Methods
+        self.view.add_plan_method = self.add_plan
         # self.view.add_set_method = self.add_set
         # self.view.remove_set_method = self.remove_set
         # self.view.update_param_method = self.update_param
@@ -24,6 +26,18 @@ class ParametersJerusalemController(BaseController):
     # ============================== CRUD ============================== #
     def add_json_data(self, json_data: list[dict]):
         self.model.add_json_data(json_data)
+
+    def add_plan(self, plan_number: int) -> None:
+        """
+        Create new plan with the given plan number
+
+        :param plan_number: Number plan to add
+        """
+        try:
+            self.model.add_plan(plan_number)
+            self.show_view()
+        except PlanAlreadyExist as e:
+            self.show_error(str(e))
 
     # def add_set(self):
     #     self.model.add_set()
