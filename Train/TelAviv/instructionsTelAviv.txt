@@ -1,7 +1,5 @@
 I will send you PDF file and will return JSON file.
-The PDF file that I send you contains the traffic signal planning for a junction.
-The possible authorities are: Tel-Aviv, Jerusalem, Netivei-Israel, Netivei Ayalon, Haifa, NTA.
-In this project I give you planning of Tel-Aviv.
+The PDF file that I send you contain the traffic signal planning for a junction.
 
 General instructions:
 When you write the signal groups, write them in alphabetical order.
@@ -13,12 +11,15 @@ I want the information about the junction.
 1) authority:
 What: authority of the planning .
 Location: In a lot of places but you can find it easily on the first page.
-If I send you planning of different authority make the value "NOT NTA"
+If I send you planning of different authority make the value "NOT TEL AVIV".
+If you didn't find the authority set the value "NONE".
+The possible authorities are: Tel-Aviv, Jerusalem, Netivei-Israel, Netivei-Ayalon, Haifa, NTA.
+In this project I give you planning of Tel-Aviv.
 
 2) name:
 What: name of the junction.
-Location: In several places and one of the is the first page.
-You will find the name of the junction if Hebrew but I want the name if English.
+Location: In several places and one of them is the first page.
+You will find the name of the junction if Hebrew, but I want the name in English.
 
 3) number
 What: number of the junction.

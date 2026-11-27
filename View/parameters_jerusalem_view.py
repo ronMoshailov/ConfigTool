@@ -2,11 +2,15 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QIntValidator
 from PyQt6.QtWidgets import (
     QAbstractItemView,
+    QHBoxLayout,
     QHeaderView,
     QLabel,
     QLineEdit,
+    QPushButton,
+    QSpinBox,
     QTableWidget,
     QVBoxLayout,
+    QWidget,
 )
 
 from Modules.Constants.style import parameters_jerusalem_style
@@ -16,14 +20,17 @@ from View.base_view import BaseView
 class ParametersJerusalemView(BaseView):
     """
     One table (right to left):
-        מספר | שם | תוכנית 1 | תוכנית 2 | ...
+        מספר | שם | תוכנית 1 | תוכנית 2 | ... | ✕        <- "remove row" button at the end of every parameter
+                    ✕          ✕                         <- last row: "remove column" button for every plan
+    Side panel:
+        add plan (column) / add parameter (row)
 
     All the data arrives in show_view() - the view keeps no data of its own.
     Every item of parameters_data (SetParameters object or dict) has:
         name   = 'DesignVer'
         values = {'1': 1, '2': 1, '3': 1, '4': 1, '6': 1, ...}   key = plan number (str)
 
-    The view never changes the data itself: every edit calls the controller,
+    The view never changes the data itself: every action calls the controller,
     the controller updates the model and calls show_view() again.
     """
     # ---------- Columns ---------- #
@@ -32,7 +39,10 @@ class ParametersJerusalemView(BaseView):
     FIXED_HEADERS = ["מספר", "שם"]
     FIXED_WIDTHS  = [60, 210]
     PLAN_COLUMN_WIDTH = 95
+    REMOVE_COLUMN_WIDTH = 50
     ROW_HEIGHT = 36
+
+    MAX_PLAN_NUMBER = 999
 
     # ---------- Row colors (display only) ---------- #
     # name prefix -> row_group in the style. Any other row -> "general".
@@ -50,11 +60,16 @@ class ParametersJerusalemView(BaseView):
         self.tbl = None
 
         # Controller Methods
-        self.update_parameter_method = None     # (param_name: str, plan_num: str, value: str)
+        self.update_parameter_method    = None     # (param_name: str, plan_num: str, value: str)
+        self.add_plan_method            = None     # (plan_num: str)
+        self.add_parameter_method       = None     # (param_name: str)
+        self.remove_plan_method         = None     # (plan_num: str)
+        self.remove_parameter_method    = None     # (param_name: str)
 
         # Self
         self.setLayout(self._create_root())
         self.setObjectName("RootWidget")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)  # needed for #RootWidget background/border
         self.setStyleSheet(parameters_jerusalem_style)
         self.hide()
 
@@ -69,23 +84,95 @@ class ParametersJerusalemView(BaseView):
 
         plan_order = self._get_plan_order(parameters_data, programs)
 
-        self._init_table(len(parameters_data), plan_order)
+        n_rows = len(parameters_data)
+        self._init_table(n_rows, plan_order)
         for row, param in enumerate(parameters_data):
             self._create_row(row, param, plan_order)
+
+        # Last row - "remove column" button for every plan
+        n_fixed = len(self.FIXED_HEADERS)
+        for i, plan_num in enumerate(plan_order):
+            self._create_remove_plan_cell(n_rows, n_fixed + i, plan_num)
 
         self.show()
 
     # ============================== Layout ============================== #
-    def _create_root(self) -> QVBoxLayout:
+    def _create_root(self) -> QHBoxLayout:
         """
-        Set the root objects and return their layout.
+        Set the root objects and return their layout:
+        table on one side, side panel on the other.
         """
         self.tbl = self._create_table()
+        side_panel = self._create_side_panel()
 
-        root_layout = QVBoxLayout()
-        root_layout.addWidget(self.tbl)
+        root_layout = QHBoxLayout()
+        root_layout.addWidget(self.tbl, 1)      # the table takes all the free space
+        root_layout.addWidget(side_panel)
 
         return root_layout
+
+    def _create_side_panel(self) -> QWidget:
+        """
+        Create the side panel (pinned to the top):
+            אפשרויות
+            ── תוכנית ──   [P spin] + [הוסף תוכנית]     (the button uses the spin value)
+            ── פרמטר ──    [name]   + [הוסף פרמטר]      (the button uses the name)
+        """
+        panel = QWidget()
+        panel.setObjectName("side_panel")
+        panel.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+
+        title = self._create_panel_label("אפשרויות", "side_title")
+
+        # Plan - add column (with plan number, because the numbers can have gaps: 1, 2, 3, 4, 6 ...)
+        plan_label = self._create_panel_label("תוכנית", "side_section")
+
+        self.spin_plan_number = QSpinBox()
+        self.spin_plan_number.setObjectName("plan_number")
+        self.spin_plan_number.setRange(1, self.MAX_PLAN_NUMBER)
+        self.spin_plan_number.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        self.btn_add_plan = QPushButton("הוסף תוכנית")
+        self.btn_add_plan.setObjectName("add_button")
+        self.btn_add_plan.clicked.connect(lambda _: self._on_add_plan())
+
+        # Parameter - add row (rows are identified by name, so a name is needed)
+        param_label = self._create_panel_label("פרמטר", "side_section")
+
+        self.edit_param_name = QLineEdit()
+        self.edit_param_name.setObjectName("param_name_input")
+        self.edit_param_name.setPlaceholderText("שם פרמטר")
+        self.edit_param_name.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.edit_param_name.returnPressed.connect(self._on_add_parameter)      # Enter = add
+
+        self.btn_add_row = QPushButton("הוסף פרמטר")
+        self.btn_add_row.setObjectName("add_button")
+        self.btn_add_row.clicked.connect(lambda _: self._on_add_parameter())
+
+        # Layout
+        layout = QVBoxLayout(panel)
+        layout.setSpacing(8)
+        layout.addWidget(title)
+        layout.addSpacing(6)
+
+        layout.addWidget(plan_label)
+        layout.addWidget(self.spin_plan_number)
+        layout.addWidget(self.btn_add_plan)
+        layout.addSpacing(10)
+
+        layout.addWidget(param_label)
+        layout.addWidget(self.edit_param_name)
+        layout.addWidget(self.btn_add_row)
+        layout.addStretch(1)
+
+        return panel
+
+    @staticmethod
+    def _create_panel_label(text: str, object_name: str) -> QLabel:
+        label = QLabel(text)
+        label.setObjectName(object_name)
+        label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        return label
 
     def _create_table(self) -> QTableWidget:
         """
@@ -107,19 +194,21 @@ class ParametersJerusalemView(BaseView):
         """
         Set the number of rows/columns and the headers
 
-        :param n_rows: Number of parameters
+        :param n_rows: Number of parameters (the "remove column" row is added after them)
         :param plan_order: Plan numbers of the plan columns
         """
         n_fixed = len(self.FIXED_HEADERS)
+        remove_col = n_fixed + len(plan_order)      # last column
 
-        self.tbl.setRowCount(n_rows)
-        self.tbl.setColumnCount(n_fixed + len(plan_order))
+        self.tbl.setRowCount(n_rows + 1)
+        self.tbl.setColumnCount(remove_col + 1)
 
-        self.tbl.setHorizontalHeaderLabels(self.FIXED_HEADERS + [f"תוכנית {p}" for p in plan_order])
+        self.tbl.setHorizontalHeaderLabels(self.FIXED_HEADERS + [f"תוכנית {p}" for p in plan_order] + [""])
         for col, width in enumerate(self.FIXED_WIDTHS):
             self.tbl.setColumnWidth(col, width)
         for i in range(len(plan_order)):
             self.tbl.setColumnWidth(n_fixed + i, self.PLAN_COLUMN_WIDTH)
+        self.tbl.setColumnWidth(remove_col, self.REMOVE_COLUMN_WIDTH)
 
     def _create_row(self, row: int, param, plan_order: list[str]) -> None:
         """
@@ -139,6 +228,9 @@ class ParametersJerusalemView(BaseView):
         n_fixed = len(self.FIXED_HEADERS)
         for i, plan_num in enumerate(plan_order):
             self._create_value_cell(row, n_fixed + i, name, plan_num, values.get(plan_num), row_group)
+
+        # Last column - "remove row" button
+        self._create_remove_parameter_cell(row, n_fixed + len(plan_order), name)
 
     def _create_label_cell(self, row: int, col: int, text: str, object_name: str, row_group: str) -> None:
         """
@@ -165,6 +257,34 @@ class ParametersJerusalemView(BaseView):
         )
         self.tbl.setCellWidget(row, col, textbox)
 
+    def _create_remove_parameter_cell(self, row: int, col: int, param_name: str) -> None:
+        """
+        Create the "remove row" button at the end of the row
+
+        :param row: Row number
+        :param col: Column number in the table (the last column)
+        :param param_name: Name of the parameter of this row
+        """
+        btn = QPushButton("✕")
+        btn.setObjectName("remove_button")
+        btn.setToolTip(f"מחק פרמטר {param_name}")
+        btn.clicked.connect(lambda _, n=param_name: self._on_remove_parameter(n))
+        self.tbl.setCellWidget(row, col, btn)
+
+    def _create_remove_plan_cell(self, row: int, col: int, plan_num: str) -> None:
+        """
+        Create the "remove column" button at the end of the column
+
+        :param row: Row number in the table (the last row)
+        :param col: Column number in the table
+        :param plan_num: Number of the plan of this column
+        """
+        btn = QPushButton("✕")
+        btn.setObjectName("remove_button")
+        btn.setToolTip(f"מחק תוכנית {plan_num}")
+        btn.clicked.connect(lambda _, p=plan_num: self._on_remove_plan(p))
+        self.tbl.setCellWidget(row, col, btn)
+
     # ============================== Logic ============================== #
     def _clear_view(self) -> None:
         """
@@ -180,6 +300,37 @@ class ParametersJerusalemView(BaseView):
         """
         if self.update_parameter_method:
             self.update_parameter_method(param_name, plan_num, value)
+
+    def _on_add_plan(self) -> None:
+        """
+        Send the plan number to the controller (as str, same as the keys of values)
+        """
+        if self.add_plan_method:
+            self.add_plan_method(str(self.spin_plan_number.value()))
+
+    def _on_add_parameter(self) -> None:
+        """
+        Send the new parameter name to the controller. Empty name -> nothing happens.
+        """
+        name = self.edit_param_name.text().strip()
+        if not name or not self.add_parameter_method:
+            return
+        self.add_parameter_method(name)
+        self.edit_param_name.clear()
+
+    def _on_remove_plan(self, plan_num: str) -> None:
+        """
+        Send the plan number to remove to the controller
+        """
+        if self.remove_plan_method:
+            self.remove_plan_method(plan_num)
+
+    def _on_remove_parameter(self, param_name: str) -> None:
+        """
+        Send the parameter name to remove to the controller
+        """
+        if self.remove_parameter_method:
+            self.remove_parameter_method(param_name)
 
     def _get_plan_order(self, parameters_data: list, programs: list | None) -> list[str]:
         """
@@ -217,238 +368,3 @@ class ParametersJerusalemView(BaseView):
         None -> "", anything else -> str
         """
         return "" if value is None else str(value)
-
-
-
-# from Modules.Constants.style import parameters_jerusalem_style
-# from View.base_view import BaseView
-#
-#
-# class ParametersJerusalemView(BaseView):
-#     MOVE_NAME_WIDTH = 70
-#     CHECKBOX_WIDTH = 70
-#
-#     def __init__(self):
-#         super().__init__()
-#         # Fields
-#         self.table = None
-#
-#         # Self
-#         self.setStyleSheet(parameters_jerusalem_style)
-#         self.setLayout(self._create_root())
-#         self.hide()
-#
-#     def show_view(self, parameters_data, programs) -> None:
-#         self._clear_view()
-#
-#         self.table.setColumnCount(len(programs))
-#         self.table.setHorizontalHeaderLabels([str(p) for p in programs])
-#         self.add_row_to_table(self.table)
-#
-#         for idx, data in enumerate (parameters_data):
-#             name = data["name"]
-#             values = data["values"]
-#
-#
-#         self.show()
-#
-#     # ============================== Layout ============================== #
-#     def _create_root(self):
-#         """
-#         Set the root objects and return their layout.
-#         """
-#         self.table = self.create_table(column_count=0)
-#         # Up
-#         # self.scroll_layout = self.create_h_layout(remove_margin=True)  # Scroll
-#         # self.scroll_layout.setSpacing(16)  # Scroll
-#         # self.scroll_area = self.init_scroll(self.scroll_layout)  # QScrollArea
-#         #
-#         # # Down
-#         # callback = lambda _: self.add_set_method()
-#         # self.btn_add = self.create_button("הוסף", callback_clicked= callback)
-#
-#         # Root Layout
-#         return self.create_v_layout([self.table])
-#
-#
-#     # def _create_group(self, group_parameters: list, group_name: str):
-#     #     """
-#     #     Create the layout of his group
-#     #
-#     #     :param group_parameters: Data
-#     #     :param group_name: min/max/type
-#     #     :return:
-#     #     """
-#     #     # group
-#     #     group_label = self.create_label(name=group_name, center=True)
-#     #     columns_layout = self.create_h_layout()
-#     #
-#     #     for set_data in group_parameters:
-#     #         # Column
-#     #         col_layout = self.create_v_layout()
-#     #
-#     #         # Column name
-#     #         label = self.create_label(name=str(0))
-#     #         textbox = self.create_textbox(text=set_data["name"])
-#     #         layout = self.create_h_layout([label, 10, "s", textbox])
-#     #         col_layout.addLayout(layout)
-#     #
-#     #         # Column rows
-#     #         idx = 1
-#     #         for key, value in set_data["values"].items():
-#     #             label = self.create_label(name=str(key))
-#     #             callback = lambda v, row=idx, name=set_data["name"]: self.update_param_method(v, group_name, name, row)
-#     #             textbox = self.create_textbox(text=str(value), callback_text_edited=callback)
-#     #             col_layout.addLayout(self.create_h_layout([label, 10, "s", textbox]))
-#     #             idx = idx + 1
-#     #
-#     #         callback = lambda _, name=set_data["name"]: self.remove_set_method(group_name, name)
-#     #         btn = self.create_button(text="מחק", callback_clicked=callback)
-#     #         col_layout.addWidget(btn)
-#     #
-#     #         callback = lambda combo_value, name=set_data["name"]: self.update_set_method(group_name, name, combo_value)
-#     #         combo = self.create_combo(data=[str(i) for i in range(1, 33)], callback_text_changed=callback)
-#     #         col_layout.addWidget(combo)
-#     #
-#     #         columns_layout.addWidget(self.create_widget(layout=col_layout))
-#     #
-#     #     return self.create_v_layout([group_label, columns_layout])
-#
-#
-#     # # ============================== Logic ============================== #
-#     def _clear_view(self) -> None:
-#         """
-#         Clear all the objects in the view
-#         """
-#         # self.clear_widget_from_layout([self.scroll_layout])
-#         self.table.setRowCount(0)
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#     #
-#     #
-#     #
-#     #
-#     #
-#     #
-#     #
-#     #
-#     #
-#     #
-#     #
-#     #
-#     #
-#     #
-#     #
-#     # ============================== Layout ============================== #
-#
-#     # def _init_table(self, possible_channels, card_number):
-#     #     """
-#     #     Create table without values and config the table.
-#     #     """
-#     #     tbl = self.create_table(row_count=0, column_count=2, even_row_color=True, vertical_header=False, stretch_horizontal_header=True, choosing=False, focus=False, horizontal_header=["מספר", "חיווט"])
-#     #     tbl.setObjectName("tbl")
-#     #     tbl.setColumnWidth(0, self.MOVE_NAME_WIDTH)
-#     #     tbl.setColumnWidth(1, self.CHECKBOX_WIDTH)
-#     #     tbl.verticalHeader().setMinimumSectionSize(40)  # Set minimum size
-#     #
-#     #     for row_num in range (24):
-#     #         self.add_row_to_table(tbl)
-#     #
-#     #         self._create_col_0(tbl, row_num)
-#     #         self._create_col_1(tbl, card_number, row_num, possible_channels)
-#     #
-#     #     self.table_dict[card_number] = tbl
-#     #
-#     #     return tbl
-#     #
-#     # def _create_io_column(self, table, card_number):
-#     #     """
-#     #     Create QWidget with all the components of the card (title, table, button) and order it as vertical layout
-#     #
-#     #     :param table: The table of the card
-#     #     :param card_number: Number of the card
-#     #     :return:
-#     #     """
-#     #     # QWidgets
-#     #     container       = self._create_container()
-#     #     title           = self.create_label(name=f"IO_0{card_number}", object_name="title", center=True)
-#     #     remove_button   = self._create_remove_btn(card_number)
-#     #
-#     #     # Layout
-#     #     container_layout = self.create_v_layout([title, table, remove_button])
-#     #     container.setLayout(container_layout)
-#     #
-#     #     #
-#     #     self.scroll_layout.addWidget(container)
-#     #
-#     # def _create_col_0(self, tbl, row_num: int):
-#     #     font = self.create_font(family="Arial", size=16)
-#     #     label = self.create_label(str(row_num + 1), center=True, font=font)
-#     #     tbl.setCellWidget(row_num, 0, label)
-#     #
-#     # def _create_col_1(self, tbl, card_number, row_num: int, possible_channels: list[str]) -> None:
-#     #     """
-#     #     Create and initialize the combo that manage the logic of changing channel
-#     #
-#     #     :param tbl: The table of the card
-#     #     :param card_number: Number of the card
-#     #     :param row_num: Row number of the card
-#     #     :param possible_channels: List of possible channels
-#     #     """
-#     #     callback = lambda value, idx=row_num: self.update_channel_method(card_number, idx, value)
-#     #     combo = self.create_combo(data=possible_channels, callback_text_changed=callback, add_dash=True, disable_wheel_event=True)
-#     #     tbl.setCellWidget(row_num, 1, combo)
-#     #
-#     # def _create_remove_btn(self, card_number) -> QPushButton:
-#     #     """
-#     #     Create and initialize the button of removing IO24 card
-#     #
-#     #     :param card_number: Number of the card
-#     #     """
-#     #     callback = lambda _: self.remove_io_method(card_number)
-#     #     remove_button = self.create_button("מחק", callback_clicked=callback, object_name="remove_button")
-#     #
-#     #     return remove_button
-#     #
-#     # def _create_container(self) -> QWidget:
-#     #     """
-#     #      Create and initialize the container widget that holds all the components of the card
-#     #     """
-#     #     wrap = self.create_widget(object_name="column_wrap")
-#     #     wrap.setFixedWidth(self.MOVE_NAME_WIDTH + self.CHECKBOX_WIDTH + 80)
-#     #
-#     #     return wrap
-#     #
-#     # # ============================== Logic ============================== #
-#
-#     # def _fill_table(self, table, channels):
-#     #     """
-#     #     Fill the table with values.
-#     #
-#     #     :param table: The table to be filled
-#     #     :param channels: All moves that belong to the image(table)
-#     #     """
-#     #     for channel in channels:
-#     #         if channel["name"] == "":
-#     #             continue
-#     #         row_num = channel["channel"] - 1
-#     #         combo = table.cellWidget(row_num, 1)
-#     #         combo.setCurrentText(channel["name"])
-#     #

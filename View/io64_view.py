@@ -1,3 +1,7 @@
+from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import QWidget
+
+from Modules.Constants.style import io64_style
 from View.base_view import BaseView
 
 
@@ -14,6 +18,9 @@ class Io64View(BaseView):
 
         # Self
         self.setLayout(self._create_root())
+        self.setObjectName("RootWidget")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)  # needed for #RootWidget background/border
+        self.setStyleSheet(io64_style)                                   # the style was never applied before
         self.hide()
 
     def show_view(self, io64_data, possible_channels):
@@ -29,12 +36,48 @@ class Io64View(BaseView):
     # ============================== Layout ============================== #
     def _create_root(self):
         """
-        Creates the root layout
+        Creates the root layout:
+            [card: inputs 1-32] [card: outputs 33-64] [side panel]
         """
         self.input_table    = self._create_input_table()
         self.output_table   = self._create_output_table()
 
-        return self.create_h_layout([self.input_table, self.output_table])
+        input_card  = self._create_card("כניסות (1-32)", self.input_table)
+        output_card = self._create_card("יציאות (33-64)", self.output_table)
+        side_panel  = self._create_side_panel()
+
+        return self.create_h_layout([input_card, output_card, side_panel])
+
+    def _create_card(self, title_text: str, table) -> QWidget:
+        """
+        Card = title + table
+        """
+        card = self.create_widget(object_name="card")
+        card.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+
+        title = self.create_label(title_text, object_name="table_title", center=True)
+        self.create_v_layout([title, table], parent=card)
+
+        return card
+
+    def _create_side_panel(self) -> QWidget:
+        """
+        Side panel: title + 3 buttons, pinned to the top.
+        The buttons are placeholders - not connected to anything yet.
+        """
+        panel = self.create_widget(object_name="side_panel")
+        panel.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+
+        title               = self.create_label("אפשרויות", object_name="side_title", center=True)
+        self.btn_option_1   = self.create_button(text="כפתור 1", object_name="side_button")
+        self.btn_option_2   = self.create_button(text="כפתור 2", object_name="side_button")
+        self.btn_option_3   = self.create_button(text="כפתור 3", object_name="side_button")
+
+        panel_layout = self.create_v_layout([title, self.btn_option_1, self.btn_option_2, self.btn_option_3])
+        panel_layout.addStretch(1)
+
+        panel.setLayout(panel_layout)
+        return panel
 
     def _create_input_table(self):
         """
@@ -80,7 +123,6 @@ class Io64View(BaseView):
             label = self.create_label(str(row_num+32), center=True, font=font)
             self.output_table.setCellWidget(row_num-1, 0, label)
 
-
     def init_col_1(self, possible_channels) -> None:
         """
         Initializes the second column of input and output tables
@@ -123,4 +165,3 @@ class Io64View(BaseView):
                     combo.addItem(channel["name"])
 
             combo.setCurrentText(channel["name"])
-

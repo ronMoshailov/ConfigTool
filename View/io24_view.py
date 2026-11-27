@@ -1,3 +1,4 @@
+from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QPushButton, QWidget
 
 from Modules.Constants.style import io24_panel_style
@@ -20,6 +21,9 @@ class Io24View(BaseView):
 
         # Self
         self.setLayout(self._create_root())
+        self.setObjectName("RootWidget")                                    # the style has #RootWidget but the name was never set
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)    # needed for #RootWidget background/border
+        self.setStyleSheet(io24_panel_style)
         self.hide()
 
     def show_view(self, io24_data: list[dict], possible_channels: list) -> None:
@@ -42,7 +46,6 @@ class Io24View(BaseView):
             # fill
             self._fill_table(tbl, channels)
 
-        #
         self.scroll_layout.addStretch(1)
         self.show()
 
@@ -50,19 +53,43 @@ class Io24View(BaseView):
     def _create_root(self):
         """
         Set the root objects and return their layout.
+            Up   - cards (scroll) + side panel
+            Down - add button
         """
-        # Up
+        # Up - cards
         self.scroll_layout = self.create_h_layout(remove_margin=True)  # Scroll
         self.scroll_layout.setSpacing(16)  # Scroll
         self.scroll_area = self.init_scroll(self.scroll_layout)  # QScrollArea
 
+        # Up - side panel
+        side_panel = self._create_side_panel()
+        main_layout = self.create_h_layout([self.scroll_area, side_panel])
+
         # Down
-        callback = lambda _: self.add_io_method()
-        self.btn_add = self.create_button("הוסף", callback_clicked= callback, object_name="add_button")
-        self.setStyleSheet(io24_panel_style)
+        callback = lambda _=None: self.add_io_method()
+        self.btn_add = self.create_button("הוסף", callback_clicked=callback, object_name="add_button")
 
         # Root Layout
-        return self.create_v_layout([self.scroll_area, self.btn_add])
+        return self.create_v_layout([main_layout, self.btn_add])
+
+    def _create_side_panel(self) -> QWidget:
+        """
+        Side panel: title + 3 buttons, pinned to the top.
+        The buttons are placeholders - not connected to anything yet.
+        """
+        panel = self.create_widget(object_name="side_panel")
+        panel.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+
+        title               = self.create_label("אפשרויות", object_name="side_title", center=True)
+        self.btn_option_1   = self.create_button(text="כפתור 1", object_name="side_button")
+        self.btn_option_2   = self.create_button(text="כפתור 2", object_name="side_button")
+        self.btn_option_3   = self.create_button(text="כפתור 3", object_name="side_button")
+
+        panel_layout = self.create_v_layout([title, self.btn_option_1, self.btn_option_2, self.btn_option_3])
+        panel_layout.addStretch(1)
+
+        panel.setLayout(panel_layout)
+        return panel
 
     def _init_table(self, possible_channels, card_number):
         """
@@ -74,7 +101,7 @@ class Io24View(BaseView):
         tbl.setColumnWidth(1, self.CHECKBOX_WIDTH)
         tbl.verticalHeader().setMinimumSectionSize(40)  # Set minimum size
 
-        for row_num in range (24):
+        for row_num in range(24):
             self.add_row_to_table(tbl)
 
             self._create_col_0(tbl, row_num)
@@ -90,7 +117,6 @@ class Io24View(BaseView):
 
         :param table: The table of the card
         :param card_number: Number of the card
-        :return:
         """
         # QWidgets
         container       = self._create_container()
@@ -101,7 +127,6 @@ class Io24View(BaseView):
         container_layout = self.create_v_layout([title, table, remove_button])
         container.setLayout(container_layout)
 
-        #
         self.scroll_layout.addWidget(container)
 
     def _create_col_0(self, tbl, row_num: int):
@@ -138,6 +163,7 @@ class Io24View(BaseView):
          Create and initialize the container widget that holds all the components of the card
         """
         wrap = self.create_widget(object_name="column_wrap")
+        wrap.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)    # needed for the card background/border
         wrap.setFixedWidth(self.MOVE_NAME_WIDTH + self.CHECKBOX_WIDTH + 80)
 
         return wrap
@@ -170,4 +196,3 @@ class Io24View(BaseView):
                     combo.addItem(channel["name"])
 
             combo.setCurrentText(channel["name"])
-
