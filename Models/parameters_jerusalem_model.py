@@ -74,8 +74,8 @@ class ParametersJerusalemModel(BaseModel):
 
         self.parameters.insert(insert_index, new_set)
 
-
-
+    def swap_parameters(self, current, target):
+        self.parameters[current], self.parameters[target] = self.parameters[target], self.parameters[current]
 
     # def _add_min_set(self, name: str):
     #     zero_set = _ParamSet(name)

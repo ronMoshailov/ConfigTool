@@ -129,8 +129,7 @@ class ParametersJerusalemView(BaseView):
         self.add_constant_method        = None     # (value: str)   value chosen in the "הוספת קבוע" combo (CONSTANT_OPTIONS)
         self.remove_plan_method         = None     # (plan_num: str)
         self.remove_parameter_method    = None     # (param_name: str)
-        self.move_parameter_up_method   = None     # (param_name: str)   move the row one place up
-        self.move_parameter_down_method = None     # (param_name: str)   move the row one place down
+        self.swap_parameters_method     = None     # (current_row: int, target_row: int)   ▲ -> row - 1, ▼ -> row + 1
 
         # Self
         self.setLayout(self._create_root())
@@ -425,7 +424,8 @@ class ParametersJerusalemView(BaseView):
         btn.setObjectName("move_button")
         btn.setEnabled(enabled)
         btn.setToolTip(f"{'העלה' if up else 'הורד'} את {param_name}")
-        btn.clicked.connect(lambda _, n=param_name, u=up: self._on_move_parameter(n, u))
+        target_row = row - 1 if up else row + 1
+        btn.clicked.connect(lambda _, r=row, t=target_row: self._on_swap_parameters(r, t))
         self.tbl.setCellWidget(row, col, btn)
 
     def _create_remove_parameter_cell(self, row: int, col: int, param_name: str) -> None:
@@ -525,13 +525,12 @@ class ParametersJerusalemView(BaseView):
         if self.remove_plan_method:
             self.remove_plan_method(plan_num)
 
-    def _on_move_parameter(self, param_name: str, up: bool) -> None:
+    def _on_swap_parameters(self, current_row: int, target_row: int) -> None:
         """
-        Send the parameter name to the controller (move up or move down)
+        Send the current row and the wanted row to the controller (▲ -> row - 1, ▼ -> row + 1)
         """
-        method = self.move_parameter_up_method if up else self.move_parameter_down_method
-        if method:
-            method(param_name)
+        if self.swap_parameters_method:
+            self.swap_parameters_method(current_row, target_row)
 
     def _on_remove_parameter(self, param_name: str) -> None:
         """

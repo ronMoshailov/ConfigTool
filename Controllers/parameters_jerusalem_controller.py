@@ -16,6 +16,8 @@ class ParametersJerusalemController(BaseController):
         # Set View Methods
         self.view.add_plan_method = self.add_plan
         self.view.add_constant_method = self.add_constant
+        self.view.swap_parameters_method = self.swap_parameters
+
         # self.view.add_set_method = self.add_set
         # self.view.remove_set_method = self.remove_set
         # self.view.update_param_method = self.update_param
@@ -86,6 +88,10 @@ class ParametersJerusalemController(BaseController):
     #     self.show_view()
     #
     # # ============================== Logic ============================== #
+    def swap_parameters(self, current, target):
+        self.model.swap_parameters(current, target)
+        self.show_view()
+
     # def get_moves_channels(self) -> list[str]:
     #     """
     #     return list of string that holds the channels that should be for the moves
