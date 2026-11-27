@@ -2789,7 +2789,7 @@ QLabel#side_title {
     border-bottom: 2px solid #e3e9f1;
 }
 
-/* small section header ("תוכנית" / "פרמטר") - right aligned, like a caption */
+/* small section header ("תוכנית" / "פרמטר") - centered caption */
 QLabel#side_section {
     background: transparent;
     font-size: 14px;
@@ -2805,7 +2805,8 @@ QWidget#side_separator {
 
 /* plan number + parameter name - same height as the buttons */
 QSpinBox#plan_number,
-QLineEdit#param_name_input {
+QLineEdit#param_name_input,
+QComboBox#side_combo {
     background-color: #f5f9fe;
     color: #1f3a5f;
     border: 1px solid #d0d7de;
@@ -2823,15 +2824,41 @@ QSpinBox#plan_number QLineEdit {
 }
 
 QSpinBox#plan_number:hover,
-QLineEdit#param_name_input:hover {
+QLineEdit#param_name_input:hover,
+QComboBox#side_combo:hover {
     border: 1px solid #8fb3e8;
     background-color: #ffffff;
 }
 
 QSpinBox#plan_number:focus,
-QLineEdit#param_name_input:focus {
+QLineEdit#param_name_input:focus,
+QComboBox#side_combo:focus {
     border: 2px solid #4677d6;
     background-color: #ffffff;
+}
+
+/* combos in the side panel (stage / parameter type) */
+QComboBox#side_combo::drop-down {
+    border: none;
+    width: 22px;
+}
+
+QComboBox#side_combo QAbstractItemView {
+    background: #ffffff;
+    color: #1f3a5f;
+    border: 1px solid #8fb3e8;
+    selection-background-color: #4677d6;
+    selection-color: #ffffff;
+    outline: 0;
+}
+
+/* the text inside the centered combo - without this it gets the gray global background */
+QComboBox#side_combo QLineEdit {
+    background: transparent;
+    border: none;
+    font-size: 16px;
+    font-weight: bold;
+    color: #1f3a5f;
 }
 
 /* ********************************* QPushButton -> add_button (side panel) ********************************* */

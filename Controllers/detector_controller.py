@@ -48,6 +48,9 @@ class DetectorController(BaseController):
         for detector in json_data:
             self.model.add_new_detector(var_name=detector["var_name"], class_name=detector["type"], detector_name=detector["name"], move_name=detector["sg"])
 
+    def get_detectors_names(self):
+        return self.model.get_detectors_names()
+
     def update_variable_name(self, old_var_name: str, new_var_name: str) -> None:
         """
         Update the variable name

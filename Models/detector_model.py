@@ -68,6 +68,8 @@ class DetectorModel(BaseModel):
     #     This method return all the detectors that are queue detector
     #     """
     #     return [detector for detector in self.all_detectors if detector.class_name == DetectorType.Q]
+    def get_detectors_names(self):
+        return [d.datector_name for d in self.all_detectors]
 
     def set_variable_name(self, old_var_name: str, new_var_name: str) -> None:
         """

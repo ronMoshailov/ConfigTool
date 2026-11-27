@@ -7,21 +7,25 @@ class ParametersJerusalemController(BaseController):
     def __init__(self, view, model):
         super().__init__(view, model)
 
+        # Controller Methods
+        self.get_all_image_names_method = None
+        self.get_all_detectors_names_method = None
+        # self.get_moves_data_method = None
+        # self.get_detectors_data_method = None
+
         # Set View Methods
         self.view.add_plan_method = self.add_plan
+        self.view.add_constant_method = self.add_constant
         # self.view.add_set_method = self.add_set
         # self.view.remove_set_method = self.remove_set
         # self.view.update_param_method = self.update_param
         # self.view.update_set_method = self.update_set
 
-        # Controller Methods
-        # self.get_moves_data_method = None
-        # self.get_detectors_data_method = None
 
     def show_view(self) -> None:
         # possible_channels = self.get_moves_channels() + self.get_detectors_channels()
         # self.view.show_view(self.model.get_data())
-        self.view.show_view(self.model.get_data(), self.model.get_programs())
+        self.view.show_view(self.model.get_data(), self.model.get_programs(), self.get_all_image_names_method(), self.get_all_detectors_names_method())
 
     # ============================== CRUD ============================== #
     def add_json_data(self, json_data: list[dict]):
@@ -38,6 +42,10 @@ class ParametersJerusalemController(BaseController):
             self.show_view()
         except PlanAlreadyExist as e:
             self.show_error(str(e))
+
+    def add_constant(self, value):
+        self.model.add_constant(value)
+        self.show_view()
 
     # def add_set(self):
     #     self.model.add_set()

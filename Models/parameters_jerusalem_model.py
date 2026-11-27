@@ -14,6 +14,8 @@ class SetParameters:
             self.values = values
 
 class ParametersJerusalemModel(BaseModel):
+    CONSTANT_ORDER = ["DesignVer", "ParmVer", "CycleTime", "GreWavOffset", "Struct"]
+
     def __init__(self):
         super().__init__()
         self.parameters = []
@@ -47,6 +49,33 @@ class ParametersJerusalemModel(BaseModel):
         for parameters_set in self.parameters:
             data = parameters_set.values
             data[str(plan_number)] = 0
+
+    def add_constant(self, value):
+
+        # already exists -> nothing to do
+        for parameters_set in self.parameters:
+            if parameters_set.name == value:
+                return
+
+        # not a known constant -> nothing to do
+        if value not in self.CONSTANT_ORDER:
+            return
+
+        # insert right after the last existing constant that comes before value in CONSTANT_ORDER
+        rank = self.CONSTANT_ORDER.index(value)
+        insert_index = 0
+        for i, parameters_set in enumerate(self.parameters):
+            if parameters_set.name in self.CONSTANT_ORDER and self.CONSTANT_ORDER.index(parameters_set.name) < rank:
+                insert_index = i + 1
+
+        # same plans as the other parameters, with a default value
+        plans = self.parameters[0].values.keys() if self.parameters else []
+        new_set = SetParameters(name=value, values={plan: 0 for plan in plans})
+
+        self.parameters.insert(insert_index, new_set)
+
+
+
 
     # def _add_min_set(self, name: str):
     #     zero_set = _ParamSet(name)
