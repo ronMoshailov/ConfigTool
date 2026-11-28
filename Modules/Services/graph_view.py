@@ -1,9 +1,12 @@
 """
-Draws a directed graph (image_in -> image_out) in a PyQt6 window.
-Layout is top-down: the root node is at the top, the nodes it leads to are
-one row below, their targets one row below that, and so on.
-Edges that go back to the root are not drawn; the source node gets a small
-orange badge with the root's name instead.
+Draws the image_in -> image_out data as a top-down tree in a PyQt6 window.
+
+The graph is unfolded from the root: every time a node is reached it gets its
+own copy, so arrows only go forward (down) and never back.
+  - An edge back to the root adds a root node at the end of that branch
+    (a leaf - it is not expanded again).
+  - If a node leads to a node that is already on the current path (a loop),
+    that node is drawn once more as a dashed leaf and not expanded again.
 
 Usage inside your class:
     from graph_view import GraphWindow
@@ -18,8 +21,8 @@ Controls:
     - Drag on empty background: pan
     - Drag a node: move it (edges follow)
 """
-import math
-from collections import defaultdict, deque
+from collections import defaultdict
+from dataclasses import dataclass, field
 
 from PyQt6.QtCore import QPointF, Qt
 from PyQt6.QtGui import QBrush, QColor, QFont, QPainter, QPainterPath, QPen, QPolygonF
@@ -27,29 +30,45 @@ from PyQt6.QtWidgets import (QGraphicsEllipseItem, QGraphicsItem, QGraphicsPathI
                              QGraphicsPolygonItem, QGraphicsScene,
                              QGraphicsSimpleTextItem, QGraphicsView, QMainWindow)
 
-NODE_R = 30         # node radius
-H_GAP = 130         # horizontal distance between nodes in a row
-V_GAP = 150         # vertical distance between rows
-ZIGZAG = 0.4        # in a row with edges inside it, every 2nd node is shifted down by this * V_GAP
-PARALLEL = 8        # distance between two straight edges on the same pair (A->B and B->A)
-ARROW = 12          # arrow head size
+NODE_R = 30          # node radius
+H_GAP = 90           # horizontal distance between neighbouring leaves
+V_GAP = 120          # vertical distance between levels
+ARROW = 12           # arrow head size
+BADGE_R = 11         # radius of the circle in the legend
+MAX_NODES = 3000     # safety limit: stop unfolding very large graphs
 
-NODE_FILL = QColor("#4a90d9")
-NODE_BORDER = QColor("#1f4e79")
+NODE_BORDER = QColor("#1f4e79")   # legend only
+REPEAT_FILL = QColor("#e0e0e0")   # legend only
 EDGE_COLOR = QColor("#555555")
-RETURN_COLOR = QColor("#e67e22")   # badge colour for "returns to root"
-BADGE_R = 11
+MAX_COLORS = 30
 
 
-# ---------- helpers ----------
+def _palette(n: int = MAX_COLORS) -> list[QColor]:
+    """n clearly different colours. Hues are spread around the wheel and visited in a
+    jumping order (step 11 of 30) so neighbours in the list are far apart; brightness alternates."""
+    colors = []
+    for i in range(n):
+        hue = int(((i * 11) % n) * 360 / n)
+        sat = 170 if i % 3 else 120
+        val = 225 if i % 2 == 0 else 165
+        colors.append(QColor.fromHsv(hue, sat, val))
+    return colors
 
-def _unit(p: QPointF) -> QPointF:
-    length = math.hypot(p.x(), p.y()) or 1.0
-    return QPointF(p.x() / length, p.y() / length)
+
+def _text_color(fill: QColor) -> QColor:
+    luminance = 0.299 * fill.red() + 0.587 * fill.green() + 0.114 * fill.blue()
+    return QColor("#111111") if luminance > 150 else QColor(Qt.GlobalColor.white)
 
 
-def _perp(p: QPointF) -> QPointF:
-    return QPointF(-p.y(), p.x())
+# ---------- tree building ----------
+
+@dataclass
+class TreeNode:
+    name: str
+    repeat: bool = False           # already on the path above it -> not expanded
+    children: list["TreeNode"] = field(default_factory=list)
+    x: float = 0.0
+    y: float = 0.0
 
 
 def _as_list(data) -> list[dict]:
@@ -57,87 +76,88 @@ def _as_list(data) -> list[dict]:
     return list(data.values()) if isinstance(data, dict) else list(data)
 
 
-def _layers(edges: list[tuple[str, str]], names: list[str], root: str) -> list[list[str]]:
-    """BFS from root: row 0 = root, row 1 = what root leads to, etc.
-    Nodes not reachable from root start new BFS runs in the rows below."""
-    out = defaultdict(list)
+def _build_tree(edges: list[tuple[str, str]], root: str) -> tuple[TreeNode, bool]:
+    out = defaultdict(set)
     for u, v in edges:
-        if v not in out[u]:
-            out[u].append(v)
+        out[u].add(v)
 
-    level: dict[str, int] = {}
-    start_level = 0
-    for start in [root] + [n for n in names if n != root]:
-        if start in level:
-            continue
-        level[start] = start_level
-        queue = deque([start])
-        while queue:
-            u = queue.popleft()
-            for v in sorted(out[u]):
-                if v not in level:
-                    level[v] = level[u] + 1
-                    queue.append(v)
-        start_level = max(level.values()) + 1
+    count = 0
+    truncated = False
 
-    rows: list[list[str]] = [[] for _ in range(max(level.values()) + 1)]
-    for n in names:
-        rows[level[n]].append(n)
+    def expand(name: str, path: set[str]) -> TreeNode:
+        nonlocal count, truncated
+        count += 1
+        node = TreeNode(name)
+        for v in sorted(out[name]):
+            if count >= MAX_NODES:
+                truncated = True
+                break
+            if v == root:
+                # back to the start: drawn as a regular root node at the end of the branch
+                count += 1
+                node.children.append(TreeNode(v))
+            elif v in path:
+                count += 1
+                node.children.append(TreeNode(v, repeat=True))
+            else:
+                node.children.append(expand(v, path | {v}))
+        return node
 
-    # order each row by the average position of its parents in the row above (fewer crossings)
-    incoming = defaultdict(list)
-    for u, v in edges:
-        incoming[v].append(u)
-    for i in range(1, len(rows)):
-        above = {n: k for k, n in enumerate(rows[i - 1])}
+    return expand(root, {root}), truncated
 
-        def key(n):
-            parents = [above[p] for p in incoming[n] if p in above]
-            return (sum(parents) / len(parents) if parents else len(above), n)
 
-        rows[i].sort(key=key)
-    return rows
+def _layout(root: TreeNode):
+    """Leaves get consecutive x positions, each parent is centred over its children."""
+    next_x = 0.0
+
+    def place(node: TreeNode, depth: int):
+        nonlocal next_x
+        node.y = depth * V_GAP
+        if not node.children:
+            node.x = next_x
+            next_x += H_GAP
+        else:
+            for child in node.children:
+                place(child, depth + 1)
+            node.x = (node.children[0].x + node.children[-1].x) / 2
+
+    place(root, 0)
 
 
 # ---------- graphics items ----------
 
+def _perp(p: QPointF) -> QPointF:
+    return QPointF(-p.y(), p.x())
+
+
 class Node(QGraphicsEllipseItem):
-    def __init__(self, name: str, pos: QPointF):
+    def __init__(self, tree_node: TreeNode, color: QColor):
         super().__init__(-NODE_R, -NODE_R, 2 * NODE_R, 2 * NODE_R)
-        self.name = name
         self.edges: list["Edge"] = []
-        self.setPos(pos)
-        self.setBrush(QBrush(NODE_FILL))
-        self.setPen(QPen(NODE_BORDER, 2))
+        self.setPos(QPointF(tree_node.x, tree_node.y))
         self.setZValue(2)
         self.setFlags(QGraphicsItem.GraphicsItemFlag.ItemIsMovable
                       | QGraphicsItem.GraphicsItemFlag.ItemSendsGeometryChanges)
         self.setCursor(Qt.CursorShape.OpenHandCursor)
 
-        label = QGraphicsSimpleTextItem(name, self)
+        if tree_node.repeat:
+            # same hue, pale fill, dashed border
+            self.setBrush(QBrush(QColor.fromHsv(color.hue(), 55, 245)))
+            self.setPen(QPen(color.darker(140), 2, Qt.PenStyle.DashLine))
+            text_color = color.darker(170)
+        else:
+            self.setBrush(QBrush(color))
+            self.setPen(QPen(color.darker(160), 2))
+            text_color = _text_color(color)
+
+        label = QGraphicsSimpleTextItem(tree_node.name, self)
         font = QFont()
         font.setPointSize(14)
         font.setBold(True)
         label.setFont(font)
-        label.setBrush(QBrush(Qt.GlobalColor.white))
+        label.setBrush(QBrush(text_color))
         r = label.boundingRect()
         label.setPos(-r.width() / 2, -r.height() / 2)
-
-    def add_return_badge(self, root: str):
-        """Small orange circle on the node's top-right: 'this node returns to <root>'."""
-        r = BADGE_R
-        badge = QGraphicsEllipseItem(-r, -r, 2 * r, 2 * r, self)
-        badge.setPos(NODE_R * 0.75, -NODE_R * 0.75)
-        badge.setBrush(QBrush(RETURN_COLOR))
-        badge.setPen(QPen(Qt.GlobalColor.white, 1.5))
-        text = QGraphicsSimpleTextItem(root, badge)
-        font = QFont()
-        font.setPointSize(8)
-        font.setBold(True)
-        text.setFont(font)
-        text.setBrush(QBrush(Qt.GlobalColor.white))
-        tr = text.boundingRect()
-        text.setPos(-tr.width() / 2, -tr.height() / 2)
 
     def itemChange(self, change, value):
         if change == QGraphicsItem.GraphicsItemChange.ItemPositionHasChanged:
@@ -147,47 +167,42 @@ class Node(QGraphicsEllipseItem):
 
 
 class Edge(QGraphicsPathItem):
-    def __init__(self, src: Node, dst: Node, offset: float):
+    def __init__(self, src: Node, dst: Node):
         super().__init__()
-        self.src, self.dst, self.offset = src, dst, offset
+        self.src, self.dst = src, dst
         self.setZValue(1)
         self.setPen(QPen(EDGE_COLOR, 2))
-
         self.arrow = QGraphicsPolygonItem(self)
         self.arrow.setBrush(QBrush(EDGE_COLOR))
         self.arrow.setPen(QPen(EDGE_COLOR, 1))
-
         src.edges.append(self)
-        if dst is not src:
-            dst.edges.append(self)
+        dst.edges.append(self)
         self.update_path()
 
     def update_path(self):
+        """Right-angle edge shaped like the Hebrew letter 'ר':
+        out of the parent's side, horizontally to above the child, then straight down.
+        If the child is directly below, it is a single vertical line."""
         p1, p2 = self.src.pos(), self.dst.pos()
+        dx, dy = p2.x() - p1.x(), p2.y() - p1.y()
+        sy = 1 if dy >= 0 else -1          # normally down; up only if a node was dragged above
+        end = QPointF(p2.x(), p2.y() - sy * NODE_R)
+
         path = QPainterPath()
-
-        if self.src is self.dst:
-            # a node pointing to itself cannot be a straight line: small loop above it
-            k = 1 + self.offset / PARALLEL * 0.3
-            start = p1 + QPointF(-NODE_R * 0.6, -NODE_R * 0.8)
-            end = p1 + QPointF(NODE_R * 0.6, -NODE_R * 0.8)
-            c1 = p1 + QPointF(-NODE_R * 1.5 * k, -NODE_R * 3 * k)
-            c2 = p1 + QPointF(NODE_R * 1.5 * k, -NODE_R * 3 * k)
-            path.moveTo(start)
-            path.cubicTo(c1, c2, end)
-            d = _unit(end - c2)
-        else:
-            # straight line, shifted sideways when the pair has more than one edge
-            d = _unit(p2 - p1)
-            shift = _perp(d) * self.offset
-            along = math.sqrt(max(NODE_R ** 2 - self.offset ** 2, 0))
-            start = p1 + shift + d * along
-            end = p2 + shift - d * along
-            path.moveTo(start)
+        if abs(dx) < NODE_R:
+            # (almost) directly below: one vertical line
+            path.moveTo(QPointF(p2.x(), p1.y() + sy * NODE_R))
             path.lineTo(end)
-
+        else:
+            sx = 1 if dx > 0 else -1
+            start = QPointF(p1.x() + sx * NODE_R, p1.y())
+            corner = QPointF(p2.x(), p1.y())
+            path.moveTo(start)
+            path.lineTo(corner)
+            path.lineTo(end)
         self.setPath(path)
 
+        d = QPointF(0, sy)                 # the last segment is always vertical
         base = end - d * ARROW
         side = _perp(d) * (ARROW / 2)
         self.arrow.setPolygon(QPolygonF([end, base + side, base - side]))
@@ -207,68 +222,56 @@ class GraphView(QGraphicsView):
         self.scale(factor, factor)
 
 
+def _add_legend(scene: QGraphicsScene, has_repeats: bool):
+    x = -NODE_R - 60
+    y = -V_GAP / 2
+    if has_repeats:
+        r = BADGE_R
+        ring = QGraphicsEllipseItem(-r, -r, 2 * r, 2 * r)
+        ring.setBrush(QBrush(REPEAT_FILL))
+        ring.setPen(QPen(NODE_BORDER, 1.5, Qt.PenStyle.DashLine))
+        ring.setPos(x, y)
+        scene.addItem(ring)
+        text = QGraphicsSimpleTextItem("= כבר הופיע במסלול (לולאה)")
+        text.setPos(x + BADGE_R + 6, y - text.boundingRect().height() / 2)
+        scene.addItem(text)
+
+
 def build_scene(data, root: str | None = None) -> QGraphicsScene:
     items = _as_list(data)
     scene = QGraphicsScene()
     if not items:
         return scene
 
-    all_edges = [(d["image_in"], d["image_out"]) for d in items]
-    names = sorted({n for e in all_edges for n in e})
+    edges = [(d["image_in"], d["image_out"]) for d in items]
+    names = sorted({n for e in edges for n in e})
     if root not in names:
         root = "A" if "A" in names else names[0]
 
-    # edges back to the root are not drawn; their source node gets a badge instead
-    returns_to_root = {u for u, v in all_edges if v == root}
-    edges = [(u, v) for u, v in all_edges if v != root]
+    palette = _palette()
+    color_of = {name: palette[i % len(palette)] for i, name in enumerate(names)}
 
-    rows = _layers(edges, names, root)
-    row_of = {n: i for i, row in enumerate(rows) for n in row}
-    has_inner_edges = {row_of[u] for u, v in edges if u != v and row_of[u] == row_of[v]}
+    tree, truncated = _build_tree(edges, root)
+    _layout(tree)
 
-    # place nodes: rows top-down, each row centred
-    nodes: dict[str, Node] = {}
-    for i, row in enumerate(rows):
-        width = (len(row) - 1) * H_GAP
-        for k, name in enumerate(row):
-            x = -width / 2 + k * H_GAP
-            y = i * V_GAP
-            if i in has_inner_edges and k % 2 == 1:
-                y += ZIGZAG * V_GAP      # so a line between two nodes of the row doesn't cross the one between them
-            nodes[name] = Node(name, QPointF(x, y))
-            if name in returns_to_root:
-                nodes[name].add_return_badge(root)
-            scene.addItem(nodes[name])
+    has_repeats = False
+    stack = [(tree, None)]
+    while stack:
+        tree_node, parent_item = stack.pop()
+        item = Node(tree_node, color_of[tree_node.name])
+        scene.addItem(item)
+        has_repeats |= tree_node.repeat
+        if parent_item is not None:
+            scene.addItem(Edge(parent_item, item))
+        for child in tree_node.children:
+            stack.append((child, item))
 
-    # legend at the top-left
-    if returns_to_root:
-        widest = max(len(r) for r in rows)
-        legend_x = -(widest - 1) * H_GAP / 2 - NODE_R - 40
-        dot = QGraphicsEllipseItem(-BADGE_R, -BADGE_R, 2 * BADGE_R, 2 * BADGE_R)
-        dot.setBrush(QBrush(RETURN_COLOR))
-        dot.setPen(QPen(Qt.PenStyle.NoPen))
-        dot.setPos(legend_x, -V_GAP / 2)
-        scene.addItem(dot)
-        caption = QGraphicsSimpleTextItem(f"= חוזר ל-{root}")
-        caption.setPos(legend_x + BADGE_R + 6, -V_GAP / 2 - caption.boundingRect().height() / 2)
-        scene.addItem(caption)
-
-    # edges: when a pair has several edges (A->B and B->A, or duplicates) they become parallel lines
-    groups: dict[tuple, int] = defaultdict(int)
-    for u, v in edges:
-        groups[(u, v)] += 1
-    seen: dict[tuple, int] = defaultdict(int)
-    for u, v in edges:
-        i = seen[(u, v)]
-        seen[(u, v)] += 1
-        if u == v:
-            offset = PARALLEL * i
-        elif (v, u) in groups:
-            offset = PARALLEL * (i + 0.5)      # reverse edge gets the mirrored side
-        else:
-            offset = PARALLEL * (i - (groups[(u, v)] - 1) / 2)
-        scene.addItem(Edge(nodes[u], nodes[v], offset))
-
+    _add_legend(scene, has_repeats)
+    if truncated:
+        warn = QGraphicsSimpleTextItem(f"הגרף גדול מדי - הוצגו רק {MAX_NODES} צמתים")
+        warn.setBrush(QBrush(QColor("#c0392b")))
+        warn.setPos(-NODE_R - 60, -V_GAP / 2 - 30)
+        scene.addItem(warn)
     return scene
 
 
