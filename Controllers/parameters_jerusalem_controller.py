@@ -17,7 +17,8 @@ class ParametersJerusalemController(BaseController):
         self.view.add_plan_method = self.add_plan
         self.view.add_constant_method = self.add_constant
         self.view.swap_parameters_method = self.swap_parameters
-
+        self.view.remove_parameter_method = self.remove_parameter
+        self.view.remove_plan_method = self.remove_plan
         # self.view.add_set_method = self.add_set
         # self.view.remove_set_method = self.remove_set
         # self.view.update_param_method = self.update_param
@@ -47,6 +48,14 @@ class ParametersJerusalemController(BaseController):
 
     def add_constant(self, value):
         self.model.add_constant(value)
+        self.show_view()
+
+    def remove_parameter(self, idx):
+        self.model.remove_parameter(idx)
+        self.show_view()
+
+    def remove_plan(self, plan_number: int):
+        self.model.remove_plan(plan_number)
         self.show_view()
 
     # def add_set(self):

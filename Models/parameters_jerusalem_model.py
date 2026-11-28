@@ -49,7 +49,7 @@ class ParametersJerusalemModel(BaseModel):
         for parameters_set in self.parameters:
             data = parameters_set.values
             data[str(plan_number)] = 0
-
+            parameters_set.values = dict(sorted(data.items(), key=lambda kv: int(kv[0])))
     def add_constant(self, value):
 
         # already exists -> nothing to do
@@ -76,6 +76,13 @@ class ParametersJerusalemModel(BaseModel):
 
     def swap_parameters(self, current, target):
         self.parameters[current], self.parameters[target] = self.parameters[target], self.parameters[current]
+
+    def remove_parameter(self, idx):
+        self.parameters.pop(idx)
+
+    def remove_plan(self, plan_number):
+        for item in self.parameters:
+            item.values.pop(plan_number, None)
 
     # def _add_min_set(self, name: str):
     #     zero_set = _ParamSet(name)

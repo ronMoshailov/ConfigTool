@@ -439,7 +439,7 @@ class ParametersJerusalemView(BaseView):
         btn = QPushButton("✕")
         btn.setObjectName("remove_button")
         btn.setToolTip(f"מחק פרמטר {param_name}")
-        btn.clicked.connect(lambda _, n=param_name: self._on_remove_parameter(n))
+        btn.clicked.connect(lambda _, r=row: self._on_remove_parameter(r))
         self.tbl.setCellWidget(row, col, btn)
 
     def _create_remove_plan_cell(self, row: int, col: int, plan_num: str) -> None:

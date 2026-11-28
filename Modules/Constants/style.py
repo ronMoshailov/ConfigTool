@@ -2640,6 +2640,8 @@ QScrollBar::handle:horizontal:hover { background: #8fa5c0; }
 /* hide the arrow buttons at the ends */
 QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
 QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
+
+
 """
 
 
@@ -2887,6 +2889,26 @@ QPushButton#remove_button {
 }
 QPushButton#remove_button:hover   { background-color: #c0392b; }
 QPushButton#remove_button:pressed { background-color: #a93226; }
+
+/* ********************************* QPushButton -> move_button (▲ / ▼ in the table) ********************************* */
+QPushButton#move_button {
+    background-color: #eaf3fc;
+    color: #2a80c8;
+    border: 1px solid #b5d3f0;
+    border-radius: 8px;
+    margin: 4px 2px;
+    font-size: 14px;
+    font-weight: bold;
+}
+QPushButton#move_button:hover   { background-color: #3498db; color: white; border-color: #3498db; }
+QPushButton#move_button:pressed { background-color: #2563eb; color: white; border-color: #2563eb; }
+
+/* first row ▲ / last row ▼ - can not move */
+QPushButton#move_button:disabled {
+    background-color: #f5f7fa;
+    color: #c8d3de;
+    border: 1px solid #e5e7eb;
+}
 
 /* ********************************* QScrollBar ********************************* */
 QScrollBar:vertical {
