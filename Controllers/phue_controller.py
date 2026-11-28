@@ -1,6 +1,7 @@
 from Controllers.base_controller import BaseController
 from Modules.Constants.enums import TransitionState
 from Modules.Services.exceptions import DuplicateMoveError, DuplicatePhueError
+from Modules.Services.graph_view import GraphWindow
 
 
 class PhueController(BaseController):
@@ -20,6 +21,7 @@ class PhueController(BaseController):
         self.view.update_color_method               = self.update_color
         self.view.update_duration_method            = self.update_duration
         self.view.update_phue_len_method            = self.update_phue_len
+        self.view.show_flow_method                  = self.show_flow
 
         # Controller Methods
         self.get_all_moves_names_method = None
@@ -112,6 +114,10 @@ class PhueController(BaseController):
         self.show_view()
 
     # ============================== Logic ============================== #
+    def show_flow(self):
+        data = self.get_model_data()
+        self.flow_window = GraphWindow(data, title="Flow")
+        self.flow_window.show()
 
     # ============================== Validation ============================== #
 

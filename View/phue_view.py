@@ -15,6 +15,7 @@ class PhueView(BaseView):
         self.add_phue_method                = None
         self.update_phue_len_method         = None
         self.remove_phue_method             = None
+        self.show_flow_method               = None
 
         # Controller Methods - Transition
         self.add_transition_method          = None
@@ -110,7 +111,7 @@ class PhueView(BaseView):
         self.add_phue_layout.addLayout(move_out_layout)
 
     def _create_btn_flow(self):
-        callback = lambda _=None: print("show flow")
+        callback = lambda _: self.show_flow_method()
 
         btn = self.create_button(text="תרשים זרימה", callback_clicked=callback, object_name="flow_button")
         self.flow_layout.addWidget(btn)
