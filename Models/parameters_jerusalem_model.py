@@ -1,9 +1,17 @@
 import copy
+from enum import Enum
 from typing import Any
 
 from Models.base_model import BaseModel
 from Modules.Services.exceptions import PlanAlreadyExist
 
+# class ParameterType(Enum):
+#     constant = "constant"
+#     min = "min"
+#     max = "max"
+#     NONE = None
+
+CONSTANT_OPTIONS = ["DesignVer", "ParmVer", "CycleTime", "GreWavOffset", "Struct"]
 
 class SetParameters:
     def __init__(self, name: str, values:dict[str, int] = None):
@@ -12,6 +20,7 @@ class SetParameters:
             self.values = {}
         else:
             self.values = values
+        # self.param_type = param_type
 
 class ParametersJerusalemModel(BaseModel):
     CONSTANT_ORDER = ["DesignVer", "ParmVer", "CycleTime", "GreWavOffset", "Struct"]
@@ -29,6 +38,12 @@ class ParametersJerusalemModel(BaseModel):
         for data in json_data:
             name = data["name"]
             values = data["values"]
+
+            # if name in CONSTANT_OPTIONS:
+            #     p_type = ParameterType.constant
+            # elif  name.startswith("min"):
+            #     p_type = ParameterType.min
+            # elif name.startswith("max"):
             self.parameters.append(SetParameters(name, values))
 
     def get_programs(self) -> list[int]:
