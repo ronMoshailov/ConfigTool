@@ -1,5 +1,6 @@
 """
-Draws the image_in -> image_out data as a top-down tree in a PyQt6 window.
+Draws the data as a top-down tree in a PyQt6 window.
+Each item is an edge from image_out to image_in.
 
 The graph is unfolded from the root: every time a node is reached it gets its
 own copy, so arrows only go forward (down) and never back.
@@ -243,7 +244,8 @@ def build_scene(data, root: str | None = None) -> QGraphicsScene:
     if not items:
         return scene
 
-    edges = [(d["image_in"], d["image_out"]) for d in items]
+    # direction: from image_out to image_in
+    edges = [(d["image_out"], d["image_in"]) for d in items]
     names = sorted({n for e in edges for n in e})
     if root not in names:
         root = "A" if "A" in names else names[0]
