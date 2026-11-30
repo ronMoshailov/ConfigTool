@@ -1,4 +1,5 @@
 from Controllers.base_controller import BaseController
+from Modules.Constants.enums import DetectorType
 from Modules.Services.exceptions import PlanAlreadyExist
 
 
@@ -10,6 +11,7 @@ class ParametersJerusalemController(BaseController):
         # Controller Methods
         self.get_all_image_names_method = None
         self.get_all_detectors_names_method = None
+        self.get_detector_method = None
         # self.get_moves_data_method = None
         # self.get_detectors_data_method = None
 
@@ -19,6 +21,8 @@ class ParametersJerusalemController(BaseController):
         self.view.swap_parameters_method = self.swap_parameters
         self.view.remove_parameter_method = self.remove_parameter
         self.view.remove_plan_method = self.remove_plan
+        self.view.update_parameter_method = self.update_parameter
+        self.view.add_parameter_method = self.add_detector_parameter
         # self.view.add_set_method = self.add_set
         # self.view.remove_set_method = self.remove_set
         # self.view.update_param_method = self.update_param
@@ -56,6 +60,26 @@ class ParametersJerusalemController(BaseController):
 
     def remove_plan(self, plan_number: int):
         self.model.remove_plan(plan_number)
+        self.show_view()
+
+    def add_detector_parameter(self, parameter_kind, value):
+        detector = self.get_detector_method(value)
+        detector_class = detector.class_name
+
+        #
+        if detector_class == DetectorType.D:
+            param_name = "Dm_" + detector.detector_name[1:]
+        elif detector_class == DetectorType.E:
+            param_name = "Ex_" + detector.detector_name[1:]
+        elif detector_class == DetectorType.TP:
+            param_name = "Ped_" + detector.detector_name[2:]
+        elif detector_class == DetectorType.DE:
+            param_name = "DmEx_" + detector.detector_name[1:]
+        elif detector_class == DetectorType.Q:
+            param_name = "Q_" + detector.detector_name[1:]
+
+        #
+        self.model.add_detector_param(param_name)
         self.show_view()
 
     # def add_set(self):
@@ -99,6 +123,10 @@ class ParametersJerusalemController(BaseController):
     # # ============================== Logic ============================== #
     def swap_parameters(self, current, target):
         self.model.swap_parameters(current, target)
+        self.show_view()
+
+    def update_parameter(self, param_name, plan_num, value):
+        self.model.update_parameter(param_name, plan_num, value)
         self.show_view()
 
     # def get_moves_channels(self) -> list[str]:

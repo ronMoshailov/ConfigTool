@@ -3,6 +3,7 @@ import os
 from tkinter import filedialog
 
 from Modules.Constants.enums import MoveType, Day, ExtensionType, DetectorType, Authority
+from Modules.Constants.flags import CREATE_PDF
 from Modules.Services import pdf_report
 from Modules.Constants.variables import Var
 
@@ -37,8 +38,9 @@ class JsonManager:
             Var.AUTHORITY = Authority.NTA
 
         # Create PDF file with the read data
-        pdf_path = os.path.join(os.path.dirname(json_path), "ReadInformation.pdf")
-        pdf_report.build_pdf_report(JsonManager.json_data, pdf_path, Var.AUTHORITY)
+        if CREATE_PDF:
+            pdf_path = os.path.join(os.path.dirname(json_path), "ReadInformation.pdf")
+            pdf_report.build_pdf_report(JsonManager.json_data, pdf_path, Var.AUTHORITY)
 
         JsonManager._fix_settings()
         JsonManager._fix_signal_groups()

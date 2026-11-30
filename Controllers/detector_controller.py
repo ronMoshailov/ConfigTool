@@ -51,6 +51,9 @@ class DetectorController(BaseController):
     def get_detectors_names(self):
         return self.model.get_detectors_names()
 
+    def get_detector_by_name(self, name: str):
+        return self.model.get_detector_by_name(name)
+
     def update_variable_name(self, old_var_name: str, new_var_name: str) -> None:
         """
         Update the variable name

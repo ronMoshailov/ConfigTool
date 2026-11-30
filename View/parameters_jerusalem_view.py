@@ -131,6 +131,8 @@ class ParametersJerusalemView(BaseView):
         self.remove_parameter_method    = None     # (param_name: str)
         self.swap_parameters_method     = None     # (current_row: int, target_row: int)   ▲ -> row - 1, ▼ -> row + 1
 
+        self.update_row_method = None
+
         # Self
         self.setLayout(self._create_root())
         self.setObjectName("RootWidget")

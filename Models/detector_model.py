@@ -4,10 +4,10 @@ from Modules.Services.exceptions import DuplicateMoveError
 
 
 class _Detector:
-    def __init__(self, var_name: str, class_name: DetectorType, datector_name :str, move_name: str, ext_unit:int = 0):
+    def __init__(self, var_name: str, class_name: DetectorType, detector_name :str, move_name: str, ext_unit:int = 0):
         self.var_name       = var_name
         self.class_name     = class_name
-        self.datector_name  = datector_name
+        self.detector_name  = detector_name
         self.move_name      = move_name
         self.ext_unit       = ext_unit
 
@@ -69,7 +69,7 @@ class DetectorModel(BaseModel):
     #     """
     #     return [detector for detector in self.all_detectors if detector.class_name == DetectorType.Q]
     def get_detectors_names(self):
-        return [d.datector_name for d in self.all_detectors]
+        return [d.detector_name for d in self.all_detectors]
 
     def set_variable_name(self, old_var_name: str, new_var_name: str) -> None:
         """
@@ -105,7 +105,7 @@ class DetectorModel(BaseModel):
         detector = self._get_detector_by_var_name(variable_name)
         if detector is None:
             return
-        detector.datector_name = new_value
+        detector.detector_name = new_value
 
     def set_move_name(self, new_value: str, variable_name: str) -> None:
         """
@@ -118,6 +118,12 @@ class DetectorModel(BaseModel):
         if detector is None:
             return
         detector.move_name = new_value
+
+    def get_detector_by_name(self, name: str):
+        for detector in self.all_detectors:
+            if detector.detector_name == name:
+                return detector
+        return None
 
     def set_ext_unit(self, variable_name: str, new_value: int) -> None:
         """
@@ -218,7 +224,7 @@ class DetectorModel(BaseModel):
             detector_dict = {
                 "var_name": detector.var_name,
                 "class_name": detector.class_name,
-                "datector_name": detector.datector_name,
+                "detector_name": detector.detector_name,
                 "move_name": detector.move_name,
                 "ext_unit": detector.ext_unit
             }

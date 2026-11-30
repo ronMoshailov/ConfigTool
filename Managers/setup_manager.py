@@ -153,6 +153,7 @@ class SetupManager:
         controllers[Entity.PHUE].get_all_image_names_method       = controllers[Entity.IMAGE].get_all_images_names
         controllers[Entity.PARAM_JERUSALEM].get_all_image_names_method       = controllers[Entity.IMAGE].get_all_images_names
         controllers[Entity.PARAM_JERUSALEM].get_all_detectors_names_method       = controllers[Entity.DETECTOR].get_detectors_names
+        controllers[Entity.PARAM_JERUSALEM].get_detector_method       = controllers[Entity.DETECTOR].get_detector_by_name
 
         views["navigator"].write_to_code_method        = main_methods["write"]
         views["navigator"].show_view_method            = main_methods["show_view"]

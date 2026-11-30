@@ -89,6 +89,16 @@ class ParametersJerusalemModel(BaseModel):
 
         self.parameters.insert(insert_index, new_set)
 
+    def update_parameter(self, param_name, plan_num, value):
+        for parameters_set in self.parameters:
+            if parameters_set.name == param_name:
+                values = parameters_set.values
+                dict_param = values.get(plan_num, None)
+                if dict_param is not None:
+                    values[plan_num] = int(value)
+                    return
+
+
     def swap_parameters(self, current, target):
         self.parameters[current], self.parameters[target] = self.parameters[target], self.parameters[current]
 
@@ -98,6 +108,14 @@ class ParametersJerusalemModel(BaseModel):
     def remove_plan(self, plan_number):
         for item in self.parameters:
             item.values.pop(plan_number, None)
+
+    def add_detector_param(self, param_name):
+        if not param_name in self.parameters:
+            sample_dict = self.parameters[0].values
+            new_dict = dict.fromkeys(sample_dict, 0)
+            self.parameters.append(SetParameters(param_name, new_dict))
+
+
 
     # def _add_min_set(self, name: str):
     #     zero_set = _ParamSet(name)

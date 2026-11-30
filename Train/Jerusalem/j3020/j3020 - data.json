@@ -7,247 +7,55 @@
         "last_update": "24.01.2023"
     },
     "signal_groups": [
-        {
-            "name": "1",
-            "type": "T",
-            "min_green": 6,
-            "main": true
-        },
-        {
-            "name": "2",
-            "type": "T",
-            "min_green": 6,
-            "main": false
-        },
-        {
-            "name": "3",
-            "type": "T",
-            "min_green": 6,
-            "main": true
-        },
-        {
-            "name": "5",
-            "type": "T",
-            "min_green": 6,
-            "main": false
-        },
-        {
-            "name": "a",
-            "type": "P",
-            "min_green": 6,
-            "main": true
-        },
-        {
-            "name": "b",
-            "type": "P",
-            "min_green": 6,
-            "main": true
-        },
-        {
-            "name": "c",
-            "type": "P",
-            "min_green": 7,
-            "main": false
-        },
-        {
-            "name": "d",
-            "type": "P",
-            "min_green": 6,
-            "main": false
-        },
-        {
-            "name": "e",
-            "type": "P",
-            "min_green": 7,
-            "main": false
-        },
-        {
-            "name": "f",
-            "type": "P",
-            "min_green": 8,
-            "main": false
-        },
-        {
-            "name": "Bb",
-            "type": "BC",
-            "min_green": -1,
-            "main": false
-        },
-        {
-            "name": "Bf",
-            "type": "BC",
-            "min_green": -1,
-            "main": false
-        }
+        {"name": "1", "type": "T", "min_green": 6, "main": true},
+        {"name": "2", "type": "T", "min_green": 6, "main": false},
+        {"name": "3", "type": "T", "min_green": 6, "main": true},
+        {"name": "5", "type": "T", "min_green": 6, "main": false},
+        {"name": "a", "type": "P", "min_green": 6, "main": true},
+        {"name": "b", "type": "P", "min_green": 6, "main": true},
+        {"name": "c", "type": "P", "min_green": 7, "main": false},
+        {"name": "d", "type": "P", "min_green": 6, "main": false},
+        {"name": "e", "type": "P", "min_green": 7, "main": false},
+        {"name": "f", "type": "P", "min_green": 8, "main": false},
+        {"name": "Bb", "type": "BC", "min_green": -1, "main": false},
+        {"name": "Bf", "type": "BC", "min_green": -1, "main": false}
     ],
     "intergreen_matrix": [
-        [
-            "1",
-            "5",
-            4
-        ],
-        [
-            "1",
-            "d",
-            6
-        ],
-        [
-            "1",
-            "e",
-            4
-        ],
-        [
-            "2",
-            "3",
-            6
-        ],
-        [
-            "2",
-            "5",
-            5
-        ],
-        [
-            "2",
-            "b",
-            7
-        ],
-        [
-            "2",
-            "e",
-            4
-        ],
-        [
-            "3",
-            "2",
-            5
-        ],
-        [
-            "3",
-            "5",
-            6
-        ],
-        [
-            "3",
-            "c",
-            4
-        ],
-        [
-            "3",
-            "f",
-            6
-        ],
-        [
-            "5",
-            "1",
-            5
-        ],
-        [
-            "5",
-            "2",
-            5
-        ],
-        [
-            "5",
-            "3",
-            4
-        ],
-        [
-            "5",
-            "a",
-            4
-        ],
-        [
-            "5",
-            "d",
-            7
-        ],
-        [
-            "a",
-            "5",
-            7
-        ],
-        [
-            "b",
-            "2",
-            5
-        ],
-        [
-            "c",
-            "3",
-            10
-        ],
-        [
-            "d",
-            "1",
-            4
-        ],
-        [
-            "d",
-            "5",
-            4
-        ],
-        [
-            "e",
-            "1",
-            9
-        ],
-        [
-            "e",
-            "2",
-            9
-        ],
-        [
-            "f",
-            "3",
-            7
-        ]
+        ["1", "5", 4],
+        ["1", "d", 6],
+        ["1", "e", 4],
+        ["2", "3", 6],
+        ["2", "5", 5],
+        ["2", "b", 7],
+        ["2", "e", 4],
+        ["3", "2", 5],
+        ["3", "5", 6],
+        ["3", "c", 4],
+        ["3", "f", 6],
+        ["5", "1", 5],
+        ["5", "2", 5],
+        ["5", "3", 4],
+        ["5", "a", 4],
+        ["5", "d", 7],
+        ["a", "5", 7],
+        ["b", "2", 5],
+        ["c", "3", 10],
+        ["d", "1", 4],
+        ["d", "5", 4],
+        ["e", "1", 9],
+        ["e", "2", 9],
+        ["f", "3", 7]
     ],
     "stages": [
-        {
-            "name": "A",
-            "length": 1,
-            "sg": [
-                "1",
-                "3",
-                "a",
-                "b",
-                "Bb"
-            ]
-        },
-        {
-            "name": "B",
-            "length": 1,
-            "sg": [
-                "1",
-                "2",
-                "a",
-                "c",
-                "f"
-            ]
-        },
+        {"name": "A", "length": 1, "sp": 0, "sg": ["1", "3", "a", "b", "Bb"]},
+        {"name": "B", "length": 1, "sp": 0, "sg": ["1", "2", "a", "c", "f"]},
         {
             "name": "C",
             "length": 1,
-            "sg": [
-                "5",
-                "b",
-                "c",
-                "e",
-                "f",
-                "Bf"
-            ]
+            "sp": 0,
+            "sg": ["5", "b", "c", "e", "f", "Bf"]
         },
-        {
-            "name": "D",
-            "length": 1,
-            "sg": [
-                "2",
-                "a",
-                "c",
-                "d",
-                "f"
-            ]
-        }
+        {"name": "D", "length": 1, "sp": 0, "sg": ["2", "a", "c", "d", "f"]}
     ],
     "transitions": [
         {
@@ -255,32 +63,14 @@
             "to": "B",
             "length": 6,
             "sg_off": [
-                {
-                    "sg": "3",
-                    "time": 0
-                },
-                {
-                    "sg": "b",
-                    "time": 0
-                },
-                {
-                    "sg": "Bb",
-                    "time": 3
-                }
+                {"sg": "3", "time": 0},
+                {"sg": "b", "time": 0},
+                {"sg": "Bb", "time": 3}
             ],
             "sg_on": [
-                {
-                    "sg": "2",
-                    "time": 5
-                },
-                {
-                    "sg": "c",
-                    "time": 4
-                },
-                {
-                    "sg": "f",
-                    "time": 6
-                }
+                {"sg": "2", "time": 5},
+                {"sg": "c", "time": 4},
+                {"sg": "f", "time": 6}
             ]
         },
         {
@@ -288,44 +78,17 @@
             "to": "C",
             "length": 7,
             "sg_off": [
-                {
-                    "sg": "1",
-                    "time": 3
-                },
-                {
-                    "sg": "3",
-                    "time": 1
-                },
-                {
-                    "sg": "a",
-                    "time": 0
-                },
-                {
-                    "sg": "Bb",
-                    "time": 4
-                }
+                {"sg": "1", "time": 3},
+                {"sg": "3", "time": 1},
+                {"sg": "a", "time": 0},
+                {"sg": "Bb", "time": 4}
             ],
             "sg_on": [
-                {
-                    "sg": "5",
-                    "time": 7
-                },
-                {
-                    "sg": "c",
-                    "time": 5
-                },
-                {
-                    "sg": "e",
-                    "time": 7
-                },
-                {
-                    "sg": "f",
-                    "time": 7
-                },
-                {
-                    "sg": "Bf",
-                    "time": 5
-                }
+                {"sg": "5", "time": 7},
+                {"sg": "c", "time": 5},
+                {"sg": "e", "time": 7},
+                {"sg": "f", "time": 7},
+                {"sg": "Bf", "time": 5}
             ]
         },
         {
@@ -333,40 +96,16 @@
             "to": "D",
             "length": 6,
             "sg_off": [
-                {
-                    "sg": "1",
-                    "time": 0
-                },
-                {
-                    "sg": "3",
-                    "time": 0
-                },
-                {
-                    "sg": "b",
-                    "time": 0
-                },
-                {
-                    "sg": "Bb",
-                    "time": 3
-                }
+                {"sg": "1", "time": 0},
+                {"sg": "3", "time": 0},
+                {"sg": "b", "time": 0},
+                {"sg": "Bb", "time": 3}
             ],
             "sg_on": [
-                {
-                    "sg": "2",
-                    "time": 5
-                },
-                {
-                    "sg": "c",
-                    "time": 4
-                },
-                {
-                    "sg": "d",
-                    "time": 6
-                },
-                {
-                    "sg": "f",
-                    "time": 6
-                }
+                {"sg": "2", "time": 5},
+                {"sg": "c", "time": 4},
+                {"sg": "d", "time": 6},
+                {"sg": "f", "time": 6}
             ]
         },
         {
@@ -374,32 +113,14 @@
             "to": "A",
             "length": 11,
             "sg_off": [
-                {
-                    "sg": "2",
-                    "time": 4
-                },
-                {
-                    "sg": "c",
-                    "time": 0
-                },
-                {
-                    "sg": "f",
-                    "time": 3
-                }
+                {"sg": "2", "time": 4},
+                {"sg": "c", "time": 0},
+                {"sg": "f", "time": 3}
             ],
             "sg_on": [
-                {
-                    "sg": "3",
-                    "time": 10
-                },
-                {
-                    "sg": "b",
-                    "time": 11
-                },
-                {
-                    "sg": "Bb",
-                    "time": 8
-                }
+                {"sg": "3", "time": 10},
+                {"sg": "b", "time": 11},
+                {"sg": "Bb", "time": 8}
             ]
         },
         {
@@ -407,36 +128,15 @@
             "to": "C",
             "length": 9,
             "sg_off": [
-                {
-                    "sg": "1",
-                    "time": 2
-                },
-                {
-                    "sg": "2",
-                    "time": 2
-                },
-                {
-                    "sg": "a",
-                    "time": 0
-                }
+                {"sg": "1", "time": 2},
+                {"sg": "2", "time": 2},
+                {"sg": "a", "time": 0}
             ],
             "sg_on": [
-                {
-                    "sg": "5",
-                    "time": 7
-                },
-                {
-                    "sg": "b",
-                    "time": 9
-                },
-                {
-                    "sg": "e",
-                    "time": 6
-                },
-                {
-                    "sg": "Bf",
-                    "time": 5
-                }
+                {"sg": "5", "time": 7},
+                {"sg": "b", "time": 9},
+                {"sg": "e", "time": 6},
+                {"sg": "Bf", "time": 5}
             ]
         },
         {
@@ -444,44 +144,17 @@
             "to": "A",
             "length": 11,
             "sg_off": [
-                {
-                    "sg": "5",
-                    "time": 6
-                },
-                {
-                    "sg": "c",
-                    "time": 0
-                },
-                {
-                    "sg": "e",
-                    "time": 2
-                },
-                {
-                    "sg": "f",
-                    "time": 3
-                },
-                {
-                    "sg": "Bf",
-                    "time": 9
-                }
+                {"sg": "5", "time": 6},
+                {"sg": "c", "time": 0},
+                {"sg": "e", "time": 2},
+                {"sg": "f", "time": 3},
+                {"sg": "Bf", "time": 9}
             ],
             "sg_on": [
-                {
-                    "sg": "1",
-                    "time": 11
-                },
-                {
-                    "sg": "3",
-                    "time": 10
-                },
-                {
-                    "sg": "a",
-                    "time": 10
-                },
-                {
-                    "sg": "Bb",
-                    "time": 8
-                }
+                {"sg": "1", "time": 11},
+                {"sg": "3", "time": 10},
+                {"sg": "a", "time": 10},
+                {"sg": "Bb", "time": 8}
             ]
         },
         {
@@ -489,40 +162,16 @@
             "to": "A",
             "length": 11,
             "sg_off": [
-                {
-                    "sg": "2",
-                    "time": 4
-                },
-                {
-                    "sg": "c",
-                    "time": 0
-                },
-                {
-                    "sg": "d",
-                    "time": 0
-                },
-                {
-                    "sg": "f",
-                    "time": 3
-                }
+                {"sg": "2", "time": 4},
+                {"sg": "c", "time": 0},
+                {"sg": "d", "time": 0},
+                {"sg": "f", "time": 3}
             ],
             "sg_on": [
-                {
-                    "sg": "1",
-                    "time": 4
-                },
-                {
-                    "sg": "3",
-                    "time": 10
-                },
-                {
-                    "sg": "b",
-                    "time": 11
-                },
-                {
-                    "sg": "Bb",
-                    "time": 8
-                }
+                {"sg": "1", "time": 4},
+                {"sg": "3", "time": 10},
+                {"sg": "b", "time": 11},
+                {"sg": "Bb", "time": 8}
             ]
         },
         {
@@ -530,68 +179,26 @@
             "to": "C",
             "length": 9,
             "sg_off": [
-                {
-                    "sg": "2",
-                    "time": 2
-                },
-                {
-                    "sg": "a",
-                    "time": 0
-                },
-                {
-                    "sg": "d",
-                    "time": 3
-                }
+                {"sg": "2", "time": 2},
+                {"sg": "a", "time": 0},
+                {"sg": "d", "time": 3}
             ],
             "sg_on": [
-                {
-                    "sg": "5",
-                    "time": 7
-                },
-                {
-                    "sg": "b",
-                    "time": 9
-                },
-                {
-                    "sg": "e",
-                    "time": 6
-                },
-                {
-                    "sg": "Bf",
-                    "time": 5
-                }
+                {"sg": "5", "time": 7},
+                {"sg": "b", "time": 9},
+                {"sg": "e", "time": 6},
+                {"sg": "Bf", "time": 5}
             ]
         }
     ],
     "plans": [
-        {
-            "number": 1,
-            "cycle": 120
-        },
-        {
-            "number": 2,
-            "cycle": 80
-        },
-        {
-            "number": 3,
-            "cycle": 100
-        },
-        {
-            "number": 4,
-            "cycle": 70
-        },
-        {
-            "number": 6,
-            "cycle": 120
-        },
-        {
-            "number": 7,
-            "cycle": 120
-        },
-        {
-            "number": 8,
-            "cycle": 120
-        }
+        {"number": 1, "cycle": 120},
+        {"number": 2, "cycle": 80},
+        {"number": 3, "cycle": 100},
+        {"number": 4, "cycle": 70},
+        {"number": 6, "cycle": 120},
+        {"number": 7, "cycle": 120},
+        {"number": 8, "cycle": 120}
     ],
     "schedule": {
         "days": {
@@ -605,133 +212,42 @@
         },
         "tables": {
             "1": [
-                {
-                    "from": "00:00",
-                    "plan": 4
-                },
-                {
-                    "from": "06:00",
-                    "plan": 1
-                },
-                {
-                    "from": "11:30",
-                    "plan": 2
-                },
-                {
-                    "from": "15:00",
-                    "plan": 3
-                },
-                {
-                    "from": "20:00",
-                    "plan": 4
-                }
+                {"from": "00:00", "plan": 4},
+                {"from": "06:00", "plan": 1},
+                {"from": "11:30", "plan": 2},
+                {"from": "15:00", "plan": 3},
+                {"from": "20:00", "plan": 4}
             ],
             "2": [
-                {
-                    "from": "00:00",
-                    "plan": 4
-                },
-                {
-                    "from": "06:00",
-                    "plan": 1
-                },
-                {
-                    "from": "10:00",
-                    "plan": 2
-                },
-                {
-                    "from": "11:30",
-                    "plan": 3
-                },
-                {
-                    "from": "16:00",
-                    "plan": 4
-                }
+                {"from": "00:00", "plan": 4},
+                {"from": "06:00", "plan": 1},
+                {"from": "10:00", "plan": 2},
+                {"from": "11:30", "plan": 3},
+                {"from": "16:00", "plan": 4}
             ],
-            "3": [
-                {
-                    "from": "00:00",
-                    "plan": 4
-                }
-            ]
+            "3": [{"from": "00:00", "plan": 4}]
         }
     },
     "detectors": [
-        {
-            "var_name": "d_2",
-            "type": "DDetector",
-            "name": "D2",
-            "sg": "2"
-        },
-        {
-            "var_name": "d_5",
-            "type": "DDetector",
-            "name": "D5",
-            "sg": "5"
-        },
-        {
-            "var_name": "e_2",
-            "type": "EDetector",
-            "name": "E2",
-            "sg": "2"
-        },
-        {
-            "var_name": "e_5",
-            "type": "EDetector",
-            "name": "E5",
-            "sg": "5"
-        },
-        {
-            "var_name": "tp_c",
-            "type": "TPDetector",
-            "name": "TPc",
-            "sg": "c"
-        },
-        {
-            "var_name": "tp_d",
-            "type": "TPDetector",
-            "name": "TPd",
-            "sg": "d"
-        },
-        {
-            "var_name": "tp_e",
-            "type": "TPDetector",
-            "name": "TPe",
-            "sg": "e"
-        },
-        {
-            "var_name": "tp_f",
-            "type": "TPDetector",
-            "name": "TPf",
-            "sg": "f"
-        }
+        {"var_name": "d_2", "type": "DDetector", "name": "D2", "sg": "2"},
+        {"var_name": "d_5", "type": "DDetector", "name": "D5", "sg": "5"},
+        {"var_name": "e_2", "type": "EDetector", "name": "E2", "sg": "2"},
+        {"var_name": "e_5", "type": "EDetector", "name": "E5", "sg": "5"},
+        {"var_name": "tp_c", "type": "TPDetector", "name": "TPc", "sg": "c"},
+        {"var_name": "tp_d", "type": "TPDetector", "name": "TPd", "sg": "d"},
+        {"var_name": "tp_e", "type": "TPDetector", "name": "TPe", "sg": "e"},
+        {"var_name": "tp_f", "type": "TPDetector", "name": "TPf", "sg": "f"}
     ],
     "parameters": [
         {
             "name": "DesignVer",
             "type": "fixed",
-            "values": {
-                "1": 1,
-                "2": 1,
-                "3": 1,
-                "4": 1,
-                "6": 1,
-                "7": 1,
-                "8": 1
-            }
+            "values": {"1": 1, "2": 1, "3": 1, "4": 1, "6": 1, "7": 1, "8": 1}
         },
         {
             "name": "ParmVer",
             "type": "fixed",
-            "values": {
-                "1": 1,
-                "2": 1,
-                "3": 1,
-                "4": 1,
-                "6": 1,
-                "7": 1,
-                "8": 1
-            }
+            "values": {"1": 1, "2": 1, "3": 1, "4": 1, "6": 1, "7": 1, "8": 1}
         },
         {
             "name": "CycleTime",
@@ -762,209 +278,89 @@
         {
             "name": "Struct",
             "type": "fixed",
-            "values": {
-                "1": 1,
-                "2": 1,
-                "3": 1,
-                "4": 1,
-                "6": 1,
-                "7": 1,
-                "8": 1
-            }
+            "values": {"1": 1, "2": 1, "3": 1, "4": 1, "6": 1, "7": 1, "8": 1}
         },
         {
             "name": "GT_Min_B_Duration",
             "type": "min",
             "stage": "B",
             "extension_type": "duration",
-            "values": {
-                "1": 1,
-                "2": 1,
-                "3": 1,
-                "4": 1,
-                "6": 1,
-                "7": 1,
-                "8": 1
-            }
+            "values": {"1": 1, "2": 1, "3": 1, "4": 1, "6": 1, "7": 1, "8": 1}
         },
         {
             "name": "GT_Min_C_Duration",
             "type": "min",
             "stage": "C",
             "extension_type": "duration",
-            "values": {
-                "1": 1,
-                "2": 1,
-                "3": 1,
-                "4": 1,
-                "6": 1,
-                "7": 1,
-                "8": 1
-            }
+            "values": {"1": 1, "2": 1, "3": 1, "4": 1, "6": 1, "7": 1, "8": 1}
         },
         {
             "name": "GT_Min_D_Duration",
             "type": "min",
             "stage": "D",
             "extension_type": "duration",
-            "values": {
-                "1": 1,
-                "2": 1,
-                "3": 1,
-                "4": 1,
-                "6": 1,
-                "7": 1,
-                "8": 1
-            }
+            "values": {"1": 1, "2": 1, "3": 1, "4": 1, "6": 1, "7": 1, "8": 1}
         },
         {
             "name": "GT_Max_B_Duration",
             "type": "max",
             "stage": "B",
             "extension_type": "duration",
-            "values": {
-                "1": 9,
-                "2": 9,
-                "3": 9,
-                "4": 9,
-                "6": 4,
-                "7": 19,
-                "8": 9
-            }
+            "values": {"1": 9, "2": 9, "3": 9, "4": 9, "6": 4, "7": 19, "8": 9}
         },
         {
             "name": "GT_Max_C_Duration",
             "type": "max",
             "stage": "C",
             "extension_type": "duration",
-            "values": {
-                "1": 7,
-                "2": 7,
-                "3": 7,
-                "4": 7,
-                "6": 7,
-                "7": 7,
-                "8": 17
-            }
+            "values": {"1": 7, "2": 7, "3": 7, "4": 7, "6": 7, "7": 7, "8": 17}
         },
         {
             "name": "GT_Max_D_Duration",
             "type": "max",
             "stage": "D",
             "extension_type": "duration",
-            "values": {
-                "1": 9,
-                "2": 9,
-                "3": 9,
-                "4": 9,
-                "6": 4,
-                "7": 19,
-                "8": 9
-            }
+            "values": {"1": 9, "2": 9, "3": 9, "4": 9, "6": 4, "7": 19, "8": 9}
         },
         {
             "name": "Ex_2",
             "type": "other",
-            "values": {
-                "1": 2,
-                "2": 2,
-                "3": 2,
-                "4": 2,
-                "6": 2,
-                "7": 2,
-                "8": 2
-            }
+            "values": {"1": 2, "2": 2, "3": 2, "4": 2, "6": 2, "7": 2, "8": 2}
         },
         {
             "name": "Ex_5",
             "type": "other",
-            "values": {
-                "1": 2,
-                "2": 2,
-                "3": 2,
-                "4": 2,
-                "6": 2,
-                "7": 2,
-                "8": 2
-            }
+            "values": {"1": 2, "2": 2, "3": 2, "4": 2, "6": 2, "7": 2, "8": 2}
         },
         {
             "name": "Dm_2",
             "type": "other",
-            "values": {
-                "1": 2,
-                "2": 2,
-                "3": 2,
-                "4": 2,
-                "6": 2,
-                "7": 2,
-                "8": 2
-            }
+            "values": {"1": 2, "2": 2, "3": 2, "4": 2, "6": 2, "7": 2, "8": 2}
         },
         {
             "name": "Dm_5",
             "type": "other",
-            "values": {
-                "1": 2,
-                "2": 2,
-                "3": 2,
-                "4": 2,
-                "6": 2,
-                "7": 2,
-                "8": 2
-            }
+            "values": {"1": 2, "2": 2, "3": 2, "4": 2, "6": 2, "7": 2, "8": 2}
         },
         {
             "name": "Ped_c",
             "type": "other",
-            "values": {
-                "1": 2,
-                "2": 2,
-                "3": 2,
-                "4": 2,
-                "6": 2,
-                "7": 2,
-                "8": 2
-            }
+            "values": {"1": 2, "2": 2, "3": 2, "4": 2, "6": 2, "7": 2, "8": 2}
         },
         {
             "name": "Ped_d",
             "type": "other",
-            "values": {
-                "1": 2,
-                "2": 2,
-                "3": 2,
-                "4": 1,
-                "6": 2,
-                "7": 2,
-                "8": 2
-            }
+            "values": {"1": 2, "2": 2, "3": 2, "4": 1, "6": 2, "7": 2, "8": 2}
         },
         {
             "name": "Ped_e",
             "type": "other",
-            "values": {
-                "1": 2,
-                "2": 2,
-                "3": 2,
-                "4": 2,
-                "6": 2,
-                "7": 2,
-                "8": 2
-            }
+            "values": {"1": 2, "2": 2, "3": 2, "4": 2, "6": 2, "7": 2, "8": 2}
         },
         {
             "name": "Ped_f",
             "type": "other",
-            "values": {
-                "1": 2,
-                "2": 2,
-                "3": 2,
-                "4": 1,
-                "6": 2,
-                "7": 2,
-                "8": 2
-            }
+            "values": {"1": 2, "2": 2, "3": 2, "4": 1, "6": 2, "7": 2, "8": 2}
         }
     ]
 }
