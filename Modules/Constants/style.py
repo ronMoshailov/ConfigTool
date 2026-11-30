@@ -2737,6 +2737,15 @@ QLabel#name_cell {
     padding: 2px 6px;
 }
 
+/* editable name cell - looks like a label until you click it */
+QTableWidget#tbl QLineEdit#name_cell {
+    border: none;
+    border-radius: 0px;
+    padding: 2px 6px;
+    color: #1f2d3d;
+    font-weight: bold;
+}
+
 
 /* ********************************* QLineEdit (values) ********************************* */
 QTableWidget#tbl QLineEdit#value_cell {
@@ -2768,6 +2777,11 @@ QLabel[row_group="detector"], QTableWidget#tbl QLineEdit[row_group="detector"] {
 }
 
 /* focus must come after the groups so it wins */
+QTableWidget#tbl QLineEdit#name_cell:hover {
+    border: 1px solid #b5d3f0;
+}
+
+QTableWidget#tbl QLineEdit#name_cell:focus,
 QTableWidget#tbl QLineEdit#value_cell:focus {
     border: 1px solid #3498db;
     background-color: #f0f8ff;
@@ -2908,6 +2922,26 @@ QPushButton#move_button:disabled {
     background-color: #f5f7fa;
     color: #c8d3de;
     border: 1px solid #e5e7eb;
+}
+
+/* ********************************* QLineEdit -> comment_cell (comment at the end of the row) ********************************* */
+QTableWidget#tbl QLineEdit#comment_cell {
+    background-color: #ffffff;
+    color: #1f2d3d;
+    border: 1px solid #dde3ea;
+    border-radius: 6px;
+    margin: 3px 4px;
+    padding: 0 6px;
+    font-size: 15px;
+}
+
+QTableWidget#tbl QLineEdit#comment_cell:hover {
+    border: 1px solid #b5d3f0;
+}
+
+QTableWidget#tbl QLineEdit#comment_cell:focus {
+    border: 1px solid #3498db;
+    background-color: #f0f8ff;
 }
 
 /* ********************************* QScrollBar ********************************* */

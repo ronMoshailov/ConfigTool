@@ -23,6 +23,8 @@ class ParametersJerusalemController(BaseController):
         self.view.remove_plan_method = self.remove_plan
         self.view.update_parameter_method = self.update_parameter
         self.view.add_parameter_method = self.add_detector_parameter
+        self.view.update_comment_method = self.update_comment
+        self.view.update_parameter_name_method = self.update_parameter_name
         # self.view.add_set_method = self.add_set
         # self.view.remove_set_method = self.remove_set
         # self.view.update_param_method = self.update_param
@@ -80,6 +82,14 @@ class ParametersJerusalemController(BaseController):
 
         #
         self.model.add_detector_param(param_name)
+        self.show_view()
+
+    def update_comment(self, param_name, comment):
+        self.model.update_comment(param_name, comment)
+        self.show_view()
+
+    def update_parameter_name(self, old_name, new_name):
+        self.model.update_parameter_name(old_name, new_name)
         self.show_view()
 
     # def add_set(self):

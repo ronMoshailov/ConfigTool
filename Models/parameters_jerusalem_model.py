@@ -14,13 +14,14 @@ from Modules.Services.exceptions import PlanAlreadyExist
 CONSTANT_OPTIONS = ["DesignVer", "ParmVer", "CycleTime", "GreWavOffset", "Struct"]
 
 class SetParameters:
-    def __init__(self, name: str, values:dict[str, int] = None):
+    def __init__(self, name: str, values:dict[str, int] = None, comment: str = ""):
         self.name = name
         if values is None:
             self.values = {}
         else:
             self.values = values
         # self.param_type = param_type
+        self.comment = comment
 
 class ParametersJerusalemModel(BaseModel):
     CONSTANT_ORDER = ["DesignVer", "ParmVer", "CycleTime", "GreWavOffset", "Struct"]
@@ -115,7 +116,15 @@ class ParametersJerusalemModel(BaseModel):
             new_dict = dict.fromkeys(sample_dict, 0)
             self.parameters.append(SetParameters(param_name, new_dict))
 
+    def update_comment(self, param_name, comment):
+        for set_param in self.parameters:
+            if set_param.name == param_name:
+                set_param.comment = comment
 
+    def update_parameter_name(self, old_name, new_name):
+        for set_param in self.parameters:
+            if set_param.name == old_name:
+                set_param.name = new_name
 
     # def _add_min_set(self, name: str):
     #     zero_set = _ParamSet(name)

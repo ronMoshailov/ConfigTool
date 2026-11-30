@@ -73,8 +73,8 @@ class CenteredComboBox(QComboBox):
 class ParametersJerusalemView(BaseView):
     """
     One table (right to left):
-        מספר | שם | תוכנית 1 | תוכנית 2 | ... | ▲ | ▼ | ✕    <- move row up / down + remove row, at the end of every parameter
-                    ✕          ✕                             <- last row: "remove column" button for every plan
+        מספר | שם | תוכנית 1 | תוכנית 2 | ... | ▲ | ▼ | ✕ | הערה    <- move up / down, remove row, comment - at the end of every parameter
+                    ✕          ✕                                    <- last row: "remove column" button for every plan
     Side panel:
         add plan (column) / add parameter (row)
 
@@ -94,6 +94,7 @@ class ParametersJerusalemView(BaseView):
     PLAN_COLUMN_WIDTH = 95
     MOVE_COLUMN_WIDTH = 40
     REMOVE_COLUMN_WIDTH = 50
+    COMMENT_COLUMN_WIDTH = 200
     ROW_HEIGHT = 36
 
     MAX_PLAN_NUMBER = 999
@@ -128,10 +129,12 @@ class ParametersJerusalemView(BaseView):
                                                    #   value: the value chosen in the combo of that section
         self.add_constant_method        = None     # (value: str)   value chosen in the "הוספת קבוע" combo (CONSTANT_OPTIONS)
         self.remove_plan_method         = None     # (plan_num: str)
-        self.remove_parameter_method    = None     # (param_name: str)
+        self.remove_parameter_method    = None     # (row: int)   index of the parameter in the list
         self.swap_parameters_method     = None     # (current_row: int, target_row: int)   ▲ -> row - 1, ▼ -> row + 1
 
         self.update_row_method = None
+        self.update_comment_method      = None     # (param_name: str, comment: str)
+        self.update_parameter_name_method      = None     # (old_name: str, new_name: str)   name column edited
 
         # Self
         self.setLayout(self._create_root())
@@ -338,12 +341,12 @@ class ParametersJerusalemView(BaseView):
         :param plan_order: Plan numbers of the plan columns
         """
         n_fixed = len(self.FIXED_HEADERS)
-        up_col, down_col, remove_col = self._action_columns(len(plan_order))
+        up_col, down_col, remove_col, comment_col = self._action_columns(len(plan_order))
 
         self.tbl.setRowCount(n_rows + 1)
-        self.tbl.setColumnCount(remove_col + 1)
+        self.tbl.setColumnCount(comment_col + 1)
 
-        self.tbl.setHorizontalHeaderLabels(self.FIXED_HEADERS + [f"תוכנית {p}" for p in plan_order] + ["", "", ""])
+        self.tbl.setHorizontalHeaderLabels(self.FIXED_HEADERS + [f"תוכנית {p}" for p in plan_order] + ["", "", "", "הערה"])
         for col, width in enumerate(self.FIXED_WIDTHS):
             self.tbl.setColumnWidth(col, width)
         for i in range(len(plan_order)):
@@ -351,13 +354,14 @@ class ParametersJerusalemView(BaseView):
         self.tbl.setColumnWidth(up_col, self.MOVE_COLUMN_WIDTH)
         self.tbl.setColumnWidth(down_col, self.MOVE_COLUMN_WIDTH)
         self.tbl.setColumnWidth(remove_col, self.REMOVE_COLUMN_WIDTH)
+        self.tbl.setColumnWidth(comment_col, self.COMMENT_COLUMN_WIDTH)
 
-    def _action_columns(self, n_plans: int) -> tuple[int, int, int]:
+    def _action_columns(self, n_plans: int) -> tuple[int, int, int, int]:
         """
-        Column numbers of the buttons at the end of the row: (up, down, remove)
+        Column numbers at the end of the row: (up, down, remove, comment)
         """
         first = len(self.FIXED_HEADERS) + n_plans
-        return first, first + 1, first + 2
+        return first, first + 1, first + 2, first + 3
 
     def _create_row(self, row: int, param, plan_order: list[str], n_rows: int) -> None:
         """
@@ -373,17 +377,18 @@ class ParametersJerusalemView(BaseView):
         row_group = self._row_group(name)
 
         self._create_label_cell(row, self.COL_NUMBER, str(row + 1), "number_cell", row_group)
-        self._create_label_cell(row, self.COL_NAME, name, "name_cell", row_group)
+        self._create_name_cell(row, name, row_group)
 
         n_fixed = len(self.FIXED_HEADERS)
         for i, plan_num in enumerate(plan_order):
             self._create_value_cell(row, n_fixed + i, name, plan_num, values.get(plan_num), row_group)
 
-        # End of the row - move up / move down / remove
-        up_col, down_col, remove_col = self._action_columns(len(plan_order))
+        # End of the row - move up / move down / remove / comment
+        up_col, down_col, remove_col, comment_col = self._action_columns(len(plan_order))
         self._create_move_cell(row, up_col, name, "▲", up=True, enabled=row > 0)
         self._create_move_cell(row, down_col, name, "▼", up=False, enabled=row < n_rows - 1)
         self._create_remove_parameter_cell(row, remove_col, name)
+        self._create_comment_cell(row, comment_col, name, self._get(param, "comment"))
 
     def _create_label_cell(self, row: int, col: int, text: str, object_name: str, row_group: str) -> None:
         """
@@ -394,6 +399,23 @@ class ParametersJerusalemView(BaseView):
         label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         label.setProperty("row_group", row_group)
         self.tbl.setCellWidget(row, col, label)
+
+    def _create_name_cell(self, row: int, name: str, row_group: str) -> None:
+        """
+        Create the editable name cell.
+        When the edit is finished (Enter / leaving the cell), the old name + the new name are sent to the controller.
+        Empty name -> the old name comes back. Same name -> nothing is sent.
+
+        :param row: Row number
+        :param name: Current name of the parameter
+        :param row_group: Color group of the row
+        """
+        textbox = QLineEdit(name)
+        textbox.setObjectName("name_cell")
+        textbox.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        textbox.setProperty("row_group", row_group)
+        textbox.editingFinished.connect(lambda t=textbox, old=name: self._on_name_edited(t, old))
+        self.tbl.setCellWidget(row, self.COL_NAME, textbox)
 
     def _create_value_cell(self, row: int, col: int, param_name: str, plan_num: str, value, row_group: str) -> None:
         """
@@ -443,6 +465,24 @@ class ParametersJerusalemView(BaseView):
         btn.setToolTip(f"מחק פרמטר {param_name}")
         btn.clicked.connect(lambda _, r=row: self._on_remove_parameter(r))
         self.tbl.setCellWidget(row, col, btn)
+
+    def _create_comment_cell(self, row: int, col: int, param_name: str, comment) -> None:
+        """
+        Create the comment textbox at the end of the row.
+        Every edit sends the parameter name + the text to the controller.
+        setText does not emit textEdited, so the controller is not called here.
+
+        :param row: Row number
+        :param col: Column number in the table (the last column)
+        :param param_name: Name of the parameter of this row
+        :param comment: Current comment (None -> empty)
+        """
+        textbox = QLineEdit(self._text(comment))
+        textbox.setObjectName("comment_cell")
+        textbox.setPlaceholderText("הערה...")
+        textbox.setToolTip(f"הערה ל-{param_name}")
+        textbox.textEdited.connect(lambda text, n=param_name: self._on_comment_edited(n, text))
+        self.tbl.setCellWidget(row, col, textbox)
 
     def _create_remove_plan_cell(self, row: int, col: int, plan_num: str) -> None:
         """
@@ -534,12 +574,33 @@ class ParametersJerusalemView(BaseView):
         if self.swap_parameters_method:
             self.swap_parameters_method(current_row, target_row)
 
-    def _on_remove_parameter(self, param_name: str) -> None:
+    def _on_remove_parameter(self, row: int) -> None:
         """
-        Send the parameter name to remove to the controller
+        Send the row number (index of the parameter) to remove to the controller
         """
         if self.remove_parameter_method:
-            self.remove_parameter_method(param_name)
+            self.remove_parameter_method(row)
+
+    def _on_name_edited(self, textbox: QLineEdit, old_name: str) -> None:
+        """
+        Send the old name + the new name to the controller (only if the name really changed)
+        """
+        new_name = textbox.text().strip()
+
+        if not new_name:                    # empty -> back to the old name
+            textbox.setText(old_name)
+            return
+        if new_name == old_name or not self.update_parameter_name_method:
+            return
+
+        self.update_parameter_name_method(old_name, new_name)
+
+    def _on_comment_edited(self, param_name: str, comment: str) -> None:
+        """
+        Send the parameter name + the comment text to the controller
+        """
+        if self.update_comment_method:
+            self.update_comment_method(param_name, comment)
 
     def _get_plan_order(self, parameters_data: list, programs: list | None) -> list[str]:
         """
