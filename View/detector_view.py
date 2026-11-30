@@ -38,7 +38,7 @@ class DetectorView(BaseView):
         for idx, detector in enumerate(detector_list):
             var_name        = detector["var_name"]         # str
             class_name      = detector["class_name"]       # DetectorType
-            detector_name   = detector["datector_name"]    # str
+            detector_name   = detector["detector_name"]    # str
             move_name       = detector["move_name"]        # str
             ext_unit        = detector["ext_unit"]         # int
 

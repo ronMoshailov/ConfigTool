@@ -2,12 +2,15 @@ package j0000;
 
 import extra.Preemptiontk1;
 import hw.tk.HwTeilknoten;
+import special.DDetector;
 import special.EDetector;
+import special.DEDetector;
+import special.TPDetector;
+import special.QDetector;
 import special.InterStage;
 import special.MainStage;
 import special.Move;
 import special.Node;
-import special.QDetector;
 import special.Stage;
 
 public class Tk1 extends Node {
@@ -24,11 +27,16 @@ public class Tk1 extends Node {
 // 	public Move pa, pb, pc, pd, pe, pf, pg; // pedestrians
 // 	public Move Bb, Bc, Bi;	// blinkers
 
+    // detectors
+    /* Config Tool Generator - Start */
+	// write detectors here
+    /* Config Tool Generator - End */
+
 	//INPUTS
 	//traffic detectors
 //	public DDetector d1, d2;
-	public QDetector q1_w_2;
-	public EDetector e5;
+	//public QDetector q1_w_2;
+	//public EDetector e5;
 	
 	//pedestrian detectors
 //	public TPDetector tp_a, tp_a_b, tp_b, tp_b_a;
@@ -38,12 +46,21 @@ public class Tk1 extends Node {
 //	public Output outPulse;
 	
 	//STAGES
+    /* Config Tool Generator - Start */
+    //	public MainStage PhA;
+	// write stages here
+    /* Config Tool Generator - End */
+
 	//structure 0
-	public MainStage PhA;
-	public Stage PhEQA, PhB, PhB1, PhC;
-	
+	//public MainStage PhA;
+	//public Stage PhEQA, PhB, PhB1, PhC;
+
 	//INTERSTAGES
-	public InterStage PhueA_B, PhueA_B1, PhueB_C, PhueB1_C, PhueC_A;
+    /* Config Tool Generator - Start */
+	// write phue here
+    /* Config Tool Generator - End */
+
+	//public InterStage PhueA_B, PhueA_B1, PhueB_C, PhueB1_C, PhueC_A;
 
 	public boolean isExitConditionsDone() {
 		isCheckExitConditionsRequired = false;

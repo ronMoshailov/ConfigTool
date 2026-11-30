@@ -177,12 +177,20 @@ public class Init implements enp.Initialisierung {
 //      new Nkk230V50Hz(); - old Backplane
 
 		//switch cards
-		SK24 sk1 = new SK24(cardsIndex++, (HwTeilknoten)Var.hwTk1);
-		SK24 sk2 = new SK24(cardsIndex++, (HwTeilknoten)Var.hwTk1);
+        /* Config Tool Generator - Start */
+        // set number of SK cards here
+        /* Config Tool Generator - End */
+
+//		SK24 sk1 = new SK24(cardsIndex++, (HwTeilknoten)Var.hwTk1);
+//		SK24 sk2 = new SK24(cardsIndex++, (HwTeilknoten)Var.hwTk1);
 //		SK24 sk3 = new SK24(cardsIndex++, (HwTeilknoten)Var.hwTk1);
 
 		//input/output cards
-		IO24 io1  = new IO24(cardsIndex++);
+        /* Config Tool Generator - Start */
+        // set number of IO24 cards here
+        /* Config Tool Generator - End */
+
+// 		IO24 io1  = new IO24(cardsIndex++);
 //		IO24 io2  = new IO24(cardsIndex++);
 		
 //		IO64 io64 = null;
@@ -191,42 +199,47 @@ public class Init implements enp.Initialisierung {
 //		}
 
 		//switch channels
+        /* Config Tool Generator - Start */
+        // write sk channels here
+        /* Config Tool Generator - End */
+
+
 		//TODO: update according to amount of moves and switch cards
 		//traffic
-		new SchaltKanal(Var.tk1.k1     , Move.lred       , hwRed200  , Hw.HF, sk1, 1, Hw.SK);
-		new SchaltKanal(Var.tk1.k1     , Move.lamber     , hwAmber200, Hw.HF, sk1, 2, Hw.SK);
-		new SchaltKanal(Var.tk1.k1     , Move.lgreen     , hwGreen200, Hw.HF, sk1, 3, Hw.SK);
-		new SchaltKanal(Var.tk1.k3     , Move.lred       , hwRed200  , Hw.HF, sk1, 4, Hw.SK);
-		new SchaltKanal(Var.tk1.k3     , Move.lamber     , hwAmber200, Hw.HF, sk1, 5, Hw.SK);
-		new SchaltKanal(Var.tk1.k3     , Move.lgreen     , hwGreen200, Hw.HF, sk1, 6, Hw.SK);
-		new SchaltKanal(Var.tk1.k5     , Move.lred       , hwRed200  , Hw.HF, sk1, 7, Hw.SK);
-		new SchaltKanal(Var.tk1.k5     , Move.lamber     , hwAmber200, Hw.HF, sk1, 8, Hw.SK);
-		new SchaltKanal(Var.tk1.k5     , Move.lgreen     , hwGreen200, Hw.HF, sk1, 9, Hw.SK);
-		new SchaltKanal(Var.tk1.k7     , Move.lred       , hwRed200  , Hw.HF, sk1,10, Hw.SK);
-		new SchaltKanal(Var.tk1.k7     , Move.lamber     , hwAmber200, Hw.HF, sk1,11, Hw.SK);
-		new SchaltKanal(Var.tk1.k7     , Move.lgreen     , hwGreen200, Hw.HF, sk1,12, Hw.SK);
-		//pedestrians
-		new SchaltKanal(Var.tk1.pa     , Move.lred       , hwRed200  , Hw.HF, sk1,13, Hw.SK);
-		new SchaltKanal(Var.tk1.pa     , Move.lgreen     , hwGreen200, Hw.HF, sk1,14, Hw.SK);
-		new SchaltKanal(Var.tk1.pb     , Move.lred       , hwRed200  , Hw.HF, sk1,15, Hw.SK);
-		new SchaltKanal(Var.tk1.pb     , Move.lgreen     , hwGreen200, Hw.HF, sk1,16, Hw.SK);
-		new SchaltKanal(Var.tk1.pc     , Move.lred       , hwRed200  , Hw.HF, sk1,17, Hw.SK);
-		new SchaltKanal(Var.tk1.pc     , Move.lgreen     , hwGreen200, Hw.HF, sk1,18, Hw.SK);
-		new SchaltKanal(Var.tk1.pd     , Move.lred       , hwRed200  , Hw.HF, sk1,19, Hw.SK);
-		new SchaltKanal(Var.tk1.pd     , Move.lgreen     , hwGreen200, Hw.HF, sk1,20, Hw.SK);
-		new SchaltKanal(Var.tk1.pe     , Move.lred       , hwRed200  , Hw.HF, sk1,21, Hw.SK);
-		new SchaltKanal(Var.tk1.pe     , Move.lgreen     , hwGreen200, Hw.HF, sk1,22, Hw.SK);
-		new SchaltKanal(Var.tk1.pf     , Move.lred       , hwRed200  , Hw.HF, sk1,23, Hw.SK);
-		new SchaltKanal(Var.tk1.pf     , Move.lgreen     , hwGreen200, Hw.HF, sk1,24, Hw.SK);
-		new SchaltKanal(Var.tk1.pg     , Move.lred       , hwRed200  , Hw.HF, sk2, 1, Hw.SK);
-		new SchaltKanal(Var.tk1.pg     , Move.lgreen     , hwGreen200, Hw.HF, sk2, 2, Hw.SK);
-
-		//blinkers
-		//all blinkers, including conditioned (mutne), have to be excluded from current monitoring
-		//therefore the last parameter must be Hw.KK
-		new SchaltKanal(Var.tk1.Bb     , Move.lamber_nuge, hwAmber200, Hw.HF, sk2, 3, Hw.KK);
-		new SchaltKanal(Var.tk1.Bc     , Move.lamber_nuge, hwAmber200, Hw.HF, sk2, 4, Hw.KK);
-		new SchaltKanal(Var.tk1.Bi     , Move.lamber_nuge, hwAmber200, Hw.HF, sk2, 5, Hw.KK);
+// 		new SchaltKanal(Var.tk1.k1     , Move.lred       , hwRed200  , Hw.HF, sk1, 1, Hw.SK);
+// 		new SchaltKanal(Var.tk1.k1     , Move.lamber     , hwAmber200, Hw.HF, sk1, 2, Hw.SK);
+// 		new SchaltKanal(Var.tk1.k1     , Move.lgreen     , hwGreen200, Hw.HF, sk1, 3, Hw.SK);
+// 		new SchaltKanal(Var.tk1.k3     , Move.lred       , hwRed200  , Hw.HF, sk1, 4, Hw.SK);
+// 		new SchaltKanal(Var.tk1.k3     , Move.lamber     , hwAmber200, Hw.HF, sk1, 5, Hw.SK);
+// 		new SchaltKanal(Var.tk1.k3     , Move.lgreen     , hwGreen200, Hw.HF, sk1, 6, Hw.SK);
+// 		new SchaltKanal(Var.tk1.k5     , Move.lred       , hwRed200  , Hw.HF, sk1, 7, Hw.SK);
+// 		new SchaltKanal(Var.tk1.k5     , Move.lamber     , hwAmber200, Hw.HF, sk1, 8, Hw.SK);
+// 		new SchaltKanal(Var.tk1.k5     , Move.lgreen     , hwGreen200, Hw.HF, sk1, 9, Hw.SK);
+// 		new SchaltKanal(Var.tk1.k7     , Move.lred       , hwRed200  , Hw.HF, sk1,10, Hw.SK);
+// 		new SchaltKanal(Var.tk1.k7     , Move.lamber     , hwAmber200, Hw.HF, sk1,11, Hw.SK);
+// 		new SchaltKanal(Var.tk1.k7     , Move.lgreen     , hwGreen200, Hw.HF, sk1,12, Hw.SK);
+// 		//pedestrians
+// 		new SchaltKanal(Var.tk1.pa     , Move.lred       , hwRed200  , Hw.HF, sk1,13, Hw.SK);
+// 		new SchaltKanal(Var.tk1.pa     , Move.lgreen     , hwGreen200, Hw.HF, sk1,14, Hw.SK);
+// 		new SchaltKanal(Var.tk1.pb     , Move.lred       , hwRed200  , Hw.HF, sk1,15, Hw.SK);
+// 		new SchaltKanal(Var.tk1.pb     , Move.lgreen     , hwGreen200, Hw.HF, sk1,16, Hw.SK);
+// 		new SchaltKanal(Var.tk1.pc     , Move.lred       , hwRed200  , Hw.HF, sk1,17, Hw.SK);
+// 		new SchaltKanal(Var.tk1.pc     , Move.lgreen     , hwGreen200, Hw.HF, sk1,18, Hw.SK);
+// 		new SchaltKanal(Var.tk1.pd     , Move.lred       , hwRed200  , Hw.HF, sk1,19, Hw.SK);
+// 		new SchaltKanal(Var.tk1.pd     , Move.lgreen     , hwGreen200, Hw.HF, sk1,20, Hw.SK);
+// 		new SchaltKanal(Var.tk1.pe     , Move.lred       , hwRed200  , Hw.HF, sk1,21, Hw.SK);
+// 		new SchaltKanal(Var.tk1.pe     , Move.lgreen     , hwGreen200, Hw.HF, sk1,22, Hw.SK);
+// 		new SchaltKanal(Var.tk1.pf     , Move.lred       , hwRed200  , Hw.HF, sk1,23, Hw.SK);
+// 		new SchaltKanal(Var.tk1.pf     , Move.lgreen     , hwGreen200, Hw.HF, sk1,24, Hw.SK);
+// 		new SchaltKanal(Var.tk1.pg     , Move.lred       , hwRed200  , Hw.HF, sk2, 1, Hw.SK);
+// 		new SchaltKanal(Var.tk1.pg     , Move.lgreen     , hwGreen200, Hw.HF, sk2, 2, Hw.SK);
+//
+// 		//blinkers
+// 		//all blinkers, including conditioned (mutne), have to be excluded from current monitoring
+// 		//therefore the last parameter must be Hw.KK
+// 		new SchaltKanal(Var.tk1.Bb     , Move.lamber_nuge, hwAmber200, Hw.HF, sk2, 3, Hw.KK);
+// 		new SchaltKanal(Var.tk1.Bc     , Move.lamber_nuge, hwAmber200, Hw.HF, sk2, 4, Hw.KK);
+// 		new SchaltKanal(Var.tk1.Bi     , Move.lamber_nuge, hwAmber200, Hw.HF, sk2, 5, Hw.KK);
 
 		
 		//Can be Compact only if:
@@ -236,10 +249,15 @@ public class Init implements enp.Initialisierung {
 		// 4. Lamps in the junction are LEDS 
 		//if Compact: Input channels: 3, 4, 7, 8, 13 - 16. Output channels: 21 - 24
 
-		//I/O24 - Input channels 1-16
+        /* Config Tool Generator - Start */
+        //		 I/O24 - Input channels 1-16
+
+		// write io24 channels here
+        /* Config Tool Generator - End */
+
 		//TODO: 
-		new IoKanal (Var.tk1.q1_w_2                 , io1,  1);
-		new IoKanal (Var.tk1.e5                     , io1,  2);
+// 		new IoKanal (Var.tk1.q1_w_2                 , io1,  1);
+// 		new IoKanal (Var.tk1.e5                     , io1,  2);
 		
 		new IoKanal (Var.controller.upsActive       , io1, 10);
 		new IoKanal (Var.controller.upsWeak         , io1, 11);

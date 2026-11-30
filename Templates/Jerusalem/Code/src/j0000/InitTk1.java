@@ -131,8 +131,13 @@ public class InitTk1 extends InitTk {
 
 		// detectors
 		//		                    Name    | SG    | Has DSY | is call-all | isSetFromParamsEnabled
-		tk.e5 	  = new EDetector ( "E5"    , tk.k5 , false   , true        , true );
-		tk.q1_w_2 = new QDetector ( "Q1_W_2", tk.k1 , false   , true        , true );
+        /* Config Tool Generator - Start */
+		// write detectors here
+        /* Config Tool Generator - End */
+
+
+		// tk.e5 	  = new EDetector ( "E5"    , tk.k5 , false   , true        , true );
+		// tk.q1_w_2 = new QDetector ( "Q1_W_2", tk.k1 , false   , true        , true );
 
 		// inputs
 		//                     Node | Name      | Has DSY | is call-all
@@ -294,21 +299,35 @@ public class InitTk1 extends InitTk {
 		//stages
 		//   	                         node|     name            | num | skel length     | skel length     | is stop in | moves
 		//                                   |                     |     | start of cycle  | end of cycle    | Police     | list
-		tk.MainPhase = tk.PhA = new PhaseA(tk, "PhaseA"            , 10  , new int[]{ 6,6 }, new int[]{ 0,0 }, true       , new Move[] {tk.k1, tk.k3, tk.pc, tk.pe, tk.pg, tk.Bc});
+        /* Config Tool Generator - Start */
+		// write A stage here
+		/* Config Tool Generator - End */
+
+// 		tk.MainPhase = tk.PhA = new PhaseA(tk, "PhaseA"            , 10  , new int[]{ 6,6 }, new int[]{ 0,0 }, true       , new Move[] {tk.k1, tk.k3, tk.pc, tk.pe, tk.pg, tk.Bc});
 
 		//                               node| name        | num | skel | is stop in | moves
 		//                                   |             |     | len  | Police     | list
-		tk.PhEQA       = new PhaseEQA     (tk, "PhaseEQA"  , 11  ,    0 , true       , new Move[] {tk.k1, tk.k3, tk.pc, tk.pe, tk.pg, tk.Bc});
-		tk.PhB         = new PhaseB       (tk, "PhaseB"    , 20  ,    1 , true       , new Move[] {tk.k1, tk.k7, tk.pb, tk.pd, tk.pe, tk.pg, tk.Bb});
-		tk.PhB1        = new PhaseB1      (tk, "PhaseB1"   , 21  ,    1 , true       , new Move[] {tk.k7, tk.pa, tk.pb, tk.pd, tk.pe, tk.pf, tk.pg, tk.Bb});
-		tk.PhC         = new PhaseC       (tk, "PhaseC"    , 30  ,    1 , true       , new Move[] {tk.k5, tk.pa, tk.pd, tk.pf});
-		//interstages   
+        /* Config Tool Generator - Start */
+		// write stages here
+		/* Config Tool Generator - End */
+
+// 		tk.PhEQA       = new PhaseEQA     (tk, "PhaseEQA"  , 11  ,    0 , true       , new Move[] {tk.k1, tk.k3, tk.pc, tk.pe, tk.pg, tk.Bc});
+// 		tk.PhB         = new PhaseB       (tk, "PhaseB"    , 20  ,    1 , true       , new Move[] {tk.k1, tk.k7, tk.pb, tk.pd, tk.pe, tk.pg, tk.Bb});
+// 		tk.PhB1        = new PhaseB1      (tk, "PhaseB1"   , 21  ,    1 , true       , new Move[] {tk.k7, tk.pa, tk.pb, tk.pd, tk.pe, tk.pf, tk.pg, tk.Bb});
+// 		tk.PhC         = new PhaseC       (tk, "PhaseC"    , 30  ,    1 , true       , new Move[] {tk.k5, tk.pa, tk.pd, tk.pf});
+		//interstages
 		//                               node| name        | len | stage out | stage in
-		tk.PhueA_B     = new PhueA_B      (tk, "PhueA_B"   ,  13 , tk.PhA    , tk.PhB     );
-		tk.PhueA_B1    = new PhueA_B1     (tk, "PhueA_B1"  ,  14 , tk.PhA    , tk.PhB1    );
-		tk.PhueB1_C	   = new PhueB1_C     (tk, "PhueB1_C"  ,  10 , tk.PhB1	 , tk.PhC     );
-		tk.PhueB_C	   = new PhueB_C   	  (tk, "PhueB_C"   ,  12 , tk.PhB	 , tk.PhC     );
-		tk.PhueC_A	   = new PhueC_A   	  (tk, "PhueC_A"   ,  11 , tk.PhC	 , tk.PhA     );
+        /* Config Tool Generator - Start */
+		// write phue here
+		/* Config Tool Generator - End */
+
+
+
+		//tk.PhueA_B     = new PhueA_B      (tk, "PhueA_B"   ,  13 , tk.PhA    , tk.PhB     );
+		//tk.PhueA_B1    = new PhueA_B1     (tk, "PhueA_B1"  ,  14 , tk.PhA    , tk.PhB1    );
+		//tk.PhueB1_C	   = new PhueB1_C     (tk, "PhueB1_C"  ,  10 , tk.PhB1	 , tk.PhC     );
+		//tk.PhueB_C	   = new PhueB_C   	  (tk, "PhueB_C"   ,  12 , tk.PhB	 , tk.PhC     );
+		//tk.PhueC_A	   = new PhueC_A   	  (tk, "PhueC_A"   ,  11 , tk.PhC	 , tk.PhA     );
 
 		if (Var.controller.isPreemption()) {
 			tk.preemption.InitializeStages();

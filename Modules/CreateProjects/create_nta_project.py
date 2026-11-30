@@ -443,7 +443,7 @@ def _write_detectors_init_tk1(init_tk1_path, data):
                     line = line.ljust(12)
                     line += f"= new {detector['class_name'].value}"
                     line = line.ljust(29)
-                    line += f"(\"{detector['datector_name']}\""
+                    line += f"(\"{detector['detector_name']}\""
                     line = line.ljust(38)
                     line += f", tk.{detector['move_name']}"
                     line = line.ljust(46)
