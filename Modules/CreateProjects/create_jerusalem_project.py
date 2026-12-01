@@ -6,6 +6,7 @@ from Managers.load_json_manager import JsonManager
 from Modules.Constants.paths import JERUSALEM_TEMPLATE_PATH
 from Modules.Constants.enums import TrafficColor, Entity, DetectorType
 from Modules.TemplateCode.phue_template_jerusalem import get_jerusalem_phue
+from Modules.TemplateCode.stages_template_jerusalem import get_jerusalem_stage
 
 
 # ============================== Public API ============================== #
@@ -53,10 +54,11 @@ def create_jerusalem_project(all_data: dict) -> None:
 
     # Prepare data
     # programs_init_tk1_data = programs_init_tk1(JsonManager.json_data)
+    parameters = prepare_parameters(all_data[Entity.PARAM_JERUSALEM])
 
     # ===== Writing ===== #
     _copy_template(destination_path)
-    # _create_stages_files(progect_package_path, all_data[Entity.IMAGE], all_data[Entity.SETTINGS]['junction_num'])
+    _create_stages_files(progect_package_path, all_data[Entity.IMAGE], all_data[Entity.SETTINGS]['junction_num'])
     _create_phue_files(progect_package_path, all_data[Entity.PHUE], all_data[Entity.SETTINGS]['junction_num'])
 
     _write_settings(init_path, all_data[Entity.SETTINGS])
@@ -488,15 +490,15 @@ def _write_phue_tk1(tk1_path, data):
 #
 #     _write_data(init_tk1_path, lines)
 #
-# def _create_stages_files(stages_path, data: list[dict], junction_number: int):
-#     for stage in data:
-#         if stage['name'] == "A":
-#             continue
-#         code = get_nta_stage(stage['name'], junction_number)
-#         file_name = f"Phase{stage['name']}.java"
-#
-#         _write_data(stages_path / file_name, code)
-#
+def _create_stages_files(stages_path, data: list[dict], junction_number: int):
+    for stage in data:
+        if stage['name'] == "A":
+            continue
+        code = get_jerusalem_stage(stage['name'], junction_number)
+        file_name = f"Phase{stage['name']}.java"
+
+        _write_data(stages_path / file_name, code)
+
 def _create_phue_files(package_project_path, data: list[dict], junction_number: int):
     for phue in data:
         phue_name = f"{phue['image_out']}{phue['image_in']}"
@@ -657,72 +659,98 @@ def _write_io24_here(init_path, data):
 
 def _write_jerusalem_parameters_here(parameters_path, parameters_data, zero_params):
 
+    def write_index():
+        line = "\tstatic final int[] parameters_indexes = {"
+        for i in range(len(parameters_data)):
+            line += f"{str(i+1).rjust(4)},"
+        line = line[:-1]
+        line += "};\n"
+        return line
+
+    def write_comments():
+        line = "	//									    "
+        for d in parameters_data:
+            line += f"{str(d.comment).rjust(5)}"
+        line += "\n"
+        return line
+
+    def write_plans_code():
+        all_programs        = list(parameters_data[0].values.keys())
+        first_program_num   = all_programs[0]
+        first_values        = get_plan_values(first_program_num)  # [p.values[first_program_num] for p in parameters_data]  # e.g. [1, 45, ...]
+        is_copied           = False
+
+        lines = ""
+
+        for i in range(1, 32 + 1):
+            if i == 32 and zero_params:
+                line = f"//	static int[]       DVI35_P{str(i).zfill(2)}          = "
+            else:
+                line = f"	static int[]       DVI35_P{str(i).zfill(2)}          = "
+
+            if str(i) in all_programs:
+                data = get_plan_values(i)
+                is_copied = False
+            else:
+                data = first_values
+                is_copied = True
+
+            line += "{"
+            for idx, value in enumerate(data):
+                line += f"{str(data[idx]).rjust(4)},"
+            line = line[:-1]
+            line += "};"
+            if is_copied:
+                line += f" // PR{first_program_num.zfill(2)}\n"
+            else:
+                line += f" // ACTIVE\n"
+            lines += line
+
+        if not zero_params:
+            line = f"	static int[]       DVI35_P32                     = "
+            data = parameters_data.get(str(32), [])
+            if not data:
+                data = first_values
+                is_copied = True
+            line += "{"
+            for _ in range(len(data)):
+                line += f"{str(0).rjust(3)}, "
+            line = line[:-2]
+            line += "}; // SK\n"
+            lines += line
+        return lines
+
+    def get_plan_values(plan_number) -> list:
+        """
+        Return the value of plan <plan_number> in every parameter (same order as self.parameters).
+        A parameter without this plan -> None.
+        """
+        key = str(plan_number)  # keys in values are str ('1', '2' ...)
+        return [p.values.get(key) for p in parameters_data]
+
     lines = []
 
     with open(parameters_path, "r", encoding="utf-8") as file:
         for line in file:
             if "write jerusalem parameters here" in line:
                 # write the indexes
-                line = "\tstatic final int[] parameters_indexes = {"
-                for i in range(len(parameters_data)):
-                    line += f"{str(i).rjust(4)},"
-                line = line[:-1]
-                line += "};\n"
-                lines.append(line)
+                code = write_index()
+                lines.append(code)
 
                 # write comments
-                line = "	//									    "
-                for d in parameters_data:
-                    line += f"{str(d.comment).rjust(5)}"
-                line += "\n"
-                lines.append(line)
+                code = write_comments()
+                lines.append(code)
 
                 # write parameters
-                first_key = next(iter(parameters_data[0].values))  # e.g. '1'
-                first_values = [p.values[first_key] for p in parameters_data]  # e.g. [1, 45, ...]
-                is_copied = False
-
-                for i in range(1, 32 + 1):
-                    if i == 32 and zero_params:
-                        line = f"//	static int[]       DVI35_P{str(i).zfill(2)}          = "
-                    else:
-                        line = f"	static int[]       DVI35_P{str(i).zfill(2)}          = "
-
-                    is_exist = parameters_data[0].values.get(first_key, None)
-                    if is_exist is None:
-                    data = list(parameters_data[i-1].values.values())
-                    if not data:
-                        data = first_values
-                        is_copied = True
-                    line += "{"
-                    for idx, value in enumerate(data):
-                        line += f"{str(data[idx]).rjust(4)},"
-                    line = line[:-1]
-                    line += "};"
-                    if is_copied:
-                        line += f" // PR{first_key.zfill(2)}\n"
-                    else:
-                        line += f" // ACTIVE\n"
-                    lines.append(line)
-
-                if not zero_params:
-                    line = f"	static int[]       DVI35_P32                     = "
-                    data = parameters_data.get(str(32), [])
-                    if not data:
-                        data = first_values
-                        is_copied = True
-                    line += "{"
-                    for _ in range(len(data)):
-                        line += f"{str(0).rjust(3)}, "
-                    line = line[:-2]
-                    line += "}; // SK\n"
-                    lines.append(line)
-
+                code = write_plans_code()
+                lines.append(code)
             else:
                 lines.append(line)
 
-    with open(parameters_path, "w", encoding="utf-8") as file:
-        file.writelines(lines)
+    _write_data(parameters_path, lines)
+
+    # with open(parameters_path, "w", encoding="utf-8") as file:
+    #     file.writelines(lines)
 
 def _write_sk_here(init_path, data):
     lines = []
@@ -779,6 +807,9 @@ def _write_sk_here(init_path, data):
 
     _write_data(init_path, lines)
 #
+
+def prepare_parameters(data):
+    pass
 
 def _write_data(path, data):
     with open(path, "w", encoding="utf-8") as file:

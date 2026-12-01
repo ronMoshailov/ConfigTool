@@ -19,7 +19,7 @@ public class ParametersJerusalem extends Dvi35ParametersBase {
     // write jerusalem parameters here
     /* Config Tool Generator - End */
 
-
+    /*
 	static final int[] parameters_indexes = {   1,   2,   3,   4,   5,   6,  7,  8,  9,  10, 11, 12, 13, 14, 15};
 	//									    Dver  ver  cyc   gw  str    A   B  B1   C    A   B  B1   C  e5  q1
 	static int[]       DVI35_P01          = {  1,   1, 120, 255,   1,   3,  1,  1,  1,  27,  7,  8, 45,  2,  2};// 1 - ACTIVE
@@ -54,6 +54,7 @@ public class ParametersJerusalem extends Dvi35ParametersBase {
 	static int[]       DVI35_P30          = {  1,   1, 120, 255,   1,   3,  1,  1,  1,  27,  7,  8, 45,  2,  2};//30 - P01   
 	static int[]       DVI35_P31          = {  1,   1, 120, 255,   1,   3,  1,  1,  1,  27,  7,  8, 45,  2,  2};//31 - P01   
 	static int[]       DVI35_P32          = {  1,   1, 120, 255,   1,   3,  1,  1,  1,  27,  7,  8, 45,  2,  2};//32 - P01   
+    */
 
 	static int[]       DVI35_PLAN01                  = new int[257];
 

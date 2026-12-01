@@ -1,11 +1,14 @@
+def get_jerusalem_stage(stage_name, junction_number):
+    jerusalem_stage_template="""
 package j0000;
+
 
 import enums.ExtensionType;
 import vt.*;
 import special.Move;
 import special.Stage;
 
-public class PhaseB extends Stage {
+public class PhaseNull extends Stage {
 	private Tk1 node;
 	
 	/**
@@ -17,7 +20,7 @@ public class PhaseB extends Stage {
 	 * @param isStopInPolice - whether a non-fixed police program should stop in this stage
 	 * @param sgs - list of moves that must open in this stage
 	 */
-	public PhaseB(Tk1 node, String name, int number, int length, boolean isStopInPolice, Move[] sgs) {
+	public PhaseNull(Tk1 node, String name, int number, int length, boolean isStopInPolice, Move[] sgs) {
 		super(node, name, number, length, isStopInPolice, sgs);
 		this.node = node;
 	}
@@ -32,7 +35,7 @@ public class PhaseB extends Stage {
 	 * @param isStopInPolice - whether a non-fixed police program should stop in this stage
 	 * @param sgs - list of moves that must open in this stage
 	 */
-	public PhaseB(Tk1 node, String name, int numberr, int length, int sp, boolean isStopInPolice, Move[] sgs) {
+	public PhaseNull(Tk1 node, String name, int numberr, int length, int sp, boolean isStopInPolice, Move[] sgs) {
 		super(node, name, numberr, length, sp, isStopInPolice, sgs);
 		this.node = node;
 	}
@@ -90,16 +93,24 @@ public class PhaseB extends Stage {
 		stopInPolice();
 
 		if (getPhasenZeit() >= node.lenPhue + getPhLenMS()) {
-			gaps = true;
+            WRITE DETECTORS
+			// gaps = true;
 
 			isStageDoneFlag = isStageDone(gaps);
 			
 			if (isStageDoneFlag) 
-			{
-				return startNextPhase(node.PhueB_C);
+			{   
+			    WRITE NEXT STAGE
+				// return startNextPhase(node.PhueB_C);
 			}
 		}
 
 		return KEINE_UMSCHALTUNG;
 	}
 }
+
+"""
+    code = jerusalem_stage_template.replace("j0000", f"j{junction_number}") #
+    code = code.replace("PhaseNull", f"Phase{stage_name}") # PhaseNull
+    return code
+

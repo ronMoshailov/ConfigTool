@@ -311,10 +311,10 @@ public class InitTk1 extends InitTk {
 		// write stages here
 		/* Config Tool Generator - End */
 
-// 		tk.PhEQA       = new PhaseEQA     (tk, "PhaseEQA"  , 11  ,    0 , true       , new Move[] {tk.k1, tk.k3, tk.pc, tk.pe, tk.pg, tk.Bc});
-// 		tk.PhB         = new PhaseB       (tk, "PhaseB"    , 20  ,    1 , true       , new Move[] {tk.k1, tk.k7, tk.pb, tk.pd, tk.pe, tk.pg, tk.Bb});
-// 		tk.PhB1        = new PhaseB1      (tk, "PhaseB1"   , 21  ,    1 , true       , new Move[] {tk.k7, tk.pa, tk.pb, tk.pd, tk.pe, tk.pf, tk.pg, tk.Bb});
-// 		tk.PhC         = new PhaseC       (tk, "PhaseC"    , 30  ,    1 , true       , new Move[] {tk.k5, tk.pa, tk.pd, tk.pf});
+// 		tk.PhEQA       = new PhaseEQA     (tk, "PhaseEQA"   , 11     ,    0 , true            , new Move[] {tk.k1, tk.k3, tk.pc, tk.pe, tk.pg, tk.Bc});
+// 		tk.PhB         = new PhaseB       (tk, "PhaseB"     , 20     ,    1 , true            , new Move[] {tk.k1, tk.k7, tk.pb, tk.pd, tk.pe, tk.pg, tk.Bb});
+// 		tk.PhB1        = new PhaseB1      (tk, "PhaseB1"    , 21     ,    1 , true            , new Move[] {tk.k7, tk.pa, tk.pb, tk.pd, tk.pe, tk.pf, tk.pg, tk.Bb});
+// 		tk.PhC         = new PhaseC       (tk, "PhaseC"     , 30     ,    1 , true            , new Move[] {tk.k5, tk.pa, tk.pd, tk.pf});
 		//interstages
 		//                               node| name        | len | stage out | stage in
         /* Config Tool Generator - Start */
