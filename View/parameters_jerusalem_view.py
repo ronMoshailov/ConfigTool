@@ -135,6 +135,7 @@ class ParametersJerusalemView(BaseView):
         self.update_row_method = None
         self.update_comment_method      = None     # (param_name: str, comment: str)
         self.update_parameter_name_method      = None     # (old_name: str, new_name: str)   name column edited
+        self.add_new_parameter_method   = None
 
         # Self
         self.setLayout(self._create_root())
@@ -143,7 +144,7 @@ class ParametersJerusalemView(BaseView):
         self.setStyleSheet(parameters_jerusalem_style)
         self.hide()
 
-    def show_view(self, parameters_data: list, programs: list | None = None, stages: list | None = None, detectors_name: list | None = None) -> None:
+    def show_view(self, parameters_data: list, programs: list | None = None) -> None:
         """
         Builds and displays the parameters table
 
@@ -153,8 +154,8 @@ class ParametersJerusalemView(BaseView):
         :param detectors_name: names for the detector combo in the side panel.
         """
         self._clear_view()
-        self._fill_combo(self.combo_extension, stages or [])
-        self._fill_combo(self.combo_detector, detectors_name or [])
+        # self._fill_combo(self.combo_extension, stages or [])
+        # self._fill_combo(self.combo_detector, detectors_name or [])
 
         plan_order = self._get_plan_order(parameters_data, programs)
 
@@ -235,15 +236,21 @@ class ParametersJerusalemView(BaseView):
         self.btn_add_constant.clicked.connect(lambda _: self._on_add_constant())
 
         # Add extension (options = stages, filled in show_view)
-        extension_label = self._create_panel_label("הוספת הארכה", "side_section", Qt.AlignmentFlag.AlignCenter)
-        self.combo_extension = self._create_side_combo([])
-        self.btn_add_extension = self._create_add_button(self.KIND_EXTENSION, self.combo_extension)
+        # extension_label = self._create_panel_label("הוספת הארכה", "side_section", Qt.AlignmentFlag.AlignCenter)
+        # self.combo_extension = self._create_side_combo([])
+        # self.btn_add_extension = self._create_add_button(self.KIND_EXTENSION, self.combo_extension)
 
         # Add detector (options = detectors_name, filled in show_view)
-        detector_label = self._create_panel_label("הוספת גלאי", "side_section", Qt.AlignmentFlag.AlignCenter)
-        self.combo_detector = self._create_side_combo([])
-        self.btn_add_detector = self._create_add_button(self.KIND_DETECTOR, self.combo_detector)
+        # detector_label = self._create_panel_label("הוספת גלאי", "side_section", Qt.AlignmentFlag.AlignCenter)
+        # self.combo_detector = self._create_side_combo([])
+        # self.btn_add_detector = self._create_add_button(self.KIND_DETECTOR, self.combo_detector)
 
+        # Add Parameter
+        detector_label = self._create_panel_label("הוספת גלאי", "side_section", Qt.AlignmentFlag.AlignCenter)
+        btn = QPushButton("הוסף פרמטר")
+        btn.setObjectName("add_button")
+        btn.clicked.connect(lambda: self.add_new_parameter_method())
+        # add_new_parameter_method
         # Layout
         layout = QVBoxLayout(panel)
         layout.setContentsMargins(10, 12, 10, 12)
@@ -268,17 +275,21 @@ class ParametersJerusalemView(BaseView):
         layout.addWidget(self._create_separator())
         layout.addSpacing(12)
 
-        layout.addWidget(extension_label)
-        layout.addWidget(self.combo_extension)
-        layout.addWidget(self.btn_add_extension)
+        # layout.addWidget(extension_label)
+        # layout.addWidget(self.combo_extension)
+        # layout.addWidget(self.btn_add_extension)
 
         layout.addSpacing(12)
         layout.addWidget(self._create_separator())
         layout.addSpacing(12)
 
+        # layout.addWidget(detector_label)
+        # layout.addWidget(self.combo_detector)
+        # layout.addWidget(self.btn_add_detector)
+
         layout.addWidget(detector_label)
-        layout.addWidget(self.combo_detector)
-        layout.addWidget(self.btn_add_detector)
+        layout.addWidget(btn)
+
         layout.addStretch(1)
 
         return panel

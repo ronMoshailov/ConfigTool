@@ -73,7 +73,7 @@ def create_jerusalem_project(all_data: dict) -> None:
     _write_sk_here(init_path, all_data[Entity.SK])
     _write_io24_here(init_path, all_data[Entity.IO24])
     # _write_io64_here(init_path, all_data[Entity.IO64])
-
+    _write_jerusalem_parameters_here(parameters_path, all_data[Entity.PARAM_JERUSALEM], True)
 
     # Rename files
     old_package_path = destination_path / "Code" / "src" / "j0000"
@@ -654,6 +654,72 @@ def _write_io24_here(init_path, data):
                 lines.append(line)
 
     _write_data(init_path, lines)
+
+def _write_jerusalem_parameters_here(parameters_path, parameters_data, zero_params):
+
+    lines = []
+
+    with open(parameters_path, "r", encoding="utf-8") as file:
+        for line in file:
+            if "write jerusalem parameters here" in line:
+                # write the indexes
+                line = "\tstatic final int[] parameters_indexes = {"
+                for i in range(len(parameters_data)):
+                    line += f"{str(i).rjust(4)},"
+                line = line[:-1]
+                line += "};\n"
+                lines.append(line)
+
+                # write comments
+                line = "	//									    "
+                for d in parameters_data:
+                    line += f"{str(d.comment).rjust(5)}"
+                line += "\n"
+                lines.append(line)
+
+                # write parameters
+                first_plan = next(iter(parameters_data))
+                first_parameters = next(iter(parameters_data.values()))
+                is_coppied = False
+
+                for i in range(1, 32 + 1):
+                    if i == 32 and zero_params:
+                        line = f"//	static int[]       DVI35_P{str(i).zfill(2)}          = "
+                    else:
+                        line = f"	static int[]       DVI35_P{str(i).zfill(2)}          = "
+                    data = parameters_data.get(str(i), [])
+                    if not data:
+                        data = first_parameters
+                        is_coppied = True
+                    line += "{"
+                    for idx, value in enumerate(data):
+                        line += f"{str(data[idx]).rjust(4)},"
+                    line = line[:-1]
+                    line += "};"
+                    if is_coppied:
+                        line += f" // PR{first_plan.zfill(2)}\n"
+                    else:
+                        line += f" // ACTIVE\n"
+                    lines.append(line)
+
+                if zero_params:
+                    line = f"	static int[]       DVI35_P32                     = "
+                    data = parameters_data.get(str(32), [])
+                    if not data:
+                        data = first_parameters
+                        is_coppied = True
+                    line += "{"
+                    for _ in range(len(data)):
+                        line += f"{str(0).rjust(3)}, "
+                    line = line[:-2]
+                    line += "}; // SK\n"
+                    lines.append(line)
+
+            else:
+                lines.append(line)
+
+    with open(parameters_path, "w", encoding="utf-8") as file:
+        file.writelines(lines)
 
 def _write_sk_here(init_path, data):
     lines = []

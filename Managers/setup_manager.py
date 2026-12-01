@@ -2,7 +2,8 @@ from Controllers.parameters_jerusalem_controller import ParametersJerusalemContr
 from Controllers.parameters_nta_controller import ParametersNTAController
 from Models.parameters_jerusalem_model import ParametersJerusalemModel
 from Models.parameters_nta_model import ParametersNtaModel
-from Modules.Constants.enums import Entity
+from Modules.Constants.enums import Entity, Authority
+from Modules.Constants.variables import Var
 from View.image_view import ImageView
 from View.io24_view import Io24View
 from View.io64_view import Io64View
@@ -169,7 +170,7 @@ class SetupManager:
         """
         Build all copy of data from the models and return them as dictionary.
         """
-        return {Entity.SETTINGS: controllers[Entity.SETTINGS].get_model_data(),
+        data = {Entity.SETTINGS: controllers[Entity.SETTINGS].get_model_data(),
                 Entity.SIGNAL_GROUP: controllers[Entity.SIGNAL_GROUP].get_model_data(),
                 Entity.MATRIX: controllers[Entity.MATRIX].get_model_data(),
                 Entity.SK: controllers[Entity.SK].get_model_data(),
@@ -180,6 +181,14 @@ class SetupManager:
                 "cody_sunday": controllers[Entity.SCHEDULE].is_sunday_copied(),
                 Entity.IMAGE: controllers[Entity.IMAGE].get_model_data(),
                 Entity.PHUE: controllers[Entity.PHUE].get_model_data(),
-                "param": controllers[Entity.PARAM_NTA].get_model_data(),
-                "zero_params": controllers[Entity.PARAM_NTA].is_add_zeros(),
                 }
+
+        # parameters - only the ones of the current authority
+        if Var.AUTHORITY == Authority.NTA:
+            data[Entity.PARAM_NTA] = controllers[Entity.PARAM_NTA].get_model_data()
+            data["zero_params"] = controllers[Entity.PARAM_NTA].is_add_zeros()
+
+        elif Var.AUTHORITY == Authority.JERUSALEM:
+            data[Entity.PARAM_JERUSALEM] = controllers[Entity.PARAM_JERUSALEM].get_model_data()
+
+        return data

@@ -1,4 +1,5 @@
 import copy
+import re
 from enum import Enum
 from typing import Any
 
@@ -12,6 +13,10 @@ from Modules.Services.exceptions import PlanAlreadyExist
 #     NONE = None
 
 CONSTANT_OPTIONS = ["DesignVer", "ParmVer", "CycleTime", "GreWavOffset", "Struct"]
+CONSTANT_COMMENT = {"DesignVer": "Dver", "ParmVer": "ver", "CycleTime": "cyc", "GreWavOffset": "gw", "Struct": "str"}
+PREFIX_COMMENT = {"Ex_": "e", "Dm_": "d", "Ped_": "TP"}
+
+GT_PATTERN = re.compile(r"^GT_(?:Min|Max)_(.+)_(?:Duration|Absolute)$")
 
 class SetParameters:
     def __init__(self, name: str, values:dict[str, int] = None, comment: str = ""):
@@ -36,16 +41,29 @@ class ParametersJerusalemModel(BaseModel):
         Get the data from the json and fill the models with sets of parameters.
         Min, Max, Type, Gap, Cycle
         """
+
+        GT_PATTERN = re.compile(r"^GT_(?:Min|Max)_(.+)_(?:Duration|Absolute)$")
+
+        def get_comment(name: str) -> str:
+            # 1. constants
+            if name in CONSTANT_COMMENT:
+                return CONSTANT_COMMENT[name]
+
+            # 2. Ex_ / Dm_ / Ped_
+            for prefix, short in PREFIX_COMMENT.items():
+                if name.startswith(prefix):
+                    return short + name[len(prefix):]
+
+            # 3. GT_Min / GT_Max
+            match = GT_PATTERN.match(name)
+            return match.group(1) if match else ""
+
         for data in json_data:
             name = data["name"]
             values = data["values"]
+            comment = get_comment(name)
 
-            # if name in CONSTANT_OPTIONS:
-            #     p_type = ParameterType.constant
-            # elif  name.startswith("min"):
-            #     p_type = ParameterType.min
-            # elif name.startswith("max"):
-            self.parameters.append(SetParameters(name, values))
+            self.parameters.append(SetParameters(name, values, comment))
 
     def get_programs(self) -> list[int]:
         return [int(key) for key in self.parameters[0].values.keys()]

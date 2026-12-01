@@ -9,8 +9,8 @@ class ParametersJerusalemController(BaseController):
         super().__init__(view, model)
 
         # Controller Methods
-        self.get_all_image_names_method = None
-        self.get_all_detectors_names_method = None
+        # self.get_all_image_names_method = None
+        # self.get_all_detectors_names_method = None
         self.get_detector_method = None
         # self.get_moves_data_method = None
         # self.get_detectors_data_method = None
@@ -22,7 +22,8 @@ class ParametersJerusalemController(BaseController):
         self.view.remove_parameter_method = self.remove_parameter
         self.view.remove_plan_method = self.remove_plan
         self.view.update_parameter_method = self.update_parameter
-        self.view.add_parameter_method = self.add_detector_parameter
+        # self.view.add_parameter_method = self.add_detector_parameter
+        self.view.add_new_parameter_method = self.add_new_parameter
         self.view.update_comment_method = self.update_comment
         self.view.update_parameter_name_method = self.update_parameter_name
         # self.view.add_set_method = self.add_set
@@ -34,7 +35,7 @@ class ParametersJerusalemController(BaseController):
     def show_view(self) -> None:
         # possible_channels = self.get_moves_channels() + self.get_detectors_channels()
         # self.view.show_view(self.model.get_data())
-        self.view.show_view(self.model.get_data(), self.model.get_programs(), self.get_all_image_names_method(), self.get_all_detectors_names_method())
+        self.view.show_view(self.model.get_data(), self.model.get_programs())
 
     # ============================== CRUD ============================== #
     def add_json_data(self, json_data: list[dict]):
@@ -64,24 +65,28 @@ class ParametersJerusalemController(BaseController):
         self.model.remove_plan(plan_number)
         self.show_view()
 
-    def add_detector_parameter(self, parameter_kind, value):
-        detector = self.get_detector_method(value)
-        detector_class = detector.class_name
+    # def add_detector_parameter(self, parameter_kind, value):
+    #     detector = self.get_detector_method(value)
+    #     detector_class = detector.class_name
+    #
+    #     #
+    #     if detector_class == DetectorType.D:
+    #         param_name = "Dm_" + detector.detector_name[1:]
+    #     elif detector_class == DetectorType.E:
+    #         param_name = "Ex_" + detector.detector_name[1:]
+    #     elif detector_class == DetectorType.TP:
+    #         param_name = "Ped_" + detector.detector_name[2:]
+    #     elif detector_class == DetectorType.DE:
+    #         param_name = "DmEx_" + detector.detector_name[1:]
+    #     elif detector_class == DetectorType.Q:
+    #         param_name = "Q_" + detector.detector_name[1:]
+    #
+    #     #
+    #     self.model.add_detector_param(param_name)
+    #     self.show_view()
 
-        #
-        if detector_class == DetectorType.D:
-            param_name = "Dm_" + detector.detector_name[1:]
-        elif detector_class == DetectorType.E:
-            param_name = "Ex_" + detector.detector_name[1:]
-        elif detector_class == DetectorType.TP:
-            param_name = "Ped_" + detector.detector_name[2:]
-        elif detector_class == DetectorType.DE:
-            param_name = "DmEx_" + detector.detector_name[1:]
-        elif detector_class == DetectorType.Q:
-            param_name = "Q_" + detector.detector_name[1:]
-
-        #
-        self.model.add_detector_param(param_name)
+    def add_new_parameter(self):
+        self.model.add_detector_param("new")
         self.show_view()
 
     def update_comment(self, param_name, comment):
