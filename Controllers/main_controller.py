@@ -211,10 +211,10 @@ class MainController:
         """
         # Counter - act like a dict, holds the object as a key and the number of existence as a value
         # Set     - act like a list, don't hold duplicate of values
-        possible_channels   = self.controllers["io24"].get_moves_channels() + self.controllers["io24"].get_detectors_channels()
+        possible_channels   = self.controllers[Entity.IO24].get_moves_channels() + self.controllers[Entity.IO24].get_detectors_channels()
 
-        io24_channels           = self.controllers["io24"].get_installed_channels()
-        io64_channels           = self.controllers["io64"].get_installed_channels()
+        io24_channels           = self.controllers[Entity.IO24].get_installed_channels()
+        io64_channels           = self.controllers[Entity.IO64].get_installed_channels()
         installed_channels      = io24_channels + io64_channels
 
         installed_counter   = Counter(installed_channels)
@@ -227,20 +227,20 @@ class MainController:
         if duplicates or missing or extra:
             if duplicates:
                 msg = f"{duplicates} מופיע יותר מדי פעמים"
-                self.controllers["io24"].show_error(msg)
-                self.show_view("io24")
+                self.controllers[Entity.IO24].show_error(msg)
+                self.show_view(Entity.IO24)
                 return False
 
             if missing:
                 msg = f"{missing} לא מופיעים בכלל"
-                self.controllers["io24"].show_error(msg)
-                self.show_view("io24")
+                self.controllers[Entity.IO24].show_error(msg)
+                self.show_view(Entity.IO24)
                 return False
 
             if extra:
                 msg = f"{extra} מופיעים יותר מפעם אחת"
-                self.controllers["io24"].show_error(msg)
-                self.show_view("io24")
+                self.controllers[Entity.IO24].show_error(msg)
+                self.show_view(Entity.IO24)
                 return False
 
         return True
