@@ -678,36 +678,39 @@ def _write_jerusalem_parameters_here(parameters_path, parameters_data, zero_para
                 lines.append(line)
 
                 # write parameters
-                first_plan = next(iter(parameters_data))
-                first_parameters = next(iter(parameters_data.values()))
-                is_coppied = False
+                first_key = next(iter(parameters_data[0].values))  # e.g. '1'
+                first_values = [p.values[first_key] for p in parameters_data]  # e.g. [1, 45, ...]
+                is_copied = False
 
                 for i in range(1, 32 + 1):
                     if i == 32 and zero_params:
                         line = f"//	static int[]       DVI35_P{str(i).zfill(2)}          = "
                     else:
                         line = f"	static int[]       DVI35_P{str(i).zfill(2)}          = "
-                    data = parameters_data.get(str(i), [])
+
+                    is_exist = parameters_data[0].values.get(first_key, None)
+                    if is_exist is None:
+                    data = list(parameters_data[i-1].values.values())
                     if not data:
-                        data = first_parameters
-                        is_coppied = True
+                        data = first_values
+                        is_copied = True
                     line += "{"
                     for idx, value in enumerate(data):
                         line += f"{str(data[idx]).rjust(4)},"
                     line = line[:-1]
                     line += "};"
-                    if is_coppied:
-                        line += f" // PR{first_plan.zfill(2)}\n"
+                    if is_copied:
+                        line += f" // PR{first_key.zfill(2)}\n"
                     else:
                         line += f" // ACTIVE\n"
                     lines.append(line)
 
-                if zero_params:
+                if not zero_params:
                     line = f"	static int[]       DVI35_P32                     = "
                     data = parameters_data.get(str(32), [])
                     if not data:
-                        data = first_parameters
-                        is_coppied = True
+                        data = first_values
+                        is_copied = True
                     line += "{"
                     for _ in range(len(data)):
                         line += f"{str(0).rjust(3)}, "
