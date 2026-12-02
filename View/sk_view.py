@@ -33,6 +33,7 @@ class SkView(BaseView):
         self.update_color_method    = None
         self.update_comment_method  = None
         self.auto_sort_method       = None
+        self.get_code_method            = None
 
         # root
         root_layout = self._create_root_layout()
@@ -86,9 +87,12 @@ class SkView(BaseView):
         title           = self.create_label("אפשרויות", object_name="side_title", center=True)
         self.cb_auto    = self.create_checkbox("אוטומט", object_name="auto_checkbox")
         self.options_btn = self.create_button("סדר לבד", callback_clicked=lambda _=None: self.auto_sort_method(), object_name="sort_button")
+        callback = lambda _: self.get_code_method()
+        get_code_btn   = self.create_button(text="הצג קוד", object_name="side_button", callback_clicked=callback)
+
 
         # vertical column, pinned to the top
-        panel_layout = self.create_v_layout([title, self.cb_auto, self.options_btn])
+        panel_layout = self.create_v_layout([title, self.cb_auto, self.options_btn, get_code_btn])
         panel_layout.addStretch(1)
 
         panel.setLayout(panel_layout)

@@ -370,9 +370,14 @@ class SkModel(BaseModel):
         Check if the data in the model is valid
         """
         # Used by Controller
-        if self._is_names_valid() and self._is_color_valid():
+        if self._is_names_valid() and self._is_color_valid() and self._is_empty():
             return True
         return False
+
+    def _is_empty(self):
+        if len(self.sk_list) == 0:
+            raise SkCardNotFound("לא קיים שום כרטיס SK")
+        return True
 
     def _is_names_valid(self) -> bool:
         """

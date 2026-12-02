@@ -9,6 +9,7 @@ class Io64Controller(BaseController):
         super().__init__(view, model)
         # Set View Methods
         self.view.update_channel_method = self.update_channel
+        self.view.get_code_method               = self.get_code
 
         # Controller Methods
         self.get_moves_data_method = None
@@ -104,6 +105,9 @@ class Io64Controller(BaseController):
                 continue
 
         return channels
+
+    def get_code(self):
+        self.show_error("בפיתוח")
 
 
 

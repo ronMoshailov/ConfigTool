@@ -15,6 +15,7 @@ class MoveController(BaseController):
         self.view.update_min_green_method       = self.update_min_green
         self.view.update_main_method            = self.update_main
         self.view.fix_min_green_method          = self.fix_min_green
+        self.view.get_code_method               = self.get_code
 
         # Controller Methods
         self.remove_move_from_matrix_method     = None
@@ -100,6 +101,8 @@ class MoveController(BaseController):
             except MoveNotFound as e:
                 self.view.show_error(str(e))
 
+    def get_code(self):
+        self.show_error("בפיתוח")
 
     def update_main(self, move_name, new_state) -> None:
         """

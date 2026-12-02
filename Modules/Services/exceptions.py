@@ -1,3 +1,7 @@
+# Settings
+class EmptyHistory(Exception):
+    pass
+
 # Moves
 class MoveNotFound(Exception):
     pass

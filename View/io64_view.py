@@ -15,6 +15,7 @@ class Io64View(BaseView):
         # Controller Methods
         self.update_channel_method = None
         self.set_comment_method = None
+        self.get_code_method = None
 
         # Self
         self.setLayout(self._create_root())
@@ -69,11 +70,12 @@ class Io64View(BaseView):
         panel.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
 
         title               = self.create_label("אפשרויות", object_name="side_title", center=True)
-        self.btn_option_1   = self.create_button(text="כפתור 1", object_name="side_button")
+        callback = lambda _: self.get_code_method()
+        code_btn   = self.create_button(text="הצג קוד", object_name="side_button", callback_clicked=callback)
         self.btn_option_2   = self.create_button(text="כפתור 2", object_name="side_button")
         self.btn_option_3   = self.create_button(text="כפתור 3", object_name="side_button")
 
-        panel_layout = self.create_v_layout([title, self.btn_option_1, self.btn_option_2, self.btn_option_3])
+        panel_layout = self.create_v_layout([title, code_btn, self.btn_option_2, self.btn_option_3])
         panel_layout.addStretch(1)
 
         panel.setLayout(panel_layout)

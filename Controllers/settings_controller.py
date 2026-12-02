@@ -1,6 +1,7 @@
 from datetime import datetime
 
 from Controllers.base_controller import BaseController
+from Modules.Services.exceptions import EmptyHistory
 
 
 class SettingsController(BaseController):
@@ -93,6 +94,22 @@ class SettingsController(BaseController):
             self.show_view()
             return
         self.model.set_update_date(date)
+
+    # ============================== Validation ============================== #
+    def is_locally_valid(self) -> bool:
+        """
+        This method check if the matrix has valid logic
+        * if (x,y) has value so the method check if (y,x) has also value
+
+        Used by Main Controller before writing to project
+        """
+        # Used by Main Controller
+        try:
+            self.model.is_valid()
+            return True
+        except EmptyHistory as e:
+            self.show_error(str(e))
+            return False
 
     # ============================== Logic ============================== #
     def add_json_data(self, json_data: dict) -> None:

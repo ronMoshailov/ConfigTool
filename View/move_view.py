@@ -20,6 +20,7 @@ class MoveView(BaseView):
         self.update_min_green_method    = None
         self.update_main_method         = None
         self.fix_min_green_method       = None
+        self.get_code_method            = None
 
         # Root
         root_layout = self._create_root_layout()
@@ -90,7 +91,8 @@ class MoveView(BaseView):
         title               = self.create_label("אפשרויות", object_name="side_title", center=True)
         callback = lambda _: self.fix_min_green_method()
         self.btn_option_1   = self.create_button(text="עדכן מינימום", object_name="side_button", callback_clicked=callback)
-        self.btn_option_2   = self.create_button(text="כפתור 2", object_name="side_button")
+        callback = lambda _: self.get_code_method()
+        self.btn_option_2   = self.create_button(text="הצג קוד", object_name="side_button", callback_clicked=callback)
         self.btn_option_3   = self.create_button(text="כפתור 3", object_name="side_button")
 
         panel_layout = self.create_v_layout([title, self.btn_option_1, self.btn_option_2, self.btn_option_3])

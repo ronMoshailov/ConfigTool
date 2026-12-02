@@ -104,6 +104,11 @@ class Io24Model(BaseModel):
         channel.code = code
         channel.is_special = is_special
 
+    # ============================== Validation ============================== #
+    def is_valid(self):
+        if len(self.io_list) == 0:
+            raise IO24CardNotFound("לא קיים שום כרטיס IO24")
+
     # ============================== Logic ============================== #
     def rename_move(self, old_name:str, new_name:str):
         for io_card in self.io_list:

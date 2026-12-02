@@ -2,6 +2,7 @@ import copy
 from datetime import datetime
 
 from Models.base_model import BaseModel
+from Modules.Services.exceptions import EmptyHistory
 
 JUNCTION_NUMBER = 0
 JUNCTION_NAME_DEFAULT = "Name"
@@ -73,6 +74,11 @@ class SettingsModel(BaseModel):
             if item[0] == date and item[1] == programmer:
                 self.history.remove(item)
                 return
+
+    # ============================== Validation ============================== #
+    def is_valid(self) -> None:
+        if len(self.history) == 0:
+            raise EmptyHistory("טבלת המתכנתים ריקה")
 
     # ============================== Logic ============================== #
     def reset_model(self) -> None:

@@ -14,6 +14,7 @@ class SkController(BaseController):
         self.view.update_color_method = self.update_color
         self.view.update_comment_method = self.update_comment
         self.view.auto_sort_method = self.auto_sort
+        self.view.get_code_method = self.get_code
 
         # Controller Methods
         self.get_all_moves_name_method = None
@@ -85,11 +86,14 @@ class SkController(BaseController):
         self.model.auto_sort(self.get_all_moves_name_method())
         self.show_view()
 
+    def get_code(self):
+        self.show_error("בפיתוח")
+
     # ============================== Validation ============================== #
     def is_locally_valid(self) -> bool:
         try:
             return self.model.is_valid()
-        except (SkCountNameException, SkCountColorException) as e:
+        except (SkCountNameException, SkCountColorException, SkCardNotFound) as e:
             self.view.show_error(str(e))
             return False
 

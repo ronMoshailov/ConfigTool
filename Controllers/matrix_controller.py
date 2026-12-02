@@ -11,6 +11,7 @@ class MatrixController(BaseController):
         # Set View Methods
         self.view.update_wait_time_method   = self.update_wait_time
         self.view.add_three_method          = self.add_three
+        self.view.get_code_method               = self.get_code
 
         # Controller Methods
         self.get_all_moves_without_blinkers = None
@@ -50,6 +51,9 @@ class MatrixController(BaseController):
         self.model.add_three(self.get_all_traffic_flashing_moves_method())
         self.is_three_added = True
         self.show_view()
+
+    def get_code(self):
+        self.show_error("בפיתוח")
 
     # ============================== Validation ============================== #
     def is_locally_valid(self) -> bool:

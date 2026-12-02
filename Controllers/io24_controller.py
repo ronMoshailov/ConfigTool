@@ -12,6 +12,7 @@ class Io24Controller(BaseController):
         self.view.add_io_method = self.add_io_card
         self.view.remove_io_method = self.remove_io_card
         self.view.update_channel_method = self.update_channel
+        self.view.get_code_method               = self.get_code
 
         # Controller Methods
         self.get_moves_data_method = None
@@ -131,7 +132,24 @@ class Io24Controller(BaseController):
 
         self.model.update_channel(card_num, idx+1, name, code, False)
 
+    def get_code(self):
+        self.show_error("בפיתוח")
+
     # ============================== Validation ============================== #
+    def is_locally_valid(self) -> bool:
+        """
+        This method check if the matrix has valid logic
+        * if (x,y) has value so the method check if (y,x) has also value
+
+        Used by Main Controller before writing to project
+        """
+        # Used by Main Controller
+        try:
+            self.model.is_valid()
+            return True
+        except IO24CardNotFound as e:
+            self.show_error(str(e))
+            return False
 
     # ============================== Debug ============================== #
     def add_io_card_debug(self) -> None:

@@ -18,6 +18,7 @@ class MatrixView(BaseView):
         # Controller Methods
         self.update_wait_time_method    = None
         self.add_three_method           = None
+        self.get_code_method            = None
 
         # Root
         root_layout = self._create_root_layout()
@@ -65,12 +66,13 @@ class MatrixView(BaseView):
         panel = self.create_widget(object_name="side_panel")
         panel.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
 
-        title               = self.create_label("אפשרויות", object_name="side_title", center=True)
-        self.flip_button    = self.create_button(text="היפוך", callback_clicked=lambda _=None: self.flip(), object_name="flip_button")
-        self.add_three      = self.create_button(text="הוסף +3", callback_clicked=lambda _=None: self.add_three_method(), object_name="add_three_button")
+        title          = self.create_label("אפשרויות", object_name="side_title", center=True)
+        flip_button    = self.create_button(text="היפוך", callback_clicked=lambda _: self.flip(), object_name="flip_button")
+        add_three      = self.create_button(text="הוסף +3", callback_clicked=lambda _: self.add_three_method(), object_name="add_three_button")
+        get_code_btn   = self.create_button(text="הצג קוד", callback_clicked=lambda _: self.get_code_method(), object_name="add_three_button")
 
         # vertical column, pinned to the top
-        panel_layout = self.create_v_layout([title, self.flip_button, self.add_three])
+        panel_layout = self.create_v_layout([title, flip_button, add_three, get_code_btn])
         panel_layout.addStretch(1)
 
         panel.setLayout(panel_layout)
