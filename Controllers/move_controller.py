@@ -39,6 +39,12 @@ class MoveController(BaseController):
         except DuplicateMoveError:
             return
 
+    def add_xml_data(self, data):
+        for move_name, min_green, move_type, is_main in data:
+            move_name = self.model.fix_name(move_name, move_type)
+            self.add_signal_group(move_name, move_type, is_main, min_green)
+
+
     def add_signal_groups_json(self, data: list[dict]) -> None:
         """
         Add new signal groups to the model from the given data
@@ -50,6 +56,12 @@ class MoveController(BaseController):
                 self.model.add_move(signal_group["name"], signal_group["type"], signal_group["main"], signal_group["min_green"])
             except DuplicateMoveError:
                 print(f"Duplicate move: {signal_group['name']}")
+
+    def add_signal_group(self, name: str, move_type: MoveType, is_main: bool, min_green: int) -> None:
+        try:
+            self.model.add_move(name, move_type, is_main, min_green)
+        except DuplicateMoveError:
+            return
 
     def get_all_moves_names_without_blinkers(self) -> list[str]:
         """

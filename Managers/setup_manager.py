@@ -162,6 +162,7 @@ class SetupManager:
         views["navigator"].read_json_method            = main_methods["read_json"]
         views["navigator"].close_project_method        = main_methods["close_project"]
         views["navigator"].print_all_method            = main_methods["print_all"]
+        views["navigator"].parser_xml_method            = main_methods["parser_xml"]
 
         # controllers["parameters_ta"].get_sp_by_image_method = controllers[Entity.IMAGE].get_sp_by_image
 

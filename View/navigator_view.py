@@ -16,6 +16,7 @@ class NavigatorView(BaseView):
         self.read_json_method           = None
         self.close_project_method       = None
         self.print_all_method           = None
+        self.parser_xml_method           = None
 
         # Layout
         init_buttons_layout = self._initialize_app_buttons()
@@ -64,14 +65,17 @@ class NavigatorView(BaseView):
         new_project_btn = self.create_button(text="🗽 פרויקט חדש 🗽"   , callback_clicked=lambda _: self.start_new_project_method()  , property_name="nav_button")
         read_json_btn = self.create_button(  text="🗽 קיראה מ-JSON 🗽" , callback_clicked=lambda _: self.read_json_method()          , property_name="nav_button")
         set_paths_btn = self.create_button(  text="👨🏻‍🦯‍➡️הגדר נתיב🧑🏻‍🦯" , callback_clicked=lambda _: self.show_view_method("init")    , property_name="nav_button")
+        xml_parser_btn = self.create_button(  text="📊️ XML קריאה מקובץ 📊️" , callback_clicked=lambda _: self.parser_xml_method()    , property_name="nav_button")
         new_project_btn.setProperty("button_type", "init_button")
         read_json_btn.setProperty("button_type", "init_button")
         set_paths_btn.setProperty("button_type", "init_button")
+        xml_parser_btn.setProperty("button_type", "init_button")
 
         layout = self.create_v_layout()
         layout.addWidget(new_project_btn)
         layout.addWidget(read_json_btn)
         layout.addWidget(set_paths_btn)
+        layout.addWidget(xml_parser_btn)
         # layout.addStretch(1)
         layout.addSpacing(10)
 
@@ -160,3 +164,4 @@ class NavigatorView(BaseView):
             print("No authority")
     # def add_documentation(self, text):
     #     self.documentation_list.addItem(text)
+

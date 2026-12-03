@@ -24,6 +24,16 @@ class SettingsModel(BaseModel):
         self.history = []
 
     # ============================== CRUD ============================== #
+    def set_values(self, junction_num=None, junction_name=None, version=None, first_ext=None, planning_date=None, update_date=None, history=None):
+        self.junction_num  = junction_num  if junction_num  is not None else JUNCTION_NUMBER
+        self.junction_name = junction_name if junction_name is not None else JUNCTION_NAME_DEFAULT
+        self.version       = version       if version       is not None else VERSION_DEFAULT
+        self.first_ext     = first_ext     if first_ext     is not None else FIRST_EXT_DEFAULT
+        self.planning_date = planning_date if planning_date is not None else PLANNING_DATE_DEFAULT
+        self.update_date   = update_date   if update_date   is not None else UPDATE_DATE_DEFAULT
+        self.history       = history       if history       is not None else []
+
+
     def set_junction_number(self, junction_num:int) -> None:
         """
         Set the junction number

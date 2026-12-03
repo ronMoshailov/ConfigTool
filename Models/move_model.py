@@ -142,6 +142,19 @@ class MoveModel(BaseModel):
 
         return formatted_data
 
+    @staticmethod
+    def fix_name(move_name:str, move_type:MoveType) -> str:
+        if move_type == MoveType.T or move_type == MoveType.TF:
+            return f"k{move_name}"
+        elif move_type == MoveType.P:
+            return f"p{move_name}"
+        elif move_type == MoveType.B or move_type == MoveType.BC:
+            return move_name
+        else:
+            print(f"There is no type for the move. [{move_name}]")
+            return move_name
+
+
     def fix_min_green(self):
         for move in self.all_moves:
             time = move.min_green
@@ -189,7 +202,16 @@ class MoveModel(BaseModel):
     # ============================== END ============================== #
     # ================================================================= #
 
-
+    @staticmethod
+    def normalize_xml_name(raw: str) -> str:
+        """'5' -> 'k5', 'A' -> 'pA', 'B1' -> 'B1'"""
+        if raw.isdigit():
+            return f"k{raw}"
+        if raw.startswith("B"):
+            return raw
+        if raw[0].isascii() and raw[0].isalpha():
+            return f"p{raw}"
+        raise InvalidMoveName(raw)
 
 
 

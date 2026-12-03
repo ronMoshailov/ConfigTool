@@ -59,6 +59,18 @@ class MoveType(Enum):
         except ValueError:
             return None
 
+    @classmethod
+    def get_type_for_xml(cls, value:str):
+        if value == "vehicle":
+            return cls.T
+        elif value == "pedestrian":
+            return cls.P
+        elif value == "yellow-blinker":
+            return cls.B
+        elif value == "public-transport":
+            return cls.T
+        return None
+
 class Day(Enum):
     SUNDAY = "sunday"
     MONDAY = "monday"

@@ -53,6 +53,10 @@ class ScheduleController(BaseController):
         #         for i, _ in enumerate(image["phases"]):
         #             image["phases"][i] = JsonMananger._fix_move_name(image["phases"][i])
 
+    def add_xml_data(self, data):
+        self.model.add_new_data(data)
+        self.is_copy_sunday = self.model.is_sunday_thursday_equal()
+
     def is_sunday_copied(self):
         """
         Return the boolean value that say if sunday was copied

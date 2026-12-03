@@ -41,6 +41,15 @@ class ImageController(BaseController):
             return
         self.show_view()
 
+    def add_xml_data(self, data):
+        for name, moves in data:
+            try:
+                self.model.add_new_image(name)
+            except DuplicateImageName as e:
+                print(str(e))
+            for m in moves:
+                self.model.update_move_assignment(name, m)
+
     def add_json_data(self, data: list[dict]) -> None:
         """
         Add data to the model from data that came from JSON

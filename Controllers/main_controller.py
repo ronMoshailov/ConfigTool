@@ -1,4 +1,6 @@
-from PyQt6.QtWidgets import QMessageBox, QMainWindow
+from PyQt6.QtWidgets import QMessageBox, QMainWindow, QFileDialog, QApplication
+
+import xml.etree.ElementTree as ET
 
 from Managers.load_json_manager import JsonManager
 from Managers.setup_manager import SetupManager
@@ -11,6 +13,8 @@ from Modules.Constants.enums import Authority, Entity
 from Modules.Services.exceptions import InvalidMoveName, MoveNotFound, DuplicateMoveError
 from Modules.Constants.style import main_window_style
 from Modules.Constants.variables import Var
+from Modules.xml_parser import get_xml_settings_data, get_xml_moves_data, get_xml_matrix_data, get_xml_stages_data, \
+    get_xml_interstages_data, get_xml_schedule_data
 
 
 class MainController:
@@ -84,10 +88,47 @@ class MainController:
             "start_new_project":    self.start_new_project,
             "read_json":            self.read_json,
             "close_project":        self.close_project,
+            "parser_xml":           self.parser_xml,
             "print_all":            lambda: Debug.print_all(self.models, self.root),
         }
 
         SetupManager.connect_controllers_methods(self.controllers, self.views, shared_methods)
+
+    def parser_xml(self):
+        window_parent = QApplication.activeWindow()
+        window_title = "Select XML file"
+        window_directory = "" # starting folder ("" = last used / current)
+        window_filter = "XML files (*.xml)"
+
+        path, _ = QFileDialog.getOpenFileName(window_parent, window_title,window_directory, window_filter)
+        if not path:
+            return None
+
+        self._reset_models()
+
+        junction_name, junction_number, planning_date, update_date = get_xml_settings_data(path)
+        self.models[Entity.SETTINGS].set_values(junction_name=junction_name, junction_num=junction_number, planning_date=planning_date, update_date=update_date)
+
+        moves_data = get_xml_moves_data(path)
+        self.controllers[Entity.SIGNAL_GROUP].add_xml_data(moves_data)
+
+
+
+        matrix_data = get_xml_matrix_data(path)
+        self.controllers[Entity.MATRIX].add_cells(matrix_data)
+
+        stage_data = get_xml_stages_data(path)
+        self.controllers[Entity.IMAGE].add_xml_data(stage_data)
+
+        phue_data = get_xml_interstages_data(path)
+        self.controllers[Entity.PHUE].add_xml_data(phue_data)
+
+        schedule_data = get_xml_schedule_data(path)
+        self.controllers[Entity.SCHEDULE].add_xml_data(schedule_data)
+
+        Var.IS_INITIALIZED = True
+
+
 
     def show_view(self, act):
         """

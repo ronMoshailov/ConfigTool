@@ -48,6 +48,30 @@ class PhueController(BaseController):
                 self.model.set_color(t["from"], t["to"], t2["sg"], TransitionState.ON)
                 self.model.update_duration(t["from"], t["to"], t2["sg"], t2["time"])
 
+    def add_xml_data(self, data):
+        for item in data:
+            move_out = item[0]
+            move_in = item[1]
+            duration = item[2]
+            moves = item[3]
+
+            try:
+                self.model.create_new_phue(move_out, move_in)
+                phue = self.model.get_phue(move_out, move_in)
+                self.model.update_phue_len(move_out, move_in, duration)
+
+                for name, time, op in moves:
+                    if op == 'out':
+                        phue.add_new_transition(name, TransitionState.OFF, time)
+                    elif op == 'in':
+                        phue.add_new_transition(name, TransitionState.ON, time)
+
+            except DuplicatePhueError as e:
+                print(str(e))
+
+
+
+
     # ======== Phue ======== #
     def add_phue(self, img_out, img_in):
         """

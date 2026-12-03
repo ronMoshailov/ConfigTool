@@ -111,6 +111,16 @@ class ScheduleModel(BaseModel):
             return
         table.add_cell(0, 0, 1)
 
+    def add_new_data(self, data):
+        for day, table_data in data.items():
+            table = self.get_table_by_day(day)
+            for triple in table_data:
+                hour = triple[0]
+                minute = triple[1]
+                prog_num = triple[2]
+
+                table.add_cell(hour, minute, prog_num)
+
     def get_table_by_day(self, day: Day) -> _TableScheduleModel | None:
         """
         Search and return the table that match the day
@@ -176,6 +186,17 @@ class ScheduleModel(BaseModel):
         self.get_table_by_day(Day.TUESDAY).cell_list = copy.deepcopy(sunday_table.cell_list)
         self.get_table_by_day(Day.WEDNESDAY).cell_list = copy.deepcopy(sunday_table.cell_list)
         self.get_table_by_day(Day.THURSDAY).cell_list = copy.deepcopy(sunday_table.cell_list)
+
+    def is_sunday_thursday_equal(self):
+        sunday_table = self.get_table_by_day(Day.SUNDAY)
+        monday_table = self.get_table_by_day(Day.MONDAY)
+        tuesday_table = self.get_table_by_day(Day.THURSDAY)
+        wednesday_table = self.get_table_by_day(Day.WEDNESDAY)
+        thursday_table = self.get_table_by_day(Day.THURSDAY)
+
+        if sunday_table.is_table_equal(monday_table) and sunday_table.is_table_equal(tuesday_table) and sunday_table.is_table_equal(wednesday_table) and sunday_table.is_table_equal(thursday_table):
+            return True
+        return False
 
     def get_data(self) -> list[dict]:
         """

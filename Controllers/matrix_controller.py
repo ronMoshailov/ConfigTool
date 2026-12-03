@@ -31,6 +31,16 @@ class MatrixController(BaseController):
             time = triple[2]
             self.model.set_wait_time(move_out, move_in, time)
 
+    def add_cells(self, data: list[list]) -> None:
+        for triple in data:
+            move_out = triple[0]
+            move_in = triple[1]
+            t1 = triple[2]
+            t2 = triple[3]
+
+            self.model.set_wait_time(move_out, move_in, t1)
+            self.model.set_wait_time(move_in, move_out, t2)
+
     def update_wait_time(self, out_name:str, in_name:str, val:str|int) -> None:
         """
         This method update the cell
