@@ -1,5 +1,3 @@
-from collections import Counter
-
 from PyQt6.QtWidgets import QMessageBox, QMainWindow
 
 from Managers.load_json_manager import JsonManager
@@ -27,10 +25,10 @@ class MainController:
 
         # Self
         self.root = QMainWindow()
-        self.root.setWindowTitle("Config Tool")
+        self.root.setWindowTitle("SVETA")
         self.root.setCentralWidget(self.views["main"])
         self.root.setStyleSheet(main_window_style)
-        self.root.show()
+        self.root.show() # show the main window
         self.root.showMaximized()  # show in full-screen
 
     # ============================== CRUD ============================== #

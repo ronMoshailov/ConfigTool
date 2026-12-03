@@ -1,5 +1,8 @@
+from PyQt6.QtWidgets import QDialog, QPlainTextEdit, QVBoxLayout
+
 from Controllers.base_controller import BaseController
 from Modules.Constants.enums import MoveType
+from Modules.Services.create_code import get_moves_tk1_code, get_moves_init_tk1_code
 from Modules.Services.exceptions import DuplicateMoveError, InvalidMoveName, MoveNotFound
 
 
@@ -102,7 +105,27 @@ class MoveController(BaseController):
                 self.view.show_error(str(e))
 
     def get_code(self):
-        self.show_error("בפיתוח")
+        code_tk1 = get_moves_tk1_code(self.get_model_data())
+        code_init_tk1 = get_moves_init_tk1_code(self.get_model_data())
+
+        if isinstance(code_tk1, list):
+            code_tk1 = "".join(code_tk1)
+        if isinstance(code_init_tk1, list):
+            code_init_tk1 = "".join(code_init_tk1)
+
+        code = code_tk1 + "\n\n\n\n" + code_init_tk1
+
+        dialog = QDialog()
+        dialog.setWindowTitle("קוד")
+        dialog.resize(900, 650)
+
+        text = QPlainTextEdit(code)
+        text.setReadOnly(True)
+
+        layout = QVBoxLayout(dialog)
+        layout.addWidget(text)
+
+        dialog.exec()
 
     def update_main(self, move_name, new_state) -> None:
         """

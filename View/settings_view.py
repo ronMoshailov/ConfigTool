@@ -27,6 +27,7 @@ class SettingsView(BaseView):
         self.update_junction_name_method    = None
         self.update_version_method          = None
         self.update_first_cycle_ext_method  = None
+        self.get_code_method            = None
 
         self.update_planning_date_method    = None
         self.update_update_date_method      = None
@@ -42,7 +43,6 @@ class SettingsView(BaseView):
         # ========== Self ========== #
         self.setObjectName("root_settings")
         self.setProperty("class", "background")     # property → קבוצה
-        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)  # needed for the root background
         self.setLayout(root_layout)
         self.setStyleSheet(settings_panel_style)
         self.hide()
@@ -171,6 +171,9 @@ class SettingsView(BaseView):
         layout = self.create_h_layout([self.update_date_textbox, label])
         settings_layout.addLayout(layout)
 
+        get_code_btn   = self.create_button(text="הצג קוד", callback_clicked=lambda _: self.get_code_method(), object_name="get_code_button")
+        get_code_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        settings_layout.addWidget(get_code_btn)
 
         settings_layout.addStretch()
         return settings_layout

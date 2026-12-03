@@ -1,6 +1,9 @@
 from datetime import datetime
 
+from PyQt6.QtWidgets import QDialog, QPlainTextEdit, QVBoxLayout
+
 from Controllers.base_controller import BaseController
+from Modules.Services.create_code import get_new_settings_code
 from Modules.Services.exceptions import EmptyHistory
 
 
@@ -13,6 +16,7 @@ class SettingsController(BaseController):
         self.view.update_junction_name_method   = self.update_junction_name
         self.view.update_version_method         = self.update_version
         self.view.update_first_cycle_ext_method = self.update_first_ext
+        self.view.get_code_method               = self.get_code
 
         self.view.push_to_history_method        = self.push_to_history
         self.view.remove_from_history_method    = self.remove_from_history
@@ -124,5 +128,19 @@ class SettingsController(BaseController):
         self.model.set_planning_date(datetime.strptime(json_data['planning_date'].strip(), "%d.%m.%Y"))
         self.model.set_update_date(datetime.strptime(json_data['last_update'].strip(), "%d.%m.%Y"))
 
+    def get_code(self):
+        code = get_new_settings_code(self.get_model_data())
+        if isinstance(code, list):
+            code = "".join(code)
 
+        dialog = QDialog()
+        dialog.setWindowTitle("קוד")
+        dialog.resize(900, 650)
 
+        text = QPlainTextEdit(code)
+        text.setReadOnly(True)
+
+        layout = QVBoxLayout(dialog)
+        layout.addWidget(text)
+
+        dialog.exec()

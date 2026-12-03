@@ -1,3 +1,5 @@
+from PyQt6.QtWidgets import QDialog, QPlainTextEdit, QVBoxLayout
+
 from Controllers.base_controller import BaseController
 from Modules.Services.exceptions import MissingMatrixCell
 
@@ -53,7 +55,22 @@ class MatrixController(BaseController):
         self.show_view()
 
     def get_code(self):
-        self.show_error("בפיתוח")
+        code = get_matrix_code(self.get_model_data())
+
+        if isinstance(code, list):
+            code = "".join(code)
+
+        dialog = QDialog()
+        dialog.setWindowTitle("קוד")
+        dialog.resize(900, 650)
+
+        text = QPlainTextEdit(code)
+        text.setReadOnly(True)
+
+        layout = QVBoxLayout(dialog)
+        layout.addWidget(text)
+
+        dialog.exec()
 
     # ============================== Validation ============================== #
     def is_locally_valid(self) -> bool:

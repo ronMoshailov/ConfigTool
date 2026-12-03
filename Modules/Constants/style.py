@@ -177,7 +177,7 @@ QLabel#section_title {
 }
 
 /* ********************************* QLabel (field names) ********************************* */
-QLabel {
+QWidget#settings_card QLabel {
     background: #f1e6fd;
     color: #4a235a;
     border: 1px solid #d6bff3;
@@ -318,6 +318,76 @@ QScrollBar::handle:vertical:hover { background: #a76bd6; }
 
 QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
 QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
+
+/* ********************************* Get Code Button (primary action) ********************************* */
+QPushButton#get_code_button {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #8e44ad, stop:1 #5b2c6f);
+    color: #ffffff;
+    border: none;
+    border-bottom: 4px solid #3e1a4d;
+    border-radius: 14px;
+    padding: 0 24px;
+    min-height: 54px;
+    font-size: 21px;
+    font-weight: bold;
+    font-family: "Consolas", "Arial", sans-serif;
+}
+
+QPushButton#get_code_button:hover {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #9b59b6, stop:1 #6c3483);
+}
+
+QPushButton#get_code_button:pressed {
+    background: #5b2c6f;
+    border-bottom: 1px solid #3e1a4d;
+    margin-top: 3px;
+}
+
+QPushButton#get_code_button:disabled {
+    background: #d9c8ee;
+    color: #ffffff;
+    border-bottom: 4px solid #c3aee0;
+}
+
+/* ********************************* QMessageBox ********************************* */
+QMessageBox {
+    background: #fbf8ff;
+}
+
+QMessageBox QLabel {
+    background: transparent;
+    border: none;
+    padding: 0;
+    min-width: 0;
+    color: #4a235a;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+QMessageBox QLabel#qt_msgbox_label {
+    min-width: 280px;
+    padding: 6px 4px;
+}
+
+QMessageBox QPushButton {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #a569bd, stop:1 #7d3c98);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 0 20px;
+    font-size: 16px;
+    font-weight: bold;
+    min-width: 100px;
+    min-height: 36px;
+}
+
+QMessageBox QPushButton:hover {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #9b59b6, stop:1 #6c3483);
+}
+
+QMessageBox QPushButton:pressed {
+    background: #5b2c6f;
+}
 """
 # Signal Group View
 move_panel_style = """

@@ -1,6 +1,7 @@
 import json
 import os
-from tkinter import filedialog
+
+from PyQt6.QtWidgets import QFileDialog, QApplication
 
 from Modules.Constants.enums import MoveType, Day, ExtensionType, DetectorType, Authority
 from Modules.Constants.flags import CREATE_PDF
@@ -18,20 +19,19 @@ class JsonManager:
         Load JSON file
         Create PDF file that present all the information Claude understood from the app
         prepare the data for work.
-
-        :return: None
         """
-        # Load JSON
-        json_path = filedialog.askopenfilename(title="Select JSON file", filetypes=[("JSON files", "*.json")])
+        window_parent = QApplication.activeWindow()
+        window_title = "Select JSON file"
+        window_directory = "" # starting folder ("" = last used / current)
+        window_filter = "JSON files (*.json)"
+
+        json_path, _ = QFileDialog.getOpenFileName(window_parent, window_title,window_directory, window_filter)
         if not json_path:
             return
 
         # Read Json
         with open(json_path, "r", encoding="utf-8") as f:
             JsonManager.json_data = json.load(f)
-
-
-        # draw_flow(JsonManager.json_data["transitions"])
 
         # Set data for the app
         if JsonManager.json_data["junction"]["authority"] == "NTA":

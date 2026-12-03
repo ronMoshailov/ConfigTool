@@ -4,7 +4,7 @@ class BaseController:
         self.model = model
 
     # ============================== CRUD ============================== #
-    def get_model_data(self) -> list[dict]:
+    def get_model_data(self) -> list[dict] | dict:
         """
         Retrieves the data from the model.
 

@@ -5,6 +5,7 @@ from PyQt6.QtWidgets import QFileDialog, QApplication
 
 from Modules.Constants.paths import JERUSALEM_TEMPLATE_PATH
 from Modules.Constants.enums import TrafficColor, Entity, DetectorType
+from Modules.Services.create_code import get_new_settings_code, get_moves_tk1_code, get_moves_init_tk1_code
 from Modules.TemplateCode.phue_template_jerusalem import get_jerusalem_phue
 from Modules.TemplateCode.stages_template_jerusalem import get_jerusalem_stage
 
@@ -156,13 +157,8 @@ def _write_settings(init_path: Path, data: dict) -> None:
     with open(init_path, "r", encoding="utf-8") as file:
         for line in file:
             if "write settings here" in line:
-                lines.append(f"\tpublic static String anlagenName = \" Jerusalem Junc. {data['junction_num']}\";\n")
-                lines.append(f"\tpublic static String tk1Name     = \" {data['junction_name']}\";\n")
-                lines.append(f"\tpublic static String version     = \" {data['version']}\";\n")
-                lines.append("\tpublic static String[] versions = {\n")
-                for item in data["history"]:
-                    lines.append(f"\t\t\"{item[0]} - {item[1]}\",\n")
-                lines.append("\t};\n")
+                code = get_new_settings_code(data)
+                lines.extend(code)
             elif "write first ext here" in line:
                 lines.append(f"\t\tVar.controller = new Controller(Var.tk1 = new Tk1(tk1Name, Var.hwTk1, false,       {str(int(data['first_ext'])).rjust(2)}));\n")
             else:
@@ -189,51 +185,8 @@ def _write_moves_tk1(tk1_path: Path, data:list[dict]) -> None:
     with open(tk1_path, "r", encoding="utf-8") as file:
         for line in file:
             if "write moves here" in line:
-                traffic_list = []
-                pedestrian_list = []
-                blinkers_list = []
-
-                # order the data
-                for sg in data:
-                    if sg["name"].lower().startswith("k"):
-                        traffic_list.append(sg)
-                    elif sg["name"].lower().startswith("p"):
-                        pedestrian_list.append(sg)
-                    elif sg["name"].lower().startswith("b"):
-                        blinkers_list.append(sg)
-
-                # write traffic
-                if traffic_list:
-                    lines.append(f"\tpublic Move ")
-                    for sg in traffic_list:
-                        lines.append(f"{sg['name']}")
-                        lines.append(f", ")
-                    lines = lines[:-1]
-                    lines.append(";	// traffic\n")
-                else:
-                    lines.append(f"//\tpublic Move k1, k2; // traffic\n")
-
-                # write pedestrian
-                if pedestrian_list:
-                    lines.append(f"\tpublic Move ")
-                    for sg in pedestrian_list:
-                        lines.append(f"{sg['name']}")
-                        lines.append(f", ")
-                    lines = lines[:-1]
-                    lines.append(";	// pedestrians\n")
-                else:
-                    lines.append(f"//\tpublic Move pa, pb; // pedestrians\n")
-
-                # write traffic
-                if blinkers_list:
-                    lines.append(f"\tpublic Move ")
-                    for sg in blinkers_list:
-                        lines.append(f"{sg['name']}")
-                        lines.append(f", ")
-                    lines = lines[:-1]
-                    lines.append(";	// blinkers\n")
-                else:
-                    lines.append(f"//\tpublic Move Ba, Bb; // blinkers\n")
+                code = get_moves_tk1_code(data)
+                lines.extend(code)
             else:
                 lines.append(line)
 
@@ -266,32 +219,12 @@ def _write_moves_init_tk1(init_tk1_path, data):
     :param data: List of dictionaries with all the data.
     """
     lines = []
-    last_type = None
 
     with open(init_tk1_path, "r", encoding="utf-8") as file:
         for line in file:
             if "write moves here" in line:
-                for sg in data:
-                    line = f"\t\ttk.{sg['name']}"
-                    line = line.ljust(14)
-                    if sg['name'].startswith("B"):
-                        line += f"=  new Move(     tk  , \"_{sg['name']}\""
-                    else:
-                        line += f"=  new Move(     tk  , \"_{sg['name'][1:]}\""
-                    line = line.ljust(42)
-                    line += f", MoveType.{sg['type'].value}"
-                    line = line.ljust(70)
-                    line += f",      {sg['min_green']}"
-                    line = line.ljust(80)
-                    line += f",   0 , {str(sg['main']).lower()}"
-                    line = line.ljust(93)
-                    line += f");\n"
-
-                    if not last_type == sg['type']:
-                        line += "\n"
-                        last_type = sg['type']
-                    lines.append(line)
-
+                code = get_moves_init_tk1_code(data)
+                lines.extend(code)
             else:
                 lines.append(line)
 
