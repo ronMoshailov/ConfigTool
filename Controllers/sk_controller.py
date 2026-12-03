@@ -1,5 +1,8 @@
+from PyQt6.QtWidgets import QDialog, QPlainTextEdit, QVBoxLayout
+
 from Controllers.base_controller import BaseController
 from Modules.Constants.enums import TrafficColor
+from Modules.Services.create_code import get_old_sk_code
 from Modules.Services.exceptions import SkCountNameException, SkCardNotFound, SkCountColorException
 
 
@@ -87,7 +90,25 @@ class SkController(BaseController):
         self.show_view()
 
     def get_code(self):
-        self.show_error("בפיתוח")
+        initialize_code, code = get_old_sk_code(self.get_model_data())
+
+        if isinstance(code, list):
+            code = "".join(code)
+        if isinstance(initialize_code, list):
+            initialize_code = "".join(initialize_code)
+
+        code = initialize_code + "\n\n\n\n" + code
+        dialog = QDialog()
+        dialog.setWindowTitle("קוד")
+        dialog.resize(900, 650)
+
+        text = QPlainTextEdit(code)
+        text.setReadOnly(True)
+
+        layout = QVBoxLayout(dialog)
+        layout.addWidget(text)
+
+        dialog.exec()
 
     # ============================== Validation ============================== #
     def is_locally_valid(self) -> bool:

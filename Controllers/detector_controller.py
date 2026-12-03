@@ -1,5 +1,8 @@
+from PyQt6.QtWidgets import QDialog, QPlainTextEdit, QVBoxLayout
+
 from Controllers.base_controller import BaseController
 from Modules.Constants.enums import DetectorType
+from Modules.Services.create_code import get_detectors_tk1_code
 from Modules.Services.exceptions import DuplicateMoveError
 
 
@@ -16,6 +19,7 @@ class DetectorController(BaseController):
         self.view.update_move_name_method = self.update_move_name
         self.view.update_detector_name_method = self.update_detector_name
         self.view.update_ext_unit_method = self.update_ext_unit
+        self.view.get_code_method               = self.get_code
 
         # Controller Methods
         self.get_all_moves_names_method = None
@@ -102,6 +106,23 @@ class DetectorController(BaseController):
         self.show_view()
 
     # ============================== Logic ============================== #
+    def get_code(self):
+        code = get_detectors_tk1_code(self.get_model_data())
+
+        if isinstance(code, list):
+            code = "".join(code)
+
+        dialog = QDialog()
+        dialog.setWindowTitle("קוד")
+        dialog.resize(900, 650)
+
+        text = QPlainTextEdit(code)
+        text.setReadOnly(True)
+
+        layout = QVBoxLayout(dialog)
+        layout.addWidget(text)
+
+        dialog.exec()
 
     # ============================== Debug ============================== #
     def add_detector_debug(self, var_name:str, class_name:DetectorType, detector_name:str, move_name:str, ext_unit:int):

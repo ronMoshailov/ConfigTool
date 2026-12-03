@@ -1,6 +1,7 @@
 from PyQt6.QtWidgets import QDialog, QPlainTextEdit, QVBoxLayout
 
 from Controllers.base_controller import BaseController
+from Modules.Services.create_code import get_matrix_code
 from Modules.Services.exceptions import MissingMatrixCell
 
 

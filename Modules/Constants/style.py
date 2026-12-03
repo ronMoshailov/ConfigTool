@@ -566,6 +566,18 @@ QPushButton#add_button {
 QPushButton#add_button:hover   { background-color: #43a047; }
 QPushButton#add_button:pressed { background-color: #388e3c; }
 
+QPushButton#code_button {
+    background-color: #1f3a5f;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 16px;
+    font-weight: bold;
+}
+QPushButton#code_button:hover   { background-color: #2b4c7a; }
+QPushButton#code_button:pressed { background-color: #152a47; }
+
 /* ********************************* Scroll Bars ********************************* */
 QScrollBar:vertical {
     width: 10px;

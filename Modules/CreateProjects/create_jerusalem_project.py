@@ -5,7 +5,8 @@ from PyQt6.QtWidgets import QFileDialog, QApplication
 
 from Modules.Constants.paths import JERUSALEM_TEMPLATE_PATH
 from Modules.Constants.enums import TrafficColor, Entity, DetectorType
-from Modules.Services.create_code import get_new_settings_code, get_moves_tk1_code, get_moves_init_tk1_code
+from Modules.Services.create_code import get_new_settings_code, get_moves_tk1_code, get_moves_init_tk1_code, \
+    get_detectors_tk1_code, get_matrix_code
 from Modules.TemplateCode.phue_template_jerusalem import get_jerusalem_phue
 from Modules.TemplateCode.stages_template_jerusalem import get_jerusalem_stage
 
@@ -256,52 +257,12 @@ def _write_matrix(init_tk1_path: Path, data: list[dict]):
     :param init_tk1_path: The path to the file 'InitTk1.java'.
     :param data: List of dictionaries with all the data. for example: [{'in': 'k5', 'out': 'k1', 'time': 4}, {'in': 'k6', 'out': 'k1', 'time': 4}]
     """
-    # convert the data from list[dict] to list[trio] for faster search
-    time_dict = {(item["out"], item["in"]): item["time"] for item in data}
-
-    # data
-    new_data = []
-    visited = set()
-
-    #
-    for item in data:
-        # get moves names
-        x = item["out"]
-        y = item["in"]
-
-        # if the opposite tuple already visited than continue
-        if (y, x) in visited:
-            continue
-
-        # get the time and the opposite time
-        t1 = item["time"]
-        t2 = time_dict.get((y, x))
-
-        # update the data
-        new_data.append((x, y, t1, t2))
-        visited.add((x, y))
-
     # write
     lines = []
     with open(init_tk1_path, "r", encoding="utf-8") as file:
         for line in file:
             if "write matrix here" in line:
-                prefix = new_data[0][0]
-                for d in new_data:
-                    line = f"\t\ttk.zwz.setzeZwz( tk.{d[0]}"
-                    line = line.ljust(28)
-                    line += f", tk.{d[1]}"
-                    line = line.ljust(40)
-                    line += f",  {d[2]}"
-                    line = line.ljust(46)
-                    line += f",  {d[3]});\n"
-                    line = line.ljust(51)
-
-                    if d[0] != prefix:
-                        line = '\n' + line
-                        prefix = d[0]
-
-                    lines.append(line)
+                lines.extend(get_matrix_code(data))
             else:
                 lines.append(line)
 
@@ -327,80 +288,7 @@ def _write_detectors_tk1(tk1_path: Path, data: list[dict]) -> None:
     with open(tk1_path, "r", encoding="utf-8") as file:
         for line in file:
             if "write detectors here" in line:
-                # sort all detectors
-                d_list = []
-                de_list = []
-                e_list = []
-                tp_list = []
-                q_list = []
-
-                for detector in data:
-                    if detector["class_name"] == DetectorType.D:
-                        d_list.append(detector)
-                    elif detector["class_name"] == DetectorType.DE:
-                        de_list.append(detector)
-                    elif detector["class_name"] == DetectorType.E:
-                        e_list.append(detector)
-                    elif detector["class_name"] == DetectorType.TP:
-                        tp_list.append(detector)
-                    elif detector["class_name"] == DetectorType.Q:
-                        q_list.append(detector)
-
-                # Add DDetectors
-                if d_list:
-                    line = "\tpublic DDetector "
-                    for d in d_list:
-                        line += f"{d['var_name']}, "
-                    line = line[:-2]
-                    line += ";\n"
-                    lines.append(line)
-                else:
-                    lines.append(f"//\tpublic DDetector d_1, d_2;\n")
-
-                # Add DEDetectors
-                if de_list:
-                    line = "\tpublic DEDetector "
-                    for de in de_list:
-                        line += f"{de['var_name']}, "
-                    line = line[:-2]
-                    line += ";\n"
-                    lines.append(line)
-                else:
-                    lines.append(f"//\tpublic DEDetector de_1, de_2;\n")
-
-                # Add EDetectors
-                if e_list:
-                    line = "\tpublic EDetector "
-                    for e in e_list:
-                        line += f"{e['var_name']}, "
-                    line = line[:-2]
-                    line += ";\n"
-                    lines.append(line)
-                else:
-                    lines.append(f"//\tpublic EDetector e_1, e_2;\n")
-
-                # Add TPDetectors
-                if tp_list:
-                    line = "\tpublic TPDetector "
-                    for tp in tp_list:
-                        line += f"{tp['var_name']}, "
-                    line = line[:-2]
-                    line += ";\n"
-                    lines.append(line)
-                else:
-                    lines.append(f"//\tpublic TPetector tp_a, tp_b;\n")
-
-                # Add QDetectors
-                if q_list:
-                    line = "\tpublic QDetector "
-                    for q in q_list:
-                        line += f"{q['var_name']}, "
-                    line = line[:-2]
-                    line += ";\n"
-                    lines.append(line)
-                else:
-                    lines.append(f"//\tpublic QDetector q_1, q_2;\n")
-
+                lines.extend(get_detectors_tk1_code(data))
             else:
                 lines.append(line)
 
