@@ -3,7 +3,7 @@ from datetime import datetime
 from PyQt6.QtWidgets import QDialog, QPlainTextEdit, QVBoxLayout
 
 from Controllers.base_controller import BaseController
-from Modules.Services.create_code import get_new_settings_code
+from Modules.Services.create_code import get_settings_code_v2
 from Modules.Services.exceptions import EmptyHistory
 
 
@@ -129,7 +129,7 @@ class SettingsController(BaseController):
         self.model.set_update_date(datetime.strptime(json_data['last_update'].strip(), "%d.%m.%Y"))
 
     def get_code(self):
-        code = get_new_settings_code(self.get_model_data())
+        code = get_settings_code_v2(self.get_model_data())
         if isinstance(code, list):
             code = "".join(code)
 

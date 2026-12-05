@@ -4,9 +4,11 @@ from pathlib import Path
 from PyQt6.QtWidgets import QFileDialog, QApplication
 
 from Modules.Constants.paths import JERUSALEM_TEMPLATE_PATH
-from Modules.Constants.enums import TrafficColor, Entity, DetectorType
-from Modules.Services.create_code import get_new_settings_code, get_moves_tk1_code, get_moves_init_tk1_code, \
-    get_detectors_tk1_code, get_matrix_code
+from Modules.Constants.enums import TrafficColor, Entity
+from Modules.Services.create_code import get_settings_code_v2, get_moves_tk1_code, get_moves_init_tk1_code, \
+    get_detectors_tk1_code, get_matrix_code, get_detectors_init_tk1_code, get_stage_tk1_code, \
+    get_phue_tk1_code, get_phue_init_tk1_code, get_fdpp_schedule_code, get_jerusalem_parameters_code, \
+    get_sk_channels_code_v1, get_io24_channels_code_v1
 from Modules.TemplateCode.phue_template_jerusalem import get_jerusalem_phue
 from Modules.TemplateCode.stages_template_jerusalem import get_jerusalem_stage
 
@@ -142,14 +144,6 @@ def _write_settings(init_path: Path, data: dict) -> None:
     Write the settings of the junction.
     Change located at 'init.java' in the row "write settings here"
 
-    Example:
-        public static String anlagenName = " Jerusalem Junc. 2980";
-        public static String tk1Name     = " Duchifat / Air Force - Version 01";
-        public static String version     = " G5tf.7";
-        public static String[] versions = {
-            "24/11/2026 - Shachar G.",
-        };
-
     :param init_path: The path to the file 'init.java'.
     :param data: Dictionary with all the data.
     """
@@ -158,7 +152,7 @@ def _write_settings(init_path: Path, data: dict) -> None:
     with open(init_path, "r", encoding="utf-8") as file:
         for line in file:
             if "write settings here" in line:
-                code = get_new_settings_code(data)
+                code = get_settings_code_v2(data)
                 lines.extend(code)
             elif "write first ext here" in line:
                 lines.append(f"\t\tVar.controller = new Controller(Var.tk1 = new Tk1(tk1Name, Var.hwTk1, false,       {str(int(data['first_ext'])).rjust(2)}));\n")
@@ -171,11 +165,6 @@ def _write_moves_tk1(tk1_path: Path, data:list[dict]) -> None:
     """
     Write the declaration of signal groups.
     Change located at 'Tk1.java' in the row "write moves here"
-
-    Example:
-        public Move k1, k3, k5, k7;	// traffic
-        public Move pa, pb, pc, pd, pe, pf, pg; // pedestrians
-        public Move Bb, Bc, Bi;	// blinkers
 
     :param tk1_path: The path to the file 'Tk1.java'.
     :param data: List of dictionaries with all the data.
@@ -198,25 +187,7 @@ def _write_moves_init_tk1(init_tk1_path, data):
     Write the initialization of the signal groups.
     Change located at 'InitTk1.java' in the row "write moves here"
 
-    Example:
- 		tk.k1     =  new Move(   tk   , "_1"   , MoveType.Traffic            ,     6 ,   0 , true );
- 		tk.k3     =  new Move(   tk   , "_3"   , MoveType.Traffic            ,     6 ,   0 , true );
- 		tk.k5     =  new Move(   tk   , "_5"   , MoveType.Traffic            ,     5 ,   0 , false);
- 		tk.k7     =  new Move(   tk   , "_7"   , MoveType.Traffic            ,     5 ,   0 , false);
-
- 		tk.pa     =  new Move(   tk   , "_a"   , MoveType.Pedestrian         ,     6 ,   0 , false);
- 		tk.pb     =  new Move(   tk   , "_b"   , MoveType.Pedestrian         ,     6 ,   0 , false);
- 		tk.pc     =  new Move(   tk   , "_c"   , MoveType.Pedestrian         ,     6 ,   0 , true );
- 		tk.pd     =  new Move(   tk   , "_d"   , MoveType.Pedestrian         ,     6 ,   0 , false);
- 		tk.pe     =  new Move(   tk   , "_e"   , MoveType.Pedestrian         ,     6 ,   0 , true );
- 		tk.pf     =  new Move(   tk   , "_f"   , MoveType.Pedestrian         ,     6 ,   0 , false);
- 		tk.pg     =  new Move(   tk   , "_g"   , MoveType.Pedestrian         ,     6 ,   0 , true );
-
- 		tk.Bb     =  new Move(   tk   , "_Bb"  ,  MoveType.Blinker_Conditional,	   0 ,   0 , false);
- 		tk.Bc     =  new Move(   tk   , "_Bc"  ,  MoveType.Blinker_Conditional,	   0 ,   0 , true );
- 		tk.Bi     =  new Move(   tk   , "_Bi"  ,  MoveType.Blinker			 ,	   0 ,   0 , true );
-
-    :param tk1_path: The path to the file 'Tk1.java'.
+    :param init_tk1_path: The path to the file 'init_tk1.java'.
     :param data: List of dictionaries with all the data.
     """
     lines = []
@@ -236,24 +207,6 @@ def _write_matrix(init_tk1_path: Path, data: list[dict]):
     Write the inter-green matrix code.
     Change located at 'InitTk1.java' in the row "write matrix here"
 
-    Example:
-         tk.zwz.setzeZwz( tk.k1  , tk.k5    ,    6     ,    5   );
-         tk.zwz.setzeZwz( tk.k1  , tk.pa    ,    5     ,    4   );
-         tk.zwz.setzeZwz( tk.k1  , tk.pf    ,    7     ,    4   );
-
-         tk.zwz.setzeZwz( tk.k3  , tk.k5    ,    4     ,    8   );
-         tk.zwz.setzeZwz( tk.k3  , tk.k7    ,    6     ,    5   );
-         tk.zwz.setzeZwz( tk.k3  , tk.pb    ,    7     ,    4   );
-         tk.zwz.setzeZwz( tk.k3  , tk.pd    ,    5     ,    5   );
-
-         tk.zwz.setzeZwz( tk.k5  , tk.k7    ,    7     ,    4   );
-         tk.zwz.setzeZwz( tk.k5  , tk.pb    ,    8     ,    4   );
-         tk.zwz.setzeZwz( tk.k5  , tk.pc    ,    8     ,    5   );
-         tk.zwz.setzeZwz( tk.k5  , tk.pe    ,    8     ,    3   );
-         tk.zwz.setzeZwz( tk.k5  , tk.pg    ,    5     ,    5   );
-
-         tk.zwz.setzeZwz( tk.k7  , tk.pc    ,    5     ,    8   );
-
     :param init_tk1_path: The path to the file 'InitTk1.java'.
     :param data: List of dictionaries with all the data. for example: [{'in': 'k5', 'out': 'k1', 'time': 4}, {'in': 'k6', 'out': 'k1', 'time': 4}]
     """
@@ -272,13 +225,6 @@ def _write_detectors_tk1(tk1_path: Path, data: list[dict]) -> None:
     """
     Write the declaration of the detectors.
     Change located at 'Tk1.java' in the row "write detectors here"
-
-    Example:
-        public DDetector d1, d2;
-        public DEDetector de1;
-        public EDetector e5;
-        public TPDetector tp_a, tp_a_b, tp_b, tp_b_a;
-        public QDetector q5;
 
     :param tk1_path: The path to the file 'Tk1.java'.
     :param data: List of dictionaries with all the data.
@@ -319,21 +265,7 @@ def _write_detectors_init_tk1(init_tk1_path: Path, data: list[dict]) -> None:
     with open(init_tk1_path, "r", encoding="utf-8") as file:
         for line in file:
             if "write detectors here" in line:
-                for detector in data:
-                    line = f"\t\ttk.{detector['var_name']}"
-                    line = line.ljust(12)
-                    line += f"= new {detector['class_name'].value}"
-                    line = line.ljust(29)
-                    line += f"(\"{detector['detector_name']}\""
-                    line = line.ljust(38)
-                    line += f", tk.{detector['move_name']}"
-                    line = line.ljust(46)
-                    # if detector["class_name"] == DetectorType.TP:
-                    #     line += f",   false ,        true ,                  true );\n"
-                    # else:
-                    #     line += f",    true ,        true ,                  true );\n"
-                    line += f",   false ,        true ,                  true );\n"
-                    lines.append(line)
+                lines.extend(get_detectors_init_tk1_code(data))
             else:
                 lines.append(line)
 
@@ -352,21 +284,11 @@ def _write_stages_here_tk1(tk1_path: Path, data: list[dict]):
     :param data: List of dictionaries with all the data.
     """
     lines = []
-    A_line = ""
-    stages_lines = "\tpublic Stage "
 
     with open(tk1_path, "r", encoding="utf-8") as file:
         for line in file:
             if "write stages here" in line:
-                for item in data:
-                    if item['name'] == "A":
-                        A_line = f"\tpublic MainStage PhA;\n"
-                        continue
-                    stages_lines += f"Ph{item['name']}, "
-                stages_lines = stages_lines[:-2]
-                stages_lines += ";\n"
-                lines.append(A_line)
-                lines.append(stages_lines)
+                lines.extend(get_stage_tk1_code(data))
             else:
                 lines.append(line)
     _write_data(tk1_path, lines)
@@ -447,12 +369,7 @@ def _write_phue_tk1(tk1_path, data):
     with open(tk1_path, "r", encoding="utf-8") as file:
         for line in file:
             if "write phue here" in line:
-                line = "\tpublic InterStage "
-                for phue in data:
-                    line += f"Phue{phue['image_out']}_{phue['image_in']}, "
-                line = line[:-2]
-                line += ";\n"
-                lines.append(line)
+                lines.extend(get_phue_tk1_code(data))
             else:
                 lines.append(line)
     _write_data(tk1_path, lines)
@@ -481,14 +398,7 @@ def _write_phue_init_tk1(init_tk1_path: Path, data: list[dict]) -> None:
     with open(init_tk1_path, "r", encoding="utf-8") as file:
         for line in file:
             if "write phue here" in line:
-                for phue in data:
-                    line = f"\t\ttk.Phue{phue['image_out']}_{phue['image_in']}".ljust(18)
-                    line += f"= new Phue{phue['image_out']}{phue['image_in']}".ljust(20)
-                    line += f"(tk, \"Phue{phue['image_out']}{phue['image_in']}\"".ljust(20)
-                    line += f",   {str(phue['length']).rjust(2)}".ljust(6)
-                    line += f", tk.Ph{phue['image_out'].ljust(5)}"
-                    line += f", tk.Ph{phue['image_in'].ljust(6)});\n"
-                    lines.append(line)
+                lines.extend(get_phue_init_tk1_code(data))
             else:
                 lines.append(line)
 
@@ -524,51 +434,7 @@ def _write_schedule_here(init_tk1_path: Path, data: list[dict], copy_sunday: boo
     with open(init_tk1_path, "r", encoding="utf-8") as file:
         for line in file:
             if "write schedule here" in line:
-                # if sunday-thursday
-                if copy_sunday:
-                    # write sunday-thursday
-                    sunday_data = data[0]
-                    lines.append("\t\t// SUNDAY-THURSDAY\n")
-                    for channel in sunday_data['channels']:
-                        line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)},  true,  true,  true,  true, false, false,  true );\n"
-                        lines.append(line)
-
-                    # write friday
-                    lines.append("\t\t// FRIDAY\n")
-                    for channel in data[5]['channels']:
-                        line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)}, false, false, false, false,  true, false, false );\n"
-                        lines.append(line)
-
-                    # write saturday
-                    lines.append("\t\t// SATURDAY\n")
-                    for channel in data[6]['channels']:
-                        line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)}, false, false, false, false, false,  true, false );\n"
-                        lines.append(line)
-
-                else:
-                    for idx, day in enumerate(data):
-                        for channel in day['channels']:
-                            if idx == 0:
-                                line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)}, false, false, false, false, false, false,  true );\n"
-                                lines.append(line)
-                            if idx == 1:
-                                line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)},  true, false, false, false, false, false, false );\n"
-                                lines.append(line)
-                            if idx == 2:
-                                line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)}, false,  true, false, false, false, false, false );\n"
-                                lines.append(line)
-                            if idx == 3:
-                                line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)}, false, false,  true, false, false, false, false );\n"
-                                lines.append(line)
-                            if idx == 4:
-                                line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)}, false, false, false,  true, false, false, false );\n"
-                                lines.append(line)
-                            if idx == 5:
-                                line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)}, false, false, false, false,  true, false, false );\n"
-                                lines.append(line)
-                            if idx == 6:
-                                line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)}, false, false, false, false, false,  true, false );\n"
-                                lines.append(line)
+                lines.extend(get_fdpp_schedule_code(data, copy_sunday))
             else:
                 lines.append(line)
 
@@ -611,7 +477,6 @@ def _write_sk_here(init_path: Path, data: list[dict]):
     """
 
     lines = []
-    blinkers_lines = []
 
     with open(init_path, "r", encoding="utf-8") as file:
         for line in file:
@@ -620,45 +485,7 @@ def _write_sk_here(init_path: Path, data: list[dict]):
                     lines.append(f"\t\tSK24 sk{i} = new SK24(cardsIndex++, (HwTeilknoten)Var.hwTk1);\n")
 
             elif "write sk channels here" in line:
-                for card in data:
-                    for channel in card['channels']:
-                        is_blinker = False
-                        if channel['name'] == "":
-                            continue
-
-                        line = f"\t\tnew SchaltKanal(Var.tk1.{channel['name'].ljust(4)}   , "
-
-                        if channel['name'].startswith("B"):
-                            is_blinker = True
-                            line += "Move.lamber_nuge, hwAmber200,"
-                        else:
-                            if channel['color'] == TrafficColor.RED:
-                                line += "Move.lred,   hwRed200  ,"
-                            elif channel['color'] == TrafficColor.YELLOW:
-                                line += "Move.lamber, hwAmber200,"
-                            elif channel['color'] == TrafficColor.GREEN:
-                                line += "Move.lgreen, hwGreen200,"
-                            else:
-                                raise Exception("Color not supported")
-
-                        line += f" Hw.HF, sk{str(card['card_number']).ljust(2)},{str(channel['channel']).rjust(2)}"
-                        if channel['name'].startswith("B"):
-                            line += ", Hw.KK);\n"
-                        else:
-                            line += ", Hw.SK);\n"
-
-                        if is_blinker:
-                            blinkers_lines.append(line)
-                        else:
-                            lines.append(line)
-                # add blinkers
-                lines.append("\n")
-                lines.append("\t\t//all blinkers, including conditioned (mutne),\n")
-                lines.append("\t\t//have to be excluded  from current monitoring\n")
-                lines.append("\t\t//therefore the last parameter must be Hw.KK\n")
-                lines.append("\n")
-                lines = lines + blinkers_lines
-
+                lines.extend(get_sk_channels_code_v1(data))
             else:
                 lines.append(line)
 
@@ -705,16 +532,7 @@ def _write_io24_here(init_path: Path, data: list[dict]):
                     lines.append(f"\t\tIO24 io{i}  = new IO24(cardsIndex++);\n")
 
             elif "write io24 channels here" in line:
-                for card in data:
-                    for channel in card['channels']:
-                        if channel['name'] == "":
-                            continue
-
-                        line = "\t\tnew IoKanal ("
-                        # if not channel['is_special']:
-                        #     line = f"Var.tk1."
-                        line += f"{channel['code'].ljust(19)}, io{card['card_number']}, {str(channel['channel']).rjust(2)});\n"
-                        lines.append(line)
+                lines.extend(get_io24_channels_code_v1(data))
             else:
                 lines.append(line)
 
@@ -739,91 +557,13 @@ def _write_jerusalem_parameters_here(parameters_path, parameters_data, zero_para
     :param zero_params: Boolean value - flag the present if create empty program (program 32).
     """
 
-    def write_index():
-        line = "\tstatic final int[] parameters_indexes = {"
-        for i in range(len(parameters_data)):
-            line += f"{str(i+1).rjust(4)},"
-        line = line[:-1]
-        line += "};\n"
-        return line
-
-    def write_comments():
-        line = "	//									    "
-        for d in parameters_data:
-            line += f"{str(d.comment).rjust(5)}"
-        line += "\n"
-        return line
-
-    def write_plans_code():
-        all_programs        = list(parameters_data[0].values.keys())
-        first_program_num   = all_programs[0]
-        first_values        = get_plan_values(first_program_num)  # [p.values[first_program_num] for p in parameters_data]  # e.g. [1, 45, ...]
-        is_copied           = False
-
-        lines = ""
-
-        for i in range(1, 32 + 1):
-            if i == 32 and zero_params:
-                line = f"//	static int[]       DVI35_P{str(i).zfill(2)}          = "
-            else:
-                line = f"	static int[]       DVI35_P{str(i).zfill(2)}          = "
-
-            if str(i) in all_programs:
-                data = get_plan_values(i)
-                is_copied = False
-            else:
-                data = first_values
-                is_copied = True
-
-            line += "{"
-            for idx, value in enumerate(data):
-                line += f"{str(data[idx]).rjust(4)},"
-            line = line[:-1]
-            line += "};"
-            if is_copied:
-                line += f" // PR{first_program_num.zfill(2)}\n"
-            else:
-                line += f" // ACTIVE\n"
-            lines += line
-
-        if not zero_params:
-            line = f"	static int[]       DVI35_P32                     = "
-            data = parameters_data.get(str(32), [])
-            if not data:
-                data = first_values
-                is_copied = True
-            line += "{"
-            for _ in range(len(data)):
-                line += f"{str(0).rjust(3)}, "
-            line = line[:-2]
-            line += "}; // SK\n"
-            lines += line
-        return lines
-
-    def get_plan_values(plan_number) -> list:
-        """
-        Return the value of plan <plan_number> in every parameter (same order as self.parameters).
-        A parameter without this plan -> None.
-        """
-        key = str(plan_number)  # keys in values are str ('1', '2' ...)
-        return [p.values.get(key) for p in parameters_data]
 
     lines = []
 
     with open(parameters_path, "r", encoding="utf-8") as file:
         for line in file:
             if "write jerusalem parameters here" in line:
-                # write the indexes
-                code = write_index()
-                lines.append(code)
-
-                # write comments
-                code = write_comments()
-                lines.append(code)
-
-                # write parameters
-                code = write_plans_code()
-                lines.append(code)
+                lines.extend(get_jerusalem_parameters_code(parameters_data, zero_params))
             else:
                 lines.append(line)
 

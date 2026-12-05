@@ -1,7 +1,22 @@
 from Modules.Constants.enums import TrafficColor, DetectorType
 
 
-def get_new_settings_code(data: dict) -> list:
+def get_settings_code_v2(data: dict) -> list:
+    """
+    Write the settings of the junction.
+    Change located at 'init.java' in the row "write settings here"
+
+    Example:
+        public static String anlagenName = " Jerusalem Junc. 2980";
+        public static String tk1Name     = " Duchifat / Air Force - Version 01";
+        public static String version     = " G5tf.7";
+        public static String[] versions = {
+            "24/11/2026 - Shachar G.",
+        };
+
+    :param init_path: The path to the file 'init.java'.
+    :param data: Dictionary with all the data.
+    """
     lines = []
 
     lines.append(f"\tpublic static String anlagenName = \" Jerusalem Junc. {data['junction_num']}\";\n")
@@ -15,6 +30,16 @@ def get_new_settings_code(data: dict) -> list:
     return lines
 
 def get_moves_tk1_code(data: list[dict]) -> list:
+    """
+    Return the code of the declaration of signal groups.
+
+    Example:
+        public Move k1, k3, k5, k7;	// traffic
+        public Move pa, pb, pc, pd, pe, pf, pg; // pedestrians
+        public Move Bb, Bc, Bi;	// blinkers
+
+    :param data: List of dictionaries with all the data.
+    """
     lines = []
 
     traffic_list = []
@@ -66,6 +91,30 @@ def get_moves_tk1_code(data: list[dict]) -> list:
     return lines
 
 def get_moves_init_tk1_code(data: list[dict]) -> list:
+    """
+    Write the initialization of the signal groups.
+
+    Example:
+         tk.k1     =  new Move(   tk   , "_1"   , MoveType.Traffic            ,     6 ,   0 , true );
+         tk.k3     =  new Move(   tk   , "_3"   , MoveType.Traffic            ,     6 ,   0 , true );
+         tk.k5     =  new Move(   tk   , "_5"   , MoveType.Traffic            ,     5 ,   0 , false);
+         tk.k7     =  new Move(   tk   , "_7"   , MoveType.Traffic            ,     5 ,   0 , false);
+
+         tk.pa     =  new Move(   tk   , "_a"   , MoveType.Pedestrian         ,     6 ,   0 , false);
+         tk.pb     =  new Move(   tk   , "_b"   , MoveType.Pedestrian         ,     6 ,   0 , false);
+         tk.pc     =  new Move(   tk   , "_c"   , MoveType.Pedestrian         ,     6 ,   0 , true );
+         tk.pd     =  new Move(   tk   , "_d"   , MoveType.Pedestrian         ,     6 ,   0 , false);
+         tk.pe     =  new Move(   tk   , "_e"   , MoveType.Pedestrian         ,     6 ,   0 , true );
+         tk.pf     =  new Move(   tk   , "_f"   , MoveType.Pedestrian         ,     6 ,   0 , false);
+         tk.pg     =  new Move(   tk   , "_g"   , MoveType.Pedestrian         ,     6 ,   0 , true );
+
+         tk.Bb     =  new Move(   tk   , "_Bb"  ,  MoveType.Blinker_Conditional,	   0 ,   0 , false);
+         tk.Bc     =  new Move(   tk   , "_Bc"  ,  MoveType.Blinker_Conditional,	   0 ,   0 , true );
+         tk.Bi     =  new Move(   tk   , "_Bi"  ,  MoveType.Blinker			 ,	   0 ,   0 , true );
+
+    :param data: List of dictionaries with all the data.
+    """
+
     lines = []
     last_type = None
 
@@ -93,6 +142,31 @@ def get_moves_init_tk1_code(data: list[dict]) -> list:
     return lines
 
 def get_matrix_code(data: list[dict]):
+    """
+    Write the inter-green matrix code.
+    Change located at 'InitTk1.java' in the row "write matrix here"
+
+    Example:
+         tk.zwz.setzeZwz( tk.k1  , tk.k5    ,    6     ,    5   );
+         tk.zwz.setzeZwz( tk.k1  , tk.pa    ,    5     ,    4   );
+         tk.zwz.setzeZwz( tk.k1  , tk.pf    ,    7     ,    4   );
+
+         tk.zwz.setzeZwz( tk.k3  , tk.k5    ,    4     ,    8   );
+         tk.zwz.setzeZwz( tk.k3  , tk.k7    ,    6     ,    5   );
+         tk.zwz.setzeZwz( tk.k3  , tk.pb    ,    7     ,    4   );
+         tk.zwz.setzeZwz( tk.k3  , tk.pd    ,    5     ,    5   );
+
+         tk.zwz.setzeZwz( tk.k5  , tk.k7    ,    7     ,    4   );
+         tk.zwz.setzeZwz( tk.k5  , tk.pb    ,    8     ,    4   );
+         tk.zwz.setzeZwz( tk.k5  , tk.pc    ,    8     ,    5   );
+         tk.zwz.setzeZwz( tk.k5  , tk.pe    ,    8     ,    3   );
+         tk.zwz.setzeZwz( tk.k5  , tk.pg    ,    5     ,    5   );
+
+         tk.zwz.setzeZwz( tk.k7  , tk.pc    ,    5     ,    8   );
+
+    :param init_tk1_path: The path to the file 'InitTk1.java'.
+    :param data: List of dictionaries with all the data. for example: [{'in': 'k5', 'out': 'k1', 'time': 4}, {'in': 'k6', 'out': 'k1', 'time': 4}]
+    """
     time_dict = {(item["out"], item["in"]): item["time"] for item in data}
 
     # data
@@ -187,6 +261,17 @@ def get_old_sk_code(data: list[dict]):
     return initialize_lines, lines
 
 def get_detectors_tk1_code(data: list[dict]):
+    """
+
+    Example:
+        public DDetector d1, d2;
+        public DEDetector de1;
+        public EDetector e5;
+        public TPDetector tp_a, tp_a_b, tp_b, tp_b_a;
+        public QDetector q5;
+
+    :param data: List of dictionaries with all the data.
+    """
     lines = []
 
 
@@ -263,5 +348,281 @@ def get_detectors_tk1_code(data: list[dict]):
         lines.append(line)
     else:
         lines.append(f"//\tpublic QDetector q_1, q_2;\n")
+
+    return lines
+
+def get_detectors_init_tk1_code(data: list[dict]):
+    lines = []
+
+    for detector in data:
+        line = f"\t\ttk.{detector['var_name']}"
+        line = line.ljust(12)
+        line += f"= new {detector['class_name'].value}"
+        line = line.ljust(29)
+        line += f"(\"{detector['detector_name']}\""
+        line = line.ljust(38)
+        line += f", tk.{detector['move_name']}"
+        line = line.ljust(46)
+        # if detector["class_name"] == DetectorType.TP:
+        #     line += f",   false ,        true ,                  true );\n"
+        # else:
+        #     line += f",    true ,        true ,                  true );\n"
+        line += f",   false ,        true ,                  true );\n"
+        lines.append(line)
+
+    return lines
+
+def get_stage_tk1_code(data: list[dict]):
+    """
+    Write the declaration of the stages.
+    Change located at 'Tk1.java' in the row "write stages here"
+
+    Example:
+        public MainStage PhA;
+        public Stage PhB, PhC, PhD;
+
+    :param tk1_path: The path to the file 'Tk1.java'.
+    :param data: List of dictionaries with all the data.
+    """
+
+    lines = []
+    A_line = ""
+    stages_lines = "\tpublic Stage "
+
+
+    for item in data:
+        if item['name'] == "A":
+            A_line = f"\tpublic MainStage PhA;\n"
+            continue
+        stages_lines += f"Ph{item['name']}, "
+    stages_lines = stages_lines[:-2]
+    stages_lines += ";\n"
+    lines.append(A_line)
+    lines.append(stages_lines)
+
+    return lines
+
+def get_phue_tk1_code(data: list[dict]):
+    lines = []
+
+    line = "\tpublic InterStage "
+    for phue in data:
+        line += f"Phue{phue['image_out']}_{phue['image_in']}, "
+    line = line[:-2]
+    line += ";\n"
+    lines.append(line)
+
+    return lines
+
+def get_phue_init_tk1_code(data: list[dict]):
+    lines = []
+
+    for phue in data:
+        line = f"\t\ttk.Phue{phue['image_out']}_{phue['image_in']}".ljust(18)
+        line += f"= new Phue{phue['image_out']}{phue['image_in']}".ljust(20)
+        line += f"(tk, \"Phue{phue['image_out']}{phue['image_in']}\"".ljust(20)
+        line += f",   {str(phue['length']).rjust(2)}".ljust(6)
+        line += f", tk.Ph{phue['image_out'].ljust(5)}"
+        line += f", tk.Ph{phue['image_in'].ljust(6)});\n"
+        lines.append(line)
+
+    return lines
+
+def get_fdpp_schedule_code(data: list[dict], copy_sunday):
+    lines = []
+
+    # if sunday-thursday
+    if copy_sunday:
+        # write sunday-thursday
+        sunday_data = data[0]
+        lines.append("\t\t// SUNDAY-THURSDAY\n")
+        for channel in sunday_data['channels']:
+            line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)},  true,  true,  true,  true, false, false,  true );\n"
+            lines.append(line)
+
+        # write friday
+        lines.append("\t\t// FRIDAY\n")
+        for channel in data[5]['channels']:
+            line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)}, false, false, false, false,  true, false, false );\n"
+            lines.append(line)
+
+        # write saturday
+        lines.append("\t\t// SATURDAY\n")
+        for channel in data[6]['channels']:
+            line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)}, false, false, false, false, false,  true, false );\n"
+            lines.append(line)
+
+    else:
+        for idx, day in enumerate(data):
+            for channel in day['channels']:
+                if idx == 0:
+                    line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)}, false, false, false, false, false, false,  true );\n"
+                    lines.append(line)
+                if idx == 1:
+                    line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)},  true, false, false, false, false, false, false );\n"
+                    lines.append(line)
+                if idx == 2:
+                    line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)}, false,  true, false, false, false, false, false );\n"
+                    lines.append(line)
+                if idx == 3:
+                    line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)}, false, false,  true, false, false, false, false );\n"
+                    lines.append(line)
+                if idx == 4:
+                    line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)}, false, false, false,  true, false, false, false );\n"
+                    lines.append(line)
+                if idx == 5:
+                    line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)}, false, false, false, false,  true, false, false );\n"
+                    lines.append(line)
+                if idx == 6:
+                    line = f"\t\ttk.scheduler.addProgramToSchedule(  {str(channel['hour']).rjust(2)} , {str(channel['minute']).zfill(2)} ,   {str(channel['prog_num']).rjust(2)}, false, false, false, false, false,  true, false );\n"
+                    lines.append(line)
+
+    return lines
+
+def get_jerusalem_parameters_code(parameters_data, zero_params):
+    def write_index():
+        line = "\tstatic final int[] parameters_indexes = {"
+        for i in range(len(parameters_data)):
+            line += f"{str(i+1).rjust(4)},"
+        line = line[:-1]
+        line += "};\n"
+        return line
+
+    def write_comments():
+        line = "	//									    "
+        for d in parameters_data:
+            line += f"{str(d.comment).rjust(5)}"
+        line += "\n"
+        return line
+
+    def write_plans_code():
+        all_programs        = list(parameters_data[0].values.keys())
+        first_program_num   = all_programs[0]
+        first_values        = get_plan_values(first_program_num)  # [p.values[first_program_num] for p in parameters_data]  # e.g. [1, 45, ...]
+        is_copied           = False
+
+        lines = ""
+
+        for i in range(1, 32 + 1):
+            if i == 32 and zero_params:
+                line = f"//	static int[]       DVI35_P{str(i).zfill(2)}          = "
+            else:
+                line = f"	static int[]       DVI35_P{str(i).zfill(2)}          = "
+
+            if str(i) in all_programs:
+                data = get_plan_values(i)
+                is_copied = False
+            else:
+                data = first_values
+                is_copied = True
+
+            line += "{"
+            for idx, value in enumerate(data):
+                line += f"{str(data[idx]).rjust(4)},"
+            line = line[:-1]
+            line += "};"
+            if is_copied:
+                line += f" // PR{first_program_num.zfill(2)}\n"
+            else:
+                line += f" // ACTIVE\n"
+            lines += line
+
+        if not zero_params:
+            line = f"	static int[]       DVI35_P32                     = "
+            data = parameters_data.get(str(32), [])
+            if not data:
+                data = first_values
+                is_copied = True
+            line += "{"
+            for _ in range(len(data)):
+                line += f"{str(0).rjust(3)}, "
+            line = line[:-2]
+            line += "}; // SK\n"
+            lines += line
+        return lines
+
+    def get_plan_values(plan_number) -> list:
+        """
+        Return the value of plan <plan_number> in every parameter (same order as self.parameters).
+        A parameter without this plan -> None.
+        """
+        key = str(plan_number)  # keys in values are str ('1', '2' ...)
+        return [p.values.get(key) for p in parameters_data]
+
+    lines = []
+
+
+    # write the indexes
+    code = write_index()
+    lines.append(code)
+
+    # write comments
+    code = write_comments()
+    lines.append(code)
+
+    # write parameters
+    code = write_plans_code()
+    lines.append(code)
+
+    return lines
+
+def get_sk_channels_code_v1(data):
+    lines = []
+    blinkers_lines = []
+
+    for card in data:
+        for channel in card['channels']:
+            is_blinker = False
+            if channel['name'] == "":
+                continue
+
+            line = f"\t\tnew SchaltKanal(Var.tk1.{channel['name'].ljust(4)}   , "
+
+            if channel['name'].startswith("B"):
+                is_blinker = True
+                line += "Move.lamber_nuge, hwAmber200,"
+            else:
+                if channel['color'] == TrafficColor.RED:
+                    line += "Move.lred,   hwRed200  ,"
+                elif channel['color'] == TrafficColor.YELLOW:
+                    line += "Move.lamber, hwAmber200,"
+                elif channel['color'] == TrafficColor.GREEN:
+                    line += "Move.lgreen, hwGreen200,"
+                else:
+                    raise Exception("Color not supported")
+
+            line += f" Hw.HF, sk{str(card['card_number']).ljust(2)},{str(channel['channel']).rjust(2)}"
+            if channel['name'].startswith("B"):
+                line += ", Hw.KK);\n"
+            else:
+                line += ", Hw.SK);\n"
+
+            if is_blinker:
+                blinkers_lines.append(line)
+            else:
+                lines.append(line)
+    # add blinkers
+    lines.append("\n")
+    lines.append("\t\t//all blinkers, including conditioned (mutne),\n")
+    lines.append("\t\t//have to be excluded  from current monitoring\n")
+    lines.append("\t\t//therefore the last parameter must be Hw.KK\n")
+    lines.append("\n")
+    lines = lines + blinkers_lines
+
+    return lines
+
+def get_io24_channels_code_v1(data):
+    lines = []
+
+    for card in data:
+        for channel in card['channels']:
+            if channel['name'] == "":
+                continue
+
+            line = "\t\tnew IoKanal ("
+            # if not channel['is_special']:
+            #     line = f"Var.tk1."
+            line += f"{channel['code'].ljust(19)}, io{card['card_number']}, {str(channel['channel']).rjust(2)});\n"
+            lines.append(line)
 
     return lines
