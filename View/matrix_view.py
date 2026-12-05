@@ -26,7 +26,6 @@ class MatrixView(BaseView):
         # Self
         self.setLayout(root_layout)
         self.setObjectName("RootWidget")
-        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)  # needed for #RootWidget background/border
         self.setStyleSheet(matrix_panel_style)
         self.hide()
 
@@ -67,12 +66,12 @@ class MatrixView(BaseView):
         panel.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
 
         title          = self.create_label("אפשרויות", object_name="side_title", center=True)
+        get_code_btn   = self.create_button(text="הצג קוד", callback_clicked=lambda _: self.get_code_method(), object_name="add_three_button")
         flip_button    = self.create_button(text="היפוך", callback_clicked=lambda _: self.flip(), object_name="flip_button")
         add_three      = self.create_button(text="הוסף +3", callback_clicked=lambda _: self.add_three_method(), object_name="add_three_button")
-        get_code_btn   = self.create_button(text="הצג קוד", callback_clicked=lambda _: self.get_code_method(), object_name="add_three_button")
 
         # vertical column, pinned to the top
-        panel_layout = self.create_v_layout([title, flip_button, add_three, get_code_btn])
+        panel_layout = self.create_v_layout([title, get_code_btn, flip_button, add_three])
         panel_layout.addStretch(1)
 
         panel.setLayout(panel_layout)

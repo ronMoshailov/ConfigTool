@@ -148,8 +148,10 @@ class MoveModel(BaseModel):
             return f"k{move_name}"
         elif move_type == MoveType.P:
             return f"p{move_name}"
-        elif move_type == MoveType.B or move_type == MoveType.BC:
+        elif (move_type == MoveType.B or move_type == MoveType.BC) and not move_name.endswith("P"):
             return move_name
+        elif (move_type == MoveType.B or move_type == MoveType.BC) and move_name.endswith("P"):
+            return f"B{move_name}"
         else:
             print(f"There is no type for the move. [{move_name}]")
             return move_name

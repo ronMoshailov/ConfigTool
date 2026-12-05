@@ -245,17 +245,6 @@ def _write_detectors_init_tk1(init_tk1_path: Path, data: list[dict]) -> None:
     Write the initialization of the detectors.
     Change located at 'InitTk1.java' in the row "write detectors here"
 
-    Example:
-		tk.d_1    = new DDetector  ("D1"    , tk.k1 ,   false ,        true ,                  true );
-		tk.d_2    = new DDetector  ("D2"    , tk.k2 ,   false ,        true ,                  true );
-		tk.d_6    = new DDetector  ("D6"    , tk.k6 ,   false ,        true ,                  true );
-		tk.e_1    = new EDetector  ("E1"    , tk.k1 ,   false ,        true ,                  true );
-		tk.e_6    = new EDetector  ("E6"    , tk.k6 ,   false ,        true ,                  true );
-		tk.tp_c   = new TPDetector ("TPc"   , tk.pc ,   false ,        true ,                  true );
-		tk.tp_d   = new TPDetector ("TPd"   , tk.pd ,   false ,        true ,                  true );
-		tk.tp_e   = new TPDetector ("TPe"   , tk.pe ,   false ,        true ,                  true );
-		tk.tp_f   = new TPDetector ("TPf"   , tk.pf ,   false ,        true ,                  true );
-
     :param init_tk1_path: The path to the file 'InitTk1.java'.
     :param data: List of dictionaries with all the data.
     """
@@ -275,10 +264,6 @@ def _write_stages_here_tk1(tk1_path: Path, data: list[dict]):
     """
     Write the declaration of the stages.
     Change located at 'Tk1.java' in the row "write stages here"
-
-    Example:
-        public MainStage PhA;
-        public Stage PhB, PhC, PhD;
 
     :param tk1_path: The path to the file 'Tk1.java'.
     :param data: List of dictionaries with all the data.
@@ -358,9 +343,6 @@ def _write_phue_tk1(tk1_path, data):
     Write the declaration of the phues.
     Change located at 'Tk1.java' in the row "write phue here"
 
-    Example:
-	    public InterStage PhueA_B, PhueA_D, PhueA_C, PhueB_D, PhueB_C, PhueB_A, PhueD_C, PhueD_A, PhueC_A;
-
     :param tk1_path: The path to the file 'Tk1.java'.
     :param data: List of dictionaries with all the data.
     """
@@ -378,17 +360,6 @@ def _write_phue_init_tk1(init_tk1_path: Path, data: list[dict]) -> None:
     """
     Write the initialization of the phues.
     Change located at 'InitTk1.java' in the row "write phue here"
-
-    Example:
-		tk.PhueA_B      = new PhueAB        (tk, "PhueAB"       ,    6, tk.PhA    , tk.PhB     );
-		tk.PhueA_D      = new PhueAD        (tk, "PhueAD"       ,    9, tk.PhA    , tk.PhD     );
-		tk.PhueA_C      = new PhueAC        (tk, "PhueAC"       ,    7, tk.PhA    , tk.PhC     );
-		tk.PhueB_D      = new PhueBD        (tk, "PhueBD"       ,    9, tk.PhB    , tk.PhD     );
-		tk.PhueB_C      = new PhueBC        (tk, "PhueBC"       ,   10, tk.PhB    , tk.PhC     );
-		tk.PhueB_A      = new PhueBA        (tk, "PhueBA"       ,   11, tk.PhB    , tk.PhA     );
-		tk.PhueD_C      = new PhueDC        (tk, "PhueDC"       ,    8, tk.PhD    , tk.PhC     );
-		tk.PhueD_A      = new PhueDA        (tk, "PhueDA"       ,   11, tk.PhD    , tk.PhA     );
-		tk.PhueC_A      = new PhueCA        (tk, "PhueCA"       ,   12, tk.PhC    , tk.PhA     );
 
     :param init_tk1_path: The path to the file 'InitTk1.java'.
     :param data: List of dictionaries with all the data.
@@ -409,22 +380,6 @@ def _write_schedule_here(init_tk1_path: Path, data: list[dict], copy_sunday: boo
     Write the schedule.
     Change located at 'InitTk1.java' in the row "write schedule here"
 
-    Example:
-		// SUNDAY-THURSDAY
-		tk.scheduler.addProgramToSchedule(   0 , 00 ,    4,  true,  true,  true,  true, false, false,  true );
-		tk.scheduler.addProgramToSchedule(   6 , 00 ,    1,  true,  true,  true,  true, false, false,  true );
-		tk.scheduler.addProgramToSchedule(  11 , 30 ,    2,  true,  true,  true,  true, false, false,  true );
-		tk.scheduler.addProgramToSchedule(  15 , 00 ,    3,  true,  true,  true,  true, false, false,  true );
-		tk.scheduler.addProgramToSchedule(  20 , 00 ,    4,  true,  true,  true,  true, false, false,  true );
-		// FRIDAY
-		tk.scheduler.addProgramToSchedule(   0 , 00 ,    4, false, false, false, false,  true, false, false );
-		tk.scheduler.addProgramToSchedule(   6 , 00 ,    1, false, false, false, false,  true, false, false );
-		tk.scheduler.addProgramToSchedule(  10 , 00 ,    2, false, false, false, false,  true, false, false );
-		tk.scheduler.addProgramToSchedule(  11 , 30 ,    3, false, false, false, false,  true, false, false );
-		tk.scheduler.addProgramToSchedule(  16 , 00 ,    4, false, false, false, false,  true, false, false );
-		// SATURDAY
-		tk.scheduler.addProgramToSchedule(   0 , 00 ,    4, false, false, false, false, false,  true, false );
-
     :param init_tk1_path: The path to the file 'InitTk1.java'.
     :param data: List of dictionaries with all the data.
     :param copy_sunday: Boolean value that present if sunday copy to monday-thursday.
@@ -444,32 +399,6 @@ def _write_sk_here(init_path: Path, data: list[dict]):
     """
     Write the initialization SK and all the channels.
     Change located at 'Init.java' in the row "set number of SK cards here" and "write sk channels here"
-
-    Example:
-		SK24 sk1 = new SK24(cardsIndex++, (HwTeilknoten)Var.hwTk1);
-		SK24 sk2 = new SK24(cardsIndex++, (HwTeilknoten)Var.hwTk1);
-		SK24 sk3 = new SK24(cardsIndex++, (HwTeilknoten)Var.hwTk1);
-
-		//traffic
- 		new SchaltKanal(Var.tk1.k1     , Move.lred       , hwRed200  , Hw.HF, sk1, 1, Hw.SK);
- 		new SchaltKanal(Var.tk1.k1     , Move.lamber     , hwAmber200, Hw.HF, sk1, 2, Hw.SK);
- 		new SchaltKanal(Var.tk1.k1     , Move.lgreen     , hwGreen200, Hw.HF, sk1, 3, Hw.SK);
- 		new SchaltKanal(Var.tk1.k3     , Move.lred       , hwRed200  , Hw.HF, sk1, 4, Hw.SK);
- 		new SchaltKanal(Var.tk1.k3     , Move.lamber     , hwAmber200, Hw.HF, sk1, 5, Hw.SK);
- 		new SchaltKanal(Var.tk1.k3     , Move.lgreen     , hwGreen200, Hw.HF, sk1, 6, Hw.SK);
- 		//pedestrians
- 		new SchaltKanal(Var.tk1.pa     , Move.lred       , hwRed200  , Hw.HF, sk1,13, Hw.SK);
- 		new SchaltKanal(Var.tk1.pa     , Move.lgreen     , hwGreen200, Hw.HF, sk1,14, Hw.SK);
- 		new SchaltKanal(Var.tk1.pb     , Move.lred       , hwRed200  , Hw.HF, sk1,15, Hw.SK);
- 		new SchaltKanal(Var.tk1.pb     , Move.lgreen     , hwGreen200, Hw.HF, sk1,16, Hw.SK);
- 		new SchaltKanal(Var.tk1.pc     , Move.lred       , hwRed200  , Hw.HF, sk1,17, Hw.SK);
- 		new SchaltKanal(Var.tk1.pc     , Move.lgreen     , hwGreen200, Hw.HF, sk1,18, Hw.SK);
-// 		//blinkers
-// 		//all blinkers, including conditioned (mutne), have to be excluded from current monitoring
-// 		//therefore the last parameter must be Hw.KK
- 		new SchaltKanal(Var.tk1.Bb     , Move.lamber_nuge, hwAmber200, Hw.HF, sk2, 3, Hw.KK);
- 		new SchaltKanal(Var.tk1.Bc     , Move.lamber_nuge, hwAmber200, Hw.HF, sk2, 4, Hw.KK);
- 		new SchaltKanal(Var.tk1.Bi     , Move.lamber_nuge, hwAmber200, Hw.HF, sk2, 5, Hw.KK);
 
 
     :param init_path: The path to the file 'Init.java'.
@@ -496,29 +425,6 @@ def _write_io24_here(init_path: Path, data: list[dict]):
     Write the initialization IO24 card and all the IO24 channels.
     Change located at 'Init.java' in the row "set number of IO24 cards here" and "write io24 channels here"
 
-    Example:
- 		IO24 io1  = new IO24(cardsIndex++);
-		IO24 io2  = new IO24(cardsIndex++);
-
- 		new IoKanal (Var.tk1.d1                     , io1,  1);
- 		new IoKanal (Var.tk1.e5                     , io1,  2);
-
-		new IoKanal (Var.controller.upsActive       , io1, 10);
-		new IoKanal (Var.controller.upsWeak         , io1, 11);
-		new IoKanal (Var.controller.upsWarning      , io1, 12);
-		new IoKanal (Var.controller.upsFailure      , io1, 13);
-		new IoKanal (Var.controller.upsInBypass     , io1, 14);
-		new IoKanal (Var.controller.upsNoGridPower  , io1, 15);
-		new IoKanal (Var.controller.upsDoorClosed   , io1, 16);
-
-		new IoKanal (Var.tk1.tp_a  .feedback        , io1, 17);
-		new IoKanal (Var.tk1.tp_a_b.feedback        , io1, 18);
-		new IoKanal (Var.tk1.tp_b  .feedback        , io1, 19);
-		new IoKanal (Var.tk1.tp_b_a.feedback        , io1, 20);
-
-		new IoKanal (Signs.signs_on                 , io1, 23);
-		new IoKanal	(SpecialInOuts.reset            , io1, 24);
-
 
     :param init_path: The path to the file 'Init.java'.
     :param data: List of dictionaries with all the data.
@@ -542,15 +448,6 @@ def _write_jerusalem_parameters_here(parameters_path, parameters_data, zero_para
     """
     Write the parameters.
     Change located at 'ParametersJerusalem.java' in the row "write jerusalem parameters here"
-
-    Example:
-	    static final int[] parameters_indexes = {   1,   2,   3,   4,   5,   6,  7,  8,  9,  10, 11, 12, 13, 14, 15};
-        //									    Dver  ver  cyc   gw  str    A   B  B1   C    A   B  B1   C  e5  q1
-        static int[]       DVI35_P01          = {  1,   1, 120, 255,   1,   3,  1,  1,  1,  27,  7,  8, 45,  2,  2};// 1 - ACTIVE
-        static int[]       DVI35_P02          = {  1,   1, 120, 255,   1,   3,  1,  1,  1,  19,  7,  8, 53,  2,  2};// 2 - ACTIVE
-        static int[]       DVI35_P03          = {  1,   1, 100, 255,   1,   3,  1,  1,  1,  15,  5,  6, 39,  2,  2};// 3 - ACTIVE
-        static int[]       DVI35_P04          = {  1,   1,  80, 255,   1,   3,  1,  1,  1,   9,  5,  6, 25,  2,  2};// 4 - ACTIVE
-
 
     :param parameters_path: The path to the file 'ParametersJerusalem.java'.
     :param parameters_data:
