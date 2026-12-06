@@ -1,3 +1,4 @@
+import re
 import shutil
 from pathlib import Path
 
@@ -51,13 +52,14 @@ def create_jerusalem_project(all_data: dict) -> None:
         return
 
     # Set paths
-    destination_path        = Path(folder_path) / "test"
+    destination_path        = Path(folder_path) / "GeneratedProject"
 
     project_package_path    = destination_path / "Code" / "src" / "j0000"
     tk1_path                = destination_path / "Code" / "src" / "j0000" / "Tk1.java"
     init_path               = destination_path / "Code" / "src" / "j0000" / "Init.java"
     init_tk1_path           = destination_path / "Code" / "src" / "j0000" / "InitTk1.java"
     parameters_path         = destination_path / "Code" / "src" / "j0000" / "ParametersJerusalem.java"
+    project_file            = destination_path / "Code" / ".project"
 
     # ===== Pre-Writing ===== #
     _copy_template(destination_path)
@@ -93,6 +95,23 @@ def create_jerusalem_project(all_data: dict) -> None:
         content = java_file.read_text(encoding="utf-8")
         if "j0000" in content:
             java_file.write_text(content.replace("j0000", f"j{all_data[Entity.SETTINGS]['junction_num']}"), encoding="utf-8")
+
+    _write_project_name(all_data[Entity.SETTINGS], project_file)
+
+def _write_project_name(data, path):
+    #
+    project_name = data['junction_name'].replace("/", "-").lower()
+    project_name = re.split(r"version", project_name, maxsplit=1)[0]
+    project_name = project_name.rstrip(" -")
+    project_name = project_name.title()
+
+    project_number = data['junction_num']
+
+    #
+    content = path.read_text(encoding="utf-8")
+    content = content.replace("<name>ProjectNameTemplate</name>", f"<name>j{project_number} - {project_name}</name>")
+    path.write_text(content, encoding="utf-8")
+
 
 # ============================== Pre-Writing ============================== #
 def _copy_template(destination_path: Path) -> None:
