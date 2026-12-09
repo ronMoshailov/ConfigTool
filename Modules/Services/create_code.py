@@ -116,7 +116,7 @@ def get_moves_init_tk1_code(data: list[dict]) -> list:
     """
 
     lines = []
-    last_type = None
+    last_type = data[0]['type']
 
     for sg in data:
         line = f"\t\ttk.{sg['name']}"
