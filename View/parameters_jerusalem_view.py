@@ -136,6 +136,7 @@ class ParametersJerusalemView(BaseView):
         self.update_comment_method      = None     # (param_name: str, comment: str)
         self.update_parameter_name_method      = None     # (old_name: str, new_name: str)   name column edited
         self.add_new_parameter_method   = None
+        self.get_code_method            = None
 
         # Self
         self.setLayout(self._create_root())
@@ -228,6 +229,10 @@ class ParametersJerusalemView(BaseView):
         self.btn_add_plan.setObjectName("add_button")
         self.btn_add_plan.clicked.connect(lambda _: self._on_add_plan())
 
+        self.display_code_btn = QPushButton("הצג קוד")
+        self.display_code_btn.setObjectName("add_button")
+        self.display_code_btn.clicked.connect(lambda _: self.get_code_method())
+
         # Add constant
         constant_label = self._create_panel_label("הוספת קבוע", "side_section", Qt.AlignmentFlag.AlignCenter)
         self.combo_constant = self._create_side_combo(self.CONSTANT_OPTIONS)
@@ -262,6 +267,10 @@ class ParametersJerusalemView(BaseView):
         layout.addWidget(plan_label)
         layout.addWidget(self.spin_plan_number)
         layout.addWidget(self.btn_add_plan)
+
+        layout.addSpacing(12)
+        layout.addWidget(self.display_code_btn)
+        layout.addSpacing(12)
 
         layout.addSpacing(12)
         layout.addWidget(self._create_separator())

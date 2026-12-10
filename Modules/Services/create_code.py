@@ -1,6 +1,8 @@
+import re
+
 from Modules.Constants.enums import TrafficColor, DetectorType
 
-
+# Settings
 def get_settings_code_v2(data: dict) -> list:
     """
     Write the settings of the junction.
@@ -29,6 +31,7 @@ def get_settings_code_v2(data: dict) -> list:
 
     return lines
 
+# Signal Group
 def get_moves_tk1_code(data: list[dict]) -> list:
     """
     Return the code of the declaration of signal groups.
@@ -141,6 +144,7 @@ def get_moves_init_tk1_code(data: list[dict]) -> list:
 
     return lines
 
+# Matrix
 def get_matrix_code(data: list[dict]):
     """
     Write the inter-green matrix code.
@@ -210,6 +214,7 @@ def get_matrix_code(data: list[dict]):
         lines.append(line)
     return lines
 
+# SK
 def get_old_sk_code(data: list[dict]):
     initialize_lines = []
     lines = []
@@ -260,7 +265,136 @@ def get_old_sk_code(data: list[dict]):
 
     return initialize_lines, lines
 
-def get_detectors_tk1_code(data: list[dict]):
+def get_sk_channels_code_v1(data):
+    """
+    Write the initialization SK and all the channels.
+    Change located at 'Init.java' in the row "set number of SK cards here" and "write sk channels here"
+
+    Example:
+        SK24 sk1 = new SK24(cardsIndex++, (HwTeilknoten)Var.hwTk1);
+        SK24 sk2 = new SK24(cardsIndex++, (HwTeilknoten)Var.hwTk1);
+        SK24 sk3 = new SK24(cardsIndex++, (HwTeilknoten)Var.hwTk1);
+
+        //traffic
+         new SchaltKanal(Var.tk1.k1     , Move.lred       , hwRed200  , Hw.HF, sk1, 1, Hw.SK);
+         new SchaltKanal(Var.tk1.k1     , Move.lamber     , hwAmber200, Hw.HF, sk1, 2, Hw.SK);
+         new SchaltKanal(Var.tk1.k1     , Move.lgreen     , hwGreen200, Hw.HF, sk1, 3, Hw.SK);
+         new SchaltKanal(Var.tk1.k3     , Move.lred       , hwRed200  , Hw.HF, sk1, 4, Hw.SK);
+         new SchaltKanal(Var.tk1.k3     , Move.lamber     , hwAmber200, Hw.HF, sk1, 5, Hw.SK);
+         new SchaltKanal(Var.tk1.k3     , Move.lgreen     , hwGreen200, Hw.HF, sk1, 6, Hw.SK);
+         //pedestrians
+         new SchaltKanal(Var.tk1.pa     , Move.lred       , hwRed200  , Hw.HF, sk1,13, Hw.SK);
+         new SchaltKanal(Var.tk1.pa     , Move.lgreen     , hwGreen200, Hw.HF, sk1,14, Hw.SK);
+         new SchaltKanal(Var.tk1.pb     , Move.lred       , hwRed200  , Hw.HF, sk1,15, Hw.SK);
+         new SchaltKanal(Var.tk1.pb     , Move.lgreen     , hwGreen200, Hw.HF, sk1,16, Hw.SK);
+         new SchaltKanal(Var.tk1.pc     , Move.lred       , hwRed200  , Hw.HF, sk1,17, Hw.SK);
+         new SchaltKanal(Var.tk1.pc     , Move.lgreen     , hwGreen200, Hw.HF, sk1,18, Hw.SK);
+// 		//blinkers
+// 		//all blinkers, including conditioned (mutne), have to be excluded from current monitoring
+// 		//therefore the last parameter must be Hw.KK
+         new SchaltKanal(Var.tk1.Bb     , Move.lamber_nuge, hwAmber200, Hw.HF, sk2, 3, Hw.KK);
+         new SchaltKanal(Var.tk1.Bc     , Move.lamber_nuge, hwAmber200, Hw.HF, sk2, 4, Hw.KK);
+         new SchaltKanal(Var.tk1.Bi     , Move.lamber_nuge, hwAmber200, Hw.HF, sk2, 5, Hw.KK);
+
+
+    :param init_path: The path to the file 'Init.java'.
+    :param data: List of dictionaries with all the data.
+    """
+
+    lines = []
+    blinkers_lines = []
+
+    for card in data:
+        for channel in card['channels']:
+            is_blinker = False
+            if channel['name'] == "":
+                continue
+
+            line = f"\t\tnew SchaltKanal(Var.tk1.{channel['name'].ljust(4)}   , "
+
+            if channel['name'].startswith("B"):
+                is_blinker = True
+                line += "Move.lamber_nuge, hwAmber200,"
+            else:
+                if channel['color'] == TrafficColor.RED:
+                    line += "Move.lred,   hwRed200  ,"
+                elif channel['color'] == TrafficColor.YELLOW:
+                    line += "Move.lamber, hwAmber200,"
+                elif channel['color'] == TrafficColor.GREEN:
+                    line += "Move.lgreen, hwGreen200,"
+                else:
+                    raise Exception("Color not supported")
+
+            line += f" Hw.HF, sk{str(card['card_number']).ljust(2)},{str(channel['channel']).rjust(2)}"
+            if channel['name'].startswith("B"):
+                line += ", Hw.KK);\n"
+            else:
+                line += ", Hw.SK);\n"
+
+            if is_blinker:
+                blinkers_lines.append(line)
+            else:
+                lines.append(line)
+    # add blinkers
+    lines.append("\n")
+    lines.append("\t\t//all blinkers, including conditioned (mutne),\n")
+    lines.append("\t\t//have to be excluded  from current monitoring\n")
+    lines.append("\t\t//therefore the last parameter must be Hw.KK\n")
+    lines.append("\n")
+    lines = lines + blinkers_lines
+
+    return lines
+
+# IO24
+def get_io24_channels_code_v1(data):
+    """
+    Write the initialization IO24 card and all the IO24 channels.
+    Change located at 'Init.java' in the row "set number of IO24 cards here" and "write io24 channels here"
+
+    Example:
+         IO24 io1  = new IO24(cardsIndex++);
+        IO24 io2  = new IO24(cardsIndex++);
+
+         new IoKanal (Var.tk1.d1                     , io1,  1);
+         new IoKanal (Var.tk1.e5                     , io1,  2);
+
+        new IoKanal (Var.controller.upsActive       , io1, 10);
+        new IoKanal (Var.controller.upsWeak         , io1, 11);
+        new IoKanal (Var.controller.upsWarning      , io1, 12);
+        new IoKanal (Var.controller.upsFailure      , io1, 13);
+        new IoKanal (Var.controller.upsInBypass     , io1, 14);
+        new IoKanal (Var.controller.upsNoGridPower  , io1, 15);
+        new IoKanal (Var.controller.upsDoorClosed   , io1, 16);
+
+        new IoKanal (Var.tk1.tp_a  .feedback        , io1, 17);
+        new IoKanal (Var.tk1.tp_a_b.feedback        , io1, 18);
+        new IoKanal (Var.tk1.tp_b  .feedback        , io1, 19);
+        new IoKanal (Var.tk1.tp_b_a.feedback        , io1, 20);
+
+        new IoKanal (Signs.signs_on                 , io1, 23);
+        new IoKanal	(SpecialInOuts.reset            , io1, 24);
+
+
+    :param init_path: The path to the file 'Init.java'.
+    :param data: List of dictionaries with all the data.
+    """
+    lines = []
+
+    for card in data:
+        for channel in card['channels']:
+            if channel['name'] == "":
+                continue
+
+            line = "\t\tnew IoKanal ("
+            # if not channel['is_special']:
+            #     line = f"Var.tk1."
+            line += f"{channel['code'].ljust(19)}, io{card['card_number']}, {str(channel['channel']).rjust(2)});\n"
+            lines.append(line)
+
+    return lines
+
+# Detectors
+def get_detectors_tk1_code(data: list[dict]) -> list[str]:
     """
 
     Example:
@@ -351,7 +485,7 @@ def get_detectors_tk1_code(data: list[dict]):
 
     return lines
 
-def get_detectors_init_tk1_code(data: list[dict]):
+def get_detectors_init_tk1_code(data: list[dict]) -> list[str]:
     """
 
 
@@ -389,6 +523,8 @@ def get_detectors_init_tk1_code(data: list[dict]):
 
     return lines
 
+
+# Stage
 def get_stage_tk1_code(data: list[dict]):
     """
     Write the declaration of the stages.
@@ -419,6 +555,59 @@ def get_stage_tk1_code(data: list[dict]):
 
     return lines
 
+def get_stage_init_tk1_code(data: list[dict], sp_flag=True) -> tuple[str, list[str]]:
+    def _saperate_data(data):
+        A_stage = None
+        stage_list = []
+
+        for item in data:
+            if item['name'] == 'A':
+                A_stage = item
+            else:
+                stage_list.append(item)
+
+        return A_stage, stage_list
+
+    A_stage, stage_list = _saperate_data(data)
+
+    # Main Stage
+    main_stage_code = f"\t\ttk.MainPhase = tk.PhA = new PhaseA(tk, \"PhaseA\"            ,    {str(A_stage['number']).rjust(2)} , new int[] "
+    main_stage_code += "{"
+    main_stage_code += f"{str(A_stage['skeleton']).rjust(2)} "
+    main_stage_code += "} , new int[] { 0 } , "
+    main_stage_code += f"{str(A_stage['is_police']).lower().ljust(5)}"
+    main_stage_code += "      , new Move[] {"
+    for move in A_stage['moves']:
+        main_stage_code += f"tk.{move}, "
+    main_stage_code = main_stage_code[:-2]
+    main_stage_code += "});\n"
+
+    # Regular Stage
+    regular_stage_code = []
+    for stage in stage_list:
+        line = f"\t\ttk.Ph{stage['name'].ljust(9)}= new Phase{stage['name'].ljust(9)}(tk, \"Phase{stage['name']}\""
+        line = line.ljust(54)
+
+        # line += f",     {str(stage['number']).rjust(2)} ,   {str(stage['skeleton']).rjust(2)} , {str(stage['sp']).rjust(2)} , {str(stage['is_police']).lower().ljust(5)}"
+
+
+        line += f",     {str(stage['number']).rjust(2)}"
+        line += f" ,   {str(stage['skeleton']).rjust(2)}"
+        if sp_flag:
+            line += f" ,   {str(stage['skeleton']).rjust(2)}"
+        line += f" , {str(stage['is_police']).lower().ljust(5)}"
+
+
+        line += "      , new Move[] {"
+        for move in stage['moves']:
+            line += f"tk.{move}, "
+        line = line[:-2]
+        line += "});\n"
+        regular_stage_code.append(line)
+
+    return main_stage_code, regular_stage_code
+
+# Phue
 def get_phue_tk1_code(data: list[dict]):
     """
     Write the declaration of the phues.
@@ -473,6 +662,7 @@ def get_phue_init_tk1_code(data: list[dict]):
 
     return lines
 
+# Schedule
 def get_fdpp_schedule_code(data: list[dict], copy_sunday):
     """
     Write the schedule.
@@ -549,6 +739,7 @@ def get_fdpp_schedule_code(data: list[dict], copy_sunday):
 
     return lines
 
+# Parameters
 def get_jerusalem_parameters_code(parameters_data, zero_params):
     """
     Write the parameters.
@@ -654,129 +845,43 @@ def get_jerusalem_parameters_code(parameters_data, zero_params):
 
     return lines
 
-def get_sk_channels_code_v1(data):
-    """
-    Write the initialization SK and all the channels.
-    Change located at 'Init.java' in the row "set number of SK cards here" and "write sk channels here"
-
-    Example:
-        SK24 sk1 = new SK24(cardsIndex++, (HwTeilknoten)Var.hwTk1);
-        SK24 sk2 = new SK24(cardsIndex++, (HwTeilknoten)Var.hwTk1);
-        SK24 sk3 = new SK24(cardsIndex++, (HwTeilknoten)Var.hwTk1);
-
-        //traffic
-         new SchaltKanal(Var.tk1.k1     , Move.lred       , hwRed200  , Hw.HF, sk1, 1, Hw.SK);
-         new SchaltKanal(Var.tk1.k1     , Move.lamber     , hwAmber200, Hw.HF, sk1, 2, Hw.SK);
-         new SchaltKanal(Var.tk1.k1     , Move.lgreen     , hwGreen200, Hw.HF, sk1, 3, Hw.SK);
-         new SchaltKanal(Var.tk1.k3     , Move.lred       , hwRed200  , Hw.HF, sk1, 4, Hw.SK);
-         new SchaltKanal(Var.tk1.k3     , Move.lamber     , hwAmber200, Hw.HF, sk1, 5, Hw.SK);
-         new SchaltKanal(Var.tk1.k3     , Move.lgreen     , hwGreen200, Hw.HF, sk1, 6, Hw.SK);
-         //pedestrians
-         new SchaltKanal(Var.tk1.pa     , Move.lred       , hwRed200  , Hw.HF, sk1,13, Hw.SK);
-         new SchaltKanal(Var.tk1.pa     , Move.lgreen     , hwGreen200, Hw.HF, sk1,14, Hw.SK);
-         new SchaltKanal(Var.tk1.pb     , Move.lred       , hwRed200  , Hw.HF, sk1,15, Hw.SK);
-         new SchaltKanal(Var.tk1.pb     , Move.lgreen     , hwGreen200, Hw.HF, sk1,16, Hw.SK);
-         new SchaltKanal(Var.tk1.pc     , Move.lred       , hwRed200  , Hw.HF, sk1,17, Hw.SK);
-         new SchaltKanal(Var.tk1.pc     , Move.lgreen     , hwGreen200, Hw.HF, sk1,18, Hw.SK);
-// 		//blinkers
-// 		//all blinkers, including conditioned (mutne), have to be excluded from current monitoring
-// 		//therefore the last parameter must be Hw.KK
-         new SchaltKanal(Var.tk1.Bb     , Move.lamber_nuge, hwAmber200, Hw.HF, sk2, 3, Hw.KK);
-         new SchaltKanal(Var.tk1.Bc     , Move.lamber_nuge, hwAmber200, Hw.HF, sk2, 4, Hw.KK);
-         new SchaltKanal(Var.tk1.Bi     , Move.lamber_nuge, hwAmber200, Hw.HF, sk2, 5, Hw.KK);
-
-
-    :param init_path: The path to the file 'Init.java'.
-    :param data: List of dictionaries with all the data.
-    """
-
+def get_detectors_gap_code(data: list[dict]) -> list[dict]:
     lines = []
-    blinkers_lines = []
 
-    for card in data:
-        for channel in card['channels']:
-            is_blinker = False
-            if channel['name'] == "":
-                continue
-
-            line = f"\t\tnew SchaltKanal(Var.tk1.{channel['name'].ljust(4)}   , "
-
-            if channel['name'].startswith("B"):
-                is_blinker = True
-                line += "Move.lamber_nuge, hwAmber200,"
-            else:
-                if channel['color'] == TrafficColor.RED:
-                    line += "Move.lred,   hwRed200  ,"
-                elif channel['color'] == TrafficColor.YELLOW:
-                    line += "Move.lamber, hwAmber200,"
-                elif channel['color'] == TrafficColor.GREEN:
-                    line += "Move.lgreen, hwGreen200,"
-                else:
-                    raise Exception("Color not supported")
-
-            line += f" Hw.HF, sk{str(card['card_number']).ljust(2)},{str(channel['channel']).rjust(2)}"
-            if channel['name'].startswith("B"):
-                line += ", Hw.KK);\n"
-            else:
-                line += ", Hw.SK);\n"
-
-            if is_blinker:
-                blinkers_lines.append(line)
-            else:
-                lines.append(line)
-    # add blinkers
-    lines.append("\n")
-    lines.append("\t\t//all blinkers, including conditioned (mutne),\n")
-    lines.append("\t\t//have to be excluded  from current monitoring\n")
-    lines.append("\t\t//therefore the last parameter must be Hw.KK\n")
-    lines.append("\n")
-    lines = lines + blinkers_lines
+    for detector in data:
+        if detector["class_name"] == DetectorType.D or detector["class_name"] == DetectorType.E or detector["class_name"] == DetectorType.DE:
+            lines.append(f"\t\tVar.tk1.{detector['var_name']}.gapUnit".ljust(30))
+            lines.append(f"= VarInt.init(Var.tk1, \"GAP {detector['detector_name']}".ljust(30))
+            lines.append(f", {detector['ext_unit']*1000}, true, true, true);\n")
+        elif detector["class_name"] == DetectorType.TP:
+            continue
+        elif detector["class_name"] == DetectorType.Q:
+            lines.append(f"\t\tVar.tk1.{detector['var_name']}.jamUnit".ljust(30))
+            lines.append(f"= VarInt.init(Var.tk1, \"JAM {detector['detector_name']}".ljust(30))
+            lines.append(f", {detector['ext_unit']*1000}, true, true, true);\n")
+        else:
+            raise Exception(f"Unknown detector type: {detector['class_name']}")
 
     return lines
 
-def get_io24_channels_code_v1(data):
-    """
-    Write the initialization IO24 card and all the IO24 channels.
-    Change located at 'Init.java' in the row "set number of IO24 cards here" and "write io24 channels here"
+def get_stage_parameters_code(parameters_data) -> list[str]:
 
-    Example:
-         IO24 io1  = new IO24(cardsIndex++);
-        IO24 io2  = new IO24(cardsIndex++);
-
-         new IoKanal (Var.tk1.d1                     , io1,  1);
-         new IoKanal (Var.tk1.e5                     , io1,  2);
-
-        new IoKanal (Var.controller.upsActive       , io1, 10);
-        new IoKanal (Var.controller.upsWeak         , io1, 11);
-        new IoKanal (Var.controller.upsWarning      , io1, 12);
-        new IoKanal (Var.controller.upsFailure      , io1, 13);
-        new IoKanal (Var.controller.upsInBypass     , io1, 14);
-        new IoKanal (Var.controller.upsNoGridPower  , io1, 15);
-        new IoKanal (Var.controller.upsDoorClosed   , io1, 16);
-
-        new IoKanal (Var.tk1.tp_a  .feedback        , io1, 17);
-        new IoKanal (Var.tk1.tp_a_b.feedback        , io1, 18);
-        new IoKanal (Var.tk1.tp_b  .feedback        , io1, 19);
-        new IoKanal (Var.tk1.tp_b_a.feedback        , io1, 20);
-
-        new IoKanal (Signs.signs_on                 , io1, 23);
-        new IoKanal	(SpecialInOuts.reset            , io1, 24);
-
-
-    :param init_path: The path to the file 'Init.java'.
-    :param data: List of dictionaries with all the data.
-    """
     lines = []
 
-    for card in data:
-        for channel in card['channels']:
-            if channel['name'] == "":
-                continue
+    for idx, param in enumerate(parameters_data):
+        if not param.name.lower().startswith("gt"):
+            continue
 
-            line = "\t\tnew IoKanal ("
-            # if not channel['is_special']:
-            #     line = f"Var.tk1."
-            line += f"{channel['code'].ljust(19)}, io{card['card_number']}, {str(channel['channel']).rjust(2)});\n"
-            lines.append(line)
+        name = re.sub(r'^GT_', 'GT', param.name)
+
+        parts = name.split('_')
+        name = '_'.join(
+            part.upper() if i % 2 == 1 else part.lower()
+            for i, part in enumerate(parts)
+        )
+
+        name = name.replace('gt', 'GT', 1)
+
+        lines.append(f"\t\t{name.ljust(20)}= Var.controller.dvi35Parameters.parameters [{str(idx).rjust(2)}] * Var.ONE_SEC;\n")
 
     return lines

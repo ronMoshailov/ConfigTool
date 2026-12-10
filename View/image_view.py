@@ -1,5 +1,5 @@
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QCheckBox, QSizePolicy
+from PyQt6.QtWidgets import QCheckBox, QWidget
 
 from Modules.Constants.style import image_panel_style
 from View.base_view import BaseView
@@ -22,6 +22,7 @@ class ImageView(BaseView):
         self.update_skeleton_method = None
         self.update_image_number_method = None
         self.update_move_assignment_method = None
+        self.get_code_method = None
 
         # Self
         self.setLayout(self._create_root())
@@ -41,22 +42,41 @@ class ImageView(BaseView):
     # ============================== Layout ============================== #
     def _create_root(self):
         """
-        Creates the root layout
+        Creates the root layout: image cards (scroll) + side panel
         """
-        # Up
+        # Cards
         self.scroll_layout = self.create_h_layout(remove_margin=True)   # Scroll
         self.scroll_layout.setSpacing(16)                               # Scroll
         self.scroll_area = self.init_scroll(self.scroll_layout)         # QScrollArea
 
-        # Down
-        self.edit_add = self.create_textbox(placeholder="שם התמונה", center=True, width=300)    # QLineEdit
-        self.btn_add = self._create_add_btn()                                                   # Add Button
-        self.btn_layout = self.create_h_layout(["s", self.edit_add, self.btn_add])              # Button Layout
+        # Side panel
+        side_panel = self._create_side_panel()
 
         # Root Layout
-        root_layout = self.create_v_layout([self.scroll_area, self.btn_layout])
+        root_layout = self.create_h_layout([self.scroll_area, side_panel])
 
         return root_layout
+
+    def _create_side_panel(self) -> QWidget:
+        """
+        Side panel: title + image name + buttons, pinned to the top.
+        """
+        panel = self.create_widget(object_name="side_panel")
+        panel.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+
+        title           = self.create_label("אפשרויות", object_name="side_title", center=True)
+        callback        = lambda _: self.get_code_method()
+        code_btn        = self.create_button(text="הצג קוד", object_name="side_button", callback_clicked=callback)
+        self.edit_add   = self.create_textbox(placeholder="שם התמונה", center=True)    # QLineEdit
+        self.edit_add.setMinimumWidth(0)                                                # let the textbox shrink to the panel width
+        self.edit_add.setMaximumWidth(16777215)
+        self.btn_add    = self._create_add_btn()                                        # Add Button
+
+        panel_layout = self.create_v_layout([title, code_btn, self.edit_add, self.btn_add])
+        panel_layout.addStretch(1)
+
+        panel.setLayout(panel_layout)
+        return panel
 
     def _create_sp_layout(self, image_name:str, image_sp:int):
         """
@@ -113,8 +133,7 @@ class ImageView(BaseView):
         Create and configured the button for adding images
         """
         callback = lambda :self.add_image_method(self.edit_add.text())
-        btn = self.create_button("הוסף", callback_clicked=callback, object_name="add_button", width=400)
-        btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        btn = self.create_button("הוסף", callback_clicked=callback, object_name="add_button")
 
         return btn
 

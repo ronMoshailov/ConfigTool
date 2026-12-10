@@ -1867,18 +1867,48 @@ QLineEdit:focus {
     background: #fffafb;
 }
 
-/* ********************************* buttons -> Add Button ********************************* */
-QPushButton#add_button {
-    background-color: #27ae60;
+/* ********************************* Side Panel ********************************* */
+QWidget#side_panel {
+    background: #ffffff;
+    border: 1px solid #ffb3b9;
+    border-radius: 12px;
+    min-width: 150px;
+    max-width: 170px;
+}
+
+QLabel#side_title {
+    font-size: 18px;
+    font-weight: bold;
+    color: #c81d34;
+    background: transparent;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #ffe0e4;
+}
+
+QPushButton#side_button {
+    background-color: #f03a4f;
     color: white;
     border: none;
     border-radius: 10px;
-    padding: 6px 14px;
-    font-size: 22px;
+    padding: 8px 14px;
+    font-size: 16px;
     font-weight: bold;
 }
-QPushButton#add_button:hover   { background-color: #1e8449; }
-QPushButton#add_button:pressed { background-color: #196f3d; }
+QPushButton#side_button:hover   { background-color: #d42a3e; }
+QPushButton#side_button:pressed { background-color: #b8233a; }
+
+/* ********************************* QPushButton -> add_button ********************************* */
+QPushButton#add_button {
+    background-color: #4caf50;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 16px;
+    font-weight: bold;
+}
+QPushButton#add_button:hover   { background-color: #43a047; }
+QPushButton#add_button:pressed { background-color: #388e3c; }
 
 /* ********************************* buttons -> Remove Button ********************************* */
 /* outlined, so it does not blend with the red theme - fills on hover */

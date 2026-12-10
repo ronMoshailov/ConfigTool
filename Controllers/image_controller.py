@@ -1,4 +1,7 @@
+from PyQt6.QtWidgets import QDialog, QPlainTextEdit, QVBoxLayout
+
 from Controllers.base_controller import BaseController
+from Modules.Services.create_code import get_stage_init_tk1_code, get_stage_tk1_code
 from Modules.Services.exceptions import DuplicateImageName, EmptyImageListMovesName, DuplicateImageNumber
 
 
@@ -12,6 +15,7 @@ class ImageController(BaseController):
         self.view.update_skeleton_method            = self.update_skeleton
         self.view.update_image_number_method        = self.update_image_number
         self.view.update_move_assignment_method     = self.update_move_assignment
+        self.view.get_code_method                   = self.get_code
 
         # Controller Methods
         self.get_all_moves_names_method = None
@@ -104,6 +108,30 @@ class ImageController(BaseController):
         """
         self.model.remove_image(name)
         self.show_view()
+
+    def get_code(self):
+        code2 = get_stage_tk1_code(self.get_model_data())
+        codeA, codeStage = get_stage_init_tk1_code(self.get_model_data(), sp_flag=False)
+
+        code = code2
+        code.append("\n\n\n\n")
+        code.append(codeA)
+        code.extend("".join(map(str, codeStage)))
+
+        if isinstance(code, list):
+            code = "".join(code)
+
+        dialog = QDialog()
+        dialog.setWindowTitle("קוד")
+        dialog.resize(900, 650)
+
+        text = QPlainTextEdit(code)
+        text.setReadOnly(True)
+
+        layout = QVBoxLayout(dialog)
+        layout.addWidget(text)
+
+        dialog.exec()
 
     # ============================== Validation ============================== #
 

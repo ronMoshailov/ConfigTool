@@ -2,7 +2,7 @@ from PyQt6.QtWidgets import QDialog, QPlainTextEdit, QVBoxLayout
 
 from Controllers.base_controller import BaseController
 from Modules.Constants.enums import DetectorType
-from Modules.Services.create_code import get_detectors_tk1_code
+from Modules.Services.create_code import get_detectors_tk1_code, get_detectors_init_tk1_code
 from Modules.Services.exceptions import DuplicateMoveError
 
 
@@ -107,7 +107,24 @@ class DetectorController(BaseController):
 
     # ============================== Logic ============================== #
     def get_code(self):
-        code = get_detectors_tk1_code(self.get_model_data())
+        declaration_code = get_detectors_tk1_code(self.get_model_data())
+        initialization_code = get_detectors_init_tk1_code(self.get_model_data())
+        gap_code = get_detectors_init_tk1_code(self.get_model_data())
+
+        code = []
+
+        code.append(f"Declarations:\n")
+        code.extend(declaration_code)
+
+        code.append(f"\n\n")
+
+        code.append(f"Initialization:\n")
+        code.extend(initialization_code)
+
+        code.append(f"\n\n")
+
+        code.append(f"Gap:\n")
+        code.extend(gap_code)
 
         if isinstance(code, list):
             code = "".join(code)

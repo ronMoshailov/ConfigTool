@@ -4,11 +4,12 @@ from Modules.Services.exceptions import DuplicateMoveError, InvalidMoveName, Mov
 
 
 class _Move:
-    def __init__(self, name: str, move_type: MoveType, is_main: bool, min_green: int):
+    def __init__(self, name: str, move_type: MoveType, is_main: bool, min_green: int, min_red: int = 0):
         self.name       = name
         self.type       = move_type
         self.is_main    = is_main
         self.min_green  = min_green
+        self.min_red    = min_red
 
 class MoveModel(BaseModel):
     def __init__(self):
@@ -136,7 +137,8 @@ class MoveModel(BaseModel):
                 "name": move.name,
                 "type": move.type,
                 "main": move.is_main,
-                "min_green": move.min_green
+                "min_green": move.min_green,
+                "min_red": move.min_red
             }
             formatted_data.append(img_dict)
 
@@ -155,7 +157,6 @@ class MoveModel(BaseModel):
         else:
             print(f"There is no type for the move. [{move_name}]")
             return move_name
-
 
     def fix_min_green(self):
         for move in self.all_moves:

@@ -9,7 +9,8 @@ from Modules.Constants.enums import TrafficColor, Entity
 from Modules.Services.create_code import get_settings_code_v2, get_moves_tk1_code, get_moves_init_tk1_code, \
     get_detectors_tk1_code, get_matrix_code, get_detectors_init_tk1_code, get_stage_tk1_code, \
     get_phue_tk1_code, get_phue_init_tk1_code, get_fdpp_schedule_code, get_jerusalem_parameters_code, \
-    get_sk_channels_code_v1, get_io24_channels_code_v1
+    get_sk_channels_code_v1, get_io24_channels_code_v1, get_stage_init_tk1_code, get_detectors_gap_code, \
+    get_stage_parameters_code
 from Modules.TemplateCode.phue_template_jerusalem import get_jerusalem_phue
 from Modules.TemplateCode.stages_template_jerusalem import get_jerusalem_stage
 
@@ -82,7 +83,7 @@ def create_jerusalem_project(all_data: dict) -> None:
     _write_sk_here(init_path, all_data[Entity.SK])
     _write_io24_here(init_path, all_data[Entity.IO24])
     # _write_io64_here(init_path, all_data[Entity.IO64])
-    _write_jerusalem_parameters_here(parameters_path, all_data[Entity.PARAM_JERUSALEM], True)
+    _write_jerusalem_parameters_here(parameters_path, all_data[Entity.PARAM_JERUSALEM], all_data[Entity.DETECTOR], True)
 
     # Rename files
     old_package_path = destination_path / "Code" / "src" / "j0000"
@@ -312,46 +313,25 @@ def _write_stages_here_init_tk1(init_tk1_path: Path, data: list[dict]):
     :param data: List of dictionaries with all the data.
     """
 
-    def _saperate_data(data):
-        A_stage = None
-        stage_list = []
-
-        for item in data:
-            if item['name'] == 'A':
-                A_stage = item
-            else:
-                stage_list.append(item)
-
-        return A_stage, stage_list
-
     lines = []
-    A_stage, stage_list = _saperate_data(data)
 
+    main_stage_code, regular_stage_code = get_stage_init_tk1_code(data, sp_flag=False)
     with open(init_tk1_path, "r", encoding="utf-8") as file:
         for line in file:
             if "write A stage here" in line:
-                line = f"\t\ttk.MainPhase = tk.PhA = new PhaseA(tk, \"PhaseA\"            ,    {str(A_stage['number']).rjust(2)} , new int[] "
-                line += "{"
-                line += f"{str(A_stage['skeleton']).rjust(2)} "
-                line += "} , new int[] { 0 } , "
-                line += f"{str(A_stage['is_police']).lower().ljust(5)}"
-                line += "      , new Move[] {"
-                for move in A_stage['moves']:
-                    line += f"tk.{move}, "
-                line = line[:-2]
-                line += "});\n"
-                lines.append(line)
+                lines.append(main_stage_code)
             elif "write stages here" in line:
-                for stage in stage_list:
-                    line = f"\t\ttk.Ph{stage['name'].ljust(9)}= new Phase{stage['name'].ljust(9)}(tk, \"Phase{stage['name']}\""
-                    line = line.ljust(54)
-                    line += f",     {str(stage['number']).rjust(2)} ,   {str(stage['skeleton']).rjust(2)} , {str(stage['sp']).rjust(2)} , {str(stage['is_police']).lower().ljust(5)}"
-                    line += "      , new Move[] {"
-                    for move in stage['moves']:
-                        line += f"tk.{move}, "
-                    line = line[:-2]
-                    line += "});\n"
-                    lines.append(line)
+                # for stage in stage_list:
+                #     line = f"\t\ttk.Ph{stage['name'].ljust(9)}= new Phase{stage['name'].ljust(9)}(tk, \"Phase{stage['name']}\""
+                #     line = line.ljust(54)
+                #     line += f",     {str(stage['number']).rjust(2)} ,   {str(stage['skeleton']).rjust(2)} , {str(stage['sp']).rjust(2)} , {str(stage['is_police']).lower().ljust(5)}"
+                #     line += "      , new Move[] {"
+                #     for move in stage['moves']:
+                #         line += f"tk.{move}, "
+                #     line = line[:-2]
+                #     line += "});\n"
+                #     lines.append(line)
+                lines.extend(regular_stage_code)
             else:
                 lines.append(line)
 
@@ -463,7 +443,7 @@ def _write_io24_here(init_path: Path, data: list[dict]):
 
     _write_data(init_path, lines)
 
-def _write_jerusalem_parameters_here(parameters_path, parameters_data, zero_params):
+def _write_jerusalem_parameters_here(parameters_path, parameters_data, detectors_data, zero_params):
     """
     Write the parameters.
     Change located at 'ParametersJerusalem.java' in the row "write jerusalem parameters here"
@@ -480,6 +460,10 @@ def _write_jerusalem_parameters_here(parameters_path, parameters_data, zero_para
         for line in file:
             if "write jerusalem parameters here" in line:
                 lines.extend(get_jerusalem_parameters_code(parameters_data, zero_params))
+            elif "write gap here" in line:
+                lines.extend(get_detectors_gap_code(detectors_data))
+            elif "write stage indexes here" in line:
+                lines.extend(get_stage_parameters_code(parameters_data))
             else:
                 lines.append(line)
 

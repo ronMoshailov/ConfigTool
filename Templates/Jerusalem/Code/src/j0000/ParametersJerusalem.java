@@ -79,21 +79,26 @@ public class ParametersJerusalem extends Dvi35ParametersBase {
 	public static int GTmax_C_Duration;
 	
 	public static void SetParametersValues() {
-		GTmin_A_Duration   = Var.controller.dvi35Parameters.parameters [ 5] * Var.ONE_SEC;
-		GTmin_B_Duration   = Var.controller.dvi35Parameters.parameters [ 6] * Var.ONE_SEC;
-		GTmin_B1_Duration   = Var.controller.dvi35Parameters.parameters[ 7] * Var.ONE_SEC;
-		GTmin_C_Duration   = Var.controller.dvi35Parameters.parameters [ 8] * Var.ONE_SEC;
+	    // write stage indexes here
+
+
+//		GTmin_A_Duration   = Var.controller.dvi35Parameters.parameters [ 5] * Var.ONE_SEC;
+//		GTmin_B_Duration   = Var.controller.dvi35Parameters.parameters [ 6] * Var.ONE_SEC;
+//		GTmin_B1_Duration   = Var.controller.dvi35Parameters.parameters[ 7] * Var.ONE_SEC;
+//		GTmin_C_Duration   = Var.controller.dvi35Parameters.parameters [ 8] * Var.ONE_SEC;
 		
-		GTmax_A_Duration   = Var.controller.dvi35Parameters.parameters [ 9] * Var.ONE_SEC;
-		GTmax_B_Duration   = Var.controller.dvi35Parameters.parameters [10] * Var.ONE_SEC;
-		GTmax_B1_Duration  = Var.controller.dvi35Parameters.parameters [11] * Var.ONE_SEC;
-		GTmax_C_Duration   = Var.controller.dvi35Parameters.parameters [12] * Var.ONE_SEC;
+//		GTmax_A_Duration   = Var.controller.dvi35Parameters.parameters [ 9] * Var.ONE_SEC;
+//		GTmax_B_Duration   = Var.controller.dvi35Parameters.parameters [10] * Var.ONE_SEC;
+//		GTmax_B1_Duration  = Var.controller.dvi35Parameters.parameters [11] * Var.ONE_SEC;
+//		GTmax_C_Duration   = Var.controller.dvi35Parameters.parameters [12] * Var.ONE_SEC;
 	}
 	
 	
 	public void setGaps() {
-		Var.tk1.e5.gapUnit  	= VarInt.init(Var.tk1, "GAP E-5" 	, 1000, true, true, true);
-		Var.tk1.q1_w_2.jamUnit 	= VarInt.init(Var.tk1, "JAM Q-1_W_2", 4000, true, true, true);
+        // write gap here
+
+// 		Var.tk1.e5.gapUnit  	= VarInt.init(Var.tk1, "GAP E-5" 	, 1000, true, true, true);
+// 		Var.tk1.q1_w_2.jamUnit 	= VarInt.init(Var.tk1, "JAM Q-1_W_2", 4000, true, true, true);
 	}
 
 	static int[] ulfail = new int[] { 20 };

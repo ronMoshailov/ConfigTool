@@ -1,5 +1,9 @@
+from PyQt6.QtWidgets import QDialog, QPlainTextEdit, QVBoxLayout
+
 from Controllers.base_controller import BaseController
 from Modules.Constants.enums import DetectorType
+from Modules.Services.create_code import get_jerusalem_parameters_code, get_detectors_gap_code, \
+    get_stage_parameters_code
 from Modules.Services.exceptions import PlanAlreadyExist
 
 
@@ -12,6 +16,7 @@ class ParametersJerusalemController(BaseController):
         # self.get_all_image_names_method = None
         # self.get_all_detectors_names_method = None
         self.get_detector_method = None
+        self.get_detector_data_method = None
         # self.get_moves_data_method = None
         # self.get_detectors_data_method = None
 
@@ -30,6 +35,7 @@ class ParametersJerusalemController(BaseController):
         # self.view.remove_set_method = self.remove_set
         # self.view.update_param_method = self.update_param
         # self.view.update_set_method = self.update_set
+        self.view.get_code_method               = self.get_code
 
 
     def show_view(self) -> None:
@@ -64,6 +70,41 @@ class ParametersJerusalemController(BaseController):
     def remove_plan(self, plan_number: int):
         self.model.remove_plan(plan_number)
         self.show_view()
+
+    def get_code(self):
+        programs_parameters_code = get_jerusalem_parameters_code(self.get_model_data(), True)
+        detectors_gap_code = get_detectors_gap_code(self.get_detector_data_method())
+        stage_parameters_code = get_stage_parameters_code(self.get_model_data())
+
+        code = []
+
+        code.append(f"Programs:\n")
+        code.extend(programs_parameters_code)
+
+        code.append(f"\n\n")
+
+        code.append(f"Detectors Gap:\n")
+        code.extend(detectors_gap_code)
+
+        code.append(f"\n\n")
+
+        code.append(f"Stage Variables:\n")
+        code.extend(stage_parameters_code)
+
+        if isinstance(code, list):
+            code = "".join(code)
+
+        dialog = QDialog()
+        dialog.setWindowTitle("קוד")
+        dialog.resize(900, 650)
+
+        text = QPlainTextEdit(code)
+        text.setReadOnly(True)
+
+        layout = QVBoxLayout(dialog)
+        layout.addWidget(text)
+
+        dialog.exec()
 
     # def add_detector_parameter(self, parameter_kind, value):
     #     detector = self.get_detector_method(value)
