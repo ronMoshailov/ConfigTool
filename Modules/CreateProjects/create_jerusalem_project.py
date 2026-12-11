@@ -10,7 +10,7 @@ from Modules.Services.create_code import get_settings_code_v2, get_moves_tk1_cod
     get_detectors_tk1_code, get_matrix_code, get_detectors_init_tk1_code, get_stage_tk1_code, \
     get_phue_tk1_code, get_phue_init_tk1_code, get_fdpp_schedule_code, get_jerusalem_parameters_code, \
     get_sk_channels_code_v1, get_io24_channels_code_v1, get_stage_init_tk1_code, get_detectors_gap_code, \
-    get_stage_parameters_code
+    get_stage_parameters_code, get_stage_parameters_declaration_code
 from Modules.TemplateCode.phue_template_jerusalem import get_jerusalem_phue
 from Modules.TemplateCode.stages_template_jerusalem import get_jerusalem_stage
 
@@ -464,6 +464,8 @@ def _write_jerusalem_parameters_here(parameters_path, parameters_data, detectors
                 lines.extend(get_detectors_gap_code(detectors_data))
             elif "write stage indexes here" in line:
                 lines.extend(get_stage_parameters_code(parameters_data))
+            elif "write parameters stage here" in line:
+                lines.extend(get_stage_parameters_declaration_code(parameters_data))
             else:
                 lines.append(line)
 

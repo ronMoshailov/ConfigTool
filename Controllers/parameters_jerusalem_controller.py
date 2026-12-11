@@ -3,7 +3,7 @@ from PyQt6.QtWidgets import QDialog, QPlainTextEdit, QVBoxLayout
 from Controllers.base_controller import BaseController
 from Modules.Constants.enums import DetectorType
 from Modules.Services.create_code import get_jerusalem_parameters_code, get_detectors_gap_code, \
-    get_stage_parameters_code
+    get_stage_parameters_code, get_stage_parameters_declaration_code
 from Modules.Services.exceptions import PlanAlreadyExist
 
 
@@ -75,6 +75,7 @@ class ParametersJerusalemController(BaseController):
         programs_parameters_code = get_jerusalem_parameters_code(self.get_model_data(), True)
         detectors_gap_code = get_detectors_gap_code(self.get_detector_data_method())
         stage_parameters_code = get_stage_parameters_code(self.get_model_data())
+        stage_parameters_declaration_code = get_stage_parameters_declaration_code(self.get_model_data())
 
         code = []
 
@@ -88,6 +89,9 @@ class ParametersJerusalemController(BaseController):
 
         code.append(f"\n\n")
 
+        code.append(f"Stage Variables:\n")
+        code.extend(stage_parameters_declaration_code)
+        code.append(f"\n")
         code.append(f"Stage Variables:\n")
         code.extend(stage_parameters_code)
 

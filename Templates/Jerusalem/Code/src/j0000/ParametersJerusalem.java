@@ -68,15 +68,20 @@ public class ParametersJerusalem extends Dvi35ParametersBase {
 	public static final int StartOfDetectorsIndex = 13; 
 	
 	// Parameters for stages extensions
-	public static int GTmin_A_Duration;
-	public static int GTmin_B_Duration;
-	public static int GTmin_B1_Duration;
-	public static int GTmin_C_Duration;
+	// write parameters stage here
 
-	public static int GTmax_A_Duration;
-	public static int GTmax_B_Duration;
-	public static int GTmax_B1_Duration;
-	public static int GTmax_C_Duration;
+
+
+
+// 	public static int GTmin_A_Duration;
+// 	public static int GTmin_B_Duration;
+// 	public static int GTmin_B1_Duration;
+// 	public static int GTmin_C_Duration;
+//
+// 	public static int GTmax_A_Duration;
+// 	public static int GTmax_B_Duration;
+// 	public static int GTmax_B1_Duration;
+// 	public static int GTmax_C_Duration;
 	
 	public static void SetParametersValues() {
 	    // write stage indexes here

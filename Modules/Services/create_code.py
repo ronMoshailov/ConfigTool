@@ -849,20 +849,44 @@ def get_detectors_gap_code(data: list[dict]) -> list[dict]:
     lines = []
 
     for detector in data:
-        if detector["class_name"] == DetectorType.D or detector["class_name"] == DetectorType.E or detector["class_name"] == DetectorType.DE:
+        if detector["class_name"] == DetectorType.E or detector["class_name"] == DetectorType.DE:
             lines.append(f"\t\tVar.tk1.{detector['var_name']}.gapUnit".ljust(30))
-            lines.append(f"= VarInt.init(Var.tk1, \"GAP {detector['detector_name']}".ljust(30))
+            lines.append(f"= VarInt.init(Var.tk1, \"GAP {detector['detector_name']}\"".ljust(30))
             lines.append(f", {detector['ext_unit']*1000}, true, true, true);\n")
-        elif detector["class_name"] == DetectorType.TP:
+        elif detector["class_name"] == DetectorType.D or detector["class_name"] == DetectorType.TP:
             continue
         elif detector["class_name"] == DetectorType.Q:
             lines.append(f"\t\tVar.tk1.{detector['var_name']}.jamUnit".ljust(30))
-            lines.append(f"= VarInt.init(Var.tk1, \"JAM {detector['detector_name']}".ljust(30))
+            lines.append(f"= VarInt.init(Var.tk1, \"JAM {detector['detector_name']}\"".ljust(30))
             lines.append(f", {detector['ext_unit']*1000}, true, true, true);\n")
         else:
             raise Exception(f"Unknown detector type: {detector['class_name']}")
 
     return lines
+
+def get_stage_parameters_declaration_code(parameters_data) -> list[str]:
+
+    lines = []
+
+    for idx, param in enumerate(parameters_data):
+        if not param.name.lower().startswith("gt"):
+            continue
+
+        name = re.sub(r'^GT_', 'GT', param.name)
+
+        parts = name.split('_')
+        name = '_'.join(
+            part.upper() if i % 2 == 1 else part.lower()
+            for i, part in enumerate(parts)
+        )
+
+        name = name.replace('gt', 'GT', 1)
+
+        lines.append(f"\tpublic static int {name};\n")
+        # \t\t{name.ljust(20)}= Var.controller.dvi35Parameters.parameters [{str(idx).rjust(2)}] * Var.ONE_SEC;\n")
+
+    return lines
+
 
 def get_stage_parameters_code(parameters_data) -> list[str]:
 
