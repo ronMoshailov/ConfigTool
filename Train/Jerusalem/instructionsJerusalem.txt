@@ -34,6 +34,19 @@ If the page is not the first page so it's probably in the first pages but almost
 The planning date written below "תאריך תכנון".
 The last update date is in a table that each row present any update and most of the time the first row is the last update.
 Sometimes there is no updates because it's new planning so in this case the update date is the same like the planning date.
+Dates must always be in the format DD.MM.YYYY.
+
+If the date is already in this format, keep it exactly as it is.
+If the date is in a different format, convert it to DD.MM.YYYY.
+If you convert a date, add one short comment in the JSON field named "comments".
+The comment must explain:
+
+What the original date format was.
+What format you converted it to.
+Why you converted it.
+Important: Do not add a comment if the date was already in the correct format.
+
+
 
 ==Signal Groups==
 I want the information about the signal groups exist in the plans.

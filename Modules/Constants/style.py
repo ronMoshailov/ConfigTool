@@ -172,7 +172,7 @@ QLabel#Title {
 }
 
 /* ********************************* Section Title ("היסטוריה") ********************************* */
-QLabel#section_title {
+QWidget#settings_card QLabel#section_title {
     background: transparent;
     color: #4a235a;
     border: none;
@@ -265,6 +265,39 @@ QListWidget::item:selected {
     background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #9b59b6, stop:1 #7d3c98);
     color: white;
     border: 1px solid #6c3483;
+}
+
+/* ********************************* QListWidget (comments - read only) ********************************* */
+QListWidget#comments_list {
+    background: #fffdf7;
+    border: 1px solid #ead9b8;
+    border-radius: 12px;
+    padding: 6px;
+    font-size: 15px;
+    font-weight: normal;
+    color: #3d2a4f;
+    outline: 0;
+}
+
+QListWidget#comments_list::item {
+    background: #fff6e5;
+    border: 1px solid #f1e0bd;
+    border-left: 4px solid #e0a43a;
+    border-radius: 8px;
+    margin: 4px 2px;
+    padding: 8px 10px;
+}
+
+QListWidget#comments_list::item:hover {
+    background: #ffefd1;
+    border: 1px solid #e8cf9e;
+    border-left: 4px solid #d68910;
+}
+
+/* no selection highlight - display only */
+QListWidget#comments_list::item:selected {
+    background: #fff6e5;
+    color: #3d2a4f;
 }
 
 /* ********************************* QComboBox ********************************* */

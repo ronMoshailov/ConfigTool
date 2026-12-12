@@ -1,4 +1,5 @@
 import copy
+from copy import deepcopy
 from datetime import datetime
 
 from Models.base_model import BaseModel
@@ -22,6 +23,7 @@ class SettingsModel(BaseModel):
         self.planning_date = PLANNING_DATE_DEFAULT
         self.update_date = UPDATE_DATE_DEFAULT
         self.history = []
+        self.comments = []
 
     # ============================== CRUD ============================== #
     def set_values(self, junction_num=None, junction_name=None, version=None, first_ext=None, planning_date=None, update_date=None, history=None):
@@ -85,6 +87,9 @@ class SettingsModel(BaseModel):
                 self.history.remove(item)
                 return
 
+    def set_ai_comments(self, comments):
+        self.comments = copy.deepcopy(comments)
+
     # ============================== Validation ============================== #
     def is_valid(self) -> None:
         if len(self.history) == 0:
@@ -111,6 +116,7 @@ class SettingsModel(BaseModel):
             'first_ext': self.first_ext,
             'planning_date': self.planning_date,
             'update_date': self.update_date,
-            'history': copy.deepcopy(self.history)
+            'history': copy.deepcopy(self.history),
+            'comments': copy.deepcopy(self.comments)
         }
 

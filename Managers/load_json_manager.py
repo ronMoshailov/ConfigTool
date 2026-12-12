@@ -268,6 +268,10 @@ class JsonManager:
     def get_parameters_nta_data():
         return JsonManager.json_data["parameters"]
 
+    @staticmethod
+    def get_comments_data():
+        return JsonManager.json_data["comments"]
+
     # ============================== Utilities method ============================== #
     @staticmethod
     def _fix_move_name(name) -> str:

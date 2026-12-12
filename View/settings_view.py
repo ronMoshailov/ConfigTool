@@ -1,5 +1,5 @@
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QListWidgetItem
+from PyQt6.QtWidgets import QListWidget, QListWidgetItem, QAbstractItemView, QListView
 from datetime import datetime
 
 from Modules.Constants.constants import Constants
@@ -79,6 +79,9 @@ class SettingsView(BaseView):
             text = f"{date} - {author}"
             item = QListWidgetItem(text)
             self.history_list.addItem(item)
+
+        # Comments (display only)
+        self._fill_comments(data.get("comments") or [])
 
         # Show view
         self.show()
@@ -175,8 +178,48 @@ class SettingsView(BaseView):
         get_code_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         settings_layout.addWidget(get_code_btn)
 
-        settings_layout.addStretch()
+        # Comments (display only) - takes the remaining height
+        settings_layout.addSpacing(12)
+        comments_title = self.create_label("הערות", object_name="section_title", center=True)
+        settings_layout.addWidget(comments_title)
+
+        self.comments_list = self._create_comments_list()
+        settings_layout.addWidget(self.comments_list, 1)
+
         return settings_layout
+
+    def _create_comments_list(self):
+        """
+        Read-only list for the comments that come from the LLM JSON.
+        Long comments wrap to several lines instead of being cut.
+        """
+        comments_list = QListWidget()
+        comments_list.setObjectName("comments_list")
+        comments_list.setLayoutDirection(Qt.LayoutDirection.LeftToRight)   # comments are in English
+        comments_list.setWordWrap(True)
+        comments_list.setResizeMode(QListView.ResizeMode.Adjust)            # re-wrap when the width changes
+        comments_list.setUniformItemSizes(False)
+        comments_list.setVerticalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)
+        comments_list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        comments_list.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
+        comments_list.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        comments_list.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        return comments_list
+
+    def _fill_comments(self, comments):
+        self.comments_list.clear()
+
+        if not comments:
+            item = QListWidgetItem("אין הערות")
+            item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+            item.setData(Qt.ItemDataRole.UserRole, "empty")
+            self.comments_list.addItem(item)
+            return
+
+        for i, comment in enumerate(comments, start=1):
+            item = QListWidgetItem(f"{i}. {comment}")
+            item.setToolTip(str(comment))
+            self.comments_list.addItem(item)
 
     def _build_root_layout(self, layout_list):
         # ========== Root Layout ========== #

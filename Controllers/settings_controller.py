@@ -116,7 +116,7 @@ class SettingsController(BaseController):
             return False
 
     # ============================== Logic ============================== #
-    def add_json_data(self, json_data: dict) -> None:
+    def add_json_data(self, json_data: dict, comments) -> None:
         """
         Update the model with the json data
 
@@ -127,6 +127,7 @@ class SettingsController(BaseController):
         self.model.set_junction_number(int(json_data['number']))
         self.model.set_planning_date(datetime.strptime(json_data['planning_date'].strip(), "%d.%m.%Y"))
         self.model.set_update_date(datetime.strptime(json_data['last_update'].strip(), "%d.%m.%Y"))
+        self.model.set_ai_comments(comments)
 
     def get_code(self):
         code = get_settings_code_v2(self.get_model_data())

@@ -185,7 +185,7 @@ class MainController:
         self.controllers[Entity.SCHEDULE].add_json_data(JsonManager.get_schedule_data())
         self.controllers[Entity.PHUE].add_json_data(JsonManager.get_phue_data())
         self.controllers[Entity.DETECTOR].add_json_data(JsonManager.get_detectors_data())
-        self.controllers[Entity.SETTINGS].add_json_data(JsonManager.get_settings_data())
+        self.controllers[Entity.SETTINGS].add_json_data(JsonManager.get_settings_data(), JsonManager.get_comments_data())
 
         self.controllers[Entity.IO24].model.init()
         self.controllers[Entity.IO64].model.init()
