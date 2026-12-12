@@ -179,6 +179,17 @@ class MainController:
         if JsonManager.json_data is None:
             return
 
+        self.controllers[Entity.SIGNAL_GROUP].add_signal_groups_json(JsonManager.get_moves_data())
+        self.controllers[Entity.MATRIX].add_cells_json(JsonManager.get_matrix_data())
+        self.controllers[Entity.IMAGE].add_json_data(JsonManager.get_image_data())
+        self.controllers[Entity.SCHEDULE].add_json_data(JsonManager.get_schedule_data())
+        self.controllers[Entity.PHUE].add_json_data(JsonManager.get_phue_data())
+        self.controllers[Entity.DETECTOR].add_json_data(JsonManager.get_detectors_data())
+        self.controllers[Entity.SETTINGS].add_json_data(JsonManager.get_settings_data())
+
+        self.controllers[Entity.IO24].model.init()
+        self.controllers[Entity.IO64].model.init()
+
         if JsonManager.json_data["junction"]["authority"] == "Jerusalem":
             Var.AUTHORITY = Authority.JERUSALEM
             self.controllers[Entity.PARAM_JERUSALEM].add_json_data(JsonManager.get_parameters_jerusalem_data())
@@ -193,16 +204,6 @@ class MainController:
             Var.AUTHORITY = Authority.NTA
             self.controllers[Entity.PARAM_NTA].add_json_data(JsonManager.get_parameters_nta_data())
 
-        self.controllers[Entity.SIGNAL_GROUP].add_signal_groups_json(JsonManager.get_moves_data())
-        self.controllers[Entity.MATRIX].add_cells_json(JsonManager.get_matrix_data())
-        self.controllers[Entity.IMAGE].add_json_data(JsonManager.get_image_data())
-        self.controllers[Entity.SCHEDULE].add_json_data(JsonManager.get_schedule_data())
-        self.controllers[Entity.PHUE].add_json_data(JsonManager.get_phue_data())
-        self.controllers[Entity.DETECTOR].add_json_data(JsonManager.get_detectors_data())
-        self.controllers[Entity.SETTINGS].add_json_data(JsonManager.get_settings_data())
-
-        self.controllers[Entity.IO24].model.init()
-        self.controllers[Entity.IO64].model.init()
         Var.IS_INITIALIZED = True
 
     # ============================== Validation ============================== #

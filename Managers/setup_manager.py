@@ -146,6 +146,10 @@ def connect_controllers_methods(controllers, views, main_methods):
     controllers[Entity.PARAM_JERUSALEM].get_all_detectors_names_method       = controllers[Entity.DETECTOR].get_detectors_names
     controllers[Entity.PARAM_JERUSALEM].get_detector_method       = controllers[Entity.DETECTOR].get_detector_by_name
     controllers[Entity.PARAM_JERUSALEM].get_detector_data_method       = controllers[Entity.DETECTOR].get_model_data
+    controllers[Entity.PARAM_JERUSALEM].set_stage_min_max_method       = controllers[Entity.IMAGE].update_ext
+
+
+
 
     views["navigator"].write_to_code_method        = main_methods["write"]
     views["navigator"].show_view_method            = main_methods["show_view"]

@@ -1,3 +1,4 @@
+from Modules.Constants.enums import StageExtType
 from Modules.Services.exceptions import DuplicateImageName, EmptyImageListMovesName, DuplicateImageNumber
 
 
@@ -9,6 +10,9 @@ class _Image:
         self.sp = sp
         self.is_police = is_police
         self.move_names_list = move_names_list
+        self.min_ext = None
+        self.max_ext = None
+
 
 class ImageModel:
     def __init__(self):
@@ -123,6 +127,18 @@ class ImageModel:
         else:
             image.move_names_list.append(move_name_arg)
 
+    def update_ext(self, image_name:str, type_text: str, is_min_nax: str):
+        image = self._get_image_by_name(image_name)
+        if image is None:
+            return
+
+        if "min" in is_min_nax.lower():
+            image.min_ext = StageExtType.get_key_by_value(type_text)
+        elif "max" in is_min_nax.lower():
+            image.max_ext = StageExtType.get_key_by_value(type_text)
+        else:
+            raise Exception("The 'is_min_nax' argument has invalid value")
+
     def remove_image(self, name:str) -> None:
         """
         Remove the image from the model
@@ -184,7 +200,9 @@ class ImageModel:
                 "skeleton": img.skeleton,
                 "sp": img.sp,
                 "is_police": img.is_police,
-                "moves": img.move_names_list.copy()
+                "moves": img.move_names_list.copy(),
+                "min_ext": img.min_ext,
+                "max_ext": img.max_ext,
             }
             formatted_data.append(img_dict)
 

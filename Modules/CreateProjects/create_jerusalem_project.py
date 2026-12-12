@@ -137,7 +137,7 @@ def _create_stages_files(stages_path: Path, data: list[dict], junction_number: i
     for stage in data:
         if stage['name'] == "A":
             continue
-        code = get_jerusalem_stage(stage['name'], junction_number)
+        code = get_jerusalem_stage(stage, junction_number)
         file_name = f"Phase{stage['name']}.java"
 
         _write_data(stages_path / file_name, code)

@@ -36,7 +36,7 @@ class ParametersJerusalemModel(BaseModel):
         self.parameters = []
 
     # ============================== CRUD ============================== #
-    def add_json_data(self, json_data: list[dict]):
+    def add_json_data(self, json_data: list[dict], set_stage_min_max_method):
         """
         Get the data from the json and fill the models with sets of parameters.
         Min, Max, Type, Gap, Cycle
@@ -64,6 +64,10 @@ class ParametersJerusalemModel(BaseModel):
             comment = get_comment(name)
 
             self.parameters.append(SetParameters(name, values, comment))
+
+            if name.lower().startswith("gt"):
+                gt, min_max, stage_name, stage_type = name.split('_')
+                set_stage_min_max_method(stage_name, stage_type, min_max)
 
     def get_programs(self) -> list[int]:
         return [int(key) for key in self.parameters[0].values.keys()]

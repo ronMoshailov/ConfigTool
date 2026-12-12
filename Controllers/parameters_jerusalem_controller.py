@@ -17,6 +17,7 @@ class ParametersJerusalemController(BaseController):
         # self.get_all_detectors_names_method = None
         self.get_detector_method = None
         self.get_detector_data_method = None
+        self.set_stage_min_max_method = None
         # self.get_moves_data_method = None
         # self.get_detectors_data_method = None
 
@@ -45,7 +46,7 @@ class ParametersJerusalemController(BaseController):
 
     # ============================== CRUD ============================== #
     def add_json_data(self, json_data: list[dict]):
-        self.model.add_json_data(json_data)
+        self.model.add_json_data(json_data, self.set_stage_min_max_method)
 
     def add_plan(self, plan_number: int) -> None:
         """

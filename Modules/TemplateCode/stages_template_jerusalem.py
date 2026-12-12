@@ -1,4 +1,7 @@
-def get_jerusalem_stage(stage_name, junction_number):
+from Modules.Constants.enums import StageExtType
+
+
+def get_jerusalem_stage(stage, junction_number):
     jerusalem_stage_template="""
 package j0000;
 
@@ -56,8 +59,8 @@ public class PhaseNull extends Stage {
 	 * @return returns the Minimum extension value
 	 */
 	public int getMinExt() {
-		minType = ExtensionType.DURATION;
-		return ParametersJerusalem.GTmin_B_Duration;
+		minType = MinTypeWrite;
+		return DurationAbsoluteMin;
 	}
 
 	/**
@@ -76,8 +79,8 @@ public class PhaseNull extends Stage {
 	 * @return returns the Maximum extension value
 	 */
 	public int getMaxExt() {
-		maxType = ExtensionType.DURATION;
-		return ParametersJerusalem.GTmax_B_Duration;
+		maxType = MaxTypeWrite;
+		return DurationAbsoluteMax; 
 	}
 
 	/**
@@ -111,6 +114,28 @@ public class PhaseNull extends Stage {
 
 """
     code = jerusalem_stage_template.replace("j0000", f"j{junction_number}") #
-    code = code.replace("PhaseNull", f"Phase{stage_name}") # PhaseNull
+    code = code.replace("PhaseNull", f"Phase{stage['name']}") # PhaseNull
+
+    if stage['min_ext'] == StageExtType.DURATION:
+        code = code.replace("MinTypeWrite", f"ExtensionType.DURATION")  # PhaseNull
+        code = code.replace("DurationAbsoluteMin", f"ParametersJerusalem.GTmin_{stage['name']}_Duration")  # PhaseNull
+    elif stage['min_ext'] == StageExtType.ABSOLUTE:
+        code = code.replace("MinTypeWrite", f"ExtensionType.ABSOLUTE")  # PhaseNull
+        code = code.replace("DurationAbsoluteMin", f"ParametersJerusalem.GTmin_{stage['name']}_EndTime")  # PhaseNull
+    else:
+        code = code.replace("MinTypeWrite", f"TYPE WASN'T DETECTED")  # PhaseNull
+        code = code.replace("DurationAbsoluteMin", f"ParametersJerusalem.GTmin_{stage['name']}_EndTime/Duration")  # PhaseNull
+
+    if stage['max_ext'] == StageExtType.DURATION:
+        code = code.replace("MaxTypeWrite", f"ExtensionType.DURATION")  # PhaseNull
+        code = code.replace("DurationAbsoluteMax", f"ParametersJerusalem.GTmax_{stage['name']}_Duration")  # PhaseNull
+    elif stage['max_ext'] == StageExtType.ABSOLUTE:
+        code = code.replace("MaxTypeWrite", f"ExtensionType.ABSOLUTE")  # PhaseNull
+        code = code.replace("DurationAbsoluteMax", f"ParametersJerusalem.GTmax_{stage['name']}_EndTime")  # PhaseNull
+    else:
+        code = code.replace("MaxTypeWrite", f"TYPE WASN'T DETECTED")  # PhaseNull
+        code = code.replace("DurationAbsoluteMax", f"ParametersJerusalem.GTmax_{stage['name']}_EndTime/Duration")  # PhaseNull
+
+
     return code
 

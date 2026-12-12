@@ -121,3 +121,15 @@ class ExtensionType(Enum):
             return cls(value)
         except ValueError:
             return None
+
+class StageExtType(Enum):
+    ABSOLUTE = "EndTime"
+    DURATION = "Duration"
+    NONE = None
+
+    @classmethod
+    def get_key_by_value(cls, value: str):
+        try:
+            return cls(value)
+        except ValueError:
+            return None

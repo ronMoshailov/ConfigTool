@@ -33,7 +33,7 @@ class ImageController(BaseController):
             self.show_view()
             return False
 
-    # ============================== Logic ============================== #
+    # ============================== CRUD ============================== #
     def add_image(self, name: str) -> None:
         """
         This method add new image to the model
@@ -53,6 +53,9 @@ class ImageController(BaseController):
                 print(str(e))
             for m in moves:
                 self.model.update_move_assignment(name, m)
+
+    def update_ext(self, image_name, type_text, is_min_nax):
+        self.model.update_ext(image_name, type_text, is_min_nax)
 
     def add_json_data(self, data: list[dict]) -> None:
         """

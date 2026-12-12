@@ -774,50 +774,33 @@ def get_jerusalem_parameters_code(parameters_data, zero_params):
         line += "\n"
         return line
 
+    def format_plan_line(num, data, comment, commented_out=False):
+        prefix = "//" if commented_out else "  "
+        values = ",".join(str(v).rjust(4) for v in data)
+        return f"{prefix} static int[]       DVI35_P{str(num).zfill(2)}          = {{{values}}}; // {comment}\n"
+
     def write_plans_code():
-        all_programs        = list(parameters_data[0].values.keys())
-        first_program_num   = all_programs[0]
-        first_values        = get_plan_values(first_program_num)  # [p.values[first_program_num] for p in parameters_data]  # e.g. [1, 45, ...]
-        is_copied           = False
+        all_programs = list(parameters_data[0].values.keys())
+        first_program_num = all_programs[0]
+        first_values = get_plan_values(first_program_num)
 
         lines = ""
 
         for i in range(1, 32 + 1):
-            if i == 32 and zero_params:
-                line = f"//	static int[]       DVI35_P{str(i).zfill(2)}          = "
-            else:
-                line = f"	static int[]       DVI35_P{str(i).zfill(2)}          = "
-
             if str(i) in all_programs:
                 data = get_plan_values(i)
-                is_copied = False
+                comment = "ACTIVE"
             else:
                 data = first_values
-                is_copied = True
+                comment = f"PR{first_program_num.zfill(2)}"
 
-            line += "{"
-            for idx, value in enumerate(data):
-                line += f"{str(data[idx]).rjust(4)},"
-            line = line[:-1]
-            line += "};"
-            if is_copied:
-                line += f" // PR{first_program_num.zfill(2)}\n"
-            else:
-                line += f" // ACTIVE\n"
-            lines += line
+            is_last_zero = (i == 32 and zero_params)
+            lines += format_plan_line(i, data, comment, commented_out=is_last_zero)
 
-        if not zero_params:
-            line = f"	static int[]       DVI35_P32                     = "
-            data = parameters_data.get(str(32), [])
-            if not data:
-                data = first_values
-                is_copied = True
-            line += "{"
-            for _ in range(len(data)):
-                line += f"{str(0).rjust(3)}, "
-            line = line[:-2]
-            line += "}; // SK\n"
-            lines += line
+            # מיד אחרי ה-P32 שבהערה: אותה שורה בדיוק, רק עם 1 בכל ערך
+            if is_last_zero:
+                lines += format_plan_line(i, [1] * len(data), "SK")
+
         return lines
 
     def get_plan_values(plan_number) -> list:
@@ -865,31 +848,41 @@ def get_detectors_gap_code(data: list[dict]) -> list[dict]:
     return lines
 
 def get_stage_parameters_declaration_code(parameters_data) -> list[str]:
+    def format_name_part(i, part):
+        KEEP_AS_IS = {"Duration", "EndTime"}
+
+        if part in KEEP_AS_IS:
+            return part
+        return part.upper() if i % 2 == 1 else part.lower()
 
     lines = []
 
-    for idx, param in enumerate(parameters_data):
+    for param in parameters_data:
         if not param.name.lower().startswith("gt"):
             continue
 
         name = re.sub(r'^GT_', 'GT', param.name)
 
         parts = name.split('_')
-        name = '_'.join(
-            part.upper() if i % 2 == 1 else part.lower()
-            for i, part in enumerate(parts)
-        )
+        name = '_'.join(format_name_part(i, part) for i, part in enumerate(parts))
 
-        name = name.replace('gt', 'GT', 1)
+        if name.startswith('gt'):
+            name = 'GT' + name[2:]
 
         lines.append(f"\tpublic static int {name};\n")
-        # \t\t{name.ljust(20)}= Var.controller.dvi35Parameters.parameters [{str(idx).rjust(2)}] * Var.ONE_SEC;\n")
 
     return lines
 
 
 def get_stage_parameters_code(parameters_data) -> list[str]:
 
+    def format_name_part(i, part):
+        KEEP_AS_IS = {"Duration", "EndTime"}
+
+        if part in KEEP_AS_IS:
+            return part
+        return part.upper() if i % 2 == 1 else part.lower()
+
     lines = []
 
     for idx, param in enumerate(parameters_data):
@@ -899,13 +892,11 @@ def get_stage_parameters_code(parameters_data) -> list[str]:
         name = re.sub(r'^GT_', 'GT', param.name)
 
         parts = name.split('_')
-        name = '_'.join(
-            part.upper() if i % 2 == 1 else part.lower()
-            for i, part in enumerate(parts)
-        )
+        name = '_'.join(format_name_part(i, part) for i, part in enumerate(parts))
+
 
         name = name.replace('gt', 'GT', 1)
-
+        print(1)
         lines.append(f"\t\t{name.ljust(20)}= Var.controller.dvi35Parameters.parameters [{str(idx).rjust(2)}] * Var.ONE_SEC;\n")
 
     return lines
