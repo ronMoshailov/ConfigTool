@@ -1,0 +1,4 @@
+node.getProgZeit()                              = Return the second in the cycle
+getPhasenZeit()                                 = Return the second in the stage
+
+
