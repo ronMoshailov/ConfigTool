@@ -4,7 +4,7 @@ import shutil
 from pathlib import Path
 from tkinter import filedialog
 
-from Managers.load_json_manager import JsonManager
+from Modules.Services.load_json_manager import JsonManager
 from Modules.Constants.paths import NTA_TEMPLATE_PATH
 from Modules.Constants.enums import TrafficColor, Entity, DetectorType
 from Modules.TemplateCode.phue_template import get_nta_phue

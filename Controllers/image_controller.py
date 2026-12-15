@@ -121,20 +121,7 @@ class ImageController(BaseController):
         code.append(codeA)
         code.extend("".join(map(str, codeStage)))
 
-        if isinstance(code, list):
-            code = "".join(code)
-
-        dialog = QDialog()
-        dialog.setWindowTitle("קוד")
-        dialog.resize(900, 650)
-
-        text = QPlainTextEdit(code)
-        text.setReadOnly(True)
-
-        layout = QVBoxLayout(dialog)
-        layout.addWidget(text)
-
-        dialog.exec()
+        self.display_window(code)
 
     # ============================== Validation ============================== #
 

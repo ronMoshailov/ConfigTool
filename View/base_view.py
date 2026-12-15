@@ -1,5 +1,5 @@
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QMessageBox
+from PyQt6.QtWidgets import QMessageBox, QDialog, QPlainTextEdit, QVBoxLayout
 
 from View.base_layout_view import BaseLayoutView
 
@@ -70,3 +70,17 @@ class BaseView(BaseLayoutView):
                 self._clear_layout_recursive(nested_layout)
                 # מחיקת הלייאאוט עצמו בצורה בטוחה
                 nested_layout.deleteLater()
+
+
+    def display_window(self, text):
+        dialog = QDialog()
+        dialog.setWindowTitle("קוד")
+        dialog.resize(900, 650)
+
+        text = QPlainTextEdit(text)
+        text.setReadOnly(True)
+
+        layout = QVBoxLayout(dialog)
+        layout.addWidget(text)
+
+        dialog.exec()

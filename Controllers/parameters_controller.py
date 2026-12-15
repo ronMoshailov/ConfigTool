@@ -1,9 +1,5 @@
-import re
-
-from PyQt6.QtWidgets import QCheckBox
-
-from Managers.old.load_data_manager import LoadDataManager
-from Managers.old.write_data_manager import WriteDataManager
+from old.Managers.load_data_manager import LoadDataManager
+from old.Managers.write_data_manager import WriteDataManager
 
 
 class ParametersTaController:

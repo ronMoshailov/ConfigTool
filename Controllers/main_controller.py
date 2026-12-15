@@ -1,9 +1,8 @@
 from PyQt6.QtWidgets import QMessageBox, QMainWindow, QFileDialog, QApplication
 
-from Managers.load_json_manager import JsonManager
-from Managers.setup_manager import get_all_data, connect_controllers_methods, build_controllers, \
-    build_views, build_models
-from Managers.display_manager import DisplayManager
+from Modules.Services.load_json_manager import JsonManager
+from Modules.Services import setup_manager
+from Modules.Services.display_manager import DisplayManager
 from Modules.Constants.flags import PASS_VALIDATION
 from Modules.CreateProjects.create_jerusalem_project import create_jerusalem_project
 from Modules.CreateProjects.create_nta_project import create_nta_project
@@ -19,9 +18,9 @@ from Modules.xml_parser import get_xml_settings_data, get_xml_moves_data, get_xm
 class MainController:
     def __init__(self):
         # Fields
-        self.models = build_models()
-        self.views = build_views()
-        self.controllers = build_controllers(self.models, self.views)
+        self.models = setup_manager.build_models()
+        self.views = setup_manager.build_views()
+        self.controllers = setup_manager.build_controllers(self.models, self.views)
 
         self.display_manager = DisplayManager(self.controllers)
         self._set_methods()
@@ -91,7 +90,7 @@ class MainController:
             "print_all":            lambda: Debug.print_all(self.models, self.root),
         }
 
-        connect_controllers_methods(self.controllers, self.views, shared_methods)
+        setup_manager.connect_controllers_methods(self.controllers, self.views, shared_methods)
 
     def parser_xml(self):
         window_parent = QApplication.activeWindow()
@@ -296,9 +295,9 @@ class MainController:
             return
 
         if Var.AUTHORITY == Authority.NTA:
-            create_nta_project(get_all_data(self.controllers))
+            create_nta_project(setup_manager.get_all_data(self.controllers))
         elif Var.AUTHORITY == Authority.JERUSALEM:
-            create_jerusalem_project(get_all_data(self.controllers))
+            create_jerusalem_project(setup_manager.get_all_data(self.controllers))
         print("valid")
 
     # ================================================================= #

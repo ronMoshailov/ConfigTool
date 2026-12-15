@@ -1,3 +1,6 @@
+from PyQt6.QtWidgets import QVBoxLayout, QPlainTextEdit, QDialog
+
+
 class BaseController:
     def __init__(self, view=None, model=None):
         self.view = view
@@ -73,6 +76,14 @@ class BaseController:
         """
         self.view.show_error(msg)
         self.show_view()
+
+    def display_window(self, text):
+
+        if isinstance(text, list):
+            code = "".join(text)
+
+        self.view.display_window(code)
+
 
     # ============================== Validation ============================== #
     def is_locally_valid(self) -> bool:

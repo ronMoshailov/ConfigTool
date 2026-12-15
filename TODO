@@ -1,5 +1,8 @@
 ** Features **
 1) add calculation for the first time extension.
 2) Add calculation the exit condition.
+3) Output Stage files with button.
+4) Output Phue files with button.
+5) For Ilia, create output JSON.
 
 ** Bugs **
