@@ -1,75 +1,80 @@
+# Parent Exception
+class ValidationError(Exception):
+    pass
+
 # Settings
-class EmptyHistory(Exception):
+class EmptyHistory(ValidationError):
     pass
 
 # Moves
-class MoveNotFound(Exception):
+class MoveNotFound(ValidationError):
     pass
 
-class InvalidMoveName(Exception):
+class InvalidMoveName(ValidationError):
     pass
 
-class DuplicateMoveError(Exception):
+class DuplicateMoveError(ValidationError):
     pass
 
 # Matrix
-class MissingMatrixCell(Exception):
+class MissingMatrixCell(ValidationError):
     pass
 
 # SK
-class SkCardNotFound(Exception):
+class SkCardNotFound(ValidationError):
     pass
 
-class SkCountNameException(Exception):
+class SkCountNameException(ValidationError):
     pass
 
-class SkCountColorException(Exception):
+class SkCountColorException(ValidationError):
     pass
 
 # IO24
-class IO24CardNotFound(Exception):
+class IO24CardNotFound(ValidationError):
     pass
 
 # NTA PARAM
-class PlanAlreadyExist(Exception):
+class PlanAlreadyExist(ValidationError):
     pass
 
 ############ END #######
 
 
 
-# class CellNotFound(Exception):
+# class CellNotFound(ValidationError):
 #     pass
 
 
 
 
-class DuplicatePhueError(Exception):
+class DuplicatePhueError(ValidationError):
     pass
 
 
-class InvalidValue(Exception):
+class InvalidValue(ValidationError):
     pass
 
-class InvalidImagesSP(Exception):
+class InvalidImagesSP(ValidationError):
     pass
 
-class ControllerNotInitialized(Exception):
+class ControllerNotInitialized(ValidationError):
     pass
 
 
 
-class EmptyScheduleException(Exception):
+class EmptyScheduleException(ValidationError):
     pass
 
-class ScheduleContinuousException(Exception):
+class ScheduleContinuousException(ValidationError):
     pass
 
-class DuplicateImageName(Exception):
+class DuplicateImageName(ValidationError):
     pass
 
-class EmptyImageListMovesName(Exception):
+class EmptyImageListMovesName(ValidationError):
     pass
 
-class DuplicateImageNumber(Exception):
+class DuplicateImageNumber(ValidationError):
     pass
+

@@ -100,20 +100,20 @@ class SettingsController(BaseController):
         self.model.set_update_date(date)
 
     # ============================== Validation ============================== #
-    def is_locally_valid(self) -> bool:
-        """
-        This method check if the matrix has valid logic
-        * if (x,y) has value so the method check if (y,x) has also value
-
-        Used by Main Controller before writing to project
-        """
-        # Used by Main Controller
-        try:
-            self.model.is_valid()
-            return True
-        except EmptyHistory as e:
-            self.show_error(str(e))
-            return False
+    # def is_locally_valid(self) -> bool:
+    #     """
+    #     This method check if the matrix has valid logic
+    #     * if (x,y) has value so the method check if (y,x) has also value
+    #
+    #     Used by Main Controller before writing to project
+    #     """
+    #     # Used by Main Controller
+    #     try:
+    #         self.model.is_valid()
+    #         return True
+    #     except EmptyHistory as e:
+    #         self.show_error(str(e))
+    #         return False
 
     # ============================== Logic ============================== #
     def add_json_data(self, json_data: dict, comments) -> None:
@@ -131,17 +131,4 @@ class SettingsController(BaseController):
 
     def get_code(self):
         code = get_settings_code_v2(self.get_model_data())
-        if isinstance(code, list):
-            code = "".join(code)
-
-        dialog = QDialog()
-        dialog.setWindowTitle("קוד")
-        dialog.resize(900, 650)
-
-        text = QPlainTextEdit(code)
-        text.setReadOnly(True)
-
-        layout = QVBoxLayout(dialog)
-        layout.addWidget(text)
-
-        dialog.exec()
+        self.display_window(code)

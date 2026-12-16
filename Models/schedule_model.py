@@ -220,7 +220,7 @@ class ScheduleModel(BaseModel):
         return formatted_data
 
     # ============================== Validation ============================== #
-    def is_locally_valid(self) -> None:
+    def is_valid(self) -> None:
         """
         Check if the local data in the model is valid
         """

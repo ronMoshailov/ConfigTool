@@ -5,41 +5,59 @@ from View.base_layout_view import BaseLayoutView
 
 
 class BaseView(BaseLayoutView):
+    """
+    Base class for all views in the application.
+
+    Provides common UI functionality shared by all views: showing/hiding the view,
+    displaying error and information messages, clearing layouts, and showing
+    read-only text (such as generated code) in a dialog.
+    """
+
     def __init__(self):
+        """
+        Initialize the base view.
+        """
         super().__init__()
         # self.setObjectName("RootWidget")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True) # ask from the engine style of Qt to color the background of the widget (QWidget not always active this)
 
     def hide_view(self):
+        """
+        Hide the view without destroying it.
+
+        :return: None
+        """
         self.hide()
 
     def show_error(self, msg, title="שגיאה"):
+        """
+        Show an error message box.
+
+        :param msg: The error message to display.
+        :param title: The window title of the message box.
+        :return: None
+        """
         QMessageBox.critical(self, title, msg)
 
     def show_message(self, msg, title="הודעה"):
-        QMessageBox.information(self, title, msg)
+        """
+        Show an information message box.
 
-    # def clear_widget_from_layout(self, layout_list):
-    #     """
-    #     This method clears the layout from all his widgets.
-    #
-    #     :param layout_list: List of layouts to clear.
-    #     :return: None
-    #     """
-    #     for row in layout_list:
-    #         if row is None:
-    #             continue
-    #         while row.count():
-    #             item = row.takeAt(0)
-    #             widget = item.widget()
-    #             if widget:
-    #                 widget.deleteLater()
+        :param msg: The message to display.
+        :param title: The window title of the message box.
+        :return: None
+        """
+        QMessageBox.information(self, title, msg)
 
     def clear_widget_from_layout(self, layout_list):
         """
-        This method clears the layout from all its widgets and nested layouts.
+        Clear all widgets and nested layouts from each layout in the given list.
 
-        :param layout_list: List of layouts to clear.
+        The layouts themselves are kept (only their contents are removed), so they
+        can be refilled. Widgets are deleted via deleteLater(), i.e. safely by Qt
+        on the next event-loop iteration. None entries in the list are skipped.
+
+        :param layout_list: Iterable of QLayout objects to clear (may contain None).
         :return: None
         """
         for row in layout_list:
@@ -50,7 +68,16 @@ class BaseView(BaseLayoutView):
 
     def _clear_layout_recursive(self, layout):
         """
-        Helper method to recursively clear widgets and layouts from a layout.
+        Recursively remove and delete all items of a layout.
+
+        For each item in the layout:
+        - If it is a widget, schedule it for deletion (its children go with it).
+        - If it is a nested layout, clear it recursively and then schedule the
+          nested layout itself for deletion.
+        - Other items (e.g. spacers) are simply removed from the layout.
+
+        :param layout: The QLayout to clear.
+        :return: None
         """
         while layout.count():   # return how many 'QLayoutItem' exist in the list of 'QLayoutItem'
             item = layout.takeAt(0) # get the first QLayoutItem of the layout 'row' and remove him from the list of the 'QLayoutItem'
@@ -72,7 +99,17 @@ class BaseView(BaseLayoutView):
                 nested_layout.deleteLater()
 
 
-    def display_window(self, text):
+    def display_dialog(self, text: str):
+        """
+        Show text (e.g. generated code) in a modal, read-only dialog.
+
+        Blocks until the user closes the dialog.
+
+        :param text: The text to display, as a single string or a list of strings
+                     (list items are joined without a separator, so each item
+                     should already end with a newline if needed).
+        :return: None
+        """
         dialog = QDialog()
         dialog.setWindowTitle("קוד")
         dialog.resize(900, 650)

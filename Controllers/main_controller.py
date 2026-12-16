@@ -16,7 +16,29 @@ from Modules.xml_parser import get_xml_settings_data, get_xml_moves_data, get_xm
 
 
 class MainController:
+    """
+    The top-level controller of the application (MVC).
+
+    Builds all the models, views and controllers, creates the main window, and
+    coordinates actions that involve more than one controller: renaming and
+    removing moves across all entities, starting/closing a project, loading a
+    project from JSON or XML, validating all the data, and generating the
+    output project for the selected authority.
+
+    The sub-controllers reach these actions through the shared methods that
+    are connected in _set_methods().
+    """
+
     def __init__(self):
+        """
+        Build the whole application and show the main window maximized.
+
+        Creates all the models, views and controllers via setup_manager,
+        creates the DisplayManager that controls which view is shown,
+        connects the shared methods to the sub-controllers, and sets up
+        the main window (title, central widget and stylesheet).
+        """
+
         # Fields
         self.models = setup_manager.build_models()
         self.views = setup_manager.build_views()
@@ -36,8 +58,18 @@ class MainController:
     # ============================== CRUD ============================== #
     def rename_move(self, old_name, new_name) -> None:
         """
-        Rename the move's name from all the relevant controllers.
-        controllers["move"] must be the first to be changed.
+        Rename a move in all the controllers.
+
+        The signal group controller is renamed first, because it owns the moves
+        and validates the new name. If it rejects the rename, the other
+        controllers are not changed.
+
+        Shared method: called by the sub-controllers.
+
+        :param old_name: The current name of the move.
+        :param new_name: The new name to assign to the move.
+        :return: None. Returns silently if the name is invalid, already exists,
+                 or the move is not found.
         """
         try:
             ordered_controllers = [self.controllers[Entity.SIGNAL_GROUP]] + [c for k, c in self.controllers.items() if k != Entity.SIGNAL_GROUP]
@@ -48,7 +80,14 @@ class MainController:
 
     def global_remove_move(self, move_name) -> None:
         """
-        Removes the move from all the relevant controllers (Instead from the move controller)
+        Remove a move from all the controllers except the move (signal group)
+        controller, which removes the move from its own model before calling
+        this method.
+
+        Shared method: exposed to the sub-controllers as "remove_move".
+
+        :param move_name: The name of the move to remove.
+        :return: None
         """
         for key, controller in self.controllers.items():
             if key != "move":
@@ -57,7 +96,9 @@ class MainController:
     # ============================== Logic ============================== #
     def make_sure(self) -> bool:
         """
-        Asks the user if he is sure that he want to proceed
+        Ask the user to confirm that they want to proceed.
+
+        Shows a Yes/No message box, with No as the default button.
 
         :return: True if the user clicks Yes, False otherwise.
         """
@@ -69,14 +110,20 @@ class MainController:
 
     def _reset_models(self) -> None:
         """
-        Resets all the models in the app
+        Reset the models of all the controllers to their initial state.
+
+        :return: None
         """
         for controller in self.controllers.values():
             controller.reset()
 
     def _set_methods(self) -> None:
         """
-        Set all the methods between the controllers and main controller
+        Connect the shared methods of the main controller to the sub-controllers
+        and views, so they can trigger application-wide actions (rename/remove
+        a move, write the project, switch view, open/close a project, etc.).
+
+        :return: None
         """
         shared_methods = {
             "rename_move":          self.rename_move,
@@ -93,6 +140,18 @@ class MainController:
         setup_manager.connect_controllers_methods(self.controllers, self.views, shared_methods)
 
     def parser_xml(self):
+        """
+        Load a project from an XML file chosen by the user.
+
+        Opens a file dialog. If the user cancels, nothing changes. Otherwise
+        resets all the models and fills them from the XML: settings, moves,
+        conflict matrix, stages (images), interstages (phue) and schedule.
+        Marks the app as initialized.
+
+        Shared method: called by the sub-controllers.
+
+        :return: None
+        """
         window_parent = QApplication.activeWindow()
         window_title = "Select XML file"
         window_directory = "" # starting folder ("" = last used / current)
@@ -130,7 +189,14 @@ class MainController:
 
     def show_view(self, act):
         """
-        Manage the flow of hide & display the view.
+        Show the requested view (and hide the others) via the DisplayManager.
+
+        Does nothing if no project is open (Var.IS_INITIALIZED is False).
+
+        Shared method: called by the sub-controllers.
+
+        :param act: The key of the view to show (Entity or view name).
+        :return: None
         """
         if not Var.IS_INITIALIZED:
             return
@@ -138,7 +204,15 @@ class MainController:
 
     def start_new_project(self):
         """
-        Starts a new empty project.
+        Start a new project, after the user confirms.
+
+        Locks the authority selection, sets the default values for the chosen
+        authority, resets all the models, adds sample data, marks the app as
+        initialized and opens the settings view.
+
+        Shared method: called by the sub-controllers.
+
+        :return: None
         """
         #
         if not self.make_sure():
@@ -159,7 +233,14 @@ class MainController:
 
     def close_project(self) -> None:
         """
-        Close the application (not exit)
+        Close the current project (without exiting the app), after the user confirms.
+
+        Hides all the views, resets all the models, unlocks the authority
+        selection and marks the app as not initialized.
+
+        Shared method: called by the sub-controllers.
+
+        :return: None
         """
         if not self.make_sure():
             return
@@ -171,6 +252,22 @@ class MainController:
         QMessageBox.information(self.views["main"],"הודעה","הפרויקט נסגר")
 
     def read_json(self):
+        """
+        Load a project from a JSON file.
+
+        Resets all the models, loads the JSON via JsonManager and fills all the
+        controllers with its data (moves, matrix, images, schedule, phue,
+        detectors, settings and comments), initializes the IO24/IO64 models,
+        sets Var.AUTHORITY according to the junction's authority and loads
+        that authority's parameters. Marks the app as initialized.
+
+        Supported authority values: "Jerusalem", "Tel-Aviv", "NTA",
+        "Netivei-Israel" (no parameters are loaded for Netivei-Israel).
+
+        Shared method: called by the sub-controllers.
+
+        :return: None. Returns early if no JSON was loaded.
+        """
         self._reset_models()
 
         JsonManager.load_json()
@@ -208,7 +305,13 @@ class MainController:
     # ============================== Validation ============================== #
     def _is_app_valid(self) -> bool:
         """
-        Checks if the data in all the models are valid
+        Check that the data of the whole app is valid.
+
+        First each controller validates its own data, then data that depends
+        on more than one controller is validated. Skipped entirely if the
+        PASS_VALIDATION debug flag is set.
+
+        :return: True if all the data is valid, False otherwise.
         """
         if PASS_VALIDATION:
             print("Validation passed automatically!")
@@ -226,7 +329,11 @@ class MainController:
 
     def _valid_local_data(self) -> bool:
         """
-        Each controller validate his own data
+        Let each controller validate its own data.
+
+        Stops at the first invalid controller and shows its view.
+
+        :return: True if all the controllers are valid, False otherwise.
         """
         for key, controller in self.controllers.items():
             if not controller.is_locally_valid():
@@ -236,7 +343,9 @@ class MainController:
 
     def _valid_cross_data(self):
         """
-        Validate data from multiply controllers
+        Validate data that depends on more than one controller.
+
+        :return: True if the cross data is valid, False otherwise.
         """
         if not self._valid_io_data():
             return False
@@ -245,7 +354,14 @@ class MainController:
 
     def _valid_io_data(self):
         """
-        Validate the data of both IO24 and IO64
+        Validate the channels of IO24 and IO64 together.
+
+        TODO: the check is currently disabled (commented out) and always
+        returns True. When enabled, it should verify that every channel of the
+        moves and detectors is installed exactly once across IO24 and IO64
+        (no duplicates, no missing channels, no extra channels).
+
+        :return: True (always, for now).
         """
         # # Counter - act like a dict, holds the object as a key and the number of existence as a value
         # # Set     - act like a list, don't hold duplicate of values
@@ -288,7 +404,14 @@ class MainController:
     # ============================== Write to file ============================== #
     def _write_to_code(self):
         """
-        Writes all the data from the controllers to new project
+        Generate the output project from the data of all the controllers.
+
+        Validates the whole app first and stops if the data is invalid.
+        Then creates the project for the current authority (NTA or Jerusalem).
+
+        Shared method: exposed to the sub-controllers as "write".
+
+        :return: None
         """
         if not self._is_app_valid():
             print("not valid")

@@ -127,17 +127,7 @@ class MoveController(BaseController):
 
         code = code_tk1 + "\n\n\n\n" + code_init_tk1
 
-        dialog = QDialog()
-        dialog.setWindowTitle("קוד")
-        dialog.resize(900, 650)
-
-        text = QPlainTextEdit(code)
-        text.setReadOnly(True)
-
-        layout = QVBoxLayout(dialog)
-        layout.addWidget(text)
-
-        dialog.exec()
+        self.display_window(code)
 
     def update_main(self, move_name, new_state) -> None:
         """

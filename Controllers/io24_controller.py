@@ -136,20 +136,20 @@ class Io24Controller(BaseController):
         self.show_error("בפיתוח")
 
     # ============================== Validation ============================== #
-    def is_locally_valid(self) -> bool:
-        """
-        This method check if the matrix has valid logic
-        * if (x,y) has value so the method check if (y,x) has also value
-
-        Used by Main Controller before writing to project
-        """
-        # Used by Main Controller
-        try:
-            self.model.is_valid()
-            return True
-        except IO24CardNotFound as e:
-            self.show_error(str(e))
-            return False
+    # def is_locally_valid(self) -> bool:
+    #     """
+    #     This method check if the matrix has valid logic
+    #     * if (x,y) has value so the method check if (y,x) has also value
+    #
+    #     Used by Main Controller before writing to project
+    #     """
+    #     # Used by Main Controller
+    #     try:
+    #         self.model.is_valid()
+    #         return True
+    #     except IO24CardNotFound as e:
+    #         self.show_error(str(e))
+    #         return False
 
     # ============================== Debug ============================== #
     def add_io_card_debug(self) -> None:

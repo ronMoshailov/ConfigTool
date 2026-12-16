@@ -68,36 +68,23 @@ class MatrixController(BaseController):
     def get_code(self):
         code = get_matrix_code(self.get_model_data())
 
-        if isinstance(code, list):
-            code = "".join(code)
-
-        dialog = QDialog()
-        dialog.setWindowTitle("קוד")
-        dialog.resize(900, 650)
-
-        text = QPlainTextEdit(code)
-        text.setReadOnly(True)
-
-        layout = QVBoxLayout(dialog)
-        layout.addWidget(text)
-
-        dialog.exec()
+        self.display_window(code)
 
     # ============================== Validation ============================== #
-    def is_locally_valid(self) -> bool:
-        """
-        This method check if the matrix has valid logic
-        * if (x,y) has value so the method check if (y,x) has also value
-
-        Used by Main Controller before writing to project
-        """
-        # Used by Main Controller
-        try:
-            self.model.is_valid()
-            return True
-        except MissingMatrixCell as e:
-            self.view.show_error(str(e))
-            return False
+    # def is_locally_valid(self) -> bool:
+    #     """
+    #     This method check if the matrix has valid logic
+    #     * if (x,y) has value so the method check if (y,x) has also value
+    #
+    #     Used by Main Controller before writing to project
+    #     """
+    #     # Used by Main Controller
+    #     try:
+    #         self.model.is_valid()
+    #         return True
+    #     except MissingMatrixCell as e:
+    #         self.view.show_error(str(e))
+    #         return False
 
     # ============================== Debug ============================== #
     def add_cell_debug(self, out_name:str, in_name:str, val:int) -> None:

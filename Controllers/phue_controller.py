@@ -1,5 +1,7 @@
 from Controllers.base_controller import BaseController
-from Modules.Constants.enums import TransitionState
+from Modules.Constants.enums import TransitionState, Authority
+from Modules.Constants.variables import Var
+from Modules.CreateProjects import create_jerusalem_project
 from Modules.Services.exceptions import DuplicateMoveError, DuplicatePhueError
 from Modules.Services.graph_view import GraphWindow
 
@@ -22,6 +24,7 @@ class PhueController(BaseController):
         self.view.update_duration_method            = self.update_duration
         self.view.update_phue_len_method            = self.update_phue_len
         self.view.show_flow_method                  = self.show_flow
+        self.view.export_method                     = self.export_files
 
         # Controller Methods
         self.get_all_moves_names_method = None
@@ -142,6 +145,11 @@ class PhueController(BaseController):
         data = self.get_model_data()
         self.flow_window = GraphWindow(data, title="Flow")
         self.flow_window.show()
+
+    def export_files(self):
+        if Var.AUTHORITY == Authority.JERUSALEM:
+            create_jerusalem_project.create_phues(self.get_model_data())
+
 
     # ============================== Validation ============================== #
 

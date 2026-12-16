@@ -98,25 +98,15 @@ class SkController(BaseController):
             initialize_code = "".join(initialize_code)
 
         code = initialize_code + "\n\n\n\n" + code
-        dialog = QDialog()
-        dialog.setWindowTitle("קוד")
-        dialog.resize(900, 650)
-
-        text = QPlainTextEdit(code)
-        text.setReadOnly(True)
-
-        layout = QVBoxLayout(dialog)
-        layout.addWidget(text)
-
-        dialog.exec()
+        self.display_window(code)
 
     # ============================== Validation ============================== #
-    def is_locally_valid(self) -> bool:
-        try:
-            return self.model.is_valid()
-        except (SkCountNameException, SkCountColorException, SkCardNotFound) as e:
-            self.view.show_error(str(e))
-            return False
+    # def is_locally_valid(self) -> bool:
+    #     try:
+    #         return self.model.is_valid()
+    #     except (SkCountNameException, SkCountColorException, SkCardNotFound) as e:
+    #         self.view.show_error(str(e))
+    #         return False
 
     # ============================== Debug ============================== #
     def add_sk_card_debug(self):

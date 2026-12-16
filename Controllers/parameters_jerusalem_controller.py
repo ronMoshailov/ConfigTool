@@ -96,20 +96,7 @@ class ParametersJerusalemController(BaseController):
         code.append(f"Stage Variables:\n")
         code.extend(stage_parameters_code)
 
-        if isinstance(code, list):
-            code = "".join(code)
-
-        dialog = QDialog()
-        dialog.setWindowTitle("קוד")
-        dialog.resize(900, 650)
-
-        text = QPlainTextEdit(code)
-        text.setReadOnly(True)
-
-        layout = QVBoxLayout(dialog)
-        layout.addWidget(text)
-
-        dialog.exec()
+        self.display_window(code)
 
     # def add_detector_parameter(self, parameter_kind, value):
     #     detector = self.get_detector_method(value)

@@ -99,6 +99,27 @@ def create_jerusalem_project(all_data: dict) -> None:
 
     _write_project_name(all_data[Entity.SETTINGS], project_file)
 
+def create_stages(data):
+    folder_path = QFileDialog.getExistingDirectory(QApplication.activeWindow(), "Select folder")
+    if not folder_path:
+        return
+
+    # Set paths
+    destination_path        = Path(folder_path) / "StagesFiles"
+
+    _create_stages_files(destination_path, data, 0)
+
+def create_phues(data):
+    folder_path = QFileDialog.getExistingDirectory(QApplication.activeWindow(), "Select folder")
+    if not folder_path:
+        return
+
+    # Set paths
+    destination_path        = Path(folder_path) / "PhuesFiles"
+
+    _create_phue_files(destination_path, data, 0)
+
+# ============================== Pre-Writing ============================== #
 def _write_project_name(data, path):
     #
     project_name = data['junction_name'].replace("/", "-").lower()
@@ -113,8 +134,6 @@ def _write_project_name(data, path):
     content = content.replace("<name>ProjectNameTemplate</name>", f"<name>j{project_number} - {project_name}</name>")
     path.write_text(content, encoding="utf-8")
 
-
-# ============================== Pre-Writing ============================== #
 def _copy_template(destination_path: Path) -> None:
     """
     Create copy of the template project to the destination.
@@ -482,6 +501,7 @@ def _write_data(path, data: list | str):
     :param data: String or list if the data of the file.
     :return:
     """
+    path.parent.mkdir(parents=True, exist_ok=True)  # create the folder only if missing
     with open(path, "w", encoding="utf-8") as file:
         file.writelines(data)
 

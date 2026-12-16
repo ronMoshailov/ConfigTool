@@ -2,7 +2,7 @@ class BaseModel:
     def __init__(self):
         pass
 
-    def is_locally_valid(self) -> bool:
+    def is_valid(self) -> bool:
         """
 
         :return: True if the local data is valid, False otherwise.

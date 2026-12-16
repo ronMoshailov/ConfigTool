@@ -23,6 +23,7 @@ class ImageView(BaseView):
         self.update_image_number_method = None
         self.update_move_assignment_method = None
         self.get_code_method = None
+        self.export_method = None
 
         # Self
         self.setLayout(self._create_root())
@@ -71,8 +72,10 @@ class ImageView(BaseView):
         self.edit_add.setMinimumWidth(0)                                                # let the textbox shrink to the panel width
         self.edit_add.setMaximumWidth(16777215)
         self.btn_add    = self._create_add_btn()                                        # Add Button
+        callback = lambda _: self.export_method()
+        export_btn        = self.create_button(text="יצא", object_name="side_button", callback_clicked=callback)
 
-        panel_layout = self.create_v_layout([title, code_btn, self.edit_add, self.btn_add])
+        panel_layout = self.create_v_layout([title, code_btn, self.edit_add, self.btn_add, export_btn])
         panel_layout.addStretch(1)
 
         panel.setLayout(panel_layout)

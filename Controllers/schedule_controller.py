@@ -115,22 +115,22 @@ class ScheduleController(BaseController):
         self.show_view()
 
     # ============================== Validate ============================== #
-    def is_locally_valid(self) -> bool:
-        """
-        Validate if data in the model
-        :return:
-        """
-        try:
-            self.model.is_locally_valid()
-            return True
-
-        except EmptyScheduleException as e:
-            self.view.show_error(str(e))
-            return False
-
-        except ScheduleContinuousException as e:
-            self.view.show_error(str(e))
-            return False
+    # def is_locally_valid(self) -> bool:
+    #     """
+    #     Validate if data in the model
+    #     :return:
+    #     """
+    #     try:
+    #         self.model.is_locally_valid()
+    #         return True
+    #
+    #     except EmptyScheduleException as e:
+    #         self.view.show_error(str(e))
+    #         return False
+    #
+    #     except ScheduleContinuousException as e:
+    #         self.view.show_error(str(e))
+    #         return False
 
     # ============================== Debug ============================== #
     def insert_new_cells_debug(self, day, data_list) -> None:

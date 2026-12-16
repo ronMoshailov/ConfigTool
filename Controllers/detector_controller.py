@@ -1,14 +1,26 @@
-from PyQt6.QtWidgets import QDialog, QPlainTextEdit, QVBoxLayout
-
 from Controllers.base_controller import BaseController
 from Modules.Constants.enums import DetectorType
-from Modules.Services.create_code import get_detectors_tk1_code, get_detectors_init_tk1_code
+from Modules.Services import create_code
 from Modules.Services.exceptions import DuplicateMoveError
 
 
 
 class DetectorController(BaseController):
+    """
+    Controller for the detectors screen.
+
+    Connects the detectors view to the detectors model: handles adding, removing
+    and editing detectors, refreshes the view after changes, and generates the
+    detectors code for display.
+    """
+
     def __init__(self, view, model):
+        """
+        Initialize the controller and bind the view callbacks to the controller methods.
+
+        :param view: The detectors view
+        :param model: The detectors model
+        """
         super().__init__(view, model)
 
         # Set View Methods
@@ -19,26 +31,33 @@ class DetectorController(BaseController):
         self.view.update_move_name_method = self.update_move_name
         self.view.update_detector_name_method = self.update_detector_name
         self.view.update_ext_unit_method = self.update_ext_unit
-        self.view.get_code_method               = self.get_code
+        self.view.get_code_method = self.display_code
 
         # Controller Methods
         self.get_all_moves_names_method = None
 
     def show_view(self) -> None:
+        """
+        Refresh the view with the current model data and the list of all move names.
+
+        Note: get_all_moves_names_method must be set before calling this method.
+        """
         self.view.show_view(self.get_model_data(), self.get_all_moves_names_method())
 
-    def is_locally_valid(self) -> bool:
-        try:
-            self.model.is_data_valid()
-            return True
-        except Exception as e:
-            self.view.show_error(str(e))
-            return False
 
     # ============================== CRUD ============================== #
     def add_detector(self, var_name: str = "Variable Name", class_name: DetectorType = DetectorType.D, detector_name: str = "Detector Name", move_name: str = "-", ext_unit: int = 0):
         """
-        Add new move to the model with default values
+        Add a new detector to the model and refresh the view.
+
+        If a detector with the same variable name already exists, an error is shown
+        in the view instead.
+
+        :param var_name: The variable name of the detector
+        :param class_name: The detector type
+        :param detector_name: The display name of the detector
+        :param move_name: The name of the move the detector belongs to ("-" for none)
+        :param ext_unit: The extension unit value
         """
         try:
             self.model.add_new_detector(var_name=var_name, class_name=class_name, detector_name=detector_name, move_name=move_name, ext_unit=ext_unit)
@@ -49,18 +68,37 @@ class DetectorController(BaseController):
         self.show_view()
 
     def add_json_data(self, json_data: list[dict]) -> None:
+        """
+        Load detectors from JSON data into the model.
+
+        Each item must contain the keys: "var_name", "type", "name" and "sg".
+        The view is not refreshed.
+
+        :param json_data: List of detector dictionaries
+        """
         for detector in json_data:
             self.model.add_new_detector(var_name=detector["var_name"], class_name=detector["type"], detector_name=detector["name"], move_name=detector["sg"])
 
     def get_detectors_names(self):
+        """
+        Get the names of all detectors in the model.
+
+        :return: List of detector names
+        """
         return self.model.get_detectors_names()
 
     def get_detector_by_name(self, name: str):
+        """
+        Get a detector from the model by its name.
+
+        :param name: The name of the detector
+        :return: The matching detector
+        """
         return self.model.get_detector_by_name(name)
 
     def update_variable_name(self, old_var_name: str, new_var_name: str) -> None:
         """
-        Update the variable name
+        Update the variable name of a detector and refresh the view.
 
         :param old_var_name: Old variable name to replace
         :param new_var_name: New variable name
@@ -70,35 +108,45 @@ class DetectorController(BaseController):
 
     def update_detector_type(self, new_value: str, variable_name: str) -> None:
         """
-        Update the variable name
+        Update the type of a detector.
 
-        :param new_value:
-        :param variable_name:
+        :param new_value: The new type, as displayed in the view (converted to DetectorType)
+        :param variable_name: The variable name of the detector
         """
         new_type = DetectorType.get_key_by_value(new_value)
         self.model.set_detector_type(new_type, variable_name)
 
     def update_detector_name(self, variable_name: str, new_value: str) -> None:
         """
-        Update the name of the detector
+        Update the display name of a detector.
+
+        :param variable_name: The variable name of the detector
+        :param new_value: The new detector name
         """
         self.model.set_detector_name(variable_name, new_value)
 
     def update_move_name(self, new_value: str, variable_name: str) -> None:
         """
-        Update the variable name
+        Update the move a detector belongs to.
+
+        :param new_value: The new move name
+        :param variable_name: The variable name of the detector
         """
         self.model.set_move_name(new_value, variable_name)
 
     def update_ext_unit(self, variable_name: str, value: str) -> None:
         """
-        Update the name of the detector
+        Update the extension unit of a detector.
+
+        :param variable_name: The variable name of the detector
+        :param value: The new extension unit value (converted to int)
+        :raises ValueError: If value is not a valid integer
         """
         self.model.set_ext_unit(variable_name, int(value))
 
     def remove_detector(self, variable_name: str) -> None:
         """
-        Remove the move with the same variable name from the model
+        Remove the detector with the given variable name from the model and refresh the view.
 
         :param variable_name: The variable name of the detector
         """
@@ -106,46 +154,42 @@ class DetectorController(BaseController):
         self.show_view()
 
     # ============================== Logic ============================== #
-    def get_code(self):
-        declaration_code = get_detectors_tk1_code(self.get_model_data())
-        initialization_code = get_detectors_init_tk1_code(self.get_model_data())
-        gap_code = get_detectors_init_tk1_code(self.get_model_data())
+    def display_code(self):
+        """
+        Generate the detectors code (declarations, initialization and gap)
+        and show it in a dialog.
+        """
+        declaration_code    = create_code.get_detectors_tk1_code(self.get_model_data())
+        initialization_code = create_code.get_detectors_init_tk1_code(self.get_model_data())
+        gap_code            = create_code.get_detectors_init_tk1_code(self.get_model_data())
 
         code = []
 
         code.append(f"Declarations:\n")
         code.extend(declaration_code)
-
         code.append(f"\n\n")
-
         code.append(f"Initialization:\n")
         code.extend(initialization_code)
-
         code.append(f"\n\n")
-
         code.append(f"Gap:\n")
         code.extend(gap_code)
 
         if isinstance(code, list):
             code = "".join(code)
 
-        dialog = QDialog()
-        dialog.setWindowTitle("קוד")
-        dialog.resize(900, 650)
-
-        text = QPlainTextEdit(code)
-        text.setReadOnly(True)
-
-        layout = QVBoxLayout(dialog)
-        layout.addWidget(text)
-
-        dialog.exec()
+        self.view.display_dialog(code)
 
     # ============================== Debug ============================== #
     def add_detector_debug(self, var_name:str, class_name:DetectorType, detector_name:str, move_name:str, ext_unit:int):
         """
-        Add new move to the model
-        Used for debugging
+        Add a new detector to the model without refreshing the view.
+        Used for debugging.
+
+        :param var_name: The variable name of the detector
+        :param class_name: The detector type
+        :param detector_name: The display name of the detector
+        :param move_name: The name of the move the detector belongs to
+        :param ext_unit: The extension unit value
         """
         self.model.add_new_detector(var_name=var_name, class_name=class_name, detector_name=detector_name, move_name=move_name, ext_unit=ext_unit)
         print(f"Detector added: var_name={var_name}, class_name={class_name}, detector_name={detector_name}, move_name={move_name}, ext_unit={ext_unit}")
